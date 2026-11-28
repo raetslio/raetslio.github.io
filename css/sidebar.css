@@ -67,7 +67,7 @@ body.rs-menu-open { overflow: hidden; }
   padding: calc(var(--space-xs) + env(safe-area-inset-top, 0px)) var(--space-md) var(--space-xs);
 }
 .rs-drawer-title { font-family: var(--font-headline); font-weight: 600; font-size: 1.35rem; letter-spacing: -0.02em; }
-.rs-drawer-scroll { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; overflow-y: auto; -webkit-overflow-scrolling: touch; padding: 0 var(--space-sm) var(--space-xs); }
+.rs-drawer-scroll { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; overflow-y: auto; overflow-x: hidden; -webkit-overflow-scrolling: touch; padding: 0 var(--space-sm) var(--space-xs); }
 .rs-drawer-label {
   font-family: var(--font-label); font-size: var(--label-size); font-weight: 500; letter-spacing: .04em; text-transform: uppercase;
   color: var(--on-surface-variant); padding: var(--space-xs) var(--space-sm) 2px; flex: none;
@@ -282,3 +282,5 @@ body.rs-konto #acct-modal .modal-card::before, body.rs-konto #acct-modal .modal-
 @media (min-width: 760px) { .acct-nav-group { display: block; margin: var(--space-md) 0 4px 14px; color: var(--on-surface-variant); font-size: .85rem; } .acct-nav-card { display: flex; flex-direction: column; } }
 .acct-nav-out { background: none !important; border-radius: 0 !important; overflow: visible !important; }
 .acct-nav-out .btn-logout { width: 100%; min-height: 52px; }
+
+.rs-drawer-scroll > * { min-width: 0; max-width: 100%; }

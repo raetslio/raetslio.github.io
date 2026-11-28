@@ -57,6 +57,9 @@ function applyTheme(themeName) {
   if (moon) moon.classList.toggle('hidden', mode !== 'dark');
   if (sys) sys.classList.toggle('hidden', mode !== 'system');
   if (label) label.textContent = names[mode];
+  /* Kontoseite (Profil & Design) live mitziehen */
+  var ab = document.getElementById('acct-theme');
+  if (ab) Array.prototype.forEach.call(ab.querySelectorAll('button'), function (b) { var on = b.getAttribute('data-theme-opt') === mode; b.classList.toggle('btn-primary', on); b.setAttribute('aria-pressed', on ? 'true' : 'false'); });
 }
 
 function toggleTheme() {
