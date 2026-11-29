@@ -52,14 +52,14 @@
   try { var h0 = document.querySelector('header.site-header'); if (h0 && window.ResizeObserver) new ResizeObserver(set).observe(h0); } catch (e) {}
 })();
 
-/* Zoom und Textmarkierung: Einstellung pro Gerät (Konto → Profil & Design), Standard: beides aus.
-   Zoom aus: viewport-Angabe + Gesten-Sperre (iOS ignoriert user-scalable=no). Markieren an: Klasse rs-textsel (siehe css/sidebar.css). */
+/* Zoom: Einstellung pro Gerät (Konto → Profil & Design), Standard: aus.
+   Zoom aus: viewport-Angabe + Gesten-Sperre (iOS ignoriert user-scalable=no). Text markieren ist generell gesperrt (css/base.css). */
 (function () {
   function get(k) { try { return localStorage.getItem('rs_' + k) === '1'; } catch (e) { return false; } }
   function apply() {
-    var zoom = get('zoom'), sel = get('textsel'), root = document.documentElement;
+    var zoom = get('zoom'), root = document.documentElement;
     window.__rsZoomOn = zoom;
-    root.classList.toggle('rs-zoom', zoom); root.classList.toggle('rs-textsel', sel);
+    root.classList.toggle('rs-zoom', zoom);
     var m = document.querySelector('meta[name="viewport"]');
     if (m) { var c = m.getAttribute('content') || '', fit = /viewport-fit=cover/.test(c) ? ', viewport-fit=cover' : ''; m.setAttribute('content', 'width=device-width, initial-scale=1.0' + (zoom ? '' : ', maximum-scale=1.0, user-scalable=no') + fit); }
   }

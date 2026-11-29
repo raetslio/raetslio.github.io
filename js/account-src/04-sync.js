@@ -126,7 +126,6 @@
     }
     return '<div class="panel-subblock"><span class="label">Bedienung</span>' +
       row('zoom', 'Zoomen erlauben', 'Mit zwei Fingern oder Doppeltippen vergrößern. Aus: die Seite lässt sich nicht versehentlich vergrößern.') +
-      row('textsel', 'Text markieren erlauben', 'Texte lassen sich markieren und kopieren. Rätselfelder und Knöpfe bleiben davon unberührt.') +
       '<p class="muted-note">Gilt nur auf diesem Gerät.</p></div>';
   }
   function designSection() { return details('des', IC_DS, 'Design', themeBlock() + accentBlock() + viewBlock()); }
