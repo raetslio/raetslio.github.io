@@ -150,7 +150,7 @@
   var drawer = document.getElementById('rs-drawer'), nav = drawer && drawer.querySelector('.nav-tabs');
   if (drawer && nav) {
     window.rsSwipeSelect({
-      host: nav, area: drawer, scroller: drawer.querySelector('.rs-drawer-scroll'), hold: 220,
+      host: nav, area: drawer, scroller: drawer.querySelector('.rs-drawer-scroll'), hold: 0,
       items: function () { return Array.prototype.slice.call(nav.querySelectorAll('.nav-tab')); }
     });
   }
