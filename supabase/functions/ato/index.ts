@@ -98,17 +98,19 @@ Deno.serve(async (req) => {
       // pw_set / prof_done: die App verlangt sonst Passwort- bzw. Profil-Einrichtung (siehe js/account-src)
       const { data: nu, error: ce } = await admin.auth.admin.createUser({ email, password, email_confirm: true, user_metadata: { pw_set: true, prof_done: true } });
       if (ce || !nu?.user) {
+        console.error('ato restore createUser', ce);
+        const detail = ce ? `${ce.status ?? ''} ${ce.code ?? ''} ${ce.message}`.trim() : 'kein Nutzer zurückgegeben';
         if (ce && /already|registered|exists/i.test(ce.message)) return reply({ ok: false, error: 'Mit dieser E-Mail-Adresse gibt es schon ein Konto. Bitte nimm eine andere.' });
-        return reply({ ok: false, error: ce && /password/i.test(ce.message) ? 'Das Passwort ist nicht sicher genug. Bitte wähle ein längeres.' : 'Das neue Konto konnte nicht erstellt werden.' });
+        return reply({ ok: false, error: ce && /password/i.test(ce.message) ? 'Das Passwort ist nicht sicher genug. Bitte wähle ein längeres.' : 'Das neue Konto konnte nicht erstellt werden.', detail });
       }
       const nid = nu.user.id;
       const { data: rows, error: re } = await admin.from('user_data').select('k,v,updated_at').eq('user_id', uid);
-      let fail = !!re;
+      let fail = !!re; let detail = re ? `Daten lesen: ${re.code ?? ''} ${re.message}`.trim() : '';
       for (let i = 0; !fail && rows && i < rows.length; i += 100) {
         const { error } = await admin.from('user_data').insert(rows.slice(i, i + 100).map((r) => ({ user_id: nid, k: r.k, v: r.v, updated_at: r.updated_at })));
-        if (error) { console.error('ato restore copy', error); fail = true; }
+        if (error) { console.error('ato restore copy', error); fail = true; detail = `Daten kopieren: ${error.code ?? ''} ${error.message}`.trim(); }
       }
-      if (fail) { await admin.auth.admin.deleteUser(nid); return reply({ ok: false, error: 'Die Daten konnten nicht übertragen werden. Es wurde nichts angelegt, bitte versuche es erneut.' }); }
+      if (fail) { await admin.auth.admin.deleteUser(nid); return reply({ ok: false, error: 'Die Daten konnten nicht übertragen werden. Es wurde nichts angelegt, bitte versuche es erneut.', detail }); }
       return reply({ ok: true, email, copied: rows?.length ?? 0 });
     }
 
@@ -121,6 +123,6 @@ Deno.serve(async (req) => {
     return reply({ ok: false, error: 'Unbekannte Aktion.' });
   } catch (e) {
     console.error('ato', e);
-    return reply({ ok: false, error: 'Unerwarteter Fehler. Bitte versuche es später erneut.' });
+    return reply({ ok: false, error: 'Unerwarteter Fehler. Bitte versuche es später erneut.', detail: String((e as Error)?.message ?? e) });
   }
 });

@@ -1176,7 +1176,7 @@
       atoInfo = r; var was = atoAct; atoAct = ''; atoCode = r.code || ''; msg(was === 'create' ? 'Code erstellt.' : 'Deaktivierung vorgemerkt: der Code gilt noch 30 Tage.', 'success'); atoPaint();
     },
     atoText: function () { return 'Rätslio? Notfall-Code (Konto-Übernahme)\nSeite: https://raetslio.github.io/ato/\nSicherheitscode: ' + atoGroup(atoCode) + '\n'; },
-    atoCopy: function () { try { navigator.clipboard.writeText(RSAUTH.atoText()).then(function () { msg('Kopiert.', 'success'); }, function () { msg('Kopieren nicht möglich. Bitte markiere den Code und kopiere ihn von Hand.', 'warning'); }); } catch (e) { msg('Kopieren nicht möglich. Bitte markiere den Code und kopiere ihn von Hand.', 'warning'); } },
+    atoCopy: function () { try { navigator.clipboard.writeText(atoCode).then(function () { msg('Kopiert.', 'success'); }, function () { msg('Kopieren nicht möglich. Bitte markiere den Code und kopiere ihn von Hand.', 'warning'); }); } catch (e) { msg('Kopieren nicht möglich. Bitte markiere den Code und kopiere ihn von Hand.', 'warning'); } },
     atoSave: function () {
       try { var a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([RSAUTH.atoText()], { type: 'text/plain' })); a.download = 'raetslio-notfall-code.txt'; document.body.appendChild(a); a.click(); a.remove(); setTimeout(function () { URL.revokeObjectURL(a.href); }, 2000); } catch (e) { msg('Speichern nicht möglich.', 'warning'); }
     },
