@@ -188,7 +188,7 @@ body.rs-login .rs-appnav, body.rs-login .rs-appmore { display: none !important; 
 .rs-am-pill {
   position: absolute; left: 0; top: 0; width: 0; height: 0; opacity: 0; pointer-events: none; z-index: 0;
   border-radius: inherit; border-radius: 26px; background: var(--rs-pill);
-  transition: transform .42s cubic-bezier(.34, 1.45, .5, 1), width .3s ease, height .3s ease, top .3s ease, opacity .2s ease;
+  transition: transform .42s cubic-bezier(.22, 1, .36, 1), width .3s ease, height .3s ease, top .3s ease, opacity .2s ease;
   will-change: transform;
 }
 .rs-appnav button { z-index: 1; }
@@ -235,7 +235,7 @@ html.rs-anon-support body:not(.rs-konto) .app-shell { padding-bottom: var(--spac
 .rs-am-pill { box-shadow: 0 2px 10px rgba(0, 0, 0, .12), inset 0 1px 0 rgba(255, 255, 255, .35); }
 
 /* Liquid-Glass-Wähler: angehoben beim Drücken (Leiste und Darstellung) */
-.rs-am-pill { transform-origin: 50% 50%; backdrop-filter: none; transition: transform .55s cubic-bezier(.34, 1.56, .5, 1), width .3s ease, height .3s ease, top .3s ease, opacity .2s ease, background-color .25s, box-shadow .25s; }
+.rs-am-pill { transform-origin: 50% 50%; backdrop-filter: none; transition: transform .55s cubic-bezier(.22, 1, .36, 1), width .3s ease, height .3s ease, top .3s ease, opacity .2s ease, background-color .25s, box-shadow .25s; }
 .rs-am-pill.rs-lift { background: color-mix(in srgb, var(--on-surface) 15%, transparent); box-shadow: 0 8px 24px rgba(0, 0, 0, .22), inset 0 1px 0 rgba(255, 255, 255, .55), inset 0 -1px 0 rgba(255, 255, 255, .18); }
 html[data-theme="dark"] .rs-am-pill.rs-lift { background: color-mix(in srgb, #fff 20%, transparent); box-shadow: 0 8px 24px rgba(0, 0, 0, .5), inset 0 1px 0 rgba(255, 255, 255, .3); }
 .rs-am-seg { position: relative; touch-action: none; -webkit-user-select: none; user-select: none; }
@@ -449,3 +449,12 @@ body.rs-konto .acct-layout::after { content: ""; display: block; height: 0; }
   }
   body.rs-konto .acct-pane { padding-bottom: calc(var(--space-2xl, 48px) + 24px); scroll-padding-bottom: 24px; }
 }
+
+/* Wähler: gleitet ohne Überschwingen, bleibt auch bei langen Strecken innerhalb der Leiste */
+.rs-am-pill { transition-timing-function: cubic-bezier(.22, 1, .36, 1), ease, ease, ease, ease, ease, ease; }
+.rs-appnav, .rs-am-seg, .segmented.rs-lq { overflow: hidden; }
+.rs-appnav { overflow: hidden; }
+
+/* Akzentfarbe: Auswahlring bleibt innerhalb der Zeile, nichts ragt heraus */
+.acct-swatch { margin: 6px 3px; }
+.acct-swatch[aria-pressed="true"] { box-shadow: 0 0 0 2px var(--surface-container-low, #fff), 0 0 0 4px var(--on-surface); }
