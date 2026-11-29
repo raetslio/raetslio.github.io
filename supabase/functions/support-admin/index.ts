@@ -40,13 +40,12 @@ function mailHtml(name: string, answer: string, topic: string, original: string)
     <p style="margin:20px 0 0;font-size:17px;line-height:1.65;color:#3f4a53">Viele Grüße<br><b>Der Rätslio?-Support</b></p>
     <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin:28px 0 0"><tr><td align="center">
       <a href="${SITE}/" style="display:block;background:#44596b;color:#ffffff;text-decoration:none;font-size:19px;font-weight:700;padding:18px 24px;border-radius:18px;text-align:center">Zu Rätslio?</a>
-    </td></tr>-Support
     <div style="border-top:2px solid #e3e8ee;margin:30px 0 20px"></div>
     <div style="border-left:4px solid #d9946e;background:#f6f2ee;border-radius:6px;padding:12px 16px;margin:0 0 18px">
       <div style="font-size:12px;color:#7a7268;margin-bottom:6px;text-transform:uppercase;letter-spacing:.6px">Deine Nachricht an uns · ${esc(topic)}</div>
       <div style="font-size:15px;line-height:1.55;color:#4a4a48;white-space:pre-wrap">${esc(original)}</div>
     </div>
-    <p style="margin:0;font-size:15px;line-height:1.6;color:#7b8590">Noch eine Frage? Schreib uns einfach nochmal über die <a href="${SITE}/support/" style="color:#3c5a6e;font-weight:600">Supportseite</a> bei Rätslio?. Antworten auf diese E-Mail werden nicht gelessupport
+    <p style="margin:0;font-size:15px;line-height:1.6;color:#7b8590">Noch eine Frage? Schreib uns einfach nochmal über die <a href="${SITE}/support/" style="color:#3c5a6e;font-weight:600">Supportseite</a> bei Rätslio?. Antworten auf diese E-Mail werden nicht gelesen.
   </td></tr></table>
   <p style="margin:26px 0 0;font-size:15px;color:#8a929a">Rätslio?</p>
 </td></tr></table></body></html>`;
