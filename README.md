@@ -1,13 +1,13 @@
 # Rätslio? – Projektübersicht
 
-Rätslio? ist eine statische Web-App (GitHub Pages, `https://raetslio.github.io/`) mit Rätslio (Wippe), Sudoku, Suchsel, Binoxxo, Labyrinth, Hitori, Zahlenmauer, Magischem Quadrat, einer Startseite und einem Rätselheft mit PDF-Export. Sie braucht **keinen Build-Schritt** für den Betrieb: Dateien auf einen Webserver legen, fertig. Wegen der absoluten Pfade (`/sudoku/`, `/css/…`), der Anmeldepflicht und des Service Workers läuft sie nur über einen Webserver (`https://` oder `localhost`), nicht per Doppelklick auf eine Datei.
+Rätslio? ist eine statische Web-App (GitHub Pages, `https://raetslio.github.io/`) mit Sudoku, Suchsel, Binoxxo, Labyrinth, Hitori, Zahlenmauer, Magischem Quadrat, einer Startseite und einem Rätselheft mit PDF-Export. Sie braucht **keinen Build-Schritt** für den Betrieb: Dateien auf einen Webserver legen, fertig. Wegen der absoluten Pfade (`/sudoku/`, `/css/…`), der Anmeldepflicht und des Service Workers läuft sie nur über einen Webserver (`https://` oder `localhost`), nicht per Doppelklick auf eine Datei.
 
 ## Seitenaufbau
 
 Die App besteht aus **einer gemeinsamen Oberfläche `app-body.html`** (Markup und Skript-Reihenfolge, wird von jeder Seite per Skript eingebunden) und **einer Kopf-Vorlage `sudoku/index.html`** (Meta, Stile, Lade-Skript). Aus ihr erzeugt `python3 tools/build-routes.py` (Aufruf im Hauptordner) für jede Unterseite einen Ordner mit eigener `index.html`, eigenem Titel und eigener Beschreibung:
 
 - Startseite: `/start/` (Kacheln der Rätselarten, Profil, Zähler für angefangene Rätsel, Verläufe und Hefte)
-- Rätselarten: `/raetslio/` (eigene Rätselart „Rätslio“, die Wippe), `/sudoku/`, `/suchsel/`, `/binoxxo/`, `/labyrinth/`, `/hitori/`, `/zahlenmauer/`, `/magisches-quadrat/`
+- Rätselarten: `/sudoku/`, `/suchsel/`, `/binoxxo/`, `/labyrinth/`, `/hitori/`, `/zahlenmauer/`, `/magisches-quadrat/`
 - Rätselheft und Verläufe: `/heft/`, `/spiele/` (Spielverlauf), `/verlauf/` (Druckverlauf)
 - Support: `/support/` (Formular, auch ohne Anmeldung nutzbar; dort mit E-Mail-Feld; nicht in der Sitemap, per `robots.txt` gesperrt)
 - Konto: `/login/`, `/konto/` (beide nicht indexierbar)
@@ -52,7 +52,7 @@ Die Dateien werden **in genau dieser Reihenfolge** geladen (steht so in `sudoku/
 
 1. `host-fallback.js` – Speicher-Schnittstelle (im Kopf der Seite)
 2. **Grund-App:** `core/constants.js` · `core/persistence.js` · `core/theme-mode.js` · `core/instructions.js` · `puzzles/sudoku.js` · `puzzles/wortsuche.js` · `print/print-modal.js` · `core/init.js`
-3. **Erweiterungen** (strikter Modus): `common.js` · `puzzles/binoxxo-logic.js` · `puzzles/labyrinth-logic.js` · `puzzles/binoxxo-online.js` · `puzzles/labyrinth-online.js` · `heft/*` (`heft-data`, `heft-texts`, `svg-helpers`, `heft-build`, `heft-ui`, `heft-polish`) · `print/print-extra.js` · `puzzles/sudoku-notes.js` · `print/pdf-export.js` · `history/*` (`print-history`, `play-history`, `share`, `extras`) · `puzzles/new-puzzles-*.js` (Logik, Online, Druck, Register für Hitori, Zahlenmauer, Magisches Quadrat) · `modes-init.js`
+3. **Erweiterungen** (strikter Modus): `common.js` · `puzzles/binoxxo-logic.js` · `puzzles/labyrinth-logic.js` · `puzzles/binoxxo-online.js` · `puzzles/labyrinth-online.js` · `heft/*` (`heft-data`, `heft-texts`, `svg-helpers`, `heft-build`, `heft-ui`, `heft-polish`) · `print/print-extra.js` · `puzzles/sudoku-notes.js` · `print/pdf-export.js` · `history/*` (`print-history`, `play-history`, `share`, `extras`) · `puzzles/new-puzzles-*.js` (Logik, Online, Druck, Register für Hitori, Zahlenmauer, Magisches Quadrat) · `puzzles/raetslio-logic.js` · `puzzles/raetslio-online.js` · `puzzles/raetslio-print.js` (Rätslio, noch vor dem Register) · `modes-init.js`
 4. `sidebar.js` – Seitenmenü: öffnen/schließen, Wischgesten, Tastatur
 5. `pwa.js` – meldet den Service Worker an
 6. Supabase-Bibliothek (von jsdelivr) → `account.js` – Konto, Anmeldung, Synchronisierung
@@ -75,6 +75,15 @@ Nutzer schreiben über `/support/` an den Support, angemeldet oder ohne Anmeldun
 
 Einrichten: `supabase/support_tickets.sql` im SQL-Editor ausführen, Geheimnisse setzen (`GMAIL_USER`, `GMAIL_APP_PASSWORD`, optional `SUPPORT_TO`, `ADMIN_EMAILS`, Einzelheiten im Kopf der Funktionsdateien) und mit `supabase functions deploy support` sowie `supabase functions deploy support-admin` bereitstellen.
 
+## Rätslio (eigene Rätselart des Hauses)
+
+Rätslio ist ein eigenes Rätsel von uns („Zwillingsweg“): Das Feld besteht aus zwei gespiegelten Hälften (2n × n Felder). Man zeichnet links einen Weg von S nach Z, ein Zwilling läuft gleichzeitig denselben Weg auf der rechten Hälfte (von S′ nach Z′) mit vertauschten Richtungen (rechts ↔ links, oben/unten gleich). Beide dürfen kein Hindernis berühren, das Feld nicht verlassen und sich nicht kreuzen (kein gemeinsames Feld, die Mittellinie ist deshalb tabu), und kein Weg läuft über sich selbst. Die Hindernisse beider Hälften sind verschieden; nutzbar ist ein Feld nur, wenn es links frei **und** das gespiegelte Feld rechts frei ist.
+
+- **Logik** (`js/puzzles/raetslio-logic.js`): `rlCreate` erzeugt zuerst einen Weg ohne Abkürzungen, nimmt dann so lange weitere nutzbare Felder dazu, wie die Lösung eindeutig bleibt (`rlSolve` zählt Wege bis 2; je höher die Stufe, desto mehr nutzbare Felder), und verteilt die Hindernisse der übrigen Felder zufällig auf links, rechts oder beide. `rlAnalyze` prüft einen Weg nach den Regeln.
+- **Online** (`raetslio-online.js`): SVG-Spielfeld, Weg per Ziehen oder Pfeiltasten, Rücktaste und „Schritt zurück“. **Druck/Heft** (`raetslio-print.js`, Eintrag `raetslio` in `NXT`).
+- Eindeutigkeit wird in `tests/puzzles.test.js` mit einem eigenen Zähler für alle Größen (4–8 je Hälfte) und Stufen geprüft.
+- Eine Vorgängerrätselart mit genau dieser Regel-Kombination wurde bei der Einführung nicht gefunden (ähnlich sind nur Spiegel-Labyrinthe aus Computerspielen). Rätslio ist als Hausrätsel an erster Stelle im Menü, auf der Startseite und in der unteren Leiste.
+
 ## Neue Rätselart hinzufügen (Kurzfassung)
 
 1. Logik und Spielzustand: neue Datei in `js/puzzles/` anlegen.
@@ -95,7 +104,7 @@ Einrichten: `supabase/support_tickets.sql` im SQL-Editor ausführen, Geheimnisse
 
 ## Untere Leiste
 
-- **Eine Leiste für Handy-Bildschirme (bis 640 px):** `#rs-appnav` mit **Start, Rätslio, Konto, Mehr**. „Mehr“ öffnet `#rs-appmore` mit **Abmelden, Support** und dem Umschalter **Hell / Dunkel / Gerät**.
+- **Eine Leiste für Handy-Bildschirme (bis 640 px):** `#rs-appnav` mit **Start, Rätslio, Konto, Mehr** (Sudoku steht weiterhin im Menü und auf der Startseite). „Mehr“ öffnet `#rs-appmore` mit **Abmelden, Support** und dem Umschalter **Hell / Dunkel / Gerät**.
 - **Im Browser:** klassisch, volle Breite am unteren Rand.
 - **Als Web-App auf dem iPhone** (zum Home-Bildschirm hinzugefügt, `display-mode: standalone`): schwebend, abgerundet, als Glas. Welche Optik gilt, entscheidet nur `css/start.css`. Man kann mit dem Finger über die Leiste wischen: Der Eintrag unter dem Finger wird beim Loslassen geöffnet. Logik in `js/app-menu.js`.
 - **Support-Seite `/support/`:** eigene Ansicht `#view-support` (Modus `support` in `js/modes-init.js`, Route in `tools/build-routes.py`), im Seitenmenü ganz unten unter „Konto“. Versand über `RSAUTH.supportPost` (aus `js/account-src/05-api.js`) und die Edge Function `support`. Der Modus wird nie als „zuletzt geöffnet“ gespeichert. In „Mein Konto“ steht nur noch ein Link zur Support-Seite.
@@ -110,7 +119,7 @@ Einrichten: `supabase/support_tickets.sql` im SQL-Editor ausführen, Geheimnisse
 ## Hinweise
 
 - Offline-Nutzung und Installation als App funktionieren nur über `https://` (oder `localhost`).
-- Nach jeder Änderung an der App in `sw.js` die Zahl bei `VERSION` erhöhen (aktuell `raetslio-v92`), sonst bleibt der alte Zwischenspeicher aktiv.
+- Nach jeder Änderung an der App in `sw.js` die Zahl bei `VERSION` erhöhen (aktuell `raetslio-v131`), sonst bleibt der alte Zwischenspeicher aktiv.
 
 ## Leitlinie
 
@@ -123,13 +132,9 @@ Einrichten: `supabase/support_tickets.sql` im SQL-Editor ausführen, Geheimnisse
 - Automatische Tests: `node --test "tests/*.test.js"` im Hauptordner (Node 18 oder neuer, keine Abhängigkeiten). Sie prüfen die Hilfsfunktionen, die Meta-Daten aller Seiten, die Skript-Reihenfolge, den Offline-Cache, die Sitemap und ob `js/account.js` aktuell gebaut ist.
 - `.github/workflows/tests.yml` führt die Tests und die Prüfung `python3 tools/build-account.py --check` bei jedem Push und Pull-Request automatisch auf GitHub aus.
 
-## Rätslio (Wippe)
-
-Eigene Rätselart, Modus `rl`, Adresse `/raetslio/`. Logik in `js/puzzles/raetslio-logic.js`, Bedienung, Druck und Eintrag in `NXT` in `js/puzzles/raetslio.js`. Regel: Zahlen 1 bis n+1, je Zeile und Spalte höchstens einmal; jede Zeile ist eine Wippe mit Drehpunkt (in halben Zellen), Zahl × Abstand muss links und rechts gleich sein. Der Generator erzeugt nur eindeutig lösbare Rätsel (Test in `tests/puzzles.test.js`).
-
 ## Eindeutigkeit der Rätsel
 
-- Jeder Generator erzeugt nur Rätsel mit **genau einer Lösung** (Sudoku, Binoxxo, Hitori, Magisches Quadrat, Zahlenmauer; das Labyrinth ist ein Baum ohne Schleifen, beim Suchsel wird jedes Wort nur einmal im Gitter zugelassen und doppelte Fundstellen zählen trotzdem).
+- Jeder Generator erzeugt nur Rätsel mit **genau einer Lösung** (Rätslio, Sudoku, Binoxxo, Hitori, Magisches Quadrat, Zahlenmauer; das Labyrinth ist ein Baum ohne Schleifen, beim Suchsel wird jedes Wort nur einmal im Gitter zugelassen und doppelte Fundstellen zählen trotzdem).
 - Zusätzlich prüft die Seite eine fertig ausgefüllte Lösung **nach den Regeln** und nicht nur gegen die gespeicherte Lösung (Sudoku: `sudokuRulesOk`, Binoxxo: `bxValidFull`; Hitori, Magisches Quadrat und Zahlenmauer prüfen ohnehin nach Regeln). Eine regelkonforme Lösung wird deshalb nie als falsch bezeichnet.
 - `tests/puzzles.test.js` erzeugt Rätsel mit dem echten Generator und zählt die Lösungen mit eigenen, unabhängigen Lösern nach.
 

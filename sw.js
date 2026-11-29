@@ -19,7 +19,7 @@ const APP_FILES = [
   'js/heft/heft-data.js', 'js/heft/heft-texts.js', 'js/heft/svg-helpers.js', 'js/heft/heft-build.js', 'js/heft/heft-ui.js', 'js/heft/heft-polish.js',
   'js/print/print-extra.js', 'js/puzzles/sudoku-notes.js', 'js/print/pdf-export.js',
   'js/history/print-history.js', 'js/history/play-history.js', 'js/history/share.js', 'js/history/extras.js',
-  'js/puzzles/new-puzzles-logic.js', 'js/puzzles/raetslio-logic.js', 'js/puzzles/new-puzzles-online.js', 'js/puzzles/new-puzzles-print.js', 'js/puzzles/new-puzzles-registry.js', 'js/puzzles/raetslio.js',
+  'js/puzzles/new-puzzles-logic.js', 'js/puzzles/new-puzzles-online.js', 'js/puzzles/new-puzzles-print.js', 'js/puzzles/raetslio-logic.js', 'js/puzzles/raetslio-online.js', 'js/puzzles/raetslio-print.js', 'js/puzzles/new-puzzles-registry.js',
   'js/modes-init.js', 'js/pwa.js', 'js/rs-home.js', 'js/start.js', 'js/app-menu.js', 'js/account-utils.js', 'js/account.js'
 ];
 

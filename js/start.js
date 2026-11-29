@@ -6,7 +6,7 @@
 (function () {
   var $ = function (id) { return document.getElementById(id); };
   var GV = 'raetsel_heft_spiele', HV = 'raetsel_heft_verlauf', BKI = 'raetsel_hefte_v2';
-  var TYPE_TO_TILE = { rl: 'rl', sudoku: 'sudoku', ws: 'wortsuche', binoxxo: 'binoxxo', maze: 'labyrinth', hitori: 'hitori', mauer: 'mauer', magic: 'magic' };
+  var TYPE_TO_TILE = { raetslio: 'raetslio', sudoku: 'sudoku', ws: 'wortsuche', binoxxo: 'binoxxo', maze: 'labyrinth', hitori: 'hitori', mauer: 'mauer', magic: 'magic' };
   function read(k) { try { return JSON.parse(localStorage.getItem(k) || 'null'); } catch (e) { return null; } }
   function badge(key, n, text) {
     var t = document.querySelector('.st-tile[data-key="' + key + '"] .st-badge'); if (!t) return;
@@ -44,7 +44,7 @@
     var h = read(HV), hn = h && Array.isArray(h.items) ? h.items.length : 0; badge('verlauf', hn, String(hn));
     var b = read(BKI), bn = b && Array.isArray(b.list) ? b.list.length : 0; badge('heft', bn, bn + (bn === 1 ? ' Heft' : ' Hefte'));
   }
-  var NAMES = { rl: 'Rätslio', sudoku: 'Sudoku', ws: 'Suchsel', binoxxo: 'Binoxxo', maze: 'Labyrinth', hitori: 'Hitori', mauer: 'Zahlenmauer', magic: 'Magisches Quadrat' };
+  var NAMES = { raetslio: 'Rätslio', sudoku: 'Sudoku', ws: 'Suchsel', binoxxo: 'Binoxxo', maze: 'Labyrinth', hitori: 'Hitori', mauer: 'Zahlenmauer', magic: 'Magisches Quadrat' };
   var last = null;
   /* Zuletzt angefangenes, noch nicht gelöstes Rätsel groß oben anbieten */
   function resumeCard() {

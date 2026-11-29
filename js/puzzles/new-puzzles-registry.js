@@ -1,6 +1,6 @@
 /* ======================================================================
    Neue Rätselarten: Register NXT
-   Verbindet die neuen Rätselarten mit Heft, Druckfenster, Druckverlauf und Spielverlauf.
+   Verbindet die neuen Rätselarten (Hitori, Magisches Quadrat, Zahlenmauer, Rätslio) mit Heft, Druckfenster, Druckverlauf und Spielverlauf.
    ====================================================================== */
 'use strict';
 
@@ -62,6 +62,22 @@ var NXT = {
     },
     fresh: function (dd) { return dd.cells.map(function (r, i) { return r.map(function (v, j) { return dd.given[i][j] ? v : null; }); }); },
     gvOpen: function (d, st) { mw.n = d.n; mw.diff = d.diff; mw.op = d.op || (d.data && d.data.op) || 'plus'; mw.data = d.data; mw.entries = st.entries; mw.revealed = false; mw.extras = []; MW.sizes(); banner($('mw-feedback'), ''); MW.build(); }
+  },
+  raetslio: {
+    label: 'Rätslio', sizes: RL_SIZES, defSize: 5, draw: rlDraw,
+    create: function (n, diff) { return rlCreate(n, diff); },
+    current: function () { return rl.data ? { data: rl.data, diff: rl.diff } : null; },
+    sheetInfo: function () { return { title: 'Rätslio ' + rl.n + '×' + rl.n + ' je Hälfte', diff: rl.diff }; },
+    prefix: function () { return 'raetslio_' + rl.n + 'x' + rl.n; },
+    extras: function (multi) { return nxExtras(rl, multi, function () { return rlCreate(rl.n, rl.diff); }); },
+    hvSnap: function (multi) { if (!rl.data) return null; NXT.raetslio.extras(multi); return { size: rl.n, diff: rl.diff, key: JSON.stringify(rl.data.wall), data: { n: rl.n, diff: rl.diff, data: rl.data, extras: rl.extras.slice(0, multi - 1) } }; },
+    hvApply: function (d) { rl.n = d.n; rl.diff = d.diff; rl.data = d.data; rl.extras = d.extras || []; },
+    gvSnap: function () {
+      if (!rl.data || !rl.path.length) return null; var a = rlAnalyze(rl.data, rl.path), tot = Math.max(1, rl.data.solution.length - 1);
+      var e = nxGv('raetslio', rl, rl.path, rl.path.length - 1, tot, a.solved); e.pct = a.solved ? 100 : Math.min(99, Math.round((rl.path.length - 1) / tot * 100)); return e;
+    },
+    fresh: function (dd) { return [dd.s1[0] * dd.w + dd.s1[1]]; },
+    gvOpen: function (d, st) { rl.n = d.n; rl.diff = d.diff; rl.data = d.data; rl.path = st.entries; rl.revealed = false; rl.extras = []; banner($('rl-feedback'), ''); RL.render(); }
   }
 };
 function nxTypeOf(mode) { return NXT[mode] ? mode : null; }
@@ -72,7 +88,7 @@ function nxState() {
     ht: ht.data ? { n: ht.n, diff: ht.diff, data: ht.data, st: ht.st, revealed: ht.revealed, extras: ht.extras || [] } : null,
     mg: mg.data ? { n: mg.n, diff: mg.diff, data: mg.data, entries: mg.entries, revealed: mg.revealed, extras: mg.extras || [] } : null,
     mw: mw.data ? { n: mw.n, op: mw.op, diff: mw.diff, data: mw.data, entries: mw.entries, revealed: mw.revealed, extras: mw.extras || [] } : null,
-    rl: rl.data ? { n: rl.n, diff: rl.diff, data: rl.data, entries: rl.entries, revealed: rl.revealed, extras: rl.extras || [] } : null
+    rl: rl.data ? { n: rl.n, diff: rl.diff, data: rl.data, path: rl.path, revealed: rl.revealed, extras: rl.extras || [] } : null
   };
 }
 function nxLoad(s) {
@@ -80,7 +96,7 @@ function nxLoad(s) {
   try {
     if (s.ht && s.ht.data && Array.isArray(s.ht.st)) { ht.n = s.ht.n; ht.diff = s.ht.diff; ht.data = s.ht.data; ht.st = s.ht.st; ht.revealed = !!s.ht.revealed; ht.extras = s.ht.extras || []; HT.render(); }
     if (s.mg && s.mg.data && Array.isArray(s.mg.entries)) { mg.n = s.mg.n; mg.diff = s.mg.diff; mg.data = s.mg.data; mg.entries = s.mg.entries; mg.revealed = !!s.mg.revealed; mg.extras = s.mg.extras || []; NXMG.build(); }
-    if (s.rl && s.rl.data && Array.isArray(s.rl.entries)) { rl.n = s.rl.n; rl.diff = s.rl.diff; rl.data = s.rl.data; rl.entries = s.rl.entries; rl.revealed = !!s.rl.revealed; rl.extras = s.rl.extras || []; RL.build(); }
     if (s.mw && s.mw.data && Array.isArray(s.mw.entries)) { mw.n = s.mw.n; mw.op = s.mw.op || s.mw.data.op || 'plus'; mw.diff = s.mw.diff; mw.data = s.mw.data; mw.entries = s.mw.entries; mw.revealed = !!s.mw.revealed; mw.extras = s.mw.extras || []; MW.sizes(); MW.build(); }
+    if (s.rl && s.rl.data && Array.isArray(s.rl.path)) { rl.n = s.rl.n; rl.diff = s.rl.diff; rl.data = s.rl.data; rl.path = s.rl.path; rl.revealed = !!s.rl.revealed; rl.extras = s.rl.extras || []; RL.render(); }
   } catch (e) {}
 }

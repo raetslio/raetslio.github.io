@@ -3,8 +3,8 @@
    ====================================================================== */
 'use strict';
 (function () {
-  var TM_KEY = 'raetsel_heft_zeiten', MODE_TYPE = { rl: 'rl', wortsuche: 'ws', binoxxo: 'binoxxo', labyrinth: 'maze', hitori: 'hitori', mauer: 'mauer', magic: 'magic' };
-  var VIEW_TYPE = { 'view-rl': 'rl', 'view-sudoku': 'sudoku', 'view-wortsuche': 'ws', 'view-binoxxo': 'binoxxo', 'view-labyrinth': 'maze', 'view-hitori': 'hitori', 'view-mauer': 'mauer', 'view-magic': 'magic' };
+  var TM_KEY = 'raetsel_heft_zeiten', MODE_TYPE = { raetslio: 'raetslio', wortsuche: 'ws', binoxxo: 'binoxxo', labyrinth: 'maze', hitori: 'hitori', mauer: 'mauer', magic: 'magic' };
+  var VIEW_TYPE = { 'view-raetslio': 'raetslio', 'view-sudoku': 'sudoku', 'view-wortsuche': 'ws', 'view-binoxxo': 'binoxxo', 'view-labyrinth': 'maze', 'view-hitori': 'hitori', 'view-mauer': 'mauer', 'view-magic': 'magic' };
   var times = {}, dirty = 0, pills = {};
   try { times = JSON.parse(localStorage.getItem(TM_KEY) || '{}') || {}; } catch (e) { times = {}; }
   function tmSave() { dirty = 0; var k = Object.keys(times); if (k.length > 200) { k.slice(0, k.length - 200).forEach(function (x) { delete times[x]; }); } try { localStorage.setItem(TM_KEY, JSON.stringify(times)); } catch (e) {} }
@@ -12,7 +12,7 @@
   window.tmReset = function () { times = {}; tmSave(); };
   function fmt(s) { return String(Math.floor(s / 60)).padStart(2, '0') + ':' + String(s % 60).padStart(2, '0'); }
   /* Einheitliche Kopfzeile: Schwierigkeit · Fortschritt · Zeit (Elemente stehen in index.html) */
-  var HEAD = { rl: ['rl-diff-tag', 'rl-progress-stat'], ws: ['ws-diff-tag', null], binoxxo: ['bx-diff-tag', 'bx-progress-stat'], maze: ['mz-diff-tag', 'mz-progress-stat'], hitori: ['ht-diff-tag', 'ht-progress-stat'], mauer: ['mw-diff-tag', 'mw-progress-stat'], magic: ['mg-diff-tag', 'mg-progress-stat'] };
+  var HEAD = { raetslio: ['rl-diff-tag', 'rl-progress-stat'], ws: ['ws-diff-tag', null], binoxxo: ['bx-diff-tag', 'bx-progress-stat'], maze: ['mz-diff-tag', 'mz-progress-stat'], hitori: ['ht-diff-tag', 'ht-progress-stat'], mauer: ['mw-diff-tag', 'mw-progress-stat'], magic: ['mg-diff-tag', 'mg-progress-stat'] };
   function addPills() {
     Object.keys(VIEW_TYPE).forEach(function (vid) {
       var t = VIEW_TYPE[vid]; if (t === 'sudoku') return;

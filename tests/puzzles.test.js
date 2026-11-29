@@ -68,11 +68,42 @@ test('Zahlenmauer: jedes erzeugte Raetsel hat genau eine Loesung (alle Rechenart
   }
 });
 
-/* ---------- Rätslio (Wippe) ---------- */
-test('Raetslio (Wippe): jedes erzeugte Raetsel hat genau eine Loesung und ist regelkonform', () => {
-  for (const n of [4, 5, 6]) for (let d = 0; d < 4; d++) {
-    const p = ctx.rlCreate(n, d);
-    assertUnique(assert, ctx.rlCount(n, p.givens, p.fulcrum, 2), `Raetslio ${n}x${n} (Stufe ${d}) ist nicht eindeutig`);
-    assert.ok(ctx.rlAnalyze(p.solution, p.fulcrum, n).solved);
+/* ---------- Raetslio (Zwillingsweg) ---------- */
+/* Unabhaengiger Zaehler: gleiche Regeln, aber Koordinaten statt Feldnummern und ohne Abkuerzungen/Pruning */
+function countRaetslio(d, limit) {
+  const { h, w, wall } = d, dr = d.s2[0] - d.s1[0];
+  const twin = ([r, c]) => [r + dr, d.s2[1] - (c - d.s1[1])];
+  const key = ([r, c]) => r * w + c, ok = ([r, c]) => r >= 0 && r < h && c >= 0 && c < w && !wall[r][c];
+  const used = new Set([key(d.s1), key(d.s2)]);
+  let count = 0;
+  (function go(cur) {
+    if (count >= limit) return;
+    for (const [a, b] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
+      const p = [cur[0] + a, cur[1] + b], q = twin(p);
+      if (!ok(p) || !ok(q) || used.has(key(p)) || used.has(key(q)) || key(p) === key(q)) continue;
+      if (p[0] === d.g1[0] && p[1] === d.g1[1]) { count++; continue; }
+      used.add(key(p)); used.add(key(q)); go(p); used.delete(key(p)); used.delete(key(q));
+    }
+  })(d.s1);
+  return count;
+}
+test('Raetslio: jedes erzeugte Raetsel hat genau eine Loesung (alle Groessen und Stufen)', () => {
+  for (const n of [4, 5, 6, 7, 8]) for (let df = 0; df < 4; df++) {
+    const d = ctx.rlCreate(n, df);
+    assert.ok(d, `Raetslio ${n} (Stufe ${df}) konnte nicht erzeugt werden`);
+    assert.equal(countRaetslio(d, 2), 1, `Raetslio ${n}x${n} (Stufe ${df}) ist nicht eindeutig`);
+    assert.ok(ctx.rlAnalyze(d, d.solution).solved, 'gespeicherte Loesung wird von der Pruefung nicht akzeptiert');
+    /* beide Haelften haben verschiedene Hindernisse */
+    let diff = 0; for (let r = 0; r < d.h; r++) for (let c = 0; c < d.n; c++) if (d.wall[r][c] !== d.wall[r][d.w - 1 - c]) diff++;
+    assert.ok(diff > 0, 'Hindernisse links und rechts sind gleich');
   }
+});
+test('Raetslio: Pruefung erkennt Hindernis, Kreuzung und fehlendes Ziel', () => {
+  const d = ctx.rlCreate(5, 1), W = d.w, sol = d.solution;
+  assert.ok(!ctx.rlAnalyze(d, sol.slice(0, -1)).solved, 'unvollstaendiger Weg gilt als geloest');
+  const mid = { ...d, wall: d.wall.map((r) => r.slice()) };
+  let wallCell = -1; for (let i = 0; i < d.h * W && wallCell < 0; i++) if (d.wall[Math.floor(i / W)][i % W] && i % W < d.n) wallCell = i;
+  assert.ok(ctx.rlAnalyze(mid, sol.concat([wallCell])).nConf > 0, 'Hindernis wird nicht erkannt');
+  const r0 = Math.floor(sol[0] / W), cross = [sol[0], r0 * W + d.n - 1, r0 * W + d.n];
+  assert.ok(ctx.rlAnalyze(d, cross).nConf > 0, 'Ueberschreiten der Mittellinie (Kreuzung) wird nicht erkannt');
 });

@@ -6,7 +6,7 @@ Quelle der Wahrheit: app-body.html (Oberflaeche und Skriptliste, einmalig) und s
 import re, pathlib, html
 BASE = 'https://raetslio.github.io'
 ROUTES = {
- 'raetslio': ('Rätslio', 'Rätslio: die Wippe. Jede Zeile ist eine Wippe mit Drehpunkt, und alles muss im Gleichgewicht sein. Online lösen oder drucken.'),
+ 'raetslio': ('Rätslio', 'Rätslio online spielen und drucken: Zeichne einen Weg, dein Zwilling läuft auf der gespiegelten Hälfte mit vertauschten Richtungen mit – nur eine Lösung.'),
  'sudoku': ('Sudoku', 'Sudoku online spielen oder drucken: in vielen Größen und vier Schwierigkeitsstufen, mit Notizen und Prüfen.'),
  'suchsel': ('Suchsel', 'Suchsel (Wortsuche) online lösen oder als Arbeitsblatt drucken – mit eigenen Wörtern, wählbarer Größe und Richtungen.'),
  'binoxxo': ('Binoxxo', 'Binoxxo (Takuzu) online spielen und drucken: Fülle das Gitter mit X und O nach den Binoxxo-Regeln.'),

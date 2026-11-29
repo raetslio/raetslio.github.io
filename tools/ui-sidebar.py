@@ -7,8 +7,8 @@ MENU_SVG = '<svg class="icon-svg" viewBox="0 0 24 24" fill="none" stroke="curren
 CLOSE_SVG = '<svg class="icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>'
 SLIDERS_SVG = '<svg class="icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></svg>'
 CHEV_SVG = '<svg class="rs-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>'
-PUZZLES = ['sudoku', 'wortsuche', 'binoxxo', 'hitori', 'magic', 'mauer', 'labyrinth']
-VIEWS = {'wortsuche': 'wortsuche', 'binoxxo': 'binoxxo', 'hitori': 'hitori', 'magic': 'magic', 'mauer': 'mauer', 'labyrinth': 'labyrinth', 'sudoku': 'sudoku'}
+PUZZLES = ['raetslio', 'sudoku', 'wortsuche', 'binoxxo', 'hitori', 'magic', 'mauer', 'labyrinth']
+VIEWS = {'raetslio': 'raetslio', 'wortsuche': 'wortsuche', 'binoxxo': 'binoxxo', 'hitori': 'hitori', 'magic': 'magic', 'mauer': 'mauer', 'labyrinth': 'labyrinth', 'sudoku': 'sudoku'}
 
 def run(path):
     p = pathlib.Path(path); s = p.read_text(encoding='utf-8')

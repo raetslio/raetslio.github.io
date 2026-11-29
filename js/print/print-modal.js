@@ -114,7 +114,7 @@ function setPreviewSheet(sheet) {
 }
 
 /* Labyrinth: keine Überdruck-Lösung (bei allen anderen Rätseln bleibt sie) */
-function noOvpMode() { return ['labyrinth', 'hitori'].indexOf(appState.mode) >= 0; }
+function noOvpMode() { return ['labyrinth', 'hitori', 'raetslio'].indexOf(appState.mode) >= 0; }
 function applyOverprintAvailability() {
   var noOvp = noOvpMode();
   if (noOvp) {

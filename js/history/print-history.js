@@ -118,7 +118,7 @@ function hvRender() {
     var multi = it.print.multiPrint > 1 ? ' · ' + it.print.multiPrint + ' pro Blatt' : '';
     var b = function (a, l, cls) { return '<button type="button" class="btn btn-sm' + (cls ? ' ' + cls : '') + '" data-id="' + esc(it.id) + '" data-a="' + a + '">' + l + '</button>'; };
     return '<div class="hv-item"><div><strong>' + TYPE_LABEL[it.type] + ' ' + sizeTxt(it.type, it.size) + '</strong> · ' + DIFFS[it.diff] + multi + '<br><span class="label">' + dt + ' Uhr' + (it.print.name ? ' · ' + esc(it.print.name) : '') + (it.prints > 1 ? ' · ' + it.prints + '× gedruckt' : '') + '</span></div><div class="hv-act">' +
-      b('sol', 'Lösung drucken', 'btn-primary') + (it.type === 'maze' || it.type === 'hitori' ? '' : b('ovp', 'Überdruck')) + b('ab', 'Arbeitsblatt erneut') + b('play', 'Online spielen', 'btn-sage') + b('png', 'Lösung als PNG') + b('del', 'Entfernen') + '</div></div>';
+      b('sol', 'Lösung drucken', 'btn-primary') + (it.type === 'maze' || it.type === 'hitori' || it.type === 'raetslio' ? '' : b('ovp', 'Überdruck')) + b('ab', 'Arbeitsblatt erneut') + b('play', 'Online spielen', 'btn-sage') + b('png', 'Lösung als PNG') + b('del', 'Entfernen') + '</div></div>';
   }).join('') : '<div class="bk-empty">Noch nichts im Verlauf. Sobald du ein Arbeitsblatt über „Druckfenster &amp; Export“ druckst oder als PNG speicherst, erscheint es hier.</div>';
 }
 function hvInit() {
@@ -129,7 +129,7 @@ function hvInit() {
     var a = btn.dataset.a;
     try {
       if (a === 'sol') { printSvgs([hvSheet(it, 'sheet2')]); hvMsg('Druckdialog für das Lösungsblatt geöffnet.', 'info'); }
-      else if (a === 'ovp' && it.type !== 'maze' && it.type !== 'hitori') { printSvgs([hvSheet(it, 'overprint')]); hvMsg('Überdruck: im Druckdialog bitte „Tatsächliche Größe“ (100 %) wählen und das bedruckte Blatt passgenau einlegen.', 'info'); }
+      else if (a === 'ovp' && it.type !== 'maze' && it.type !== 'hitori' && it.type !== 'raetslio') { printSvgs([hvSheet(it, 'overprint')]); hvMsg('Überdruck: im Druckdialog bitte „Tatsächliche Größe“ (100 %) wählen und das bedruckte Blatt passgenau einlegen.', 'info'); }
       else if (a === 'ab') { printSvgs([hvSheet(it, 'sheet1')]); hvMsg('Druckdialog für das Arbeitsblatt geöffnet.', 'info'); }
       else if (a === 'play') { hvPlay(it); }
       else if (a === 'png') hvPng(it, 'sheet2');
