@@ -6,6 +6,7 @@ Quelle der Wahrheit: app-body.html (Oberflaeche und Skriptliste, einmalig) und s
 import re, pathlib, html
 BASE = 'https://raetslio.github.io'
 ROUTES = {
+ 'raetslio': ('Rätslio', 'Rätslio: die Wippe. Jede Zeile ist eine Wippe mit Drehpunkt, und alles muss im Gleichgewicht sein. Online lösen oder drucken.'),
  'sudoku': ('Sudoku', 'Sudoku online spielen oder drucken: in vielen Größen und vier Schwierigkeitsstufen, mit Notizen und Prüfen.'),
  'suchsel': ('Suchsel', 'Suchsel (Wortsuche) online lösen oder als Arbeitsblatt drucken – mit eigenen Wörtern, wählbarer Größe und Richtungen.'),
  'binoxxo': ('Binoxxo', 'Binoxxo (Takuzu) online spielen und drucken: Fülle das Gitter mit X und O nach den Binoxxo-Regeln.'),
@@ -21,7 +22,7 @@ ROUTES = {
 src = pathlib.Path('sudoku/index.html').read_text(encoding='utf-8')
 def build(slug, name, desc):
     e = html.escape(desc, quote=True); url = f'{BASE}/{slug}/'
-    title = 'Rätslio? — Sudoku, Suchsel, Binoxxo, Labyrinth, Hitori, Zahlenmauer, Magisches Quadrat &amp; Rätselheft' if slug == 'sudoku' else f'{name} — Rätslio?'
+    title = 'Rätslio? — Rätslio, Sudoku, Suchsel, Binoxxo, Labyrinth, Hitori, Zahlenmauer, Magisches Quadrat &amp; Rätselheft' if slug == 'sudoku' else f'{name} — Rätslio?'
     s = re.sub(r'<title>.*?</title>', lambda m: f'<title>{title}</title>', src, count=1, flags=re.S)
     s = re.sub(r'\s*<link rel="canonical"[^>]*>', '', s)
     s = re.sub(r'\s*<meta property="og:url"[^>]*>', '', s)
@@ -32,7 +33,7 @@ def build(slug, name, desc):
 # Anmeldeseite /login/: gleiche Seite, aber nur das Anmeldefenster sichtbar (Klasse rs-login), nicht indexierbar
 def build_login():
     s = build('sudoku', 'Anmelden', 'Bitte melde dich bei Rätslio? an oder registriere dich.')
-    s = s.replace('<title>Rätslio? — Sudoku, Suchsel, Binoxxo, Labyrinth, Hitori, Zahlenmauer, Magisches Quadrat &amp; Rätselheft</title>', '<title>Anmelden — Rätslio?</title>')
+    s = s.replace('<title>Rätslio? — Rätslio, Sudoku, Suchsel, Binoxxo, Labyrinth, Hitori, Zahlenmauer, Magisches Quadrat &amp; Rätselheft</title>', '<title>Anmelden — Rätslio?</title>')
     s = re.sub(r'\s*<link rel="canonical"[^>]*>', '', s)
     s = re.sub(r'\s*<meta property="og:url"[^>]*>', '', s)
     s = s.replace('<meta charset="UTF-8">', '<meta charset="UTF-8">\n  <meta name="robots" content="noindex, nofollow">', 1)
@@ -42,7 +43,7 @@ pathlib.Path('login').mkdir(exist_ok=True); pathlib.Path('login/index.html').wri
 # Konto-Seite /konto/: gleiche Seite, nur das Konto-Fenster sichtbar (Klasse rs-konto), nicht indexierbar
 def build_konto():
     s = build('sudoku', 'Mein Konto', 'Dein Konto bei Rätslio?: Profil, Anmeldung, Einladungen und Datensicherung.')
-    s = s.replace('<title>Rätslio? — Sudoku, Suchsel, Binoxxo, Labyrinth, Hitori, Zahlenmauer, Magisches Quadrat &amp; Rätselheft</title>', '<title>Mein Konto — Rätslio?</title>')
+    s = s.replace('<title>Rätslio? — Rätslio, Sudoku, Suchsel, Binoxxo, Labyrinth, Hitori, Zahlenmauer, Magisches Quadrat &amp; Rätselheft</title>', '<title>Mein Konto — Rätslio?</title>')
     s = re.sub(r'\s*<link rel="canonical"[^>]*>', '', s)
     s = re.sub(r'\s*<meta property="og:url"[^>]*>', '', s)
     s = s.replace('<meta charset="UTF-8">', '<meta charset="UTF-8">\n  <meta name="robots" content="noindex, nofollow">', 1)

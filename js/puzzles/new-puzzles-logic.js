@@ -4,7 +4,7 @@
    ====================================================================== */
 'use strict';
 
-var GV_TYPES = ['sudoku', 'ws', 'binoxxo', 'maze', 'hitori', 'magic', 'mauer'];
+var GV_TYPES = ['rl', 'sudoku', 'ws', 'binoxxo', 'maze', 'hitori', 'magic', 'mauer'];
 /* ===== Hilfsfunktionen ===== */
 var OP_KEYS = ['plus', 'minus', 'mal', 'geteilt'];
 var OP_LABEL = { plus: 'Plus', minus: 'Minus', mal: 'Mal', geteilt: 'Geteilt' };

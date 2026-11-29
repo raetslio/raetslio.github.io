@@ -661,3 +661,13 @@ main:focus { outline: none; }
   .btn[aria-busy="true"] .icon-svg { animation-duration: 2.4s; }
   .rs-skip { transition: none; }
 }
+
+/* Rätslio (Wippe): Balken unter jeder Zeile */
+.nx-grid.rlg .nx-cell { font-size: calc(46cqw / var(--nxn, 5)); }
+.rl-strip { grid-column: 1 / -1; position: relative; height: 20px; background: var(--surface-container-low); margin: -2px 0; }
+.rl-beam { position: absolute; left: 0; right: 0; top: 4px; height: 4px; border-radius: 2px; background: var(--on-surface); opacity: .75; transition: transform .25s ease, background-color .2s; }
+.rl-pivot { position: absolute; top: 8px; width: 0; height: 0; margin-left: -7px; border-left: 7px solid transparent; border-right: 7px solid transparent; border-bottom: 11px solid var(--on-surface); }
+.rl-strip.ok .rl-beam { background: var(--success, #2e7d4f); opacity: 1; }
+.rl-strip.bad .rl-beam { background: var(--error); opacity: 1; }
+@media (prefers-reduced-motion: reduce) { .rl-beam { transition: none; } }
+.nx-grid.rlg .nx-cell input { font-size: calc(46cqw / var(--nxn, 5)); font-weight: 700; }

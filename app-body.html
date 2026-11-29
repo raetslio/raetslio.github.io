@@ -6,6 +6,7 @@
         <nav class="nav-tabs" aria-label="Rätselmodus wählen">
           <button type="button" id="tab-start" class="nav-tab" aria-selected="false" onclick="switchMode('start')"><svg class="icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11.5L12 4l9 7.5M5.5 10v10h13V10M10 20v-5.5h4V20"/></svg> Startseite</button>
           <div class="rs-drawer-label">Rätselarten</div>
+          <button type="button" id="tab-rl" class="nav-tab" aria-selected="false" onclick="switchMode('rl')"><svg class="icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 9.5l18 -3"/><path d="M12 8v0"/><path d="M12 8.2L8.5 20h7z"/><circle cx="5.5" cy="12.5" r="1.3"/><circle cx="18.5" cy="9.5" r="1.3"/></svg> Rätslio</button>
           <button type="button" id="tab-sudoku" class="nav-tab" aria-selected="true" onclick="switchMode('sudoku')">
             <svg class="icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M9 3v18M15 3v18M3 9h18M3 15h18"/></svg>
             Sudoku
@@ -67,6 +68,7 @@
         <section class="panel panel-stack" aria-labelledby="st-h-puz">
           <h2 id="st-h-puz" class="section-title">Rätsel<strong>arten</strong></h2>
           <div class="st-grid">
+            <button type="button" class="st-tile" data-go="rl" data-key="rl" onclick="switchMode('rl')"><span class="st-ico"><svg class="icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 9.5l18 -3"/><path d="M12 8v0"/><path d="M12 8.2L8.5 20h7z"/><circle cx="5.5" cy="12.5" r="1.3"/><circle cx="18.5" cy="9.5" r="1.3"/></svg></span><span class="st-txt"><span class="st-name">Rätslio</span><span class="st-desc">Die Wippe: alles im Gleichgewicht</span></span><span class="st-badge hidden" aria-hidden="true"></span><svg class="st-arrow icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>
             <button type="button" class="st-tile" data-go="sudoku" data-key="sudoku" onclick="switchMode('sudoku')"><span class="st-ico"><svg class="icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M9 3v18M15 3v18M3 9h18M3 15h18"/></svg></span><span class="st-txt"><span class="st-name">Sudoku</span><span class="st-desc">Zahlen in Zeilen, Spalten und Blöcken</span></span><span class="st-badge hidden" aria-hidden="true"></span><svg class="st-arrow icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>
             <button type="button" class="st-tile" data-go="wortsuche" data-key="wortsuche" onclick="switchMode('wortsuche')"><span class="st-ico"><svg class="icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.35-4.35M8 11h6M11 8v6"/></svg></span><span class="st-txt"><span class="st-name">Suchsel</span><span class="st-desc">Versteckte Wörter im Buchstabengitter</span></span><span class="st-badge hidden" aria-hidden="true"></span><svg class="st-arrow icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>
             <button type="button" class="st-tile" data-go="binoxxo" data-key="binoxxo" onclick="switchMode('binoxxo')"><span class="st-ico"><svg class="icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19"/></svg></span><span class="st-txt"><span class="st-name">Binoxxo</span><span class="st-desc">Gitter mit X und O füllen</span></span><span class="st-badge hidden" aria-hidden="true"></span><svg class="st-arrow icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>
@@ -439,6 +441,64 @@
       </div>
     </main>
 
+    <!-- RÄTSLIO VIEW -->
+    <main id="view-rl" class="page-grid rs-single hidden">
+      <div class="main-column">
+        <details class="panel rs-settings" id="settings-rl"><summary><svg class="icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></svg><span>Rätsel-Einstellungen</span><svg class="rs-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></summary>
+          <div class="rs-settings-body">
+          <aside class="side-column" aria-label="Interaktives Rätslio – Einstellungen">
+        <section class="panel panel-stack">
+          <h2 class="section-title">Größe &amp; <strong>Schwierigkeit</strong></h2>
+          <div class="field-group">
+            <span class="field-label">Rastergröße</span>
+            <div class="chip-group" id="rl-sizes"></div>
+          </div>
+          <div class="field-group">
+            <span class="field-label">Schwierigkeitsgrad</span>
+            <div class="segmented" id="rl-diffs"></div>
+            <span class="label">Je schwerer, desto weniger Vorgaben.</span>
+          </div>
+        </section>
+      </aside>
+          </div>
+        </details>
+
+        <section class="panel" aria-label="Interaktives Rätslio">
+          <div class="board-topbar"><div class="board-meta"><span id="rl-diff-tag" class="tag">–</span><span id="rl-progress-stat" class="stat-pill">–</span><span id="timer-rl" class="stat-pill" title="Zeit">00:00</span></div></div>
+          <div id="rl-feedback" class="feedback-banner info hidden" role="status" aria-live="polite"></div>
+          <div id="rl-info" class="label" style="text-align:center;margin-bottom:8px"></div>
+          <div class="nx-wrap"><div id="rl-grid" class="nx-grid rlg" role="group" aria-label="Rätslio"></div></div>
+          <div id="rl-pad" class="nx-pad" aria-label="Zahlenfeld"></div>
+          <div class="btn-row" style="display:flex;flex-wrap:wrap;gap:8px;margin-top:var(--space-md);justify-content:center">
+            <button type="button" class="btn btn-primary" onclick="RL.check()">Prüfen</button>
+            <button type="button" class="btn" onclick="RL.hint()">Tipp</button>
+            <button type="button" class="btn btn-sage" onclick="RL.reveal()">Lösung anzeigen</button>
+            <button type="button" class="btn" onclick="RL.clear()">Eingaben leeren</button>
+          </div>
+        </section>
+                <div class="rs-actionbar" role="group" aria-label="Rätsel-Aktionen">
+          <button type="button" class="btn btn-primary rs-primary" onclick="rsRun(this,function(){return RL.newPuzzle()},'rl-feedback')">
+            <svg class="icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M23 4v6h-6M1 20v-6h6"/><path d="M3.5 9a9 9 0 0 1 14.9-3.4L23 10M1 14l4.6 4.4A9 9 0 0 0 20.5 15"/></svg>
+            Neues Rätsel
+          </button>
+          <div class="rs-secondary">
+            <button type="button" class="btn" onclick="rsAddToBook('rl','rl-feedback')">Zum Heft hinzufügen</button>
+          </div>
+        </div>
+        <section class="panel rules-strip">
+          <div class="rules-header">
+            <h2 class="section-title">Spielregeln &amp; <strong>Bedienung</strong></h2>
+            <span id="rl-badge" class="tag"></span>
+          </div>
+          <ol class="rules-list">
+            <li>Trage in jedes freie Feld eine Zahl von <b>1 bis zur Rastergröße plus 1</b> ein (5×5: 1–6). In jeder <b>Zeile und Spalte</b> kommt jede Zahl höchstens einmal vor, es fehlt also genau eine.</li>
+            <li>Jede Zeile ist eine <b>Wippe</b> mit einem Drehpunkt (▲). Zahl × Abstand zum Drehpunkt muss links und rechts <b>gleich groß</b> sein, dann liegt der Balken waagerecht.</li>
+            <li>Der Balken unter der Zeile zeigt dir, wohin sie kippt: grün = im Gleichgewicht, rot = zu schwer auf einer Seite. Pfeiltasten wechseln das Feld, am Handy hilft das Zahlenfeld.</li>
+          </ol>
+        </section>
+      </div>
+    </main>
+
     <!-- MAGIC VIEW -->
     <main id="view-magic" class="page-grid rs-single hidden">
       <div class="main-column">
@@ -642,7 +702,7 @@
           <h2 class="section-title">Spiel<strong>verlauf</strong> <span id="gv-count" class="tag">0</span></h2>
           <p class="muted-note">Alle Rätsel, die du hier online angefangen hast – mit deinem Fortschritt. Mit „Weiterspielen“ geht es genau dort weiter, wo du aufgehört hast.</p>
           <div class="gv-filters">
-            <div class="field-group"><label class="field-label" for="gv-f-type">Rätselart</label><select id="gv-f-type" class="select-control"><option value="all">Alle</option><option value="sudoku">Sudoku</option><option value="ws">Suchsel</option><option value="binoxxo">Binoxxo</option><option value="maze">Labyrinth</option><option value="hitori">Hitori</option><option value="magic">Magisches Quadrat</option><option value="mauer">Zahlenmauer</option></select></div>
+            <div class="field-group"><label class="field-label" for="gv-f-type">Rätselart</label><select id="gv-f-type" class="select-control"><option value="all">Alle</option><option value="rl">Rätslio</option><option value="sudoku">Sudoku</option><option value="ws">Suchsel</option><option value="binoxxo">Binoxxo</option><option value="maze">Labyrinth</option><option value="hitori">Hitori</option><option value="magic">Magisches Quadrat</option><option value="mauer">Zahlenmauer</option></select></div>
             <div class="field-group"><label class="field-label" for="gv-f-status">Status</label><select id="gv-f-status" class="select-control"><option value="all">Alle</option><option value="open">Angefangen</option><option value="done">Gelöst</option></select></div>
           </div>
           <div class="panel-subblock"><span class="label">Rätsel teilen</span><p class="muted-note">Über „Teilen“ bei einem Rätsel in der Liste entsteht ein Link. Wer ihn öffnet, bekommt dasselbe Rätsel – ohne deinen Fortschritt. Einen erhaltenen Link oder Code kannst du hier einfügen.</p><div style="display:flex;flex-wrap:wrap;gap:8px"><input id="sh-in" class="input-control" type="text" placeholder="Link oder Code einfügen" aria-label="Link oder Code einfügen" style="flex:1;min-width:200px"><button type="button" id="sh-open" class="btn btn-primary">Rätsel öffnen</button></div><div id="sh-out" class="hidden" style="margin-top:8px"><textarea id="sh-link" class="input-control" rows="3" readonly aria-label="Link zum Teilen" style="width:100%"></textarea><button type="button" id="sh-copy" class="btn btn-sm">Link kopieren</button></div></div>
@@ -710,6 +770,7 @@
             <div class="field-group">
               <label class="field-label" for="bk-gen-type">Rätselart</label>
               <select id="bk-gen-type" class="select-control" onchange="BK.onGenType()">
+                <option value="rl">Rätslio</option>
                 <option value="sudoku">Sudoku</option>
                 <option value="binoxxo">Binoxxo</option>
                 <option value="maze">Labyrinth</option>
@@ -754,7 +815,7 @@
             <div class="row-2"><div class="field-group"><label class="field-label" for="bk-ws-name">Name des Rätsels (optional)</label><input id="bk-ws-name" class="input-control" type="text" maxlength="50" placeholder="z. B. Tiere im Wald"></div>
             <div class="field-group" style="justify-content:flex-end"><button type="button" class="btn btn-sm" onclick="BK.wsFromTab()">Liste aus Suchsel-Tab übernehmen</button></div></div>
           </div>
-          <p class="muted-note">Du kannst auch in den Tabs Sudoku, Suchsel, Binoxxo, Labyrinth, Hitori, Zahlenmauer und Magisches Quadrat über „Zum Rätselheft hinzufügen“ genau das Rätsel übernehmen, das du gerade siehst.</p>
+          <p class="muted-note">Du kannst auch in den Tabs Rätslio, Sudoku, Suchsel, Binoxxo, Labyrinth, Hitori, Zahlenmauer und Magisches Quadrat über „Zum Rätselheft hinzufügen“ genau das Rätsel übernehmen, das du gerade siehst.</p>
         </section>
 
         <section class="panel panel-stack">
@@ -1019,9 +1080,11 @@
   <script src="js/history/share.js"></script>
   <script src="js/history/extras.js"></script>
   <script src="js/puzzles/new-puzzles-logic.js"></script>
+  <script src="js/puzzles/raetslio-logic.js"></script>
   <script src="js/puzzles/new-puzzles-online.js"></script>
   <script src="js/puzzles/new-puzzles-print.js"></script>
   <script src="js/puzzles/new-puzzles-registry.js"></script>
+  <script src="js/puzzles/raetslio.js"></script>
   <script src="js/modes-init.js"></script>
   <!-- KONTO / LOGIN (Pflicht) -->
   <div id="acct-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="acct-title" data-open="false" onclick="if(event.target===this)RSAUTH.close()">
@@ -1036,7 +1099,7 @@
   </div>
   <nav id="rs-appnav" class="rs-appnav" aria-label="Schnellzugriff (App)">
     <button type="button" data-tab="start" onclick="switchMode('start')"><svg class="icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 11l8-7 8 7v9h-5v-6H9v6H4z"/></svg><span>Start</span></button>
-    <button type="button" data-tab="sudoku" onclick="switchMode('sudoku')"><svg class="icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M9 3v18M15 3v18M3 9h18M3 15h18"/></svg><span>Sudoku</span></button>
+    <button type="button" data-tab="rl" onclick="switchMode('rl')"><svg class="icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 9.5l18 -3"/><path d="M12 8v0"/><path d="M12 8.2L8.5 20h7z"/><circle cx="5.5" cy="12.5" r="1.3"/><circle cx="18.5" cy="9.5" r="1.3"/></svg><span>Rätslio</span></button>
     <button type="button" data-tab="konto" onclick="RSAUTH.open()"><svg class="icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-8 8-8s8 3.6 8 8"/></svg><span>Konto</span></button>
     <button type="button" id="rs-am-btn" data-tab="more" aria-haspopup="true" aria-expanded="false" aria-controls="rs-appmore" aria-label="Mehr"><svg class="icon-svg" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="1.9"/><circle cx="12" cy="12" r="1.9"/><circle cx="19" cy="12" r="1.9"/></svg><span>Mehr</span></button>
   </nav>

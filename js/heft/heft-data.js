@@ -56,6 +56,7 @@ function autoPer0(it) {
   if (it.type === 'sudoku') return d.n <= 6 ? 4 : d.n <= 12 ? 2 : 1;
   if (it.type === 'binoxxo') return d.n <= 8 ? 4 : 2;
   if (it.type === 'hitori') return d.n <= 8 ? 4 : 2;
+  if (it.type === 'rl') return d.n <= 5 ? 4 : 2;
   if (it.type === 'magic') return d.n <= 5 ? 4 : 2;
   if (it.type === 'mauer') return d.n <= 5 ? 4 : 2;
   if (it.type === 'ws') return d.size <= 12 ? 4 : d.size <= 20 ? 2 : 1;
@@ -112,4 +113,4 @@ function readImage(f, max, cb) {
   };
   fr.readAsDataURL(f);
 }
-var BK_SIZES = { sudoku: [4, 6, 9, 12, 16], binoxxo: [6, 8, 10, 12, 14], maze: [8, 10, 15, 20, 30, 40, 60, 80, 100], hitori: [5, 6, 7, 8, 9, 10, 12], magic: [3, 4, 5, 6, 7], mauer: [3, 4, 5, 6, 7] };
+var BK_SIZES = { rl: [4, 5, 6, 7], sudoku: [4, 6, 9, 12, 16], binoxxo: [6, 8, 10, 12, 14], maze: [8, 10, 15, 20, 30, 40, 60, 80, 100], hitori: [5, 6, 7, 8, 9, 10, 12], magic: [3, 4, 5, 6, 7], mauer: [3, 4, 5, 6, 7] };

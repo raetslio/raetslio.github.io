@@ -27,6 +27,9 @@ var RULES = {
     'Plus: Der obere Stein ist die Summe. Minus: der Unterschied (große minus kleine Zahl). Mal: das Produkt. Geteilt: große durch kleine Zahl, es bleibt kein Rest.',
     'Berechne die leeren Steine. Du kannst von unten nach oben rechnen – oder auch von oben nach unten, indem du die Rechnung umkehrst.',
     'Tipp: Beginne dort, wo zwei Steine einer Rechnung schon bekannt sind.'],
+  rl: ['Trage in jedes freie Feld eine Zahl von 1 bis zur Rastergröße plus 1 ein (5×5: 1 bis 6). In jeder Zeile und Spalte kommt jede Zahl höchstens einmal vor, es fehlt also genau eine.',
+    'Jede Zeile ist eine Wippe mit einem Drehpunkt (▲). Zahl mal Abstand zum Drehpunkt muss links und rechts gleich groß sein, dann ist die Wippe im Gleichgewicht.',
+    'Tipp: Suche eine Zeile, in der nur noch eine Zahl fehlt, und rechne aus, welche Zahl die Wippe ausgleicht. Der Abstand wird in Zellbreiten vom Drehpunkt aus gezählt, steht der Drehpunkt zwischen zwei Feldern, ist der Abstand ein halbes Feld größer oder kleiner.'],
   magic: ['Trage alle Zahlen von 1 bis zur Anzahl der Felder genau einmal ein (3×3: 1 bis 9, 4×4: 1 bis 16, 5×5: 1 bis 25 …).',
     'Jede Zeile, jede Spalte und beide Diagonalen ergeben dieselbe Summe – die magische Zahl (3×3: 15, 4×4: 34, 5×5: 65, 6×6: 111, 7×7: 175).',
     'Tipp: Suche eine Zeile, Spalte oder Diagonale, in der nur noch eine Zahl fehlt, und rechne sie aus. Die magische Zahl minus die anderen Zahlen ergibt die fehlende Zahl.']

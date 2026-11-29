@@ -67,3 +67,12 @@ test('Zahlenmauer: jedes erzeugte Raetsel hat genau eine Loesung (alle Rechenart
     assert.ok(ctx.mwAnalyze(op, e).solved);
   }
 });
+
+/* ---------- Rätslio (Wippe) ---------- */
+test('Raetslio (Wippe): jedes erzeugte Raetsel hat genau eine Loesung und ist regelkonform', () => {
+  for (const n of [4, 5, 6]) for (let d = 0; d < 4; d++) {
+    const p = ctx.rlCreate(n, d);
+    assertUnique(assert, ctx.rlCount(n, p.givens, p.fulcrum, 2), `Raetslio ${n}x${n} (Stufe ${d}) ist nicht eindeutig`);
+    assert.ok(ctx.rlAnalyze(p.solution, p.fulcrum, n).solved);
+  }
+});

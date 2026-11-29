@@ -4,7 +4,7 @@
    ====================================================================== */
 'use strict';
 
-var NEW_MODES = { start: 'view-start', binoxxo: 'view-binoxxo', labyrinth: 'view-labyrinth', hitori: 'view-hitori', mauer: 'view-mauer', magic: 'view-magic', heft: 'view-heft', verlauf: 'view-verlauf', spiele: 'view-spiele', support: 'view-support' };
+var NEW_MODES = { start: 'view-start', rl: 'view-rl', binoxxo: 'view-binoxxo', labyrinth: 'view-labyrinth', hitori: 'view-hitori', mauer: 'view-mauer', magic: 'view-magic', heft: 'view-heft', verlauf: 'view-verlauf', spiele: 'view-spiele', support: 'view-support' };
 var origSwitch = window.switchMode;
 window.switchMode = function (m) {
   var isNew = !!NEW_MODES[m];
@@ -18,7 +18,7 @@ window.switchMode = function (m) {
   if (m === 'spiele') gvRender();
   if (m === 'start' && window.RSSTART) window.RSSTART.render();
 };
-BX.init(); BX.bind(); MZ.init(); HT.init(); NXMG.init(); MW.init(); BK.init(); hvInit(); gvInit();
+BX.init(); BX.bind(); MZ.init(); HT.init(); NXMG.init(); RL.init(); MW.init(); BK.init(); hvInit(); gvInit();
 /* Spielstand beim Verlassen/Ausblenden der Seite sofort sichern (inkl. Sudoku-Zeit) */
 function flushState() { if (window.__rsInit && typeof window.saveStateToHost === 'function') { try { window.saveStateToHost(); } catch (e) {} } }
 window.addEventListener('pagehide', flushState);
@@ -71,10 +71,11 @@ else if (window.appState.mode && NEW_MODES[window.appState.mode]) window.switchM
    Eigene Adresse für jede Unterseite (/sudoku/, /suchsel/, …)
    ====================================================================== */
 (function () {
-  var ROUTES = { start: 'start', sudoku: 'sudoku', wortsuche: 'suchsel', binoxxo: 'binoxxo', labyrinth: 'labyrinth', hitori: 'hitori', mauer: 'zahlenmauer', magic: 'magisches-quadrat', heft: 'heft', spiele: 'spiele', verlauf: 'verlauf', support: 'support' };
+  var ROUTES = { start: 'start', rl: 'raetslio', sudoku: 'sudoku', wortsuche: 'suchsel', binoxxo: 'binoxxo', labyrinth: 'labyrinth', hitori: 'hitori', mauer: 'zahlenmauer', magic: 'magisches-quadrat', heft: 'heft', spiele: 'spiele', verlauf: 'verlauf', support: 'support' };
   var SLUGS = {}; Object.keys(ROUTES).forEach(function (m) { SLUGS[ROUTES[m]] = m; });
   var META = {
     start: ["Startseite", "Alle Rätselarten, Spielverlauf, Druckverlauf und Rätselhefte von Rätslio? auf einen Blick."],
+    rl: ["Rätslio", "Rätslio: die Wippe. Jede Zeile ist eine Wippe mit Drehpunkt, und alles muss im Gleichgewicht sein. Online lösen oder drucken."],
     sudoku: ["Sudoku", "Sudoku online spielen oder drucken: in vielen Größen und vier Schwierigkeitsstufen, mit Notizen und Prüfen."],
     wortsuche: ["Suchsel", "Suchsel (Wortsuche) online lösen oder als Arbeitsblatt drucken – mit eigenen Wörtern, wählbarer Größe und Richtungen."],
     binoxxo: ["Binoxxo", "Binoxxo (Takuzu) online spielen und drucken: Fülle das Gitter mit X und O nach den Binoxxo-Regeln."],

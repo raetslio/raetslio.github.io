@@ -9,7 +9,7 @@ const { spawnSync } = require('node:child_process');
 const root = path.join(__dirname, '..');
 const read = (f) => fs.readFileSync(path.join(root, f), 'utf8');
 const exists = (f) => fs.existsSync(path.join(root, f));
-const ROUTES = ['start', 'sudoku', 'suchsel', 'binoxxo', 'labyrinth', 'hitori', 'zahlenmauer', 'magisches-quadrat', 'heft', 'spiele', 'verlauf', 'support'];
+const ROUTES = ['start', 'raetslio', 'sudoku', 'suchsel', 'binoxxo', 'labyrinth', 'hitori', 'zahlenmauer', 'magisches-quadrat', 'heft', 'spiele', 'verlauf', 'support'];
 const PRIVATE = ['login', 'konto'];
 
 test('jede Seite hat Titel, Beschreibung, Canonical und og-Tags passend zur Adresse', () => {

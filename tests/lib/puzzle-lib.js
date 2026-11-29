@@ -15,7 +15,7 @@ run('js/core/constants.js');
 const common = fs.readFileSync(path.join(root, 'js/common.js'), 'utf8');
 run('common.js (rnd/shuf)', common.split('\n').filter((l) => /^function (rnd|shuf)\(/.test(l)).join('\n'));
 ctx.schedulePersist = () => {};
-['js/puzzles/sudoku.js', 'js/puzzles/binoxxo-logic.js', 'js/puzzles/new-puzzles-logic.js', 'js/puzzles/wortsuche.js'].forEach((f) => run(f));
+['js/puzzles/sudoku.js', 'js/puzzles/binoxxo-logic.js', 'js/puzzles/new-puzzles-logic.js', 'js/puzzles/raetslio-logic.js', 'js/puzzles/wortsuche.js'].forEach((f) => run(f));
 const G = (name) => vm.runInContext(name, ctx);
 
 

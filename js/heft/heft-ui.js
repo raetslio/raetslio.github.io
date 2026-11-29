@@ -125,7 +125,7 @@ window.BK = {
   onGenType: function () {
     var t = $('bk-gen-type').value, sel = $('bk-gen-size'); var opw = $('bk-gen-op-wrap'); if (opw) opw.classList.toggle('hidden', t !== 'mauer');
     if (t === 'ws') { sel.disabled = false; sel.innerHTML = [10, 12, 14, 16, 20, 24, 30].map(function (s) { return '<option value="' + s + '"' + (s === 16 ? ' selected' : '') + '>' + s + '×' + s + '</option>'; }).join(''); } else {
-      sel.disabled = false; var def = { sudoku: 9, binoxxo: 8, maze: 15, hitori: 8, magic: 4, mauer: 4 }[t];
+      sel.disabled = false; var def = { rl: 5, sudoku: 9, binoxxo: 8, maze: 15, hitori: 8, magic: 4, mauer: 4 }[t];
       sel.innerHTML = BK_SIZES[t].map(function (s) { return '<option value="' + s + '"' + (s === def ? ' selected' : '') + '>' + (t === 'mauer' ? s + ' Zeilen' : s + '×' + s) + '</option>'; }).join('');
     }
     $('bk-gen-diff').disabled = (t === 'maze' || t === 'ws');
