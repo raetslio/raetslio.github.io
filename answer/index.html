@@ -31,6 +31,11 @@
     a.item { display:block; color:inherit; text-decoration:none; } a.item:hover { border-color:var(--primary); }
     .row { display:flex; justify-content:space-between; gap:10px; align-items:baseline; }
     .tag { font-size:.8rem; padding:2px 8px; border-radius:99px; background:var(--quote); color:var(--accent); white-space:nowrap; } .tag.done { color:var(--ok); }
+    .sys { border:2px solid var(--ok); background:color-mix(in srgb, var(--ok) 12%, var(--card)); border-radius:12px; padding:12px 14px; margin-bottom:14px; font-size:.93rem; }
+    .sys b.h { display:block; color:var(--ok); text-transform:uppercase; letter-spacing:.05em; font-size:.78rem; margin-bottom:6px; }
+    .sys dl { display:grid; grid-template-columns:auto 1fr; gap:3px 12px; margin:8px 0; } .sys dt { color:var(--muted); } .sys dd { margin:0; overflow-wrap:anywhere; }
+    .lbl { color:var(--muted); font-size:.78rem; text-transform:uppercase; letter-spacing:.05em; margin:0 0 4px; }
+    .tag.ato { color:var(--ok); border:1px solid var(--ok); }
     .snip { margin-top:6px; color:var(--muted); font-size:.92rem; overflow-wrap:anywhere; }
   </style>
 </head>
@@ -62,9 +67,19 @@
     return r.data || { ok: false, error: 'Keine Antwort erhalten.' };
   }
 
+  /* Prüfvermerk: kommt aus einer eigenen Spalte, die nur die Funktion „ato“ nach erfolgreicher Code-Prüfung schreibt. Der Nutzer kann ihn nicht eintragen. */
+  function sysBox(t) {
+    var a = t.ato; if (!a) return '';
+    var diff = a.account_email && String(a.account_email).toLowerCase() !== String(t.email).toLowerCase();
+    return '<div class="sys"><b class="h">🔒 System-Prüfung · automatisch vom Server, nicht vom Nutzer geschrieben</b>' +
+      'Der Absender hat den <b>gültigen 30-stelligen Sicherheitscode</b> dieses Kontos eingegeben – er ist sehr wahrscheinlich der echte Kontoinhaber. Der Code selbst wird nicht übertragen.' +
+      '<dl><dt>Konto-E-Mail</dt><dd>' + esc(a.account_email || '?') + '</dd><dt>Konto-ID</dt><dd>' + esc(a.account_id) + '</dd><dt>Code erstellt</dt><dd>' + esc(fmt(a.code_created)) + '</dd><dt>Code gültig bis</dt><dd>' + (a.code_valid_until ? esc(fmt(a.code_valid_until)) : 'unbegrenzt') + '</dd><dt>Geräte</dt><dd>' + esc(a.sessions == null ? '?' : a.sessions) + ' angemeldet</dd><dt>Kontaktadresse</dt><dd>' + esc(t.email) + ' <i>(vom Nutzer angegeben, nicht bestätigt' + (diff ? ', weicht von der Konto-E-Mail ab' : '') + ')</i></dd></dl>' +
+      '<b>Nie Passwort oder Sicherheitscode erfragen.</b></div>';
+  }
+
   function render(t) {
     var h = '<dl class="meta"><dt>Von</dt><dd>' + esc(t.email) + (t.name ? ' (' + esc(t.name) + ')' : '') + '</dd><dt>Thema</dt><dd>' + esc(t.topic || '') + '</dd><dt>Gesendet</dt><dd>' + esc(fmt(t.created_at)) + '</dd></dl>' +
-      '<div class="quote">' + esc(t.message) + '</div>';
+      sysBox(t) + '<div class="lbl">' + (t.ato ? 'Freitext des Nutzers · nicht geprüft' : 'Nachricht des Nutzers') + '</div><div class="quote">' + esc(t.message) + '</div>';
     var rep = (t.replies || []).map(function (x) { return '<div class="reply"><small>Gesendet am ' + esc(fmt(x.at)) + '</small>' + esc(x.text) + '</div>'; }).join('');
     app.innerHTML = '<p style="margin:0 0 12px"><a href="/answer/">← Alle Nachrichten</a></p><div class="card">' + h + '</div>' +
       (rep ? '<div class="card"><h2>Bisherige Antworten</h2>' + rep + '</div>' : '') +
@@ -85,7 +100,7 @@
   function renderList(list) {
     var h = '<div class="card"><h2>Alle Support-Nachrichten (' + list.length + ')</h2>' + (list.length ? '' : '<p style="margin:0">Noch keine Nachrichten.</p>') + '</div>';
     list.forEach(function (t) {
-      h += '<a class="card item" href="/answer/' + encodeURIComponent(t.id) + '/"><div class="row"><b>' + esc(t.name || t.email) + '</b><span class="tag' + (t.replies ? ' done' : '') + '">' + (t.replies ? 'Beantwortet' : 'Offen') + '</span></div>' +
+      h += '<a class="card item" href="/answer/' + encodeURIComponent(t.id) + '/"><div class="row"><b>' + esc(t.name || t.email) + '</b>' + (t.ato ? '<span class="tag ato">🔒 Code geprüft</span> ' : '') + '<span class="tag' + (t.replies ? ' done' : '') + '">' + (t.replies ? 'Beantwortet' : 'Offen') + '</span></div>' +
         '<div class="sub">' + esc(t.email) + ' · ' + esc(t.topic || '') + ' · ' + esc(fmt(t.created_at)) + '</div><div class="snip">' + esc(t.snippet) + '</div></a>';
     });
     app.innerHTML = h;

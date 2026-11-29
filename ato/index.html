@@ -48,11 +48,18 @@
 (function () {
   var URL_ = 'https://dnhjzlnbuqmyqgjxxygx.supabase.co', KEY = 'sb_publishable_BrUErzbAbLbrL2LXEPBiuQ_1ijwQtWQ';
   var app = document.getElementById('app');
-  var S = { step: 'login', code: '', restored: '', until: null, msg: '', kind: '', busy: false };
+  var S = { step: 'login', code: '', restored: '', until: null, email: '', contact: '', sessions: null, msg: '', kind: '', busy: false };
   try { history.replaceState(null, '', '/ato/'); } catch (e) {}
 
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
   function fmt(d) { try { return new Date(d).toLocaleDateString('de-DE', { dateStyle: 'long' }); } catch (e) { return d; } }
+  function fmtT(d) { try { return new Date(d).toLocaleString('de-DE', { dateStyle: 'medium', timeStyle: 'short' }); } catch (e) { return d || '?'; } }
+  function dev(ua) {
+    ua = String(ua || ''); if (!ua) return 'Unbekanntes Gerät';
+    var b = /Edg\//.test(ua) ? 'Edge' : /OPR\/|Opera/.test(ua) ? 'Opera' : /Firefox\//.test(ua) ? 'Firefox' : /Chrome\//.test(ua) ? 'Chrome' : /Safari\//.test(ua) ? 'Safari' : 'Browser';
+    var o = /Android/.test(ua) ? 'Android' : /iPhone|iPad|iOS/.test(ua) ? 'iOS' : /Windows/.test(ua) ? 'Windows' : /Mac OS/.test(ua) ? 'macOS' : /Linux/.test(ua) ? 'Linux' : '';
+    return b + (o ? ' auf ' + o : '');
+  }
   function $(id) { return document.getElementById(id); }
   function v(id) { var e = $(id); return e ? e.value : ''; }
   function msg() { return '<p class="msg ' + S.kind + '" role="status">' + esc(S.msg) + '</p>'; }
@@ -76,10 +83,24 @@
         '<button class="btn btn-primary" id="b-check">Weiter</button>' + msg() + '</div>';
     } else if (S.step === 'menu') {
       h = '<div class="card">' + (S.until ? '<p class="warn">Dieser Code gilt nur noch bis <b>' + esc(fmt(S.until)) + '</b>.</p>' : '') +
-        '<p class="note" style="margin-top:0">Empfohlene Reihenfolge: <b>1 → 2 → 3</b>.</p>' + msg() + '</div>' +
+        '<p class="note" style="margin:0 0 6px">Aktuelle E-Mail-Adresse des Kontos: <b>' + esc(S.email || 'unbekannt') + '</b><br>Ist das nicht deine? Dann wurde sie vermutlich geändert.</p><p class="note" style="margin-top:0">Empfohlene Reihenfolge: <b>1 → 2 → 3</b>.</p>' + msg() + '</div>' +
+        '<div class="card"><h2>Angemeldete Geräte ansehen</h2><p class="note">Sieh nach, wo dein Konto angemeldet ist, und melde einzelne Geräte ab.</p><button class="btn" id="b-dev">Geräte anzeigen</button></div>' +
         '<div class="card"><h2><span class="num">1</span>Auf allen Geräten abmelden</h2><p class="note">Beendet alle Sitzungen, auch die des Angreifers. Geräte mit einem bereits geöffneten Zugang können noch bis zu etwa einer Stunde weiterarbeiten.</p><button class="btn" id="b-logout">Überall abmelden</button></div>' +
         '<div class="card"><h2><span class="num">2</span>Neues Konto mit den gleichen Daten</h2><p class="note">Legt ein neues Konto mit neuer E-Mail-Adresse und neuem Passwort an und kopiert deine Rätselstände, Hefte und Einstellungen hinein.' + (S.restored ? ' <b>Schon erledigt für ' + esc(S.restored) + '.</b>' : '') + '</p><button class="btn" id="b-restore">' + (S.restored ? 'Noch ein neues Konto erstellen' : 'Daten wiederherstellen') + '</button></div>' +
-        '<div class="card"><h2><span class="num">3</span>Übernommenes Konto löschen</h2><p class="note">Löscht das alte Konto und alle Cloud-Daten endgültig. Danach ist auch dieser Code ungültig.</p><button class="btn" id="b-del" style="color:var(--error)">Konto löschen …</button></div>';
+        '<div class="card"><h2><span class="num">3</span>Übernommenes Konto löschen</h2><p class="note">Löscht das alte Konto und alle Cloud-Daten endgültig. Danach ist auch dieser Code ungültig.</p><button class="btn" id="b-del" style="color:var(--error)">Konto löschen …</button></div>' +
+        '<div class="card"><h2>Support kontaktieren</h2><p class="note">Wenn etwas nicht klappt oder noch etwas gerettet werden soll.</p><button class="btn" id="b-sup">Support schreiben</button></div>';
+    } else if (S.step === 'devices') {
+      h = '<div class="card"><h2>Angemeldete Geräte</h2><p class="note">Alle Geräte, auf denen dein Konto gerade angemeldet ist. Erkennst du eines nicht? Dann melde es ab. Ein bereits geöffneter Zugang kann noch bis zu etwa einer Stunde weiterarbeiten.</p>' + msg() +
+        (S.sessions == null ? '<p class="note">Wird geladen …</p>' : S.sessions.length ? S.sessions.map(function (x) {
+          return '<div style="border-top:1px solid var(--outline-variant,#ccc);padding:10px 0"><b>' + esc(dev(x.ua)) + '</b><div class="note">Angemeldet seit ' + esc(fmtT(x.created_at)) + '<br>Zuletzt aktiv ' + esc(fmtT(x.active_at)) + (x.ip ? '<br>IP-Adresse ' + esc(x.ip) : '') + '</div><button class="btn warnbtn" data-sid="' + esc(x.id) + '">Dieses Gerät abmelden</button></div>';
+        }).join('') : '<p class="note">Keine angemeldeten Geräte.</p>') +
+        '<button class="btn" id="b-back">Zurück</button></div>';
+    } else if (S.step === 'support') {
+      h = '<div class="card"><h2>Support kontaktieren</h2><p class="warn"><b>Gib niemals dein Passwort oder deinen Sicherheitscode weiter</b> – auch nicht dem Support. Wir fragen nie danach.</p>' +
+        '<p class="note">Der Support erfährt automatisch, dass du den gültigen Sicherheitscode deines Kontos eingegeben hast und die Anfrage damit sehr wahrscheinlich vom echten Kontoinhaber kommt (der Code selbst wird nicht mitgesendet). Das kann helfen, wenn noch etwas gerettet werden muss.</p>' +
+        '<label class="field-label" for="sm">Was ist passiert?</label><textarea class="input-control" id="sm" rows="6" maxlength="4000"></textarea>' +
+        '<label class="field-label" for="sc">E-Mail-Adresse für die Antwort</label><input class="input-control" id="sc" type="email" autocomplete="email" value="' + esc(S.contact) + '"><p class="note">Wenn das Konto übernommen wurde, nimm besser eine andere Adresse als die des Kontos.</p>' +
+        '<button class="btn btn-primary" id="b-sup-go">Nachricht senden</button><button class="btn" id="b-back">Zurück</button>' + msg() + '</div>';
     } else if (S.step === 'restore') {
       h = '<div class="card"><h2>Neues Konto erstellen</h2><p class="note">Wähle eine E-Mail-Adresse und ein Passwort für das <b>neue</b> Konto. Die Daten des alten Kontos werden kopiert, das alte Konto bleibt unverändert bestehen.</p>' +
         '<label class="field-label" for="em">Neue E-Mail-Adresse</label><input class="input-control" id="em" type="email" autocomplete="email">' +
@@ -115,6 +136,8 @@
     on('b-del', function () { go(S.restored ? 'delfinal' : 'delask'); });
     on('b-ask-restore', function () { go('restore'); });
     on('b-ask-no', function () { go('delfinal'); });
+    on('b-dev', devices); on('b-sup', function () { go('support'); }); on('b-sup-go', support);
+    Array.prototype.forEach.call(document.querySelectorAll('[data-sid]'), function (b) { b.addEventListener('click', function () { logoutOne(b.getAttribute('data-sid')); }); });
     on('b-logout', logout); on('b-restore-go', restore); on('b-del-go', del);
   }
 
@@ -122,7 +145,27 @@
     S.code = v('code'); say('Wird geprüft …', '');
     busy(true); var r = await call('check'); busy(false);
     if (!r.ok) { S.code = ''; return say(r.error || 'Das hat nicht geklappt.', 'err'); }
-    S.until = r.until; go('menu');
+    S.until = r.until; S.email = r.email || ''; go('menu');
+  }
+  async function devices(msgText, kind) {
+    S.sessions = null; go('devices', msgText, kind);
+    var r = await call('sessions');
+    if (!r.ok) return go('devices', r.error || 'Das hat nicht geklappt.', 'err');
+    S.sessions = r.sessions || []; go('devices', msgText, kind);
+  }
+  async function logoutOne(sid) {
+    if (!confirm('Dieses Gerät abmelden?')) return;
+    busy(true); var r = await call('logout_one', { session: sid });
+    if (!r.ok) { busy(false); return say(r.error || 'Das hat nicht geklappt.', 'err'); }
+    devices('Gerät abgemeldet.', 'ok');
+  }
+  async function support() {
+    var m = v('sm').trim(), c = v('sc').trim().toLowerCase(); S.contact = c;
+    if (m.length < 10) return say('Bitte beschreibe kurz, was passiert ist.', 'err');
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(c)) return say('Bitte gib eine gültige E-Mail-Adresse an.', 'err');
+    say('Wird gesendet …', ''); busy(true); var r = await call('support', { message: m, contact: c }); busy(false);
+    if (!r.ok) return say(r.error || 'Das hat nicht geklappt.', 'err');
+    go('menu', 'Nachricht an den Support gesendet. Die Antwort kommt an ' + c + '.', 'ok');
   }
   async function logout() {
     busy(true); var r = await call('logout');

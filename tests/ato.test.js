@@ -22,3 +22,12 @@ test('Funktion und SQL speichern nur Hashes und lassen Nutzer nicht an die Tabel
   assert.match(sql, /enable row level security/);
   assert.match(sql, /revoke all on table public\.ato_codes from anon, authenticated/);
 });
+
+test('Support-Nachricht aus /ato/: Prüfvermerk kommt vom Server in eigener Spalte, nicht aus dem Freitext', () => {
+  const ts = read('supabase/functions/ato/index.ts'), adm = read('supabase/functions/support-admin/index.ts'), ans = read('answer/index.html');
+  assert.match(ts, /action === 'support'/);
+  assert.match(ts, /SYSTEM-PRUEFUNG/);
+  assert.match(ts, /insert\(\{[^}]*ato\b/);
+  assert.ok(adm.includes('ato: t.ato') && ans.includes('System-Prüfung'));
+  assert.ok(read('supabase/ato.sql').includes('ato_logout_session'));
+});

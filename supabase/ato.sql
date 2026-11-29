@@ -42,3 +42,24 @@ begin
 end $$;
 revoke all on function public.ato_copy_data(uuid, uuid), public.ato_delete_data(uuid) from public, anon, authenticated;
 grant execute on function public.ato_copy_data(uuid, uuid), public.ato_delete_data(uuid) to service_role;
+
+-- NEU: Geräte (Sitzungen) anzeigen und einzeln abmelden, Support-Tickets mit Prüfvermerk. Nur für service_role.
+-- Voraussetzung: supabase/support_tickets.sql wurde schon ausgeführt.
+alter table public.support_tickets add column if not exists ato jsonb;  -- vom Server gesetzter Vermerk (Nutzer kann ihn nicht beeinflussen)
+
+create or replace function public.ato_sessions(p_user uuid) returns jsonb
+language sql security definer set search_path = '' as $$
+  select coalesce(jsonb_agg(jsonb_build_object(
+    'id', s.id, 'created_at', s.created_at,
+    'active_at', coalesce(to_jsonb(s)->>'refreshed_at', s.updated_at::text),
+    'ua', to_jsonb(s)->>'user_agent', 'ip', to_jsonb(s)->>'ip') order by s.created_at desc), '[]'::jsonb)
+  from auth.sessions s where s.user_id = p_user;
+$$;
+create or replace function public.ato_logout_session(p_user uuid, p_session uuid) returns void
+language plpgsql security definer set search_path = '' as $$
+begin
+  delete from auth.refresh_tokens where session_id = p_session and user_id = p_user::text;
+  delete from auth.sessions where id = p_session and user_id = p_user;
+end $$;
+revoke all on function public.ato_sessions(uuid), public.ato_logout_session(uuid, uuid) from public, anon, authenticated;
+grant execute on function public.ato_sessions(uuid), public.ato_logout_session(uuid, uuid) to service_role;

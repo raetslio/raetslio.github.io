@@ -8,8 +8,10 @@ create table if not exists public.support_tickets (
   topic       text,
   message     text not null,
   created_at  timestamptz not null default now(),
-  replies     jsonb not null default '[]'::jsonb
+  replies     jsonb not null default '[]'::jsonb,
+  ato         jsonb                             -- nur von /ato/ gesetzt: geprüfter Notfall-Code (vom Server, nicht vom Nutzer)
 );
+alter table public.support_tickets add column if not exists ato jsonb;
 alter table public.support_tickets enable row level security;
 
 -- Rechte: nur die Edge Functions (service_role) dürfen an die Tabelle, Nutzer und Besucher nie.
