@@ -446,10 +446,10 @@
         }
         mailBlock += '</div>';
       }
-      var inviteBlock = '<div class="panel-subblock"><span class="label">Deine Nachricht für den Link</span><p class="muted-note">Wird beim Kopieren oder Teilen des Links mitgeschickt. Die Einladungs-E-Mail bleibt unverändert.</p>' +
-        '<div class="field-group"><textarea id="acct-invite-msg" class="input-control" rows="3" maxlength="300" oninput="RSAUTH.inviteMsg(this.value)">' + esc(inviteMsgGet()) + '</textarea></div></div>' +
-        '<div class="panel-subblock"><span class="label">Per Link einladen</span><p class="muted-note">Schick den Link über WhatsApp, Messenger oder den Klassenchat.</p><div style="display:flex;flex-wrap:wrap;gap:8px"><button type="button" class="btn btn-primary" onclick="RSAUTH.inviteCopy()">Link kopieren</button>' + (navigator.share ? '<button type="button" class="btn" onclick="RSAUTH.inviteShare()">Teilen …</button>' : '') + '</div></div>' +
-        '<div class="panel-subblock"><span class="label">Per E-Mail einladen</span><p class="muted-note">Wir senden eine E-Mail mit einem Link zur Anmeldung bei Rätslio?.</p>' + field('acct-invite', 'E-Mail der eingeladenen Person', 'email', 'off') + '<button type="button" class="btn" onclick="RSAUTH.invite()">Einladung senden</button></div>';
+      var inviteBlock = '<div class="panel-subblock"><span class="label">Einladungsnachricht</span>' +
+        '<label style="display:flex;gap:8px;align-items:flex-start;margin:6px 0"><input type="checkbox" style="margin-top:3px"' + (inviteCustom() ? ' checked' : '') + ' onchange="RSAUTH.inviteCustom(this.checked)"><span>Eigene Nachricht statt des Standardtexts senden<span class="muted-note" style="display:block">Ohne Haken geht die Einladung wie gewohnt mit dem Standardtext raus.</span></span></label>' +
+        (inviteCustom() ? '<div class="field-group"><textarea id="acct-invite-msg" class="input-control" rows="3" maxlength="300" oninput="RSAUTH.inviteMsg(this.value)">' + esc(inviteMsgGet()) + '</textarea></div>' : '') + '</div>' +
+        '<div class="panel-subblock"><span class="label">Jemanden einladen</span><p class="muted-note">Wir senden eine E-Mail mit einem Link zur Anmeldung bei Rätslio?.</p>' + field('acct-invite', 'E-Mail der eingeladenen Person', 'email', 'off') + '<button type="button" class="btn" onclick="RSAUTH.invite()">Einladung senden</button></div>';
       var supportBlock = '<div class="panel-subblock" id="acct-support"><span class="label">Support</span><p class="muted-note">Frage, Fehler oder Idee? Schreib uns direkt.</p><button type="button" class="btn" onclick="switchMode(\'support\')">Support kontaktieren</button></div>';
       flatMode = true;
       var panes = {
@@ -613,9 +613,9 @@
   }
   var IC_AB = '<svg class="icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M6 9V2h12v7M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>';
   var IC_DS = '<svg class="icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M12 3a9 9 0 1 0 0 18c1.1 0 1.8-.8 1.8-1.7 0-.5-.2-.9-.5-1.2-.3-.3-.5-.7-.5-1.2 0-.9.7-1.6 1.6-1.6H17a4 4 0 0 0 4-4C21 6.6 17 3 12 3z"/><circle cx="7.5" cy="11" r="1"/><circle cx="10" cy="7" r="1"/><circle cx="15" cy="7" r="1"/></svg>';
-  var INVITE_URL = 'https://raetslio.github.io/', INVITE_DEF = 'Hallo, probier mal Rätslio?!';
+  var INVITE_DEF = 'Hallo, probier mal Rätslio?!';
+  function inviteCustom() { try { return localStorage.getItem('rs_invite_custom') === '1'; } catch (x) { return false; } }
   function inviteMsgGet() { var m = null; try { m = localStorage.getItem('rs_invite_msg'); } catch (x) {} return m === null ? INVITE_DEF : m; }
-  function inviteText() { var m = inviteMsgGet().trim(); return (m ? m + '\n' : '') + INVITE_URL; }
   function details(key, icon, title, inner) {
     if (flatMode) return '<div class="acct-flat">' + inner + '</div>';
     return '<details class="acct-sec" id="acct-sec-' + key + '"' + (secOpen[key] ? ' open' : '') + ' ontoggle="RSAUTH.secToggle(\'' + key + '\',this.open)"><summary>' + icon + '<span>' + title + '</span></summary>' + inner + '</details>';
@@ -901,22 +901,13 @@
         return { ok: true, kind: 'success', text: 'Danke! Deine Nachricht ist bei uns angekommen. Wir antworten dir per E-Mail.' };
       } catch (e) { return { ok: false, kind: 'error', text: 'Die Nachricht konnte nicht gesendet werden. Bitte versuche es später erneut.' }; }
     },
+    inviteCustom: function (on) { try { localStorage.setItem('rs_invite_custom', on ? '1' : '0'); } catch (x) {} render(); },
     inviteMsg: function (v) { try { localStorage.setItem('rs_invite_msg', String(v || '').slice(0, 300)); } catch (x) {} },
-    inviteCopy: async function () {
-      var t = inviteText(), ok = false;
-      try { await navigator.clipboard.writeText(t); ok = true; } catch (x) {
-        try { var ta = document.createElement('textarea'); ta.value = t; ta.setAttribute('readonly', ''); ta.style.cssText = 'position:fixed;opacity:0'; document.body.appendChild(ta); ta.select(); ok = document.execCommand('copy'); ta.remove(); } catch (y) {}
-      }
-      msg(ok ? 'Einladungstext mit Link kopiert. Du kannst ihn jetzt einfügen und verschicken.' : 'Kopieren hat nicht geklappt. Link: ' + INVITE_URL, ok ? 'success' : 'warning');
-    },
-    inviteShare: async function () {
-      try { await navigator.share({ title: 'Rätslio?', text: inviteMsgGet(), url: INVITE_URL }); } catch (x) { if (x && x.name !== 'AbortError') RSAUTH.inviteCopy(); }
-    },
     invite: async function () {
       var e = val('acct-invite').trim(); if (!e) { msg('Bitte gib die E-Mail-Adresse der Person ein.', 'warning'); return; }
       msg('Einladung wird gesendet …', 'info');
       try {
-        var r = await sb.functions.invoke('invite-user', { body: { email: e } });
+        var r = await sb.functions.invoke('invite-user', { body: { email: e, message: inviteCustom() ? inviteMsgGet().trim() : '' } });
         if (r.error) { msg('Die Einladung konnte nicht gesendet werden. Bitte versuche es später erneut.', 'error'); return; }
         if (!r.data || !r.data.ok) { msg((r.data && r.data.error) || 'Die Einladung konnte nicht gesendet werden.', 'error'); return; }
         var f = $('acct-invite'); if (f) f.value = '';

@@ -168,10 +168,10 @@
         }
         mailBlock += '</div>';
       }
-      var inviteBlock = '<div class="panel-subblock"><span class="label">Deine Nachricht für den Link</span><p class="muted-note">Wird beim Kopieren oder Teilen des Links mitgeschickt. Die Einladungs-E-Mail bleibt unverändert.</p>' +
-        '<div class="field-group"><textarea id="acct-invite-msg" class="input-control" rows="3" maxlength="300" oninput="RSAUTH.inviteMsg(this.value)">' + esc(inviteMsgGet()) + '</textarea></div></div>' +
-        '<div class="panel-subblock"><span class="label">Per Link einladen</span><p class="muted-note">Schick den Link über WhatsApp, Messenger oder den Klassenchat.</p><div style="display:flex;flex-wrap:wrap;gap:8px"><button type="button" class="btn btn-primary" onclick="RSAUTH.inviteCopy()">Link kopieren</button>' + (navigator.share ? '<button type="button" class="btn" onclick="RSAUTH.inviteShare()">Teilen …</button>' : '') + '</div></div>' +
-        '<div class="panel-subblock"><span class="label">Per E-Mail einladen</span><p class="muted-note">Wir senden eine E-Mail mit einem Link zur Anmeldung bei Rätslio?.</p>' + field('acct-invite', 'E-Mail der eingeladenen Person', 'email', 'off') + '<button type="button" class="btn" onclick="RSAUTH.invite()">Einladung senden</button></div>';
+      var inviteBlock = '<div class="panel-subblock"><span class="label">Einladungsnachricht</span>' +
+        '<label style="display:flex;gap:8px;align-items:flex-start;margin:6px 0"><input type="checkbox" style="margin-top:3px"' + (inviteCustom() ? ' checked' : '') + ' onchange="RSAUTH.inviteCustom(this.checked)"><span>Eigene Nachricht statt des Standardtexts senden<span class="muted-note" style="display:block">Ohne Haken geht die Einladung wie gewohnt mit dem Standardtext raus.</span></span></label>' +
+        (inviteCustom() ? '<div class="field-group"><textarea id="acct-invite-msg" class="input-control" rows="3" maxlength="300" oninput="RSAUTH.inviteMsg(this.value)">' + esc(inviteMsgGet()) + '</textarea></div>' : '') + '</div>' +
+        '<div class="panel-subblock"><span class="label">Jemanden einladen</span><p class="muted-note">Wir senden eine E-Mail mit einem Link zur Anmeldung bei Rätslio?.</p>' + field('acct-invite', 'E-Mail der eingeladenen Person', 'email', 'off') + '<button type="button" class="btn" onclick="RSAUTH.invite()">Einladung senden</button></div>';
       var supportBlock = '<div class="panel-subblock" id="acct-support"><span class="label">Support</span><p class="muted-note">Frage, Fehler oder Idee? Schreib uns direkt.</p><button type="button" class="btn" onclick="switchMode(\'support\')">Support kontaktieren</button></div>';
       flatMode = true;
       var panes = {

@@ -23,7 +23,8 @@ Deno.serve(async (req) => {
     const { data: u, error: ue } = await asUser.auth.getUser();
     if (ue || !u.user) return reply({ ok: false, error: 'Bitte melde dich an.' });
 
-    const { email } = await req.json().catch(() => ({}));
+    const { email, message } = await req.json().catch(() => ({}));
+    const note = String(message ?? '').replace(/[<>]/g, '').trim().slice(0, 300);
     const to = String(email ?? '').trim().toLowerCase();
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(to) || to.length > 254) return reply({ ok: false, error: 'Bitte gib eine gültige E-Mail-Adresse ein.' });
     if (to === (u.user.email ?? '').toLowerCase()) return reply({ ok: false, error: 'Das ist deine eigene Adresse.' });
@@ -36,7 +37,7 @@ Deno.serve(async (req) => {
     const count = meta.invite_day === today ? Number(meta.invite_count ?? 0) : 0;
     if (count >= MAX_PER_DAY) return reply({ ok: false, error: `Du kannst pro Tag höchstens ${MAX_PER_DAY} Einladungen verschicken.` });
 
-    const { error } = await admin.auth.admin.inviteUserByEmail(to, { redirectTo: REDIRECT, data: { invited_by: u.user.email } });
+    const { error } = await admin.auth.admin.inviteUserByEmail(to, { redirectTo: REDIRECT, data: { invited_by: u.user.email, invite_message: note } });
     if (error) {
       if (/already|registered|exists/i.test(error.message)) return reply({ ok: false, error: 'Diese Adresse hat bereits ein Konto.' });
       return reply({ ok: false, error: 'Die Einladung konnte nicht gesendet werden.' });

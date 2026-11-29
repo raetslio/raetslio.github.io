@@ -116,22 +116,13 @@
         return { ok: true, kind: 'success', text: 'Danke! Deine Nachricht ist bei uns angekommen. Wir antworten dir per E-Mail.' };
       } catch (e) { return { ok: false, kind: 'error', text: 'Die Nachricht konnte nicht gesendet werden. Bitte versuche es später erneut.' }; }
     },
+    inviteCustom: function (on) { try { localStorage.setItem('rs_invite_custom', on ? '1' : '0'); } catch (x) {} render(); },
     inviteMsg: function (v) { try { localStorage.setItem('rs_invite_msg', String(v || '').slice(0, 300)); } catch (x) {} },
-    inviteCopy: async function () {
-      var t = inviteText(), ok = false;
-      try { await navigator.clipboard.writeText(t); ok = true; } catch (x) {
-        try { var ta = document.createElement('textarea'); ta.value = t; ta.setAttribute('readonly', ''); ta.style.cssText = 'position:fixed;opacity:0'; document.body.appendChild(ta); ta.select(); ok = document.execCommand('copy'); ta.remove(); } catch (y) {}
-      }
-      msg(ok ? 'Einladungstext mit Link kopiert. Du kannst ihn jetzt einfügen und verschicken.' : 'Kopieren hat nicht geklappt. Link: ' + INVITE_URL, ok ? 'success' : 'warning');
-    },
-    inviteShare: async function () {
-      try { await navigator.share({ title: 'Rätslio?', text: inviteMsgGet(), url: INVITE_URL }); } catch (x) { if (x && x.name !== 'AbortError') RSAUTH.inviteCopy(); }
-    },
     invite: async function () {
       var e = val('acct-invite').trim(); if (!e) { msg('Bitte gib die E-Mail-Adresse der Person ein.', 'warning'); return; }
       msg('Einladung wird gesendet …', 'info');
       try {
-        var r = await sb.functions.invoke('invite-user', { body: { email: e } });
+        var r = await sb.functions.invoke('invite-user', { body: { email: e, message: inviteCustom() ? inviteMsgGet().trim() : '' } });
         if (r.error) { msg('Die Einladung konnte nicht gesendet werden. Bitte versuche es später erneut.', 'error'); return; }
         if (!r.data || !r.data.ok) { msg((r.data && r.data.error) || 'Die Einladung konnte nicht gesendet werden.', 'error'); return; }
         var f = $('acct-invite'); if (f) f.value = '';
