@@ -296,3 +296,8 @@ body.rs-konto #acct-modal .modal-card::before, body.rs-konto #acct-modal .modal-
   .acct-topbar { background: var(--background) !important; -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
 }
 html.rs-lite .acct-topbar { -webkit-backdrop-filter: none !important; backdrop-filter: none !important; background: color-mix(in srgb, var(--background) 88%, transparent) !important; }
+
+/* Konto: nicht über das Ende hinaus „gummiartig“ scrollen; Unterkante gehört zum Layout, damit die feste Leiste bis ganz unten stehen bleibt */
+html:has(body.rs-konto), body.rs-konto { overscroll-behavior-y: none; }
+body.rs-konto #acct-modal { padding-bottom: 0; }
+body.rs-konto .acct-layout { padding-bottom: var(--space-xl, 32px); }
