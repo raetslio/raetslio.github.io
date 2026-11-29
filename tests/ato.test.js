@@ -1,0 +1,24 @@
+/* Notfall-Code (Konto-Uebernahme): Seite /ato/, Funktion und Kontoblock sind vorhanden und nicht indexierbar. */
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
+const read = (f) => fs.readFileSync(path.join(__dirname, '..', f), 'utf8');
+
+test('/ato/ ist nicht indexierbar, gesperrt in robots.txt und nicht in der Sitemap', () => {
+  assert.ok(read('ato/index.html').includes('<meta name="robots" content="noindex, nofollow">'));
+  assert.match(read('robots.txt'), /Disallow: \/ato\//);
+  assert.ok(!read('sitemap.xml').includes('/ato/'));
+});
+
+test('Konto-Skript enthaelt den Notfall-Code-Block und ruft die Funktion ato auf', () => {
+  const a = read('js/account.js');
+  assert.ok(a.includes('acct-atobox') && a.includes("invoke('ato'"));
+});
+
+test('Funktion und SQL speichern nur Hashes und lassen Nutzer nicht an die Tabelle', () => {
+  const ts = read('supabase/functions/ato/index.ts'), sql = read('supabase/ato.sql');
+  assert.match(ts, /SHA-256/);
+  assert.match(sql, /enable row level security/);
+  assert.match(sql, /revoke all on table public\.ato_codes from anon, authenticated/);
+});

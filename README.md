@@ -11,6 +11,7 @@ Die App besteht aus **einer gemeinsamen Oberfläche `app-body.html`** (Markup un
 - Rätselheft und Verläufe: `/heft/`, `/spiele/` (Spielverlauf), `/verlauf/` (Druckverlauf)
 - Support: `/support/` (Formular, auch ohne Anmeldung nutzbar; dort mit E-Mail-Feld; nicht in der Sitemap, per `robots.txt` gesperrt)
 - Konto: `/login/`, `/konto/` (beide nicht indexierbar)
+- Notfall: `/ato/` (Account Takeover, eigenständige Seite ohne `app-body.html`, ohne Anmeldung, nicht indexierbar; siehe „Notfall-Code“)
 - Support-Antworten: `/answer/` (Liste aller Nachrichten) und `/answer/<ID>/` (nur für den Admin, alle anderen werden zu Rätslio? weitergeleitet, eigenständige Seite ohne `app-body.html`, nicht indexierbar; siehe „Support“)
 
 Das Skript schreibt auch `sitemap.xml` neu. Nach jeder Änderung an `sudoku/index.html` muss das Skript laufen, damit alle Unterseiten gleich bleiben. **Achtung:** `/start/` steht nicht in `ROUTES` und wird vom Skript nicht erzeugt. `start/index.html` ist eine Kopie von `sudoku/index.html` mit eigenem Titel, eigener Beschreibung, `canonical` und `og:`-Tags; Änderungen am Kopf müssen dort von Hand nachgezogen werden. Die `index.html` im Hauptordner leitet nur auf `/start/` weiter, `404.html` leitet unbekannte Adressen um.
@@ -34,6 +35,9 @@ Das Skript schreibt auch `sitemap.xml` neu. Nach jeder Änderung an `sudoku/inde
 | `supabase/functions/invite-user/` | Edge Function: Einladung per E-Mail (max. 5 pro Nutzer und Tag) |
 | `supabase/functions/support/` | Edge Function: Support-Nachricht aus dem Konto, Mail an dich, Ticket in `support_tickets` |
 | `supabase/functions/support-admin/` | Edge Function: Ticket laden und Antwort als Mail senden (nur Admin) |
+| `ato/index.html` | Notfall-Seite: mit dem 30-stelligen Code abmelden, Konto löschen, Daten in neues Konto kopieren |
+| `supabase/functions/ato/` | Edge Function: Notfall-Code verwalten (Konto > Sicherheit) und Notfall-Aktionen von `/ato/` |
+| `supabase/ato.sql` | Tabelle `ato_codes` und Funktion `ato_logout_all` (einmalig im Supabase-SQL-Editor ausführen) |
 | `supabase/support_tickets.sql` | Tabelle `support_tickets` (einmalig im Supabase-SQL-Editor ausführen) |
 | `manifest.webmanifest` | Angaben für die Installation als Web-App (Start: `/start/`) |
 | `sw.js` | Service Worker für die Offline-Nutzung (muss im Hauptordner liegen) |
@@ -74,6 +78,21 @@ Alle Rätselseiten sind nur mit Konto nutzbar. Ohne Anmeldung leitet ein kleines
 Nutzer schreiben über `/support/` an den Support, angemeldet oder ohne Anmeldung (ohne Anmeldung ist `/support/` die einzige offene Seite, ohne Menü und Leiste; das Formular fragt dann nach der E-Mail-Adresse, die in der Mail als „nicht bestätigt“ steht; Schutz: verstecktes Feld, höchstens 3 Nachrichten je E-Mail und Tag, höchstens 30 anonyme Nachrichten pro Tag) (Aufruf `sb.functions.invoke('support')` in `js/account-src/05-api.js`). Die Funktion `support` prüft die Anmeldung (falls vorhanden), legt ein Ticket mit zufälliger Answer-ID in `support_tickets` an (angemeldet: höchstens 5 Nachrichten pro Nutzer und Tag, höchstens 4000 Zeichen), und schickt dir per Gmail eine Mail mit dem Link `https://raetslio.github.io/answer/<ID>/`. Dort antwortest du: `answer/index.html` ruft `support-admin` auf, das nur für die in `ADMIN_EMAILS` (Standard: `SUPPORT_TO` bzw. `GMAIL_USER`) eingetragenen Konten arbeitet, das Ticket lädt und die Antwort als HTML-Mail an den Nutzer sendet. Der Nutzer erfährt die ID nie. Die Tabelle hat Row Level Security ohne Richtlinien: nur die Edge Functions (Service-Key) kommen an die Daten.
 
 Einrichten: `supabase/support_tickets.sql` im SQL-Editor ausführen, Geheimnisse setzen (`GMAIL_USER`, `GMAIL_APP_PASSWORD`, optional `SUPPORT_TO`, `ADMIN_EMAILS`, Einzelheiten im Kopf der Funktionsdateien) und mit `supabase functions deploy support` sowie `supabase functions deploy support-admin` bereitstellen.
+
+## Notfall-Code (Konto-Übernahme)
+
+Unter *Konto > Sicherheit* kann man einen **30-stelligen Notfall-Code** erstellen (Quelle: `js/account-src/05b-ato.js`, Block `#acct-atobox`). Erstellen, Erneuern und Deaktivieren verlangen das Passwort; die Edge Function `ato` prüft es serverseitig (Anmeldung mit Wegwerf-Sitzung, Turnstile-Token wird durchgereicht). Nur für Konten mit E-Mail/Passwort.
+
+Mit **dem Code allein** (ohne Konto-ID, E-Mail und Passwort) geht es auf `/ato/`: 1. auf allen Geräten abmelden (`ato_logout_all` löscht Sitzungen und Refresh-Tokens), 2. neues Konto mit neuer E-Mail und neuem Passwort erstellen, `user_data` wird kopiert (das alte Konto bleibt bestehen), 3. Konto löschen (mit Rückfrage, ob vorher Schritt 2 gemacht werden soll).
+
+- Gespeichert wird nur `SHA-256(code:ATO_PEPPER)` in `ato_codes`; der Code wird einmal angezeigt. 30 Zeichen aus 32 = 150 Bit. Falsche Eingaben werden 0,9 s verzögert, eine Sperre gibt es bewusst nicht (ein Angreifer könnte sonst den Besitzer aussperren).
+- **Neuer Code:** alle bisher unbegrenzten Codes bekommen `valid_until = jetzt + 30 Tage`, der neue gilt unbegrenzt. **Deaktivieren:** alle unbegrenzten Codes laufen in 30 Tagen aus. Ein neuer Code reaktiviert. Abgelaufene Codes werden beim Laden des Status gelöscht.
+- Konto löschen entfernt die Codes (`on delete cascade`).
+- Es werden nie E-Mails verschickt (weder beim Erstellen, Erneuern, Deaktivieren noch auf `/ato/`).
+- Das neue Konto wird mit bestätigter E-Mail angelegt (`email_confirm: true`, Flags `pw_set`, `prof_done`), die Adresse wird deshalb auf `/ato/` zweimal abgefragt.
+- Bereits ausgestellte Zugriffstoken (JWT) laufen erst nach ihrer Gültigkeit ab (Supabase-Standard 1 Stunde); ein Abmelden von `/ato/` ist deshalb nicht in derselben Sekunde wirksam.
+
+Einrichten: `supabase/ato.sql` im SQL-Editor ausführen, `supabase functions deploy ato --no-verify-jwt` (optional `supabase secrets set ATO_PEPPER=...`).
 
 ## Raster-Zoom
 
@@ -123,7 +142,7 @@ Rätslio ist ein eigenes Rätsel von uns („Zwillingsweg“): Das Feld besteht 
 ## Hinweise
 
 - Offline-Nutzung und Installation als App funktionieren nur über `https://` (oder `localhost`).
-- Nach jeder Änderung an der App in `sw.js` die Zahl bei `VERSION` erhöhen (aktuell `raetslio-v135`), sonst bleibt der alte Zwischenspeicher aktiv.
+- Nach jeder Änderung an der App in `sw.js` die Zahl bei `VERSION` erhöhen (aktuell `raetslio-v139`), sonst bleibt der alte Zwischenspeicher aktiv.
 
 ## Leitlinie
 

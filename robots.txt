@@ -6,5 +6,6 @@ Disallow: /support/
 Disallow: /login/
 Disallow: /konto/
 Disallow: /answer/
+Disallow: /ato/
 
 Sitemap: https://raetslio.github.io/sitemap.xml

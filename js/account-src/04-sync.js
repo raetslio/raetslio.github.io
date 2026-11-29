@@ -271,6 +271,7 @@
     });
   }
   function loggedIn(session) {
+    if (!session) { atoCode = ''; atoAct = ''; atoInfo = null; } /* Notfall-Code nie nach dem Abmelden im Speicher lassen */
     user = session ? session.user : null;
     if (ensureNamespace()) return;
     consumeFresh(); loadAvatarCache();
