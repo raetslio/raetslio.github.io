@@ -14,8 +14,8 @@
    ====================================================================== */
 'use strict';
 
-var RL_SIZES = [4, 5, 6, 7, 8];
-var RL_FRAC = [0.3, 0.42, 0.54, 0.66]; /* Anteil der nutzbaren Felder je Schwierigkeit */
+var RL_SIZES = [5, 6, 8, 10, 12, 15, 18];
+var RL_FRAC = [0.3, 0.55, 0.8, 1]; /* Anteil der nutzbaren Felder je Schwierigkeit */
 
 /* Feld des Zwillings zu einer Feldnummer des Spielers (−1: außerhalb des Felds) */
 function rlTwinMap(d) {
@@ -66,10 +66,10 @@ function rlSolve(d, limit, budget) {
 
 /* Zufälliger Weg in der linken Hälfte von s nach g (Zufalls-Tiefensuche), ohne Abkürzungen */
 function rlRandomPath(n, s, g, minLen, maxLen) {
-  var vis = new Uint8Array(n * n), path = [s], steps = 0;
+  var vis = new Uint8Array(n * n), path = [s], steps = 0, cap = 4000 + n * n * 60;
   vis[s] = 1;
   function go(cur) {
-    if (++steps > 4000) return false;
+    if (++steps > cap) return false;
     if (cur === g) return path.length >= minLen && path.length <= maxLen;
     var r = Math.floor(cur / n), c = cur % n, nb = shuf([[r - 1, c], [r + 1, c], [r, c - 1], [r, c + 1]]);
     for (var k = 0; k < 4; k++) {
@@ -81,7 +81,7 @@ function rlRandomPath(n, s, g, minLen, maxLen) {
       vis[x] = 1; path.push(x);
       if (go(x)) return true;
       path.pop(); vis[x] = 0;
-      if (steps > 4000) return false;
+      if (steps > cap) return false;
     }
     return false;
   }
@@ -105,14 +105,14 @@ function rlBuild(n, U, sides, s1, g1, path) {
 }
 
 function rlCreate(n, diff) {
-  var best = null, t0 = Date.now(), W = 2 * n;
-  for (var attempt = 0; attempt < 80 && (!best || Date.now() - t0 < 4000); attempt++) {
+  var best = null, t0 = Date.now(), W = 2 * n, tmax = 800 + n * 80, budget = n > 12 ? 7000 : 30000;
+  for (var attempt = 0; attempt < 200 && (!best || Date.now() - t0 < tmax); attempt++) {
     var s = rnd(n * n), g = rnd(n * n);
     if (Math.abs(Math.floor(s / n) - Math.floor(g / n)) + Math.abs(s % n - g % n) < n - 1) continue;
-    var minLen = 2 * n - 1 + diff, path = rlRandomPath(n, s, g, minLen, Math.floor(n * n * 0.7)); if (!path) continue;
+    var minLen = Math.max(n, Math.min(2 * n - 1 + diff * n, Math.floor(n * n * 0.35)) - Math.floor(attempt / 6)), path = rlRandomPath(n, s, g, minLen, Math.floor(n * n * 0.7)); if (!path) continue;
     var U = new Uint8Array(n * n); path.forEach(function (x) { U[x] = 1; });
     var target = Math.max(path.length, Math.round(RL_FRAC[diff] * n * n)), used = path.length, bad = new Uint8Array(n * n), guard = 0;
-    while (used < target && guard++ < n * n * 3) {
+    while (used < target && guard++ < n * n * 3 && Date.now() - t0 < tmax) {
       var cand = [];
       for (var x = 0; x < n * n; x++) {
         if (U[x] || bad[x]) continue; var r = Math.floor(x / n), c = x % n;
@@ -120,7 +120,7 @@ function rlCreate(n, diff) {
       }
       if (!cand.length) break;
       var pick = cand[rnd(cand.length)]; U[pick] = 1;
-      var cnt = rlSolve(rlBuild(n, U, null, s, g, path), 2, 60000);
+      var cnt = rlSolve(rlBuild(n, U, null, s, g, path), 2, budget);
       if (cnt.count === 1 && !cnt.aborted) used++; else { U[pick] = 0; bad[pick] = 1; }
     }
     var sides = new Uint8Array(n * n); for (var y = 0; y < n * n; y++) sides[y] = [0, 1, 2, 2][rnd(4)];
@@ -128,7 +128,7 @@ function rlCreate(n, diff) {
     for (var rr = 0; rr < n; rr++) for (var cc = 0; cc < n; cc++) if (d.wall[rr][cc] !== d.wall[rr][W - 1 - cc]) differ++;
     if (differ < Math.max(2, Math.round(n * n * 0.12))) continue;
     var chk = rlSolve(d, 2, 400000); if (chk.count !== 1 || chk.aborted) continue;
-    if (used >= target || attempt > 40) return d;
+    if (used >= target || Date.now() - t0 > tmax || attempt > 40) return d;
     if (!best || used > best.used) best = { used: used, d: d };
   }
   return best ? best.d : null;

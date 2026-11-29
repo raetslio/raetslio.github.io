@@ -666,7 +666,7 @@ main:focus { outline: none; }
 /* ======================================================================
    Rätslio (Zwillingsweg): Spielfeld
    ====================================================================== */
-.rl-wrap { width: 100%; max-width: 760px; margin: 0 auto; }
+.rl-wrap { width: 100%; max-width: 960px; margin: 0 auto; }
 .rl-svg { display: block; width: 100%; height: auto; touch-action: none; user-select: none; -webkit-user-select: none; border-radius: 6px; outline-offset: 3px; cursor: crosshair; }
 .rl-svg:focus-visible { outline: 3px solid var(--focus); }
 .rl-cell { fill: var(--surface-container-low); stroke: color-mix(in srgb, var(--on-surface) 22%, transparent); stroke-width: .25; }

@@ -9,7 +9,7 @@ var origSwitch = window.switchMode;
 window.switchMode = function (m) {
   var isNew = !!NEW_MODES[m];
   Object.keys(NEW_MODES).forEach(function (k) { $(NEW_MODES[k]).classList.toggle('hidden', k !== m); $('tab-' + k).setAttribute('aria-selected', k === m ? 'true' : 'false'); });
-  var pb = $('btn-open-print'); if (pb) pb.classList.toggle('hidden', m === 'heft' || m === 'verlauf' || m === 'spiele' || m === 'support' || m === 'start');
+  var pb = $('btn-open-print'); if (pb) pb.classList.toggle('hidden', m === 'raetslio' || m === 'heft' || m === 'verlauf' || m === 'spiele' || m === 'support' || m === 'start');
   if (!isNew) { origSwitch(m); return; }
   window.appState.mode = (m === 'support' ? 'start' : m); /* Support wird nie als „zuletzt geöffnet“ gemerkt */
   ['sudoku', 'wortsuche'].forEach(function (k) { $('view-' + k).classList.add('hidden'); $('tab-' + k).setAttribute('aria-selected', 'false'); });

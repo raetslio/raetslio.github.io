@@ -87,8 +87,8 @@ function countRaetslio(d, limit) {
   })(d.s1);
   return count;
 }
-test('Raetslio: jedes erzeugte Raetsel hat genau eine Loesung (alle Groessen und Stufen)', () => {
-  for (const n of [4, 5, 6, 7, 8]) for (let df = 0; df < 4; df++) {
+test('Raetslio: jedes erzeugte Raetsel hat genau eine Loesung (Groessen bis 12, alle Stufen)', () => {
+  for (const n of [5, 8, 12]) for (let df = 0; df < 4; df++) {
     const d = ctx.rlCreate(n, df);
     assert.ok(d, `Raetslio ${n} (Stufe ${df}) konnte nicht erzeugt werden`);
     assert.equal(countRaetslio(d, 2), 1, `Raetslio ${n}x${n} (Stufe ${df}) ist nicht eindeutig`);

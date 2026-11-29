@@ -423,9 +423,6 @@
             <svg class="icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M23 4v6h-6M1 20v-6h6"/><path d="M3.5 9a9 9 0 0 1 14.9-3.4L23 10M1 14l4.6 4.4A9 9 0 0 0 20.5 15"/></svg>
             Neues Rätsel
           </button>
-          <div class="rs-secondary">
-            <button type="button" class="btn" onclick="rsAddToBook('raetslio','rl-feedback')">Zum Heft hinzufügen</button>
-          </div>
         </div>
         <section class="panel rules-strip">
           <div class="rules-header">
@@ -771,7 +768,6 @@
             <div class="field-group">
               <label class="field-label" for="bk-gen-type">Rätselart</label>
               <select id="bk-gen-type" class="select-control" onchange="BK.onGenType()">
-                <option value="raetslio">Rätslio</option>
                 <option value="sudoku">Sudoku</option>
                 <option value="binoxxo">Binoxxo</option>
                 <option value="maze">Labyrinth</option>
@@ -816,7 +812,7 @@
             <div class="row-2"><div class="field-group"><label class="field-label" for="bk-ws-name">Name des Rätsels (optional)</label><input id="bk-ws-name" class="input-control" type="text" maxlength="50" placeholder="z. B. Tiere im Wald"></div>
             <div class="field-group" style="justify-content:flex-end"><button type="button" class="btn btn-sm" onclick="BK.wsFromTab()">Liste aus Suchsel-Tab übernehmen</button></div></div>
           </div>
-          <p class="muted-note">Du kannst auch in den Tabs Rätslio, Sudoku, Suchsel, Binoxxo, Labyrinth, Hitori, Zahlenmauer und Magisches Quadrat über „Zum Rätselheft hinzufügen“ genau das Rätsel übernehmen, das du gerade siehst.</p>
+          <p class="muted-note">Du kannst auch in den Tabs Sudoku, Suchsel, Binoxxo, Labyrinth, Hitori, Zahlenmauer und Magisches Quadrat über „Zum Rätselheft hinzufügen“ genau das Rätsel übernehmen, das du gerade siehst.</p>
         </section>
 
         <section class="panel panel-stack">
@@ -1085,7 +1081,6 @@
   <script src="js/puzzles/new-puzzles-print.js"></script>
   <script src="js/puzzles/raetslio-logic.js"></script>
   <script src="js/puzzles/raetslio-online.js"></script>
-  <script src="js/puzzles/raetslio-print.js"></script>
   <script src="js/puzzles/new-puzzles-registry.js"></script>
   <script src="js/modes-init.js"></script>
   <!-- KONTO / LOGIN (Pflicht) -->
