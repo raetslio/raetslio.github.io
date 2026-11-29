@@ -117,7 +117,7 @@
       } catch (e) { return { ok: false, kind: 'error', text: 'Die Nachricht konnte nicht gesendet werden. Bitte versuche es später erneut.' }; }
     },
     inviteCustom: function (on) { try { localStorage.setItem('rs_invite_custom', on ? '1' : '0'); } catch (x) {} render(); },
-    inviteMsg: function (v) { try { localStorage.setItem('rs_invite_msg', String(v || '').slice(0, 300)); } catch (x) {} },
+    inviteMsg: function (v) { try { localStorage.setItem('rs_invite_msg', String(v || '').slice(0, 300)); } catch (x) {} var pv = $('acct-invite-prev'); if (pv) pv.innerHTML = invitePreviewText(); },
     invite: async function () {
       var e = val('acct-invite').trim(); if (!e) { msg('Bitte gib die E-Mail-Adresse der Person ein.', 'warning'); return; }
       msg('Einladung wird gesendet …', 'info');
