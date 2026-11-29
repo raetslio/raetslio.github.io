@@ -42,3 +42,12 @@
   }, { passive: true });
   document.addEventListener('touchcancel', function () { if (cur && cur.lock) { drawer.classList.remove('rs-dragging'); back.style.visibility = ''; setOpen(isOpen()); } cur = null; }, { passive: true });
 })();
+
+/* Höhe der festen Kopfzeile als CSS-Variable (--rs-hdr): Platzhalter im Seitenfluss und Position der Kontoleiste */
+(function () {
+  var root = document.documentElement;
+  function set() { var h = document.querySelector('header.site-header'); if (h && h.offsetHeight) root.style.setProperty('--rs-hdr', h.offsetHeight + 'px'); }
+  set(); window.addEventListener('resize', set); window.addEventListener('load', set);
+  document.addEventListener('DOMContentLoaded', set);
+  try { var h0 = document.querySelector('header.site-header'); if (h0 && window.ResizeObserver) new ResizeObserver(set).observe(h0); } catch (e) {}
+})();

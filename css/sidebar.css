@@ -301,5 +301,28 @@ html.rs-lite .acct-topbar { -webkit-backdrop-filter: none !important; backdrop-f
 body.rs-konto #acct-modal { padding-bottom: 0; }
 body.rs-konto .acct-layout { padding-bottom: var(--space-md, 16px); }
 
-/* Seite mindestens so hoch wie der Bildschirm (inkl. Platz für die untere Leiste): passt alles, gibt es nichts zu scrollen */
-body { min-height: 100vh; min-height: 100dvh; }
+/* Seite minimal höher als der Bildschirm: man kann auch bei passendem Inhalt „überscrollen“ (Federn), ohne dass sich etwas verschiebt */
+body { min-height: calc(100vh + 1px); min-height: calc(100dvh + 1px); }
+
+/* Feste Kopfzeile (fixed statt sticky): bleibt auch beim Überscrollen am Seitenende stehen, das Logo verschwindet nicht mehr */
+header.site-header {
+  position: fixed !important; top: 0;
+  left: max(var(--space-lg), calc((100% - 1240px) / 2 + var(--space-lg)));
+  right: max(var(--space-lg), calc((100% - 1240px) / 2 + var(--space-lg)));
+  margin: 0 !important; box-sizing: border-box;
+}
+@media (max-width: 640px) { header.site-header { left: var(--space-sm); right: var(--space-sm); } }
+body:not(.rs-konto) .app-shell::before { content: ""; display: block; height: var(--rs-hdr, 64px); }
+body.rs-konto { padding-top: calc(var(--rs-hdr, 64px) + var(--space-md)); }
+/* Kontoleiste auf dem Handy ebenfalls fest, direkt unter der Kopfzeile */
+@media (max-width: 759px) {
+  .acct-topbar { position: fixed; top: var(--rs-hdr, 64px); left: max(var(--space-sm), calc((100% - 640px) / 2)); right: max(var(--space-sm), calc((100% - 640px) / 2)); height: 56px; box-sizing: border-box; margin: 0; }
+  .acct-layout::before { content: ""; display: block; height: 56px; }
+}
+
+/* Anmeldeseite: kein Kasten, ganze Seite einfarbig hell, Logo oben */
+body.rs-login { background: var(--surface-container-low); }
+body.rs-login #acct-modal { position: static; inset: auto; background: transparent; align-items: flex-start; justify-content: center; overflow: visible; padding: calc(var(--space-lg) + env(safe-area-inset-top, 0px)) var(--space-lg) var(--space-xl); }
+body.rs-login #acct-modal .modal-card { background: transparent; border: 0; border-radius: 0; box-shadow: none; padding-left: 0; padding-right: 0; }
+body.rs-login #acct-modal .modal-card::before, body.rs-login #acct-modal .modal-card::after { display: none; }
+.rs-login-logo { text-align: center; margin: 0 0 var(--space-md); }

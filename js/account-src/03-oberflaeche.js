@@ -109,6 +109,10 @@
   function render() { renderBody(); if (!user || (user && $('acct-captcha'))) capInit(); if (user) loadPasskeys(); }
   function renderBody() {
     var body = $('acct-body'), t = $('acct-title'); if (!body) return;
+    if (ON_LOGIN) { /* Logo oben auf der Anmeldeseite (Kopie aus der Kopfzeile) */
+      var lc = body.closest('.modal-card');
+      if (lc && !lc.querySelector('.rs-login-logo')) { var hl = document.querySelector('.site-header .headline'); if (hl) { var lg = hl.cloneNode(true); lg.className = 'headline rs-login-logo'; lg.removeAttribute('id'); lc.insertBefore(lg, lc.firstChild); } }
+    }
     if (!configured) {
       t.textContent = 'Konto';
       body.innerHTML = '<p class="muted-note">Die Anmeldung ist noch nicht eingerichtet. Trage in der Datei bei <b>SUPABASE_URL</b> und <b>SUPABASE_ANON_KEY</b> deine Projektdaten ein.</p>';
