@@ -328,3 +328,6 @@ body.rs-login #acct-modal .modal-card::before, body.rs-login #acct-modal .modal-
 .rs-login-logo { text-align: center; margin: 0 0 var(--space-md); }
 .rs-login-logo { font-weight: 600; font-size: 2.2rem; }
 .rs-login-logo .brand-mark { width: 1em; height: 1em; margin-left: 0.08em; vertical-align: -0.14em; flex: none; }
+
+/* Zoom-Sperre: kein Doppeltipp-Zoom */
+html { touch-action: manipulation; }

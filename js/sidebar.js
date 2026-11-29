@@ -51,3 +51,10 @@
   document.addEventListener('DOMContentLoaded', set);
   try { var h0 = document.querySelector('header.site-header'); if (h0 && window.ResizeObserver) new ResizeObserver(set).observe(h0); } catch (e) {}
 })();
+
+/* Zoom-Sperre: Pinch- und Doppeltipp-Zoom aus (iOS ignoriert user-scalable=no, daher zusätzlich per Geste) */
+(function () {
+  ['gesturestart', 'gesturechange', 'gestureend'].forEach(function (ev) { document.addEventListener(ev, function (e) { e.preventDefault(); }, { passive: false }); });
+  var last = 0;
+  document.addEventListener('touchend', function (e) { var n = Date.now(); if (n - last < 300 && !e.target.closest('input,textarea,select')) e.preventDefault(); last = n; }, { passive: false });
+})();
