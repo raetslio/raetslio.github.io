@@ -57,8 +57,9 @@
   /* ---- Liquid-Glass-Wähler (Leiste unten und „Darstellung“ im Mehr-Fenster) ----
      Wie bei Apple: Der Wähler gleitet zum aktiven Eintrag. Wer ihn drückt, hebt ihn an (größer, heller). Beim Ziehen folgt er dem Finger
      mit leichter Verzögerung und dehnt sich in Bewegungsrichtung; am Rand gibt er gummiartig nach. Beim Loslassen federt er zum nächsten Eintrag. */
-  var reduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
-  var buzz = function (ms) { try { if (!reduce && navigator.vibrate) navigator.vibrate(ms); } catch (e) {} };
+  var mqReduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)');
+  var reduce = function () { return !!(mqReduce && mqReduce.matches) || document.documentElement.classList.contains('rs-calm'); };
+  var buzz = function (ms) { try { if (!reduce() && navigator.vibrate) navigator.vibrate(ms); } catch (e) {} };
   function liquid(box, o) {
     var pill = document.createElement('span'); pill.className = 'rs-am-pill ' + (o.cls || ''); pill.setAttribute('aria-hidden', 'true'); box.insertBefore(pill, box.firstChild);
     var btns = o.buttons(), S = null, quietUntil = 0, raf = 0, first = true;
@@ -72,7 +73,7 @@
     var rest = function (instant) {
       if (S && S.lift) return;
       var b = o.active(); if (!b || !box.offsetWidth) { pill.style.opacity = '0'; return; }
-      var g = geo(b); if (pill.classList.contains('rs-lift')) pill.classList.remove('rs-lift'); paint(g.l, g.w, g.h, g.t, 1, 1, 0, instant || reduce);
+      var g = geo(b); if (pill.classList.contains('rs-lift')) pill.classList.remove('rs-lift'); paint(g.l, g.w, g.h, g.t, 1, 1, 0, instant || reduce());
     };
     var nearest = function (x) { /* Eintrag, der zur Mitte des Wählers (x) am nächsten liegt */
       var r = box.getBoundingClientRect(), best = btns[0], d = 1e9;
@@ -81,16 +82,16 @@
     };
     var frame = function () {
       raf = 0; if (!S || !S.lift) return;
-      var bd = bounds(), t = S.target;
-      var tt = Math.max(bd.min, Math.min(bd.max, t)); /* bleibt innerhalb der Leiste, folgt dem Finger nicht nach außen */
-      var prev = S.pos; S.pos += (tt - S.pos) * 0.32; var v = S.pos - prev; S.v += (v - S.v) * 0.4;
+      var bd = bounds(), t = S.target, gw = geo(S.cur || btns[0]).w, lastB = btns[btns.length - 1]; bd.max = Math.min(bd.max, lastB.offsetLeft + lastB.offsetWidth - gw);
+      var tt = Math.max(bd.min, Math.min(Math.max(bd.min, bd.max), t)); /* bleibt innerhalb der Leiste, folgt dem Finger nicht nach außen */
+      var prev = S.pos; S.pos += (tt - S.pos) * 0.32; S.pos = Math.max(bd.min, Math.min(Math.max(bd.min, bd.max), S.pos)); var v = S.pos - prev; S.v += (v - S.v) * 0.4;
       var av = Math.abs(S.v), g = geo(S.cur || btns[0]);
       paint(S.pos, g.w, g.h, g.t, 1, 1, 0, true); /* keine Vergrößerung beim Ziehen */
       if (Math.abs(tt - S.pos) > 0.3 || av > 0.3 || S.down) raf = requestAnimationFrame(frame);
     };
     var go = function () { if (!raf) raf = requestAnimationFrame(frame); };
     var lift = function () {
-      if (S.lift || reduce) { S.lift = true; return; }
+      if (S.lift || reduce()) { S.lift = true; return; }
       S.lift = true; if (!pill.classList.contains('rs-lift')) pill.classList.add('rs-lift'); var b = o.active() || S.b || btns[0]; S.pos = b.offsetLeft; S.target = S.pos; S.v = 0; S.cur = b; go();
     };
     var down = function (x, y) {
@@ -140,7 +141,7 @@
       vertical: function (dy) { if (dy < 0 && !isOpen()) { buzz(12); setOpen(true); } else if (dy > 0 && isOpen()) setOpen(false); },
       onChange: function () {
         var cur = nav.querySelector('button.rs-am-on') || nav.querySelector('button[aria-current="page"]');
-        if (cur && cur !== lastCur) { if (lastCur && !reduce) { cur.classList.remove('rs-am-pop'); void cur.offsetWidth; cur.classList.add('rs-am-pop'); } lastCur = cur; }
+        if (cur && cur !== lastCur) { if (lastCur && !reduce()) { cur.classList.remove('rs-am-pop'); void cur.offsetWidth; cur.classList.add('rs-am-pop'); } lastCur = cur; }
       }
     });
     nlq.refresh();

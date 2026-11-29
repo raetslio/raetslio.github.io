@@ -127,6 +127,7 @@
     }
     return '<div class="panel-subblock"><span class="label">Bedienung</span>' +
       row('zoom', 'Zoomen erlauben', 'Mit zwei Fingern oder Doppeltippen vergrößern. Aus: die Seite lässt sich nicht versehentlich vergrößern.') +
+      row('calm', 'Bewegung reduzieren', 'Schaltet Animationen und Übergänge weitgehend ab. Hilft bei Schwindel oder wenn es ruhiger sein soll.') +
       '<p class="muted-note">Gilt nur auf diesem Gerät.</p></div>';
   }
   function designSection() { return details('des', IC_DS, 'Design', themeBlock() + accentBlock() + viewBlock()); }

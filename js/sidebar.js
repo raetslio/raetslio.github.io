@@ -61,6 +61,7 @@
     var zoom = get('zoom'), root = document.documentElement;
     window.__rsZoomOn = zoom;
     root.classList.toggle('rs-zoom', zoom);
+    root.classList.toggle('rs-calm', get('calm'));
     var m = document.querySelector('meta[name="viewport"]');
     if (m) { var c = m.getAttribute('content') || '', fit = /viewport-fit=cover/.test(c) ? ', viewport-fit=cover' : ''; m.setAttribute('content', 'width=device-width, initial-scale=1.0' + (zoom ? '' : ', maximum-scale=1.0, user-scalable=no') + fit); }
   }
@@ -76,8 +77,8 @@
    Loslassen außerhalb von area bricht ab (o.onCancel). Rätsel-Funktionen bleiben unberührt. */
 (function () {
   'use strict';
-  var reduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
-  var buzz = function (ms) { try { if (!reduce && navigator.vibrate) navigator.vibrate(ms); } catch (e) {} };
+  var reduce = function () { return !!(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) || document.documentElement.classList.contains('rs-calm'); };
+  var buzz = function (ms) { try { if (!reduce() && navigator.vibrate) navigator.vibrate(ms); } catch (e) {} };
   window.rsSwipeSelect = function (o) {
     var host = o.host, area = o.area || host, hi = document.createElement('span');
     hi.className = 'rs-sw-hi'; hi.setAttribute('aria-hidden', 'true'); host.classList.add('rs-sw-host'); host.appendChild(hi);

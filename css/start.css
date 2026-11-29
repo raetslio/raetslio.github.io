@@ -458,3 +458,111 @@ body.rs-konto .acct-layout::after { content: ""; display: block; height: 0; }
 /* Akzentfarbe: Auswahlring bleibt innerhalb der Zeile, nichts ragt heraus */
 .acct-swatch { margin: 6px 3px; }
 .acct-swatch[aria-pressed="true"] { box-shadow: 0 0 0 2px var(--surface-container-low, #fff), 0 0 0 4px var(--on-surface); }
+
+/* ======================================================================
+   Bewegung & Feinschliff: weiche Einblendungen, Druck- und Hover-Rückmeldung.
+   Nur transform/opacity (flüssig), alles abschaltbar über „Bewegung reduzieren“.
+   ====================================================================== */
+:root { --rs-ease: cubic-bezier(.22, 1, .36, 1); }
+html { scroll-behavior: smooth; }
+
+/* Seiten und Bereiche blenden weich ein */
+@keyframes rs-rise { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: none; } }
+@keyframes rs-fade { from { opacity: 0; } to { opacity: 1; } }
+@keyframes rs-pop-in { from { opacity: 0; transform: translateY(10px) scale(.97); } to { opacity: 1; transform: none; } }
+main[id^="view-"]:not(.hidden) { animation: rs-fade .35s var(--rs-ease) both; }
+main[id^="view-"]:not(.hidden) .panel { animation: rs-rise .5s var(--rs-ease) both; }
+main[id^="view-"]:not(.hidden) .panel:nth-of-type(2) { animation-delay: .06s; }
+main[id^="view-"]:not(.hidden) .panel:nth-of-type(3) { animation-delay: .12s; }
+main[id^="view-"]:not(.hidden) .panel:nth-of-type(n+4) { animation-delay: .18s; }
+.st-tile { animation: rs-pop-in .5s var(--rs-ease) both; }
+.st-grid .st-tile:nth-child(2) { animation-delay: .04s; } .st-grid .st-tile:nth-child(3) { animation-delay: .08s; }
+.st-grid .st-tile:nth-child(4) { animation-delay: .12s; } .st-grid .st-tile:nth-child(5) { animation-delay: .16s; }
+.st-grid .st-tile:nth-child(6) { animation-delay: .2s; } .st-grid .st-tile:nth-child(n+7) { animation-delay: .24s; }
+.feedback-banner:not(.hidden) { animation: rs-rise .35s var(--rs-ease) both; }
+.modal-card { animation: rs-pop-in .38s var(--rs-ease) both; }
+.acct-pane { animation: rs-rise .4s var(--rs-ease) both; }
+
+/* Karten und Kacheln heben sich unter dem Mauszeiger leicht an */
+.panel, .st-tile { transition: transform .3s var(--rs-ease), box-shadow .3s var(--rs-ease), border-color .2s, background-color .2s; }
+@media (hover: hover) {
+  .st-tile:hover { transform: translateY(-3px); box-shadow: 0 12px 28px rgba(0, 0, 0, .12); }
+  .st-tile:hover .st-ico { transform: scale(1.1) rotate(-3deg); }
+}
+.st-tile:active { transform: scale(.97); }
+.st-ico { transition: transform .35s cubic-bezier(.34, 1.56, .64, 1); }
+
+/* Knöpfe: Anheben beim Hover, Eindrücken beim Tippen, Symbol wippt */
+.btn, .chip-btn, .seg-btn { transition: transform .2s var(--rs-ease), box-shadow .25s var(--rs-ease), background-color .2s, color .2s, border-color .2s; }
+@media (hover: hover) {
+  .btn:hover:not(:disabled) { transform: translateY(-1px); box-shadow: 0 6px 16px rgba(0, 0, 0, .12); }
+  .btn:hover:not(:disabled) .icon-svg { transform: scale(1.12); }
+  .chip-btn:hover { transform: translateY(-1px); }
+}
+.btn:active:not(:disabled), .chip-btn:active { transform: scale(.96); box-shadow: none; }
+.btn .icon-svg { transition: transform .25s cubic-bezier(.34, 1.56, .64, 1); }
+.chip-btn[aria-pressed="true"] { animation: rs-chip .35s cubic-bezier(.34, 1.56, .64, 1); }
+@keyframes rs-chip { 0% { transform: scale(.92); } 100% { transform: none; } }
+
+/* Rätselfelder: kurzes Eindrücken und Aufleuchten beim Setzen */
+.nx-cell { transition: background-color .18s, color .18s, transform .15s var(--rs-ease), box-shadow .2s; }
+.nx-cell:active { transform: scale(.92); }
+.nx-cell.sh { animation: rs-cell .28s var(--rs-ease); }
+@keyframes rs-cell { 0% { transform: scale(.82); } 60% { transform: scale(1.05); } 100% { transform: none; } }
+
+/* Ausklappbare Bereiche: Inhalt gleitet ein, Pfeil dreht weich */
+details[open] > .rs-settings-body, details[open] > .grp, details.acct-sec[open] > *:not(summary) { animation: rs-rise .35s var(--rs-ease) both; }
+
+/* Eingabefelder: weicher Fokus */
+.input-control, input[type="text"], input[type="email"], input[type="password"], select, textarea { transition: border-color .2s, box-shadow .25s var(--rs-ease); }
+.input-control:focus, input:focus-visible, select:focus-visible, textarea:focus-visible { box-shadow: 0 0 0 3px color-mix(in srgb, var(--primary) 22%, transparent); }
+
+/* Seitenmenü-Einträge gleiten nacheinander ein */
+body.rs-menu-open .rs-drawer .nav-tab { animation: rs-slide-in .4s var(--rs-ease) both; }
+@keyframes rs-slide-in { from { opacity: 0; transform: translateX(-14px); } to { opacity: 1; transform: none; } }
+body.rs-menu-open .rs-drawer .nav-tab:nth-child(2) { animation-delay: .03s; } body.rs-menu-open .rs-drawer .nav-tab:nth-child(3) { animation-delay: .06s; }
+body.rs-menu-open .rs-drawer .nav-tab:nth-child(4) { animation-delay: .09s; } body.rs-menu-open .rs-drawer .nav-tab:nth-child(5) { animation-delay: .12s; }
+body.rs-menu-open .rs-drawer .nav-tab:nth-child(n+6) { animation-delay: .15s; }
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after { animation-duration: .01ms !important; animation-delay: 0s !important; transition-duration: .01ms !important; }
+}
+@media print { * { animation: none !important; } }
+
+/* „Bewegung reduzieren“ (Konto → Profil & Design) – wirkt wie die Systemeinstellung */
+html.rs-calm *, html.rs-calm *::before, html.rs-calm *::after { animation-duration: .01ms !important; animation-delay: 0s !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; transition-delay: 0s !important; scroll-behavior: auto !important; }
+
+/* Noch mehr Leben */
+@keyframes rs-float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-3px); } }
+@keyframes rs-glow { 0% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--primary) 40%, transparent); } 100% { box-shadow: 0 0 0 14px transparent; } }
+@keyframes rs-check { 0% { transform: scale(.7); } 60% { transform: scale(1.18); } 100% { transform: none; } }
+
+/* Logo: wippt beim Darüberfahren, Kopfzeile blendet ein */
+header.site-header { animation: rs-fade .5s var(--rs-ease) both; }
+.brand-mark { transition: transform .45s cubic-bezier(.34, 1.56, .64, 1); }
+@media (hover: hover) { .headline:hover .brand-mark { transform: rotate(-10deg) scale(1.12); } }
+.headline:active .brand-mark { transform: rotate(8deg) scale(.92); }
+
+/* Gelöst: Erfolgsmeldung pulsiert einmal, Symbol hüpft */
+.feedback-banner.success:not(.hidden) { animation: rs-rise .35s var(--rs-ease) both, rs-glow .9s ease-out .15s 1; }
+
+/* Konto: Bereichswahl und Farbkreise */
+.acct-nav-btn { transition: background-color .2s, transform .25s var(--rs-ease), color .2s; }
+@media (hover: hover) { .acct-nav-btn:hover { transform: translateX(3px); } }
+.acct-swatch { transition: transform .25s cubic-bezier(.34, 1.56, .64, 1), box-shadow .25s var(--rs-ease); }
+@media (hover: hover) { .acct-swatch:hover { transform: scale(1.15); } }
+.acct-swatch:active { transform: scale(.9); }
+.acct-swatch[aria-pressed="true"] { animation: rs-check .4s cubic-bezier(.34, 1.56, .64, 1); }
+input[type="checkbox"]:checked, input[type="radio"]:checked { animation: rs-check .3s cubic-bezier(.34, 1.56, .64, 1); }
+
+/* Listen und Verlauf: Einträge blenden gestaffelt ein */
+.rules-list li { animation: rs-rise .45s var(--rs-ease) both; }
+.rules-list li:nth-child(2) { animation-delay: .05s; } .rules-list li:nth-child(3) { animation-delay: .1s; }
+.rules-list li:nth-child(4) { animation-delay: .15s; } .rules-list li:nth-child(n+5) { animation-delay: .2s; }
+.tag, .stat-pill { transition: transform .25s var(--rs-ease); }
+@media (hover: hover) { .tag:hover, .stat-pill:hover { transform: translateY(-1px); } }
+
+/* Links: Unterstreichung wächst */
+.panel a:not(.btn) { text-decoration: none; background: linear-gradient(currentColor, currentColor) 0 100% / 0 1.5px no-repeat; transition: background-size .3s var(--rs-ease); }
+.panel a:not(.btn):hover { background-size: 100% 1.5px; }
