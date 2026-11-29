@@ -1,6 +1,6 @@
 // Supabase Edge Function: support-admin
-// Nur für dich (Admin): lädt eine Support-Nachricht anhand der Answer-ID und schickt die Antwort als schöne HTML-Mail an den Nutzer.
-// Aufgerufen von https://raetslio.github.io/answer/<ID>/
+// Nur für dich (Admin): listet alle Support-Nachrichten (action "list"), lädt eine Nachricht anhand der Answer-ID ("get") und schickt die Antwort als schöne HTML-Mail an den Nutzer ("send").
+// Aufgerufen von https://raetslio.github.io/answer/ (Liste) und https://raetslio.github.io/answer/<ID>/ (einzelne Nachricht)
 //
 // Geheimnisse (zusätzlich zu GMAIL_USER, GMAIL_APP_PASSWORD, SUPPORT_TO der Funktion "support"):
 //   supabase secrets set ADMIN_EMAILS=deine.rätslio-konto@mail.de      (Komma-getrennt; Standard: SUPPORT_TO bzw. GMAIL_USER)
@@ -14,7 +14,8 @@ const CORS = {
 };
 const SITE = 'https://raetslio.github.io';
 const MAX_LEN = 5000;
-const DENIED = { ok: false, error: 'Kein Zugriff oder unbekannte Answer-ID.' };
+const DENIED = { ok: false, denied: true, error: 'Kein Zugriff.' };
+const UNKNOWN = { ok: false, error: 'Unbekannte Answer-ID.' };
 
 const reply = (body: unknown) =>
   new Response(JSON.stringify(body), { headers: { ...CORS, 'Content-Type': 'application/json' } });
@@ -68,11 +69,18 @@ Deno.serve(async (req) => {
     if (!admins.includes(u.user.email.toLowerCase())) return reply(DENIED);
 
     const b = await req.json().catch(() => ({}));
-    const id = String(b.id ?? '').trim();
-    if (!/^ID-[A-Za-z0-9]{6,40}$/.test(id)) return reply(DENIED);
     const admin = createClient(url, Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!);
+
+    if (b.action === 'list') {
+      const { data: rows, error: le } = await admin.from('support_tickets').select('id,email,name,topic,message,created_at,replies').order('created_at', { ascending: false }).limit(200);
+      if (le) return reply({ ok: false, error: 'Die Nachrichten konnten nicht geladen werden.' });
+      return reply({ ok: true, tickets: (rows ?? []).map((r: any) => ({ id: r.id, email: r.email, name: r.name, topic: r.topic, snippet: String(r.message ?? '').slice(0, 160), created_at: r.created_at, replies: (r.replies ?? []).length })) });
+    }
+
+    const id = String(b.id ?? '').trim();
+    if (!/^ID-[A-Za-z0-9]{6,40}$/.test(id)) return reply(UNKNOWN);
     const { data: t } = await admin.from('support_tickets').select('*').eq('id', id).maybeSingle();
-    if (!t) return reply(DENIED);
+    if (!t) return reply(UNKNOWN);
 
     if (b.action === 'get') {
       return reply({ ok: true, ticket: { id: t.id, email: t.email, name: t.name, topic: t.topic, message: t.message, created_at: t.created_at, replies: t.replies ?? [] } });
@@ -95,7 +103,7 @@ Deno.serve(async (req) => {
       await admin.from('support_tickets').update({ replies }).eq('id', id);
       return reply({ ok: true, replies });
     }
-    return reply(DENIED);
+    return reply({ ok: false, error: 'Unbekannte Aktion.' });
   } catch (_e) {
     return reply({ ok: false, error: 'Unerwarteter Fehler. Bitte versuche es später erneut.' });
   }

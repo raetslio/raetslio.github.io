@@ -11,7 +11,7 @@ Die App besteht aus **einer gemeinsamen Oberfläche `app-body.html`** (Markup un
 - Rätselheft und Verläufe: `/heft/`, `/spiele/` (Spielverlauf), `/verlauf/` (Druckverlauf)
 - Support: `/support/` (Formular, auch ohne Anmeldung nutzbar; dort mit E-Mail-Feld; nicht in der Sitemap, per `robots.txt` gesperrt)
 - Konto: `/login/`, `/konto/` (beide nicht indexierbar)
-- Support-Antworten: `/answer/<ID>/` (nur für den Admin, eigenständige Seite ohne `app-body.html`, nicht indexierbar; siehe „Support“)
+- Support-Antworten: `/answer/` (Liste aller Nachrichten) und `/answer/<ID>/` (nur für den Admin, alle anderen werden zu Rätslio? weitergeleitet, eigenständige Seite ohne `app-body.html`, nicht indexierbar; siehe „Support“)
 
 Das Skript schreibt auch `sitemap.xml` neu. Nach jeder Änderung an `sudoku/index.html` muss das Skript laufen, damit alle Unterseiten gleich bleiben. **Achtung:** `/start/` steht nicht in `ROUTES` und wird vom Skript nicht erzeugt. `start/index.html` ist eine Kopie von `sudoku/index.html` mit eigenem Titel, eigener Beschreibung, `canonical` und `og:`-Tags; Änderungen am Kopf müssen dort von Hand nachgezogen werden. Die `index.html` im Hauptordner leitet nur auf `/start/` weiter, `404.html` leitet unbekannte Adressen um.
 

@@ -28,6 +28,10 @@
     .reply { border-top:1px solid var(--line); padding-top:10px; margin-top:10px; font-size:.95rem; white-space:pre-wrap; overflow-wrap:anywhere; }
     .reply small { display:block; color:var(--muted); margin-bottom:2px; }
     h2 { font-size:1rem; margin:0 0 8px; }
+    a.item { display:block; color:inherit; text-decoration:none; } a.item:hover { border-color:var(--primary); }
+    .row { display:flex; justify-content:space-between; gap:10px; align-items:baseline; }
+    .tag { font-size:.8rem; padding:2px 8px; border-radius:99px; background:var(--quote); color:var(--accent); white-space:nowrap; } .tag.done { color:var(--ok); }
+    .snip { margin-top:6px; color:var(--muted); font-size:.92rem; overflow-wrap:anywhere; }
   </style>
 </head>
 <body>
@@ -44,16 +48,16 @@
   function card(h) { app.innerHTML = '<div class="card">' + h + '</div>'; }
   function fmt(d) { try { return new Date(d).toLocaleString('de-DE', { dateStyle: 'medium', timeStyle: 'short' }); } catch (e) { return d; } }
 
-  /* Answer-ID aus dem Link: /answer/ID-xxxx/ (die 404-Seite leitet auf ?id= um) */
+  /* Answer-ID aus dem Link: /answer/ID-xxxx/ (die 404-Seite leitet auf ?id= um). Ohne ID: Liste aller Nachrichten. */
   var id = (new URLSearchParams(location.search).get('id') || (/\/answer\/(ID-[A-Za-z0-9]+)/.exec(location.pathname) || [])[1] || '').trim();
-  if (!id) { card('<p style="margin:0"><b>Du brauchst eine Answer-ID.</b> Gib sie oben im Link an (/ID-hierdieid/).</p>'); return; }
-  try { history.replaceState(null, '', '/answer/' + encodeURIComponent(id) + '/'); } catch (e) {}
+  try { history.replaceState(null, '', id ? '/answer/' + encodeURIComponent(id) + '/' : '/answer/'); } catch (e) {}
+  function toSite() { location.replace('/'); }
 
   var sb = window.supabase && window.supabase.createClient(URL_, KEY, { auth: { persistSession: true, autoRefreshToken: true } });
   if (!sb) { card('Der Dienst konnte nicht geladen werden. Bitte lade die Seite neu.'); return; }
 
   async function call(body) {
-    var r = await sb.functions.invoke('support-admin', { body: Object.assign({ id: id }, body) });
+    var r = await sb.functions.invoke('support-admin', { body: Object.assign(id ? { id: id } : {}, body) });
     if (r.error) return { ok: false, error: 'Die Anfrage ist fehlgeschlagen. Bitte versuche es erneut.' };
     return r.data || { ok: false, error: 'Keine Antwort erhalten.' };
   }
@@ -62,7 +66,7 @@
     var h = '<dl class="meta"><dt>Von</dt><dd>' + esc(t.email) + (t.name ? ' (' + esc(t.name) + ')' : '') + '</dd><dt>Thema</dt><dd>' + esc(t.topic || '') + '</dd><dt>Gesendet</dt><dd>' + esc(fmt(t.created_at)) + '</dd></dl>' +
       '<div class="quote">' + esc(t.message) + '</div>';
     var rep = (t.replies || []).map(function (x) { return '<div class="reply"><small>Gesendet am ' + esc(fmt(x.at)) + '</small>' + esc(x.text) + '</div>'; }).join('');
-    app.innerHTML = '<div class="card">' + h + '</div>' +
+    app.innerHTML = '<p style="margin:0 0 12px"><a href="/answer/">← Alle Nachrichten</a></p><div class="card">' + h + '</div>' +
       (rep ? '<div class="card"><h2>Bisherige Antworten</h2>' + rep + '</div>' : '') +
       '<div class="card"><label for="txt">Deine Antwort an ' + esc(t.name || t.email) + '</label><textarea id="txt" maxlength="5000" placeholder="Schreibe hier. Anrede, Gruß und die ursprüngliche Nachricht ergänzt die Mail automatisch."></textarea>' +
       '<p style="margin:14px 0 0"><button class="btn" id="send" type="button">Antwort senden</button></p><p class="msg" id="msg" role="status"></p></div>';
@@ -78,14 +82,28 @@
     };
   }
 
+  function renderList(list) {
+    var h = '<div class="card"><h2>Alle Support-Nachrichten (' + list.length + ')</h2>' + (list.length ? '' : '<p style="margin:0">Noch keine Nachrichten.</p>') + '</div>';
+    list.forEach(function (t) {
+      h += '<a class="card item" href="/answer/' + encodeURIComponent(t.id) + '/"><div class="row"><b>' + esc(t.name || t.email) + '</b><span class="tag' + (t.replies ? ' done' : '') + '">' + (t.replies ? 'Beantwortet' : 'Offen') + '</span></div>' +
+        '<div class="sub">' + esc(t.email) + ' · ' + esc(t.topic || '') + ' · ' + esc(fmt(t.created_at)) + '</div><div class="snip">' + esc(t.snippet) + '</div></a>';
+    });
+    app.innerHTML = h;
+  }
+
   (async function () {
     var s = await sb.auth.getSession();
-    if (!s.data || !s.data.session) {
-      card('<p style="margin:0 0 14px">Zum Antworten musst du angemeldet sein.</p><a class="btn" href="/login/?next=' + encodeURIComponent('/answer/' + id + '/') + '">Anmelden</a>');
-      return;
+    /* Nicht angemeldet: zur Rätslio?-Anmeldung (danach zurück hierher). Kein Admin: zu Rätslio?. */
+    if (!s.data || !s.data.session) { location.replace('/login/?next=' + encodeURIComponent(id ? '/answer/' + id + '/' : '/answer/')); return; }
+    if (!id) {
+      var l = await call({ action: 'list' });
+      if (l.denied) { toSite(); return; }
+      if (!l.ok) { card('<p style="margin:0">' + esc(l.error || 'Die Nachrichten konnten nicht geladen werden.') + '</p>'); return; }
+      renderList(l.tickets || []); return;
     }
     var r = await call({ action: 'get' });
-    if (!r.ok) { card('<p style="margin:0">' + esc(r.error || 'Kein Zugriff.') + '</p>'); return; }
+    if (r.denied) { toSite(); return; }
+    if (!r.ok) { card('<p style="margin:0 0 14px">' + esc(r.error || 'Kein Zugriff.') + '</p><a class="btn" href="/answer/">Alle Nachrichten</a>'); return; }
     render(r.ticket);
   })();
 })();
