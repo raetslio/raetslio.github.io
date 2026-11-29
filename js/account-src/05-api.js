@@ -268,7 +268,7 @@
       if (typeof applyTheme !== 'function') return;
       applyTheme(m); if (typeof schedulePersist === 'function') schedulePersist();
       var box = $('acct-theme'); if (!box) return;
-      Array.prototype.forEach.call(box.querySelectorAll('button'), function (b) { var on = b.getAttribute('data-theme-opt') === m; b.classList.toggle('btn-primary', on); b.setAttribute('aria-pressed', on ? 'true' : 'false'); });
+      Array.prototype.forEach.call(box.querySelectorAll('button'), function (b) { var on = b.getAttribute('data-theme-opt') === m; b.setAttribute('aria-pressed', on ? 'true' : 'false'); });
     },
     pickAvatar: function () { var f = $('acct-avatar-file'); if (f) f.click(); },
     setAvatar: async function (input) {

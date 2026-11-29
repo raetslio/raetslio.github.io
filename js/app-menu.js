@@ -168,6 +168,19 @@
     sl.refresh();
   }
 
+  /* Alle Auswahlleisten (.segmented, z. B. Darstellung im Konto, Schwierigkeit) bekommen denselben Glas-Wähler; auch später eingeblendete (Konto wird dynamisch gebaut) */
+  var lqPending = false;
+  function enhanceSegs() {
+    lqPending = false;
+    Array.prototype.forEach.call(document.querySelectorAll('.segmented:not([data-lq])'), function (box) {
+      var bs = Array.prototype.slice.call(box.querySelectorAll(':scope > .seg-btn')); if (bs.length < 2) return;
+      box.setAttribute('data-lq', '1'); box.classList.add('rs-lq');
+      liquid(box, { cls: 'rs-seg-pill', maxOver: 3, buttons: function () { return bs; }, active: function () { return box.querySelector(':scope > .seg-btn[aria-pressed="true"]'); } }).refresh();
+    });
+  }
+  if (window.MutationObserver) new MutationObserver(function () { if (!lqPending) { lqPending = true; requestAnimationFrame(enhanceSegs); } }).observe(document.body, { childList: true, subtree: true });
+  enhanceSegs();
+
   /* ---- Support-Seite ---- */
   var send = $('sup-send'), txt = $('sup-text'), top = $('sup-topic'), out = $('sup-msg'), busy = false;
   function say(text, kind) {
