@@ -34,19 +34,19 @@ function mailHtml(name: string, answer: string, topic: string, original: string)
     <td><img src="${SITE}/icons/rl-180.png" width="50" height="50" alt="?" style="display:block;border-radius:12px"></td>
   </tr></table>
   <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:600px;background:#ffffff;border-top:10px solid #44596b;border-radius:26px"><tr><td style="padding:34px 34px 30px">
-    <h1 style="margin:0 0 20px;font-size:28px;line-height:1.25;color:#3a4b5a">Antwort von deinem Rätslio?-Support</h1>
-    <p style="margin:0 0 14px;font-size:17px;line-height:1.65;color:#3f4a53">${hello}</p>
+    <h1 style="margin:0 0 20px;font-size:28px;line-height:1.25;color:#3a4b5a">Antwort vom Rätslio?-Support</h1>
+    <p style="margin:0 0 14px;font-size:17px;line-height:1.65;color:m3f4a53">${hello}</p>
     ${para(answer)}
-    <p style="margin:20px 0 0;font-size:17px;line-height:1.65;color:#3f4a53">Viele Grüße<br><b>Dein Rätslio?-Team</b></p>
+    <p style="margin:20px 0 0;font-size:17px;line-height:1.65;color:#3f4a53">Viele Grüße<br><b>Der Rätslio?-Support</b></p>
     <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin:28px 0 0"><tr><td align="center">
       <a href="${SITE}/" style="display:block;background:#44596b;color:#ffffff;text-decoration:none;font-size:19px;font-weight:700;padding:18px 24px;border-radius:18px;text-align:center">Zu Rätslio?</a>
-    </td></tr></table>
+    </td></tr>-Support
     <div style="border-top:2px solid #e3e8ee;margin:30px 0 20px"></div>
     <div style="border-left:4px solid #d9946e;background:#f6f2ee;border-radius:6px;padding:12px 16px;margin:0 0 18px">
       <div style="font-size:12px;color:#7a7268;margin-bottom:6px;text-transform:uppercase;letter-spacing:.6px">Deine Nachricht an uns · ${esc(topic)}</div>
       <div style="font-size:15px;line-height:1.55;color:#4a4a48;white-space:pre-wrap">${esc(original)}</div>
     </div>
-    <p style="margin:0;font-size:15px;line-height:1.6;color:#7b8590">Noch eine Frage? Schreib uns einfach nochmal über die <a href="${SITE}/konto/" style="color:#3c5a6e;font-weight:600">Kontoseite</a> bei Rätslio?. Antworten auf diese E-Mail werden nicht gelesen.</p>
+    <p style="margin:0;font-size:15px;line-height:1.6;color:#7b8590">Noch eine Frage? Schreib uns einfach nochmal über die <a href="${SITE}/support/" style="color:#3c5a6e;font-weight:600">Supportseite</a> bei Rätslio?. Antworten auf diese E-Mail werden nicht gelessupport
   </td></tr></table>
   <p style="margin:26px 0 0;font-size:15px;color:#8a929a">Rätslio?</p>
 </td></tr></table></body></html>`;
