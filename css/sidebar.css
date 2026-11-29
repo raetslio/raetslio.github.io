@@ -332,3 +332,25 @@ body.rs-login #acct-modal .modal-card::before, body.rs-login #acct-modal .modal-
 /* Zoom-Sperre: kein Doppeltipp-Zoom */
 html { touch-action: manipulation; }
 html.rs-zoom { touch-action: auto; }
+
+/* Wisch-Auswahl (Seitenmenü: Finger kurz halten, dann über die Einträge ziehen; Mehr-Fenster: direkt ziehen).
+   Die Glaslinse gleitet zum Eintrag unter dem Finger, beim Loslassen wird er geöffnet (js/sidebar.js). */
+.rs-sw-host { isolation: isolate; }
+.rs-drawer .nav-tabs.rs-sw-host { position: relative; }
+.rs-sw-hi {
+  position: absolute; left: 0; top: 0; width: 0; height: 0; opacity: 0; pointer-events: none; z-index: -1;
+  background: color-mix(in srgb, var(--on-surface) 11%, transparent);
+  box-shadow: 0 6px 18px rgba(0, 0, 0, .14), inset 1.2px 1.6px 0.5px -0.5px rgba(255, 255, 255, .9), inset -1.2px -1.6px 0.5px -0.5px rgba(255, 255, 255, .4), inset 0 0 14px rgba(255, 255, 255, .22);
+  transform-origin: 50% 50%; will-change: transform;
+  transition: transform .34s cubic-bezier(.3, 1.4, .5, 1), width .2s ease, height .2s ease, opacity .18s ease;
+}
+html[data-theme="dark"] .rs-sw-hi { background: rgba(255, 255, 255, .15); box-shadow: 0 6px 18px rgba(0, 0, 0, .45), inset 1.2px 1.6px 0.5px -0.5px rgba(255, 255, 255, .45), inset -1.2px -1.6px 0.5px -0.5px rgba(255, 255, 255, .16); }
+.rs-sw-live > .rs-sw-hi { opacity: 1; }
+.rs-sw-live.rs-sw-first > .rs-sw-hi { transition: none; }
+.rs-appmore > .rs-sw-hi { animation: none !important; }
+.rs-sw-live .nav-tab, .rs-sw-live .nav-tab[aria-selected="true"] { background: none !important; }
+.rs-sw-live .nav-tab.rs-sw-on, .rs-sw-live .rs-am-item.rs-sw-on { transform: scale(1.025); transition: transform .2s cubic-bezier(.3, 1.4, .5, 1); }
+.rs-sw-live .rs-am-item { background: none !important; }
+.rs-drawer .nav-tab, .rs-am-item { -webkit-touch-callout: none; }
+.rs-appmore { touch-action: none; }
+@media (prefers-reduced-motion: reduce) { .rs-sw-hi, .rs-sw-live .nav-tab.rs-sw-on, .rs-sw-live .rs-am-item.rs-sw-on { transition: none; } }

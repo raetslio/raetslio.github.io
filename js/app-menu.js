@@ -146,11 +146,17 @@
       }
     });
     nlq.refresh();
+    /* Über die Einträge wischen: Glaslinse folgt dem Finger, Loslassen öffnet den Eintrag, Loslassen außerhalb schließt das Fenster */
+    if (more && window.rsSwipeSelect) window.rsSwipeSelect({
+      host: more, hold: 0,
+      items: function () { return Array.prototype.slice.call(more.querySelectorAll('.rs-am-item')); },
+      onCancel: function () { setOpen(false); }
+    });
     /* Nach unten wischen schließt das „Mehr“-Fenster */
     if (more) {
       var md = null;
       more.addEventListener('touchstart', function (e) { var t = e.touches[0]; md = { x: t.clientX, y: t.clientY }; }, { passive: true });
-      more.addEventListener('touchend', function (e) { var t = e.changedTouches[0]; if (md && t.clientY - md.y > 40 && Math.abs(t.clientX - md.x) < 40) setOpen(false); md = null; }, { passive: true });
+      more.addEventListener('touchend', function (e) { var t = e.changedTouches[0]; if (!window.__rsSel && md && t.clientY - md.y > 40 && Math.abs(t.clientX - md.x) < 40) setOpen(false); md = null; }, { passive: true });
     }
   }
   /* „Darstellung“ im Mehr-Fenster: gleicher Wähler wie die Leiste */

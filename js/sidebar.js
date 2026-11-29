@@ -27,6 +27,7 @@
     else cur = null; /* Öffnen per Wischen vom Rand ist bewusst aus (kollidiert mit der Zurück-Geste des Browsers) */
   }, { passive: true });
   document.addEventListener('touchmove', function (e) {
+    if (window.__rsSel) { cur = null; return; }
     if (!cur) return; var t = e.touches[0], dx = t.clientX - cur.x, dy = t.clientY - cur.y;
     if (!cur.lock) {
       if (Math.abs(dy) > 10 && Math.abs(dy) > Math.abs(dx)) { cur = null; return; }
@@ -36,11 +37,11 @@
     cur.p = p; drawer.style.transform = 'translateX(' + ((p - 1) * 100) + '%)'; back.style.visibility = 'visible'; back.style.opacity = p;
   }, { passive: true });
   document.addEventListener('touchend', function () {
-    if (!cur) return; var c = cur; cur = null; if (!c.lock) return;
+    if (!cur) return; var c = cur; cur = null; if (window.__rsSel || !c.lock) return;
     drawer.classList.remove('rs-dragging'); back.style.visibility = '';
     setOpen(c.p > 0.4);
   }, { passive: true });
-  document.addEventListener('touchcancel', function () { if (cur && cur.lock) { drawer.classList.remove('rs-dragging'); back.style.visibility = ''; setOpen(isOpen()); } cur = null; }, { passive: true });
+  document.addEventListener('touchcancel', function () { if (window.__rsSel) { cur = null; return; } if (cur && cur.lock) { drawer.classList.remove('rs-dragging'); back.style.visibility = ''; setOpen(isOpen()); } cur = null; }, { passive: true });
 })();
 
 /* Höhe der festen Kopfzeile als CSS-Variable (--rs-hdr): Platzhalter im Seitenfluss und Position der Kontoleiste */
@@ -68,4 +69,89 @@
   ['gesturestart', 'gesturechange', 'gestureend'].forEach(function (ev) { document.addEventListener(ev, function (e) { if (!window.__rsZoomOn) e.preventDefault(); }, { passive: false }); });
   var last = 0;
   document.addEventListener('touchend', function (e) { var n = Date.now(); if (!window.__rsZoomOn && n - last < 300 && !e.target.closest('input,textarea,select')) e.preventDefault(); last = n; }, { passive: false });
+})();
+
+/* Wisch-Auswahl: Finger auf einen Eintrag legen und über die Liste ziehen, die Glaslinse folgt, beim Loslassen wird geöffnet.
+   hold > 0: erst nach kurzem Halten (Liste bleibt sonst scrollbar). hold = 0: sofort beim Ziehen (kleine Fenster ohne Scrollen).
+   Loslassen außerhalb von area bricht ab (o.onCancel). Rätsel-Funktionen bleiben unberührt. */
+(function () {
+  'use strict';
+  var reduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var buzz = function (ms) { try { if (!reduce && navigator.vibrate) navigator.vibrate(ms); } catch (e) {} };
+  window.rsSwipeSelect = function (o) {
+    var host = o.host, area = o.area || host, hi = document.createElement('span');
+    hi.className = 'rs-sw-hi'; hi.setAttribute('aria-hidden', 'true'); host.classList.add('rs-sw-host'); host.appendChild(hi);
+    var S = null, timer = 0, raf = 0, hold = o.hold == null ? 0 : o.hold;
+    var itemAt = function (el) { var l = o.items(); for (var i = 0; i < l.length; i++) if (l[i] === el || l[i].contains(el)) return l[i]; return null; };
+    var nearest = function (y) {
+      var l = o.items(), best = null, d = 1e9;
+      l.forEach(function (b) { var r = b.getBoundingClientRect(); if (!r.height) return; var k = y < r.top ? r.top - y : y > r.bottom ? y - r.bottom : 0; if (k < d) { d = k; best = b; } });
+      return best;
+    };
+    var outside = function (x, y) { var r = area.getBoundingClientRect(); return x < r.left - 36 || x > r.right + 36 || y < r.top - 70 || y > r.bottom + 70; };
+    var place = function (b, instant) {
+      var r = b.getBoundingClientRect(), h = host.getBoundingClientRect(), cs = getComputedStyle(b);
+      hi.style.borderRadius = cs.borderRadius; hi.style.width = r.width + 'px'; hi.style.height = r.height + 'px';
+      hi.style.transform = 'translate(' + (r.left - h.left).toFixed(1) + 'px,' + (r.top - h.top).toFixed(1) + 'px)';
+      if (instant) { host.classList.add('rs-sw-first'); void hi.offsetWidth; host.classList.remove('rs-sw-first'); }
+    };
+    var setCur = function (b, instant) {
+      if (b === S.cur && !instant) return;
+      if (S.cur) S.cur.classList.remove('rs-sw-on');
+      S.cur = b; if (!b) return; b.classList.add('rs-sw-on'); place(b, instant); if (!instant) buzz(8);
+    };
+    var update = function () { if (!S || !S.live) return; if (S.out) { setCur(null); hi.style.opacity = '0'; return; } hi.style.opacity = ''; setCur(nearest(S.y)); };
+    var loop = function () {
+      raf = 0; if (!S || !S.live) return;
+      var sc = o.scroller;
+      if (sc) { var r = sc.getBoundingClientRect(), v = 0; if (S.y < r.top + 46) v = -Math.min(14, (r.top + 46 - S.y) / 4); else if (S.y > r.bottom - 46) v = Math.min(14, (S.y - (r.bottom - 46)) / 4); if (v) { sc.scrollTop += v; update(); if (S.cur) place(S.cur, true); } }
+      raf = requestAnimationFrame(loop);
+    };
+    var enter = function () {
+      timer = 0; if (!S) return; S.live = true; window.__rsSel = true; buzz(14);
+      host.classList.add('rs-sw-live'); S.out = false; setCur(null); S.cur = null;
+      var b = itemAt(S.el) || nearest(S.y); if (b) setCur(b, true);
+      if (o.scroller && !raf) raf = requestAnimationFrame(loop);
+    };
+    var clear = function () {
+      if (timer) { clearTimeout(timer); timer = 0; } if (raf) { cancelAnimationFrame(raf); raf = 0; }
+      if (S && S.cur) S.cur.classList.remove('rs-sw-on');
+      host.classList.remove('rs-sw-live'); S = null; setTimeout(function () { window.__rsSel = false; }, 0);
+    };
+    area.addEventListener('touchstart', function (e) {
+      if (e.touches.length !== 1) { clear(); return; }
+      var t = e.touches[0], el = itemAt(e.target); if (!el) return;
+      if (o.enabled && !o.enabled()) return;
+      S = { x: t.clientX, y: t.clientY, sx: t.clientX, sy: t.clientY, el: el, live: false, cur: null, out: false };
+      if (hold > 0) timer = setTimeout(enter, hold);
+    }, { passive: true });
+    area.addEventListener('touchmove', function (e) {
+      if (!S) return; var t = e.touches[0]; S.x = t.clientX; S.y = t.clientY;
+      if (!S.live) {
+        var d = Math.hypot(S.x - S.sx, S.y - S.sy);
+        if (hold > 0) { if (d > 9) { clearTimeout(timer); timer = 0; S = null; } return; }
+        if (d > 7) enter(); else return;
+      }
+      if (e.cancelable) e.preventDefault();
+      S.out = outside(S.x, S.y); update();
+    }, { passive: false });
+    area.addEventListener('touchend', function (e) {
+      if (!S) return; if (!S.live) { clear(); return; }
+      if (e.cancelable) e.preventDefault();
+      var pick = S.out ? null : S.cur, out = S.out;
+      var b = pick; hi.style.opacity = ''; clear();
+      if (b) { buzz(12); b.click(); } else if (out && o.onCancel) o.onCancel();
+    }, { passive: false });
+    area.addEventListener('touchcancel', function () { clear(); }, { passive: true });
+    area.addEventListener('contextmenu', function (e) { if (S && S.live) e.preventDefault(); });
+  };
+
+  /* Seitenmenü links: Eintrag halten und ziehen */
+  var drawer = document.getElementById('rs-drawer'), nav = drawer && drawer.querySelector('.nav-tabs');
+  if (drawer && nav) {
+    window.rsSwipeSelect({
+      host: nav, area: drawer, scroller: drawer.querySelector('.rs-drawer-scroll'), hold: 220,
+      items: function () { return Array.prototype.slice.call(nav.querySelectorAll('.nav-tab')); }
+    });
+  }
 })();
