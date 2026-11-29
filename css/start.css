@@ -422,3 +422,7 @@ html[data-theme="dark"] .segmented.rs-lq .seg-btn[aria-pressed="true"] { color: 
 .segmented.rs-lq.rs-icons { display: inline-flex; width: auto; padding: 3px; gap: 2px; }
 .segmented.rs-lq.rs-icons .seg-btn { width: 38px; min-height: 34px; height: 34px; }
 .segmented.rs-lq.rs-icons .seg-btn .icon-svg { width: 18px; height: 18px; }
+
+/* Darstellung im Konto: Wähler nur so breit wie seine Knöpfe (nicht über die ganze Zeile gestreckt) */
+.panel-subblock > .segmented.rs-lq.rs-icons, #acct-theme.segmented.rs-lq { align-self: flex-start; justify-self: start; width: fit-content; max-width: 100%; flex: 0 0 auto; }
+.muted-note .icon-svg { margin: 0; flex: none; }
