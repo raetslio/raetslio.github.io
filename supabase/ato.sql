@@ -23,3 +23,22 @@ begin
 end $$;
 revoke all on function public.ato_logout_all(uuid) from public, anon, authenticated;
 grant execute on function public.ato_logout_all(uuid) to service_role;
+
+-- Daten eines Kontos in ein anderes kopieren bzw. löschen (für /ato/). SECURITY DEFINER: laufen mit den Rechten des Besitzers,
+-- brauchen also keine Tabellenrechte für service_role. Nur service_role darf sie aufrufen.
+create or replace function public.ato_copy_data(p_from uuid, p_to uuid) returns integer
+language plpgsql security definer set search_path = '' as $$
+declare n integer;
+begin
+  insert into public.user_data (user_id, k, v, updated_at)
+    select p_to, k, v, updated_at from public.user_data where user_id = p_from;
+  get diagnostics n = row_count;
+  return n;
+end $$;
+create or replace function public.ato_delete_data(p_user uuid) returns void
+language plpgsql security definer set search_path = '' as $$
+begin
+  delete from public.user_data where user_id = p_user;
+end $$;
+revoke all on function public.ato_copy_data(uuid, uuid), public.ato_delete_data(uuid) from public, anon, authenticated;
+grant execute on function public.ato_copy_data(uuid, uuid), public.ato_delete_data(uuid) to service_role;

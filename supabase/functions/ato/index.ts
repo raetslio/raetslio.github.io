@@ -104,18 +104,17 @@ Deno.serve(async (req) => {
         return reply({ ok: false, error: ce && /password/i.test(ce.message) ? 'Das Passwort ist nicht sicher genug. Bitte wähle ein längeres.' : 'Das neue Konto konnte nicht erstellt werden.', detail });
       }
       const nid = nu.user.id;
-      const { data: rows, error: re } = await admin.from('user_data').select('k,v,updated_at').eq('user_id', uid);
-      let fail = !!re; let detail = re ? `Daten lesen: ${re.code ?? ''} ${re.message}`.trim() : '';
-      for (let i = 0; !fail && rows && i < rows.length; i += 100) {
-        const { error } = await admin.from('user_data').insert(rows.slice(i, i + 100).map((r) => ({ user_id: nid, k: r.k, v: r.v, updated_at: r.updated_at })));
-        if (error) { console.error('ato restore copy', error); fail = true; detail = `Daten kopieren: ${error.code ?? ''} ${error.message}`.trim(); }
-      }
+      // Kopieren in der Datenbank (SECURITY DEFINER, unabhängig von Tabellenrechten, siehe supabase/ato.sql)
+      const { data: copied, error: cpe } = await admin.rpc('ato_copy_data', { p_from: uid, p_to: nid });
+      const fail = !!cpe;
+      const detail = cpe ? `Daten kopieren: ${cpe.code ?? ''} ${cpe.message}`.trim() : '';
+      if (cpe) console.error('ato restore copy', cpe);
       if (fail) { await admin.auth.admin.deleteUser(nid); return reply({ ok: false, error: 'Die Daten konnten nicht übertragen werden. Es wurde nichts angelegt, bitte versuche es erneut.', detail }); }
-      return reply({ ok: true, email, copied: rows?.length ?? 0 });
+      return reply({ ok: true, email, copied: Number(copied ?? 0) });
     }
 
     if (action === 'delete') {
-      await admin.from('user_data').delete().eq('user_id', uid);
+      await admin.rpc('ato_delete_data', { p_user: uid });
       const { error } = await admin.auth.admin.deleteUser(uid); // löscht per ON DELETE CASCADE auch die Codes
       if (error) { console.error('ato delete', error); return reply({ ok: false, error: 'Das Konto konnte nicht gelöscht werden. Bitte versuche es erneut.' }); }
       return reply({ ok: true });
