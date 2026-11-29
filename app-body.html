@@ -432,7 +432,7 @@
           <ol class="rules-list">
             <li>Zeichne einen Weg vom <b>Start S</b> zum <b>Ziel Z</b> auf der linken Hälfte. Ziehe mit Finger oder Maus durch die Felder oder nutze die Pfeiltasten. Wer zurückzieht oder die Rücktaste drückt, kürzt den Weg.</li>
             <li>Dein <b>Zwilling</b> läuft auf der gespiegelten Hälfte gleichzeitig denselben Weg – mit <b>vertauschten Richtungen</b>: Gehst du nach rechts, geht er nach links. Hoch und runter bleiben gleich. Er startet bei S′ und muss Z′ erreichen.</li>
-            <li>Keiner von euch darf ein <b>Hindernis</b> (dunkles Feld) berühren. Die Hindernisse sind links und rechts <b>verschieden</b>: Ein Feld, das bei dir frei ist, kann für den Zwilling gesperrt sein.</li>
+            <li>Keiner von euch darf ein <b>Hindernis</b> (gekreuztes Feld) berühren. Die Hindernisse sind links und rechts <b>verschieden</b>: Ein Feld, das bei dir frei ist, kann für den Zwilling gesperrt sein.</li>
             <li>Eure Wege dürfen sich <b>nicht kreuzen</b>, also kein Feld gemeinsam belegen, und keiner darf das Feld verlassen oder über den eigenen Weg laufen. Die Mittellinie darf deshalb nicht überschritten werden.</li>
             <li>Es gibt <b>genau eine Lösung</b>. Rote Felder zeigen einen Regelverstoß.</li>
           </ol>
@@ -1083,6 +1083,7 @@
   <script src="js/puzzles/raetslio-online.js"></script>
   <script src="js/puzzles/new-puzzles-registry.js"></script>
   <script src="js/modes-init.js"></script>
+  <script src="js/rs-zoom.js"></script>
   <!-- KONTO / LOGIN (Pflicht) -->
   <div id="acct-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="acct-title" data-open="false" onclick="if(event.target===this)RSAUTH.close()">
     <div class="modal-card" style="max-width:440px">

@@ -375,3 +375,17 @@ html[data-theme="dark"] .rs-sw-hi { background: rgba(255, 255, 255, .15); box-sh
   body.rs-konto .acct-topbar { z-index: 31; }
 }
 @media (max-width: 759px) and (prefers-reduced-transparency: reduce) { body.rs-konto::before { background: var(--background); -webkit-backdrop-filter: none; backdrop-filter: none; } }
+
+/* Mein Konto am Desktop: Die Seite scrollt nicht. Links (Bereichswahl) steht fest, nur der Inhalt rechts scrollt,
+   und der Titel des Bereichs bleibt dabei oben stehen. */
+@media (min-width: 760px) {
+  html:has(body.rs-konto), body.rs-konto { height: 100%; overflow: hidden; }
+  body.rs-konto .acct-layout {
+    height: calc(100vh - var(--rs-hdr, 64px) - var(--space-md) - var(--space-lg));
+    height: calc(100dvh - var(--rs-hdr, 64px) - var(--space-md) - var(--space-lg));
+    grid-template-rows: minmax(0, 1fr); align-items: stretch; padding-bottom: 0;
+  }
+  body.rs-konto .acct-nav { position: static; max-height: none; overflow: hidden; }
+  body.rs-konto .acct-pane { min-height: 0; max-width: 640px; overflow-y: auto; overscroll-behavior: contain; padding: 0 var(--space-sm) var(--space-lg) 0; scrollbar-gutter: stable; }
+  body.rs-konto .acct-pane > .acct-pane-title { position: sticky; top: 0; z-index: 2; margin: 0; padding: 0 0 var(--space-sm); background: var(--background); flex: none; }
+}

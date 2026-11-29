@@ -22,7 +22,7 @@
 .st-pname { font-family: var(--font-headline); font-size: 1.35rem; font-weight: 600; line-height: 1.2; color: var(--on-primary-container); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .st-sub { font-size: .875rem; color: var(--on-primary-container); opacity: .85; }
 
-.st-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: var(--space-sm); }
+.st-grid { display: grid; grid-template-columns: 1fr; gap: var(--space-sm); }
 .st-tile {
   position: relative; display: flex; align-items: center; gap: var(--space-md); text-align: left; cursor: pointer; min-height: 76px;
   padding: var(--space-md); color: var(--on-surface); font-family: var(--font-body);

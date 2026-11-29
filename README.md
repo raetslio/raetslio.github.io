@@ -75,6 +75,10 @@ Nutzer schreiben über `/support/` an den Support, angemeldet oder ohne Anmeldun
 
 Einrichten: `supabase/support_tickets.sql` im SQL-Editor ausführen, Geheimnisse setzen (`GMAIL_USER`, `GMAIL_APP_PASSWORD`, optional `SUPPORT_TO`, `ADMIN_EMAILS`, Einzelheiten im Kopf der Funktionsdateien) und mit `supabase functions deploy support` sowie `supabase functions deploy support-admin` bereitstellen.
 
+## Raster-Zoom
+
+Sudoku und Suchsel haben einen eigenen Regler. Alle anderen Rätselarten (Binoxxo, Labyrinth, Hitori, Magisches Quadrat, Zahlenmauer, Rätslio) bekommen ihn oben über dem Spielfeld von `js/rs-zoom.js` (60–200 %, Wert je Rätselart in `localStorage` unter `rs_zoom_<Art>`, Doppelklick auf die Anzeige setzt 100 % zurück).
+
 ## Rätslio (eigene Rätselart des Hauses)
 
 Rätslio ist ein eigenes Rätsel von uns („Zwillingsweg“): Das Feld besteht aus zwei gespiegelten Hälften (2n × n Felder). Man zeichnet links einen Weg von S nach Z, ein Zwilling läuft gleichzeitig denselben Weg auf der rechten Hälfte (von S′ nach Z′) mit vertauschten Richtungen (rechts ↔ links, oben/unten gleich). Beide dürfen kein Hindernis berühren, das Feld nicht verlassen und sich nicht kreuzen (kein gemeinsames Feld, die Mittellinie ist deshalb tabu), und kein Weg läuft über sich selbst. Die Hindernisse beider Hälften sind verschieden; nutzbar ist ein Feld nur, wenn es links frei **und** das gespiegelte Feld rechts frei ist.
@@ -119,7 +123,7 @@ Rätslio ist ein eigenes Rätsel von uns („Zwillingsweg“): Das Feld besteht 
 ## Hinweise
 
 - Offline-Nutzung und Installation als App funktionieren nur über `https://` (oder `localhost`).
-- Nach jeder Änderung an der App in `sw.js` die Zahl bei `VERSION` erhöhen (aktuell `raetslio-v131`), sonst bleibt der alte Zwischenspeicher aktiv.
+- Nach jeder Änderung an der App in `sw.js` die Zahl bei `VERSION` erhöhen (aktuell `raetslio-v135`), sonst bleibt der alte Zwischenspeicher aktiv.
 
 ## Leitlinie
 
