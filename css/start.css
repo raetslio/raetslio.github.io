@@ -426,3 +426,26 @@ html[data-theme="dark"] .segmented.rs-lq .seg-btn[aria-pressed="true"] { color: 
 /* Darstellung im Konto: Wähler nur so breit wie seine Knöpfe (nicht über die ganze Zeile gestreckt) */
 .panel-subblock > .segmented.rs-lq.rs-icons, #acct-theme.segmented.rs-lq { align-self: flex-start; justify-self: start; width: fit-content; max-width: 100%; flex: 0 0 auto; }
 .muted-note .icon-svg { margin: 0; flex: none; }
+
+/* Wähler: keine Vergrößerung beim Drücken/Ziehen; Symbol-Animationen unter dem Finger bleiben */
+.rs-am-pill.rs-lift { transform-origin: 50% 50%; }
+
+/* Konto: Die schwebende Leiste darf nie den untersten Inhalt verdecken.
+   Gemeinsamer Platzbedarf der Leiste (Höhe + Abstand + Sicherheitsbereich) mit großzügiger Reserve. */
+:root { --rs-nav-space: calc(100px + env(safe-area-inset-bottom, 0px)); }
+html:has(body.rs-konto) { scroll-padding-bottom: var(--rs-nav-space); }
+body.rs-konto { padding-bottom: var(--rs-nav-space) !important; }
+body.rs-konto #acct-modal { padding-bottom: var(--space-md, 16px); }
+body.rs-konto .acct-layout::after { content: ""; display: block; height: 0; }
+@media (max-width: 759px) {
+  body.rs-konto .acct-pane, body.rs-konto .acct-layout { padding-bottom: var(--space-md, 16px); }
+}
+@media (min-width: 760px) {
+  /* Seite scrollt nicht, nur der Inhalt rechts: Höhe endet über der Leiste, unten bleibt Reserve zum Scrollen */
+  body.rs-konto { padding-bottom: 0 !important; }
+  body.rs-konto .acct-layout {
+    height: calc(100vh - var(--rs-hdr, 64px) - var(--space-md) - var(--rs-nav-space));
+    height: calc(100dvh - var(--rs-hdr, 64px) - var(--space-md) - var(--rs-nav-space));
+  }
+  body.rs-konto .acct-pane { padding-bottom: calc(var(--space-2xl, 48px) + 24px); scroll-padding-bottom: 24px; }
+}

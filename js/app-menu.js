@@ -82,12 +82,10 @@
     var frame = function () {
       raf = 0; if (!S || !S.lift) return;
       var bd = bounds(), t = S.target;
-      var over = t < bd.min ? bd.min - t : t > bd.max ? t - bd.max : 0; /* Gummiband am Rand */
-      var cap = o.maxOver == null ? 12 : o.maxOver, pull = Math.min(Math.sqrt(over) * 3, cap); var tt = over ? (t < bd.min ? bd.min - pull : bd.max + pull) : t;
+      var tt = Math.max(bd.min, Math.min(bd.max, t)); /* bleibt innerhalb der Leiste, folgt dem Finger nicht nach außen */
       var prev = S.pos; S.pos += (tt - S.pos) * 0.32; var v = S.pos - prev; S.v += (v - S.v) * 0.4;
       var av = Math.abs(S.v), g = geo(S.cur || btns[0]);
-      var sx = 1.16 + Math.min(av / 36, 0.34), sy = 1.16 - Math.min(av / 120, 0.07);
-      paint(S.pos, g.w, g.h, g.t, sx, sy, S.ty || 0, true);
+      paint(S.pos, g.w, g.h, g.t, 1, 1, 0, true); /* keine Vergrößerung beim Ziehen */
       if (Math.abs(tt - S.pos) > 0.3 || av > 0.3 || S.down) raf = requestAnimationFrame(frame);
     };
     var go = function () { if (!raf) raf = requestAnimationFrame(frame); };
@@ -103,7 +101,7 @@
     var move = function (x, y) {
       if (!S || !S.down) return; var dx = x - S.x, dy = y - S.y;
       if (!S.dir) { if (Math.abs(dx) < 5 && Math.abs(dy) < 5) return; S.dir = (o.vertical && Math.abs(dy) > Math.abs(dx)) ? 'v' : 'h'; lift(); try { if (S.pid !== undefined) box.setPointerCapture(S.pid); } catch (x) {} } /* Erfassen erst beim Ziehen, sonst gehen normale Tipps an die Leiste statt an den Knopf */
-      if (S.dir === 'v') { S.dy = dy; S.ty = (dy < 0 ? -1 : 1) * (1 - Math.exp(-Math.abs(dy) / 60)) * 10; go(); return; }
+      if (S.dir === 'v') { S.dy = dy; go(); return; }
       S.moved = true; var w = (S.cur || btns[0]).offsetWidth;
       S.target = x - S.left - w / 2; go();
       var n = nearest(x); if (n !== S.cur) { S.cur = n; buzz(8); }

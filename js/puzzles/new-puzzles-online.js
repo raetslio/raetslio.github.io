@@ -54,14 +54,14 @@ window.HT = {
     g.addEventListener('click', function (e) {
       var c = e.target.closest('.nx-cell'); if (!c) return;
       if (ht.revealed) { banner($('ht-feedback'), 'Die Lösung wird angezeigt – klicke auf „Lösung anzeigen“, um weiterzuspielen.', 'info'); return; }
-      var r = +c.dataset.r, cc = +c.dataset.c; HT.set(r, cc, (ht.st[r][cc] + 1) % 3);
+      var r = +c.dataset.r, cc = +c.dataset.c; HT.set(r, cc, ht.st[r][cc] === 1 ? 0 : 1);
     });
-    g.addEventListener('contextmenu', function (e) { var c = e.target.closest('.nx-cell'); if (!c) return; e.preventDefault(); if (!ht.revealed) HT.set(+c.dataset.r, +c.dataset.c, ht.st[+c.dataset.r][+c.dataset.c] === 2 ? 0 : 2); });
+    g.addEventListener('contextmenu', function (e) { var c = e.target.closest('.nx-cell'); if (!c) return; e.preventDefault(); if (!ht.revealed) HT.set(+c.dataset.r, +c.dataset.c, ht.st[+c.dataset.r][+c.dataset.c] === 1 ? 0 : 1); });
     g.addEventListener('keydown', function (e) {
       var c = e.target.closest('.nx-cell'); if (!c) return;
       var r = +c.dataset.r, cc = +c.dataset.c, n = ht.n, mv = { ArrowUp: [-1, 0], ArrowDown: [1, 0], ArrowLeft: [0, -1], ArrowRight: [0, 1] }[e.key];
       if (mv) { e.preventDefault(); var nx = g.querySelector('[data-r="' + Math.max(0, Math.min(n - 1, r + mv[0])) + '"][data-c="' + Math.max(0, Math.min(n - 1, cc + mv[1])) + '"]'); if (nx) nx.focus(); return; }
-      var val = { s: 1, S: 1, x: 1, X: 1, o: 2, O: 2, w: 2, W: 2, Backspace: 0, Delete: 0 }[e.key];
+      var val = { s: 1, S: 1, x: 1, X: 1, Backspace: 0, Delete: 0 }[e.key];
       if (val === undefined || ht.revealed) return; e.preventDefault(); HT.set(r, cc, val);
     });
     HT.newPuzzle();
@@ -76,8 +76,8 @@ window.HT = {
     var n = ht.n, g = $('ht-grid'), an = ht.revealed ? null : htAnalyze(ht.data.grid, ht.st, n, false), h = '';
     g.style.setProperty('--nxn', n);
     for (var r = 0; r < n; r++) for (var c = 0; c < n; c++) {
-      var sv = ht.revealed ? (ht.data.solution[r][c] ? 1 : 0) : ht.st[r][c], v = ht.data.grid[r][c];
-      h += '<button type="button" class="nx-cell' + (sv === 1 ? ' sh' : '') + (sv === 2 ? ' ci' : '') + (an && an.conf[r + ',' + c] ? ' conflict' : '') + '" data-r="' + r + '" data-c="' + c + '" aria-label="Zeile ' + (r + 1) + ' Spalte ' + (c + 1) + ': Zahl ' + v + (sv === 1 ? ', geschwärzt' : sv === 2 ? ', sichtbar markiert' : '') + '">' + v + '</button>';
+      var sv = ht.revealed ? (ht.data.solution[r][c] ? 1 : 0) : (ht.st[r][c] === 1 ? 1 : 0), v = ht.data.grid[r][c];
+      h += '<button type="button" class="nx-cell' + (sv === 1 ? ' sh' : '') + (an && an.conf[r + ',' + c] ? ' conflict' : '') + '" data-r="' + r + '" data-c="' + c + '" aria-label="Zeile ' + (r + 1) + ' Spalte ' + (c + 1) + ': Zahl ' + v + (sv === 1 ? ', geschwärzt' : '') + '">' + v + '</button>';
     }
     g.innerHTML = h; $('ht-badge').textContent = n + '×' + n + ' · ' + DIFFS[ht.diff];
     nxChips('ht-sizes', 'data-v', n); nxChips('ht-diffs', 'data-v', ht.diff); nxPersist();
@@ -96,7 +96,7 @@ window.HT = {
     if (ht.revealed) return; var opts = [];
     for (var r = 0; r < ht.n; r++) for (var c = 0; c < ht.n; c++) if ((ht.st[r][c] === 1) !== !!ht.data.solution[r][c]) opts.push([r, c]);
     if (!opts.length) { HT.check(); return; }
-    var p = opts[rnd(opts.length)], sh = !!ht.data.solution[p[0]][p[1]]; HT.set(p[0], p[1], sh ? 1 : 2);
+    var p = opts[rnd(opts.length)], sh = !!ht.data.solution[p[0]][p[1]]; HT.set(p[0], p[1], sh ? 1 : 0);
     banner($('ht-feedback'), 'Tipp: Zeile ' + (p[0] + 1) + ', Spalte ' + (p[1] + 1) + (sh ? ' wird geschwärzt.' : ' bleibt sichtbar.'), 'info');
   },
   reveal: function () { ht.revealed = !ht.revealed; HT.render(); banner($('ht-feedback'), ht.revealed ? 'Lösung wird angezeigt (eine mögliche Lösung).' : '', 'info'); },

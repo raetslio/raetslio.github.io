@@ -6,14 +6,15 @@
 function getSudokuRules(size, subR, subC) {
   var hasBoxes = subR > 1 && subC > 1;
   var rules = [
-    `Füllen Sie jedes leere Feld mit einer ganzen Zahl von 1 bis ${size}.`,
-    `In jeder waagerechten Zeile und jeder senkrechten Spalte darf jede Zahl von 1 bis ${size} genau einmal vorkommen.`
+    `Ziel: Fülle jedes leere Feld mit einer Zahl von 1 bis ${size}. Die vorgegebenen Zahlen bleiben stehen.`,
+    `Regel 1: In jeder Zeile (waagerecht) und jeder Spalte (senkrecht) kommt jede Zahl von 1 bis ${size} genau einmal vor.`
   ];
   if (hasBoxes) {
-    rules.push(`Auch in jedem stark umrandeten ${subR}×${subC}-Unterblock muss jede Zahl von 1 bis ${size} genau einmal stehen.`);
+    rules.push(`Regel 2: Auch in jedem dick umrandeten ${subR}×${subC}-Block kommt jede Zahl von 1 bis ${size} genau einmal vor.`);
   } else {
-    rules.push(`Da ${size} eine Primzahl ist, besitzt dieses Lateinische Quadrat keine Unterblöcke — nur Zeilen und Spalten zählen.`);
+    rules.push(`Hier gibt es keine Blöcke, nur Zeilen und Spalten zählen (${size} lässt sich nicht in gleich große Blöcke teilen).`);
   }
+  rules.push('Bedienung: Tippe ein Feld an und wähle dann die Zahl im Zahlenfeld. Am Computer kannst du die Zahl auch tippen und mit den Pfeiltasten das Feld wechseln.');
   return rules;
 }
 
@@ -28,8 +29,8 @@ function getWsRules(size, umlautDirect, dirs) {
     ? 'Umlaute (Ä, Ö, Ü) stehen direkt im Gitter.'
     : 'Umlaute werden umgeschrieben (AE, OE, UE).';
   return [
-    `Finden Sie alle unten aufgelisteten Suchwörter im ${size}×${size}-Buchstabengitter.`,
-    `Die Wörter sind ${dirText} sowie${revText} versteckt.`,
-    `Markieren Sie ein Wort per Zweiklick-Auswahl (ersten und letzten Buchstaben antippen) bzw. umranden Sie es auf dem Arbeitsblatt. ${umlautText}`
+    `Ziel: Finde alle Wörter aus der Liste im ${size}×${size}-Buchstabengitter.`,
+    `Die Wörter laufen ${dirText}${dirs.r ? ' und können auch rückwärts geschrieben sein' : ' und sind immer von vorn nach hinten lesbar'}.`,
+    `Bedienung: Tippe den ersten Buchstaben eines Wortes an und danach den letzten Buchstaben. Das Wort wird dann markiert und in der Liste durchgestrichen. ${umlautText}`
   ];
 }

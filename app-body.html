@@ -374,11 +374,11 @@
             <span id="bx-badge" class="tag">8×8</span>
           </div>
           <ol class="rules-list">
-            <li>Fülle jedes Feld mit einem <b>X</b> oder einem <b>O</b>.</li>
-            <li>Nie mehr als <b>zwei gleiche</b> Zeichen direkt nebeneinander – weder waagerecht noch senkrecht.</li>
-            <li>Jede Zeile und jede Spalte enthält <b>gleich viele X und O</b>.</li>
-            <li>Keine zwei Zeilen und keine zwei Spalten sind identisch.</li>
-            <li>Antippen/Klicken wechselt: leer → X → O → leer. Pfeiltasten bewegen den Fokus, Tasten X, O und Entf funktionieren ebenfalls.</li>
+            <li><b>Ziel:</b> Fülle alle leeren Felder mit <b>X</b> oder <b>O</b>.</li>
+            <li><b>Regel 1:</b> Es dürfen nie <b>drei gleiche</b> Zeichen direkt hintereinander stehen – weder in einer Zeile noch in einer Spalte.</li>
+            <li><b>Regel 2:</b> In jeder Zeile und jeder Spalte stehen <b>gleich viele X und O</b> (bei 6×6 also je 3).</li>
+            <li><b>Regel 3:</b> Keine zwei Zeilen und keine zwei Spalten sehen genau gleich aus.</li>
+            <li><b>Bedienung:</b> Tippe ein Feld an: erst wird es ein X, beim nächsten Tippen ein O, dann wieder leer. Am Computer kannst du auch die Tasten X, O und Entf benutzen und mit den Pfeiltasten das Feld wechseln.</li>
           </ol>
         </section>
       </div>
@@ -430,11 +430,11 @@
             <span id="rl-badge" class="tag"></span>
           </div>
           <ol class="rules-list">
-            <li>Zeichne einen Weg vom <b>Start S</b> zum <b>Ziel Z</b> auf der linken Hälfte. Ziehe mit Finger oder Maus durch die Felder oder nutze die Pfeiltasten. Wer zurückzieht oder die Rücktaste drückt, kürzt den Weg.</li>
-            <li>Dein <b>Zwilling</b> läuft auf der gespiegelten Hälfte gleichzeitig denselben Weg – mit <b>vertauschten Richtungen</b>: Gehst du nach rechts, geht er nach links. Hoch und runter bleiben gleich. Er startet bei S′ und muss Z′ erreichen.</li>
-            <li>Keiner von euch darf ein <b>Hindernis</b> (gekreuztes Feld) berühren. Die Hindernisse sind links und rechts <b>verschieden</b>: Ein Feld, das bei dir frei ist, kann für den Zwilling gesperrt sein.</li>
-            <li>Eure Wege dürfen sich <b>nicht kreuzen</b>, also kein Feld gemeinsam belegen, und keiner darf das Feld verlassen oder über den eigenen Weg laufen. Die Mittellinie darf deshalb nicht überschritten werden.</li>
-            <li>Es gibt <b>genau eine Lösung</b>. Rote Felder zeigen einen Regelverstoß.</li>
+            <li><b>Ziel:</b> Male einen Weg von <b>S</b> (Start) nach <b>Z</b> (Ziel) auf der <b>linken</b> Hälfte. Zieh dazu mit dem Finger oder der Maus von Feld zu Feld oder nutze die Pfeiltasten. Zieh zurück (oder drücke die Rücktaste), um den Weg wieder zu kürzen.</li>
+            <li><b>Dein Zwilling:</b> Auf der <b>rechten</b> Hälfte läuft gleichzeitig ein Zwilling deinen Weg – aber spiegelverkehrt. Gehst du nach <b>rechts</b>, geht er nach <b>links</b>. Hoch und runter sind für beide gleich. Er startet bei S′ und muss bei Z′ ankommen.</li>
+            <li><b>Hindernisse:</b> Keiner von euch darf auf ein Feld mit Kreuz treten. Links und rechts sind die Kreuze an <b>verschiedenen</b> Stellen: Ein Feld, das für dich frei ist, kann für den Zwilling gesperrt sein.</li>
+            <li><b>Weitere Regeln:</b> Euer Weg darf sich nicht selbst kreuzen und kein Feld doppelt benutzen. Die Mittellinie darfst du nicht überschreiten.</li>
+            <li><b>Kontrolle:</b> Rote Felder zeigen, wo du gegen eine Regel verstößt. Es gibt genau eine richtige Lösung.</li>
           </ol>
         </section>
       </div>
@@ -488,10 +488,11 @@
             <span id="ht-badge" class="tag"></span>
           </div>
           <ol class="rules-list">
-            <li>Schwärze (streiche) Felder, sodass in <b>jeder Zeile und jeder Spalte keine Zahl mehr als einmal sichtbar</b> bleibt.</li>
-            <li>Geschwärzte Felder dürfen sich <b>nicht seitlich berühren</b> – diagonal ist erlaubt.</li>
-            <li>Alle sichtbaren Felder müssen <b>zusammenhängen</b> (waagerecht und senkrecht verbunden).</li>
-            <li>Antippen/Klicken wechselt: leer → geschwärzt → sichtbar markiert (Kreis) → leer. Mit den Pfeiltasten bewegst du den Fokus; Taste S schwärzt, O markiert, Entf leert.</li>
+            <li><b>Ziel:</b> Schwärze einzelne Felder, bis alle drei Regeln gleichzeitig stimmen.</li>
+            <li><b>Regel 1:</b> In jeder Zeile und jeder Spalte darf jede Zahl nur <b>einmal sichtbar</b> sein. Kommt eine Zahl doppelt vor, musst du eines der Felder schwärzen.</li>
+            <li><b>Regel 2:</b> Geschwärzte Felder dürfen sich <b>nicht an einer Seite berühren</b>. Nur Ecke an Ecke (diagonal) ist erlaubt.</li>
+            <li><b>Regel 3:</b> Alle <b>nicht geschwärzten</b> Felder müssen zusammenhängen: Du kommst von jedem sichtbaren Feld zu jedem anderen, wenn du nur nach oben, unten, links oder rechts gehst.</li>
+            <li><b>Bedienung:</b> Tippe oder klicke ein Feld an, um es zu schwärzen. Tippst du es nochmal an, ist es wieder frei. Am Computer: Pfeiltasten wechseln das Feld, S schwärzt, Entf leert.</li>
           </ol>
         </section>
       </div>
@@ -547,9 +548,10 @@
             <span id="mg-badge" class="tag"></span>
           </div>
           <ol class="rules-list">
-            <li>Trage alle Zahlen von <b>1 bis zur Feldanzahl</b> genau einmal ein (3×3: 1–9, 4×4: 1–16 …).</li>
-            <li>Jede <b>Zeile, Spalte und beide Diagonalen</b> ergeben dieselbe Summe, die <b>magische Zahl</b>.</li>
-            <li>Rechts und unten siehst du die Summen deiner Eingaben: grün = richtig, rot = falsch. Pfeiltasten wechseln das Feld. Am Handy nutzt du das Zahlenfeld unter dem Rätsel.</li>
+            <li><b>Ziel:</b> Trage in jedes leere Feld eine Zahl ein. Jede Zahl von <b>1 bis zur Feldanzahl</b> kommt genau einmal vor (3×3: 1–9, 4×4: 1–16 …). Vorgegebene Zahlen bleiben.</li>
+            <li><b>Regel:</b> Alle <b>Zeilen, Spalten und beide Diagonalen</b> ergeben dieselbe Summe, die <b>magische Zahl</b>.</li>
+            <li><b>Kontrolle:</b> Rechts und unten steht die Summe deiner bisherigen Eingaben: <b>grün</b> = stimmt, <b>rot</b> = stimmt nicht.</li>
+            <li><b>Bedienung:</b> Tippe ein Feld an und gib die Zahl ein. Am Handy nutzt du das Zahlenfeld unter dem Rätsel, am Computer die Tastatur und die Pfeiltasten.</li>
           </ol>
         </section>
       </div>
@@ -610,9 +612,11 @@
             <span id="mw-badge" class="tag"></span>
           </div>
           <ol class="rules-list">
-            <li>Jeder Stein ist durch die gewählte Rechenart mit den <b>zwei Steinen direkt darunter</b> verbunden.</li>
-            <li><b>Plus:</b> Summe · <b>Minus:</b> Unterschied (große minus kleine Zahl) · <b>Mal:</b> Produkt · <b>Geteilt:</b> große durch kleine Zahl, ohne Rest.</li>
-            <li>Berechne die leeren Steine – von unten nach oben oder durch Umkehren der Rechnung auch von oben nach unten. Pfeiltasten wechseln den Stein. Am Handy nutzt du das Zahlenfeld unter dem Rätsel.</li>
+            <li><b>Ziel:</b> Fülle alle leeren Steine der Mauer mit Zahlen.</li>
+            <li><b>Grundidee:</b> Jeder Stein hängt mit den <b>zwei Steinen direkt darunter</b> zusammen. Welche Rechnung gilt, steht in den Einstellungen.</li>
+            <li><b>Plus:</b> Der obere Stein ist die Summe der beiden unteren. <b>Minus:</b> der Unterschied (große minus kleine Zahl). <b>Mal:</b> das Produkt. <b>Geteilt:</b> große durch kleine Zahl, ohne Rest.</li>
+            <li><b>Tipp:</b> Fang dort an, wo schon zwei Steine einer Rechnung bekannt sind. Du kannst auch rückwärts rechnen: Kennst du den oberen und einen unteren Stein, findest du den anderen unteren.</li>
+            <li><b>Bedienung:</b> Tippe einen Stein an und gib die Zahl ein. Am Handy nutzt du das Zahlenfeld unter dem Rätsel.</li>
           </ol>
         </section>
       </div>
@@ -669,9 +673,10 @@
             <span id="mz-badge" class="tag">15×15</span>
           </div>
           <ol class="rules-list">
-            <li>Finde den Weg vom <b>Start</b> (Öffnung oben links) zum <b>Ziel</b> (Öffnung unten rechts).</li>
-            <li>Steuere mit den <b>Pfeiltasten / WASD</b>, den Pfeilknöpfen oder wische mit dem Finger (oder zieh mit der Maus) irgendwo auf dem Labyrinth in die Richtung, in die du laufen willst – der Finger muss nicht auf der Spielfigur sein. Wischst du nach unten, läufst du nach unten. Mit Umschalt+Pfeil läufst du bis zur nächsten Kreuzung.</li>
-            <li>Sackgasse? Geh einfach zurück – dein Pfad wird dabei wieder eingekürzt.</li>
+            <li><b>Ziel:</b> Finde den Weg vom <b>Start</b> (Öffnung oben links) zum <b>Ziel</b> (Öffnung unten rechts).</li>
+            <li><b>Steuern:</b> Wische mit dem Finger (oder ziehe mit der Maus) irgendwo auf dem Labyrinth in die Richtung, in die du laufen willst. Der Finger muss nicht auf der Spielfigur liegen. Alternativ nutzt du die Pfeilknöpfe oder die Tasten Pfeil/WASD. Mit Umschalt+Pfeil läufst du bis zur nächsten Kreuzung.</li>
+            <li><b>Wände:</b> Du kannst nur durch die Gänge laufen, nicht durch Wände.</li>
+            <li><b>Sackgasse?</b> Geh einfach zurück: Dein Weg wird dabei automatisch wieder kürzer.</li>
           </ol>
         </section>
       </div>
