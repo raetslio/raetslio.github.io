@@ -331,3 +331,10 @@ body.rs-login #acct-modal .modal-card::before, body.rs-login #acct-modal .modal-
 
 /* Zoom-Sperre: kein Doppeltipp-Zoom */
 html { touch-action: manipulation; }
+html.rs-zoom { touch-action: auto; }
+
+/* Text markieren (Einstellung im Konto): nur Fließtext, nicht Knöpfe, Rätselfelder oder Symbole */
+html.rs-textsel :is(p, h1, h2, h3, h4, h5, h6, li, dd, dt, label, blockquote, pre, code, small, .muted-note, .acct-pane, .panel-subblock, .quote, .reply),
+html.rs-textsel :is(p, h1, h2, h3, h4, h5, h6, li, dd, dt, label, blockquote, pre, code, small, .muted-note, .acct-pane, .panel-subblock, .quote, .reply) :not(button):not(button *):not(svg):not(svg *) {
+  user-select: text; -webkit-user-select: text;
+}

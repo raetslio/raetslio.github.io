@@ -52,9 +52,20 @@
   try { var h0 = document.querySelector('header.site-header'); if (h0 && window.ResizeObserver) new ResizeObserver(set).observe(h0); } catch (e) {}
 })();
 
-/* Zoom-Sperre: Pinch- und Doppeltipp-Zoom aus (iOS ignoriert user-scalable=no, daher zusätzlich per Geste) */
+/* Zoom und Textmarkierung: Einstellung pro Gerät (Konto → Profil & Design), Standard: beides aus.
+   Zoom aus: viewport-Angabe + Gesten-Sperre (iOS ignoriert user-scalable=no). Markieren an: Klasse rs-textsel (siehe css/sidebar.css). */
 (function () {
-  ['gesturestart', 'gesturechange', 'gestureend'].forEach(function (ev) { document.addEventListener(ev, function (e) { e.preventDefault(); }, { passive: false }); });
+  function get(k) { try { return localStorage.getItem('rs_' + k) === '1'; } catch (e) { return false; } }
+  function apply() {
+    var zoom = get('zoom'), sel = get('textsel'), root = document.documentElement;
+    window.__rsZoomOn = zoom;
+    root.classList.toggle('rs-zoom', zoom); root.classList.toggle('rs-textsel', sel);
+    var m = document.querySelector('meta[name="viewport"]');
+    if (m) { var c = m.getAttribute('content') || '', fit = /viewport-fit=cover/.test(c) ? ', viewport-fit=cover' : ''; m.setAttribute('content', 'width=device-width, initial-scale=1.0' + (zoom ? '' : ', maximum-scale=1.0, user-scalable=no') + fit); }
+  }
+  window.rsViewPrefs = { get: get, apply: apply, set: function (k, on) { try { localStorage.setItem('rs_' + k, on ? '1' : '0'); } catch (e) {} apply(); } };
+  apply();
+  ['gesturestart', 'gesturechange', 'gestureend'].forEach(function (ev) { document.addEventListener(ev, function (e) { if (!window.__rsZoomOn) e.preventDefault(); }, { passive: false }); });
   var last = 0;
-  document.addEventListener('touchend', function (e) { var n = Date.now(); if (n - last < 300 && !e.target.closest('input,textarea,select')) e.preventDefault(); last = n; }, { passive: false });
+  document.addEventListener('touchend', function (e) { var n = Date.now(); if (!window.__rsZoomOn && n - last < 300 && !e.target.closest('input,textarea,select')) e.preventDefault(); last = n; }, { passive: false });
 })();

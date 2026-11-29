@@ -119,7 +119,17 @@
       return '<button type="button" class="acct-swatch" title="' + nm + '" aria-label="' + nm + '" aria-pressed="' + (cur === k) + '" style="background:' + cols[k] + '" onclick="RSAUTH.setAccent(\'' + k + '\')"></button>';
     }).join('') + customSw + '</div><p class="muted-note">Der bunte Kreis öffnet die Farbauswahl für eine eigene Farbe.</p></div>';
   }
-  function designSection() { return details('des', IC_DS, 'Design', themeBlock() + accentBlock()); }
+  function viewBlock() {
+    var P = window.rsViewPrefs; if (!P) return '';
+    function row(k, label, hint) {
+      return '<label style="display:flex;gap:8px;align-items:flex-start;margin:6px 0"><input type="checkbox" style="margin-top:3px"' + (P.get(k) ? ' checked' : '') + ' onchange="RSAUTH.setView(\'' + k + '\',this.checked)"><span>' + label + '<span class="muted-note" style="display:block">' + hint + '</span></span></label>';
+    }
+    return '<div class="panel-subblock"><span class="label">Bedienung</span>' +
+      row('zoom', 'Zoomen erlauben', 'Mit zwei Fingern oder Doppeltippen vergrößern. Aus: die Seite lässt sich nicht versehentlich vergrößern.') +
+      row('textsel', 'Text markieren erlauben', 'Texte lassen sich markieren und kopieren. Rätselfelder und Knöpfe bleiben davon unberührt.') +
+      '<p class="muted-note">Gilt nur auf diesem Gerät.</p></div>';
+  }
+  function designSection() { return details('des', IC_DS, 'Design', themeBlock() + accentBlock() + viewBlock()); }
   function abBlock() {
     var p = (window.appState && appState.print) || {}, nm = p.nameMode === 'account' ? 'account' : 'line', dm = p.dateMode === 'line' ? 'line' : 'today', sl = p.showLink !== false;
     function row(key, label, cur, opts) {
