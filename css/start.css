@@ -97,7 +97,9 @@
   .rs-appnav button:focus-visible { outline: 2px solid var(--focus); outline-offset: -4px; }
   .rs-appnav .rs-bn-av { background: #fff; color: #222; }
   .rs-appnav button[aria-current="page"] .rs-bn-av { box-shadow: 0 0 0 2px #d9946e; }
-  body { padding-bottom: calc(60px + env(safe-area-inset-bottom, 0px)); }
+  /* Platz für die untere Leiste liegt IN der Seitenhülle (nicht am body), damit die feste Kopfzeile bis ganz unten stehen bleibt */
+  body:not(.rs-konto) .app-shell { padding-bottom: calc(60px + var(--space-2xl) + env(safe-area-inset-bottom, 0px)); }
+  body.rs-konto { padding-bottom: calc(60px + env(safe-area-inset-bottom, 0px)); }
   body.rs-menu-open .rs-appnav, body.rs-menu-open .rs-appmore { display: none; }
 
   /* „Mehr“-Fenster über der Leiste */
@@ -147,7 +149,9 @@ body.rs-login .rs-appnav, body.rs-login .rs-appmore { display: none !important; 
   .rs-appnav button[aria-current="page"]::before { display: none; }
   .rs-appnav button:focus-visible { outline-offset: -2px; }
   .rs-appnav .rs-bn-av { background: var(--primary-container); color: var(--on-primary-container); }
-  body { padding-bottom: calc(88px + env(safe-area-inset-bottom, 0px)); }
+  /* Platz für die untere Leiste liegt IN der Seitenhülle (nicht am body), damit die feste Kopfzeile bis ganz unten stehen bleibt */
+  body:not(.rs-konto) .app-shell { padding-bottom: calc(88px + var(--space-2xl) + env(safe-area-inset-bottom, 0px)); }
+  body.rs-konto { padding-bottom: calc(88px + env(safe-area-inset-bottom, 0px)); }
   .rs-appmore {
     right: 12px; bottom: calc(86px + env(safe-area-inset-bottom, 0px)); border-radius: 26px;
     border: 1px solid rgba(255, 255, 255, .7); transform-origin: bottom right;
@@ -221,6 +225,7 @@ html.rs-anon-support .rs-signed-only { display: none; }
 html.rs-anon-support #rs-menu-btn, html.rs-anon-support #btn-open-print, html.rs-anon-support #rs-drawer, html.rs-anon-support #rs-backdrop,
 html.rs-anon-support .rs-appnav, html.rs-anon-support .rs-appmore { display: none !important; }
 html.rs-anon-support body { padding-bottom: 0; }
+html.rs-anon-support body:not(.rs-konto) .app-shell { padding-bottom: var(--space-2xl); }
 
 /* Konto-Seite: Leiste liegt im Seitenfluss am unteren Rand; die Versätze der schwebenden Leiste (left/right/bottom) dürfen dort nicht wirken */
 
