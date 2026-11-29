@@ -19,13 +19,12 @@
   document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && isOpen()) setOpen(false); });
   /* Nach Auswahl einer Rätselart bzw. nach Konto-Klick Menü schließen */
   drawer.addEventListener('click', function (e) { if (e.target.closest('.nav-tab, #btn-account')) setOpen(false); });
-  var cur = null; /* Wischen: vom linken Rand öffnen, im Menü nach links schließen */
+  var cur = null; /* Wischen: nur im geöffneten Menü nach links schließen */
   var W = function () { return drawer.offsetWidth || 300; };
   document.addEventListener('touchstart', function (e) {
     if (e.touches.length !== 1) return; var t = e.touches[0];
     if (isOpen()) cur = { x: t.clientX, y: t.clientY, mode: 'close', lock: false };
-    else if (t.clientX < 20 && !e.target.closest('input,textarea,select')) cur = { x: t.clientX, y: t.clientY, mode: 'open', lock: false };
-    else cur = null;
+    else cur = null; /* Öffnen per Wischen vom Rand ist bewusst aus (kollidiert mit der Zurück-Geste des Browsers) */
   }, { passive: true });
   document.addEventListener('touchmove', function (e) {
     if (!cur) return; var t = e.touches[0], dx = t.clientX - cur.x, dy = t.clientY - cur.y;

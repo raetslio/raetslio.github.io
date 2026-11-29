@@ -253,7 +253,7 @@ body.rs-konto #acct-modal .modal-card::before, body.rs-konto #acct-modal .modal-
 @media (max-width: 759px) {
   body.rs-konto #acct-modal .modal-header { display: none; }
   body.rs-konto #acct-modal .modal-card { max-width: 640px !important; }
-  .acct-topbar { display: grid; grid-template-columns: 44px 1fr 44px; align-items: center; gap: 8px; margin-bottom: var(--space-md); }
+  .acct-topbar { display: grid; grid-template-columns: 44px 1fr 44px; align-items: center; gap: 8px; margin-bottom: var(--space-md); position: sticky; top: var(--rs-hdr, 64px); z-index: 25; background: var(--background); padding: 6px 0; }
   .acct-topbar-title { text-align: center; font-family: var(--font-headline); font-size: 1.15rem; font-weight: 600; }
   .acct-round { width: 44px; height: 44px; border-radius: 50%; border: 0; background: var(--surface-container-high); color: var(--on-surface); display: inline-flex; align-items: center; justify-content: center; cursor: pointer; padding: 0; }
   .acct-round svg { width: 22px; height: 22px; }

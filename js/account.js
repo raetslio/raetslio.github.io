@@ -491,6 +491,7 @@
         '</div>';
       body.innerHTML = '<div class="acct-layout" data-tab="' + acctTab + '">' + topbar + pcard + '<nav class="acct-nav" aria-label="Kontobereiche">' + navHtml + '</nav>' +
         '<div class="acct-pane"><h3 class="acct-pane-title">' + ttl + '</h3>' + (panes[acctTab] || '') + '</div></div>';
+      try { var hd0 = document.querySelector('.site-header'); if (hd0) document.documentElement.style.setProperty('--rs-hdr', hd0.offsetHeight + 'px'); } catch (x) {}
       return;
     }
     if (view === 'otp') {
@@ -639,10 +640,12 @@
   function accentBlock() {
     var cur = (window.appState && appState.accent) || 'default';
     var cols = { 'default': '#3c5a6e', green: '#3f6e49', orange: '#a8573a', violet: '#6a4f8c', rose: '#a03b52', teal: '#1f7a7a' };
+    var isCustom = /^custom:#[0-9a-fA-F]{6}$/.test(cur), cv = isCustom ? cur.slice(7) : '#3c5a6e';
+    var customSw = '<label class="acct-swatch acct-swatch-custom" title="Eigene Farbe" aria-label="Eigene Farbe wählen" style="position:relative;display:inline-block;background:' + (isCustom ? cv : 'conic-gradient(#e0554a,#e8b53b,#5fb760,#3bb5c9,#5a6ad6,#b25cc8,#e0554a)') + '"' + (isCustom ? ' aria-pressed="true"' : ' aria-pressed="false"') + '><input type="color" value="' + cv + '" style="position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;border:0;padding:0" oninput="RSAUTH.setAccentCustom(this.value,false)" onchange="RSAUTH.setAccentCustom(this.value,true)"></label>';
     return '<div class="panel-subblock"><span class="label">Akzentfarbe</span><div id="acct-accent" style="display:flex;flex-wrap:wrap;gap:10px">' + Object.keys(cols).map(function (k) {
       var nm = (window.RS_ACCENTS && RS_ACCENTS[k] && RS_ACCENTS[k].name) || k;
       return '<button type="button" class="acct-swatch" title="' + nm + '" aria-label="' + nm + '" aria-pressed="' + (cur === k) + '" style="background:' + cols[k] + '" onclick="RSAUTH.setAccent(\'' + k + '\')"></button>';
-    }).join('') + '</div></div>';
+    }).join('') + customSw + '</div><p class="muted-note">Der bunte Kreis öffnet die Farbauswahl für eine eigene Farbe.</p></div>';
   }
   function designSection() { return details('des', IC_DS, 'Design', themeBlock() + accentBlock()); }
   function abBlock() {
@@ -901,6 +904,11 @@
     tabReset: function () { acctTab = ''; },
     leave: function () { if (typeof window.rsKontoLeave === 'function') window.rsKontoLeave(); else if (typeof window.switchMode === 'function') window.switchMode('start'); },
     setAccent: function (k) { if (typeof applyAccent !== 'function') return; applyAccent(k); if (typeof schedulePersist === 'function') schedulePersist(); render(); },
+    setAccentCustom: function (hex, done) {
+      if (typeof applyAccent !== 'function' || !/^#[0-9a-fA-F]{6}$/.test(hex)) return;
+      applyAccent('custom:' + hex.toLowerCase());
+      if (done) { if (typeof schedulePersist === 'function') schedulePersist(); render(); }
+    },
     setLink: function (on) { if (typeof appState === 'undefined' || !appState.print) return; appState.print.showLink = !!on; if (typeof renderPrintPreview === 'function') { try { renderPrintPreview(); } catch (e) {} } if (typeof schedulePersist === 'function') schedulePersist(); },
     /* Support-Nachricht senden (für die Seite /support/). Gibt { ok, kind, text } zurück, zeigt selbst nichts an. */
     supportPost: async function (topic, message, page, extra) {

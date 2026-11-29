@@ -16,12 +16,25 @@ var RS_ACCENTS = {
   rose:   { name: 'Rosé',    l: ['#a03b52', '#f6e3e8', '#5a1c2b'], d: ['#e49aab', '#3e2430', '#fbe3ea'] },
   teal:   { name: 'Türkis',  l: ['#1f7a7a', '#ddefef', '#0f4747'], d: ['#7cc7c7', '#1f3a3a', '#dff4f4'] }
 };
+/* Eigene Akzentfarbe: Wert "custom:#rrggbb". Hell/Dunkel-Varianten werden so berechnet, dass der Kontrast stimmt. */
+function rsHexToRgb(h) { var n = parseInt(h.slice(1), 16); return [n >> 16 & 255, n >> 8 & 255, n & 255]; }
+function rsRgbToHex(a) { return '#' + a.map(function (x) { return ('0' + Math.round(x).toString(16)).slice(-2); }).join(''); }
+function rsMix(a, b, t) { return a.map(function (v, i) { return v + (b[i] - v) * t; }); }
+function rsLum(a) { var f = a.map(function (v) { v /= 255; return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); }); return 0.2126 * f[0] + 0.7152 * f[1] + 0.0722 * f[2]; }
+function rsContrast(a, b) { var x = rsLum(a), y = rsLum(b); if (x < y) { var t = x; x = y; y = t; } return (x + 0.05) / (y + 0.05); }
+function rsCustomAccent(hex) {
+  var base = rsHexToRgb(hex), W = [255, 255, 255], K = [0, 0, 0], D = [28, 32, 35], i, pl = base, pd = base;
+  for (i = 0; i < 25 && rsContrast(pl, W) < 4.5; i++) pl = rsMix(pl, K, 0.08);
+  for (i = 0; i < 25 && rsContrast(pd, D) < 4.5; i++) pd = rsMix(pd, W, 0.08);
+  return { name: 'Eigene Farbe', l: [rsRgbToHex(pl), rsRgbToHex(rsMix(base, W, 0.88)), rsRgbToHex(rsMix(base, K, 0.65))], d: [rsRgbToHex(pd), rsRgbToHex(rsMix(base, D, 0.78)), rsRgbToHex(rsMix(base, W, 0.85))] };
+}
 function applyAccent(name) {
-  var key = RS_ACCENTS[name] ? name : 'default';
+  var custom = typeof name === 'string' && /^custom:#[0-9a-fA-F]{6}$/.test(name);
+  var key = custom || RS_ACCENTS[name] ? name : 'default';
   if (typeof appState !== 'undefined') appState.accent = key;
   var root = document.documentElement, dark = root.getAttribute('data-theme') === 'dark';
   var vars = ['--primary', '--primary-container', '--on-primary-container', '--focus', '--data-1', '--ws-hl-0'];
-  var a = RS_ACCENTS[key];
+  var a = custom ? rsCustomAccent(key.slice(7)) : RS_ACCENTS[key];
   if (!a.l) { vars.forEach(function (v) { root.style.removeProperty(v); }); }
   else {
     var c = dark ? a.d : a.l;
