@@ -1,8 +1,10 @@
 /* ======================================================================
    Raster-Zoom für alle Rätselarten (oben über dem Spielfeld)
-   Sudoku und Suchsel haben ihren eigenen Regler; hier bekommen Binoxxo, Labyrinth, Hitori,
-   Magisches Quadrat, Zahlenmauer und Rätslio denselben Regler (60 bis 200 %, je Rätselart gemerkt).
-   Das Spielfeld wird mit CSS „zoom“ vergrößert und liegt in einem Rahmen, der bei Bedarf scrollt.
+   Sudoku und Suchsel haben dieselbe Bedienung (js/puzzles/sudoku.js, wortsuche.js); hier bekommen Binoxxo, Labyrinth,
+   Hitori, Magisches Quadrat, Zahlenmauer und Rätslio denselben Regler: 60 bis 200 %, je Rätselart gemerkt,
+   Doppelklick auf die Prozentzahl = 100 %.
+   100 % ist die normale Größe (Bildschirmbreite, höchstens die Maximalbreite des Rätsels). Gezoomt wird über die
+   Breite des Spielfelds (nicht mehr über CSS „zoom“): Raster, Schrift und Antippen bleiben exakt, und ein Rahmen scrollt bei Bedarf.
    ====================================================================== */
 'use strict';
 (function () {
@@ -12,15 +14,26 @@
   Object.keys(VIEWS).forEach(function (k) {
     var view = document.getElementById('view-' + k); if (!view) return;
     var board = view.querySelector(VIEWS[k]), top = view.querySelector('.board-topbar'); if (!board || !top) return;
+    var maxW = parseFloat(getComputedStyle(board).maxWidth); if (!(maxW > 0)) maxW = 640;
     var box = document.createElement('div'); box.className = 'rs-zoomscroll'; board.parentNode.insertBefore(box, board); box.appendChild(board);
     var bar = document.createElement('div'); bar.className = 'zoom-bar rs-zoombar';
     var id = 'zoom-' + k;
     bar.innerHTML = '<label for="' + id + '">Raster-Zoom:</label><input id="' + id + '" type="range" min="60" max="200" step="10" value="100"><span class="stat-pill" id="' + id + '-val">100 %</span>';
     top.parentNode.insertBefore(bar, top.nextSibling);
-    var sl = bar.querySelector('input'), val = bar.querySelector('span');
-    function apply(v) { board.style.zoom = v === 100 ? '' : String(v / 100); val.textContent = v + ' %'; sl.value = String(v); box.classList.toggle('rs-zoomed', v !== 100); }
+    var sl = bar.querySelector('input'), val = bar.querySelector('span'), cur = load(k);
+    function layout() {
+      var avail = box.getBoundingClientRect().width;
+      if (!(avail > 0)) return;
+      var base = Math.min(avail, maxW);
+      box.classList.toggle('rs-zoomed', cur !== 100);
+      if (cur === 100) { board.style.width = ''; board.style.maxWidth = ''; board.style.overflow = ''; return; }
+      board.style.maxWidth = 'none'; board.style.overflow = 'visible';
+      board.style.width = Math.round(base * cur / 100) + 'px';
+    }
+    function apply(v) { cur = v; val.textContent = v + ' %'; sl.value = String(v); layout(); }
     sl.addEventListener('input', function () { var v = +sl.value; apply(v); save(k, v); });
     val.title = 'Zurück auf 100 %'; val.addEventListener('dblclick', function () { apply(100); save(k, 100); });
-    apply(load(k));
+    if (window.ResizeObserver) new ResizeObserver(layout).observe(box); else window.addEventListener('resize', layout);
+    apply(cur);
   });
 })();

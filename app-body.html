@@ -148,8 +148,8 @@
             </div>
             <div class="zoom-bar" id="sudoku-zoom-bar">
               <label for="sudoku-zoom-slider">Raster-Zoom:</label>
-              <input id="sudoku-zoom-slider" type="range" min="18" max="54" value="40" oninput="setSudokuCellZoom(this.value)">
-              <span id="sudoku-zoom-val" class="stat-pill">40 px</span>
+              <input id="sudoku-zoom-slider" type="range" min="60" max="200" step="10" value="100" oninput="setSudokuCellZoom(this.value)">
+              <span id="sudoku-zoom-val" class="stat-pill" title="Zurück auf 100 %" ondblclick="setSudokuCellZoom(100)">100 %</span>
             </div>
           </div>
 
@@ -275,9 +275,9 @@
           <div class="board-topbar">
             <div class="board-meta"><span id="ws-diff-tag" class="tag">–</span><span id="ws-count-tag" class="stat-pill">0 / 0 Wörter gefunden</span><span id="timer-ws" class="stat-pill" title="Zeit">00:00</span></div>
             <div class="zoom-bar">
-              <label for="ws-zoom-slider">Zellengröße:</label>
-              <input id="ws-zoom-slider" type="range" min="20" max="46" value="32" oninput="setWsCellZoom(this.value)">
-              <span id="ws-zoom-val" class="stat-pill">32 px</span>
+              <label for="ws-zoom-slider">Raster-Zoom:</label>
+              <input id="ws-zoom-slider" type="range" min="60" max="200" step="10" value="100" oninput="setWsCellZoom(this.value)">
+              <span id="ws-zoom-val" class="stat-pill" title="Zurück auf 100 %" ondblclick="setWsCellZoom(100)">100 %</span>
             </div>
           </div>
 

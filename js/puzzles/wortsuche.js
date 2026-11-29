@@ -79,11 +79,14 @@ function onWsUmlautToggle() {
 }
 
 function setWsCellZoom(val) {
-  var z = parseInt(val, 10);
-  if (isNaN(z)) return;
-  appState.ws.cellZoom = z;
+  var p = parseInt(val, 10);
+  if (isNaN(p)) return;
+  p = Math.max(60, Math.min(200, p));
+  appState.ws.cellZoom = Math.max(12, Math.round(32 * p / 100));
   var lbl = document.getElementById('ws-zoom-val');
-  if (lbl) lbl.textContent = `${z} px`;
+  if (lbl) lbl.textContent = `${p} %`;
+  var sl = document.getElementById('ws-zoom-slider');
+  if (sl) sl.value = String(p);
   renderWsGrid();
   renderWsOverlay();
   schedulePersist();

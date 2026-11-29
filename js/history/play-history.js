@@ -102,8 +102,7 @@ function gvOpen(it) {
     s.solution = d.solution; s.givens = d.givens; s.entries = st.entries; s.checkedStatus = null; s.revealed = false; s.selected = null;
     s.elapsedSec = st.elapsedSec || 0; s.extraPuzzles = []; s.cellZoom = window.autoZoomForSudokuSize(d.size);
     s.notes = st.notes || null; s.notesFor = st.notes ? s.solution : null;
-    $v('sudoku-size-input', String(d.size)); $v('sudoku-zoom-slider', String(s.cellZoom));
-    var zv = $('sudoku-zoom-val'); if (zv) zv.textContent = s.cellZoom + ' px';
+    $v('sudoku-size-input', String(d.size)); if (window.syncSudokuZoomUi) window.syncSudokuZoomUi();
     document.querySelectorAll('#sudoku-diff-segmented .seg-btn').forEach(function (bb) { bb.setAttribute('aria-pressed', bb.dataset.diff === s.difficulty ? 'true' : 'false'); });
     var dh = $('sudoku-diff-hint'); if (dh && window.DIFF_CONFIG[s.difficulty]) dh.textContent = window.DIFF_CONFIG[s.difficulty].hint;
     window.onSudokuSizeInput(d.size); window.hideSudokuFeedback();

@@ -373,15 +373,12 @@ function requestSudokuGeneration() {
   if (input) input.value = String(n);
 
   var sg = computeSubgrid(n);
+  var keepPct = sudokuZoomPct();
   appState.sudoku.size = n;
   appState.sudoku.subR = sg.subR;
   appState.sudoku.subC = sg.subC;
-  appState.sudoku.cellZoom = autoZoomForSudokuSize(n);
-
-  var zoomSlider = document.getElementById('sudoku-zoom-slider');
-  var zoomVal = document.getElementById('sudoku-zoom-val');
-  if (zoomSlider) zoomSlider.value = String(appState.sudoku.cellZoom);
-  if (zoomVal) zoomVal.textContent = `${appState.sudoku.cellZoom} px`;
+  appState.sudoku.cellZoom = Math.max(12, Math.round(autoZoomForSudokuSize(n) * keepPct / 100));
+  syncSudokuZoomUi();
 
   var data = createSudokuPuzzleData(n, sg.subR, sg.subC, appState.sudoku.difficulty);
   appState.sudoku.solution = data.solution;
@@ -411,12 +408,26 @@ function ensureSudokuExtraPuzzles(countNeeded) {
   }
 }
 
+/* Raster-Zoom einheitlich in Prozent (60 bis 200 %, 100 % = automatische Zellgröße der Feldgröße) */
+function sudokuZoomPct() {
+  var s = appState.sudoku;
+  var p = Math.round(s.cellZoom / autoZoomForSudokuSize(s.size) * 10) * 10;
+  return Math.max(60, Math.min(200, p || 100));
+}
+function syncSudokuZoomUi() {
+  var p = sudokuZoomPct();
+  var sl = document.getElementById('sudoku-zoom-slider');
+  var lb = document.getElementById('sudoku-zoom-val');
+  if (sl) sl.value = String(p);
+  if (lb) lb.textContent = `${p} %`;
+}
+window.syncSudokuZoomUi = syncSudokuZoomUi;
 function setSudokuCellZoom(val) {
-  var z = parseInt(val, 10);
-  if (isNaN(z)) return;
-  appState.sudoku.cellZoom = z;
-  var zVal = document.getElementById('sudoku-zoom-val');
-  if (zVal) zVal.textContent = `${z} px`;
+  var p = parseInt(val, 10);
+  if (isNaN(p)) return;
+  p = Math.max(60, Math.min(200, p));
+  appState.sudoku.cellZoom = Math.max(12, Math.round(autoZoomForSudokuSize(appState.sudoku.size) * p / 100));
+  syncSudokuZoomUi();
   renderSudokuGrid();
   schedulePersist();
 }

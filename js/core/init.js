@@ -42,10 +42,7 @@ async function initApp() {
       appState.sudoku.subC = saved.sudoku.subC || sgRestored.subC;
       var sIn = document.getElementById('sudoku-size-input');
       if (sIn) sIn.value = String(appState.sudoku.size);
-      var szSlider = document.getElementById('sudoku-zoom-slider');
-      var szVal = document.getElementById('sudoku-zoom-val');
-      if (szSlider) szSlider.value = String(appState.sudoku.cellZoom);
-      if (szVal) szVal.textContent = `${appState.sudoku.cellZoom} px`;
+      if (window.syncSudokuZoomUi) window.syncSudokuZoomUi();
       var dBtns = document.querySelectorAll('#sudoku-diff-segmented .seg-btn');
       dBtns.forEach(function (b) {
         b.setAttribute('aria-pressed', b.dataset.diff === appState.sudoku.difficulty ? 'true' : 'false');
@@ -71,8 +68,9 @@ async function initApp() {
       if (wSizeIn) wSizeIn.value = String(appState.ws.size);
       if (wSizeLbl) wSizeLbl.textContent = `${appState.ws.size}×${appState.ws.size}`;
       if (wWordsIn) wWordsIn.value = appState.ws.wordsRaw;
-      if (wZoomSl) wZoomSl.value = String(appState.ws.cellZoom);
-      if (wZoomVal) wZoomVal.textContent = `${appState.ws.cellZoom} px`;
+      var wPct = Math.max(60, Math.min(200, Math.round(appState.ws.cellZoom / 32 * 10) * 10 || 100));
+      if (wZoomSl) wZoomSl.value = String(wPct);
+      if (wZoomVal) wZoomVal.textContent = `${wPct} %`;
 
       var dh = document.getElementById('dir-h');
       var dv = document.getElementById('dir-v');

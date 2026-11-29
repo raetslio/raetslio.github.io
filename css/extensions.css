@@ -689,4 +689,5 @@ main:focus { outline: none; }
 /* Raster-Zoom (js/rs-zoom.js) */
 .rs-zoombar { margin: 8px 0 12px; }
 .rs-zoomscroll { width: 100%; }
+.rs-zoomscroll > * { margin-left: auto; margin-right: auto; flex: none; }
 .rs-zoomscroll.rs-zoomed { overflow: auto; -webkit-overflow-scrolling: touch; }

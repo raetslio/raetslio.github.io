@@ -381,11 +381,11 @@ html[data-theme="dark"] .rs-sw-hi { background: rgba(255, 255, 255, .15); box-sh
 @media (min-width: 760px) {
   html:has(body.rs-konto), body.rs-konto { height: 100%; overflow: hidden; }
   body.rs-konto .acct-layout {
-    height: calc(100vh - var(--rs-hdr, 64px) - var(--space-md) - var(--space-lg));
-    height: calc(100dvh - var(--rs-hdr, 64px) - var(--space-md) - var(--space-lg));
+    height: calc(100vh - var(--rs-hdr, 64px) - var(--space-md) - 60px - env(safe-area-inset-bottom, 0px));
+    height: calc(100dvh - var(--rs-hdr, 64px) - var(--space-md) - 60px - env(safe-area-inset-bottom, 0px));
     grid-template-rows: minmax(0, 1fr); align-items: stretch; padding-bottom: 0;
   }
   body.rs-konto .acct-nav { position: static; max-height: none; overflow: hidden; }
-  body.rs-konto .acct-pane { min-height: 0; max-width: 640px; overflow-y: auto; overscroll-behavior: contain; padding: 0 var(--space-sm) var(--space-lg) 0; scrollbar-gutter: stable; }
+  body.rs-konto .acct-pane { min-height: 0; max-width: 640px; overflow-y: auto; overscroll-behavior: contain; padding: 0 var(--space-sm) calc(var(--space-2xl, 48px) + 24px) 0; scrollbar-gutter: stable; }
   body.rs-konto .acct-pane > .acct-pane-title { position: sticky; top: 0; z-index: 2; margin: 0; padding: 0 0 var(--space-sm); background: var(--background); flex: none; }
 }
