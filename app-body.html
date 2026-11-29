@@ -491,9 +491,11 @@
             <span id="rl-badge" class="tag"></span>
           </div>
           <ol class="rules-list">
-            <li>Trage in jedes freie Feld eine Zahl von <b>1 bis zur Rastergröße plus 1</b> ein (5×5: 1–6). In jeder <b>Zeile und Spalte</b> kommt jede Zahl höchstens einmal vor, es fehlt also genau eine.</li>
-            <li>Jede Zeile ist eine <b>Wippe</b> mit einem Drehpunkt (▲). Zahl × Abstand zum Drehpunkt muss links und rechts <b>gleich groß</b> sein, dann liegt der Balken waagerecht.</li>
-            <li>Der Balken unter der Zeile zeigt dir, wohin sie kippt: grün = im Gleichgewicht, rot = zu schwer auf einer Seite. Pfeiltasten wechseln das Feld, am Handy hilft das Zahlenfeld.</li>
+            <li><b>Zahlen eintragen:</b> Fülle die leeren Felder mit Zahlen von 1 bis (Größe + 1). Im 5×5-Feld sind das die Zahlen 1 bis 6. In jeder Zeile und jeder Spalte darf jede Zahl nur <b>einmal</b> stehen. Eine Zahl fehlt dadurch in jeder Zeile.</li>
+            <li><b>Jede Zeile ist eine Wippe.</b> Das Dreieck ▲ unter der Zeile ist der Drehpunkt. Jede Zahl ist ein Gewicht auf der Wippe.</li>
+            <li><b>So rechnest du:</b> Je weiter eine Zahl vom Dreieck entfernt ist, desto mehr zählt sie. Rechne <b>Zahl × Abstand</b> (Abstand = so viele Felder, wie die Zahl vom Dreieck entfernt steht: der Nachbar des Dreiecks hat Abstand 1, das nächste Feld 2 …). Links und rechts vom Dreieck muss am Ende <b>dieselbe Summe</b> herauskommen. Das Feld direkt über dem Dreieck hat Abstand 0 und zählt nicht mit. Steht das Dreieck zwischen zwei Feldern, ist der Abstand ½, 1½, 2½ …</li>
+            <li><b>Beispiel:</b> Zeile <b>2 · 6 · 1 · 4 · 3</b>, Dreieck unter der 1. Links: 6 × 1 + 2 × 2 = 10. Rechts: 4 × 1 + 3 × 2 = 10. Beides 10, die Wippe ist im Gleichgewicht. Fehlt rechts die 4 (2 · 6 · 1 · ? · 3), rechnest du: 10 − 3 × 2 = 4, also muss dort die 4 stehen.</li>
+            <li><b>Kontrolle:</b> Der Balken unter jeder Zeile zeigt es dir. Grün = im Gleichgewicht. Rot = zu schwer auf einer Seite, er senkt sich dorthin. Pfeiltasten wechseln das Feld, am Handy nutzt du das Zahlenfeld.</li>
           </ol>
         </section>
       </div>
