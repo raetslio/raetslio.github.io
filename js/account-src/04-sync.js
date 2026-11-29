@@ -79,9 +79,10 @@
   }
   function themeBlock() {
     var cur = (window.appState && appState.theme) || 'system';
-    var opts = [['system', 'Gerät'], ['light', 'Hell'], ['dark', 'Dunkel']];
-    return '<div class="panel-subblock"><span class="label">Darstellung</span><div id="acct-theme" class="segmented rs-lq">' + opts.map(function (o) {
-      return '<button type="button" class="seg-btn" data-theme-opt="' + o[0] + '" aria-pressed="' + (cur === o[0]) + '" onclick="RSAUTH.setTheme(\'' + o[0] + '\')">' + o[1] + '</button>';
+    var ic = function (p, x) { return '<svg class="icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + p + '</svg>'; };
+    var opts = [['light', 'Hell', ic('<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>')], ['dark', 'Dunkel', ic('<path d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/>')], ['system', 'Wie das Gerät', ic('<rect x="7" y="2.5" width="10" height="19" rx="2.5"/><path d="M11 18.5h2"/>')]];
+    return '<div class="panel-subblock"><span class="label">Darstellung</span><div id="acct-theme" class="segmented rs-lq rs-icons">' + opts.map(function (o) {
+      return '<button type="button" class="seg-btn" aria-label="' + o[1] + '" title="' + o[1] + '" data-theme-opt="' + o[0] + '" aria-pressed="' + (cur === o[0]) + '" onclick="RSAUTH.setTheme(\'' + o[0] + '\')">' + o[2] + '</button>';
     }).join('') + '</div><p class="muted-note">„Gerät“ folgt der Einstellung deines Geräts.</p></div>';
   }
   var IC_AB = '<svg class="icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M6 9V2h12v7M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>';
