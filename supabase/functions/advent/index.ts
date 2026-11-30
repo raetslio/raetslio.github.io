@@ -53,10 +53,8 @@ function mailHtml(name: string, day: number, link: string, unsub: string) {
     : `<td width="34%" style="height:10px;background:${slate};font-size:0">&nbsp;</td><td width="32%" style="height:10px;background:${sage};font-size:0">&nbsp;</td><td width="34%" style="height:10px;background:${gold};font-size:0">&nbsp;</td>`;
   const tileBg = fin ? '#b0883b' : '#3c5a6e';
   const tile = `<table role="presentation" cellpadding="0" cellspacing="0" align="center" style="margin:0 auto 22px"><tr>
-    <td style="width:104px;height:124px;border-radius:20px;background:${tileBg};background-image:linear-gradient(155deg,${fin ? '#e9d49a,#b0883b 60%,#8a6a2a' : '#4d6e84,#2f4757'});text-align:center;border:3px solid ${fin ? '#f6ecd0' : '#e9d9ae'}">
-      <div style="font-size:15px;line-height:1;color:${fin ? '#fff6dc' : '#e9c46a'};padding-top:4px">&#9733;</div>
-      <div style="width:64px;height:64px;line-height:64px;margin:6px auto 0;border-radius:32px;background:${fin ? '#2f4757' : '#fbf3dc'};color:${fin ? '#f6e6b8' : '#2f4757'};font-size:34px;font-weight:800;font-family:${F};border:3px solid ${fin ? '#f6ecd0' : gold}">${day}</div>
-      <div style="font-size:11px;letter-spacing:1.5px;text-transform:uppercase;color:${fin ? '#fff6dc' : '#dfe8ee'};font-weight:700;padding-top:7px;font-family:${F}">T&uuml;rchen</div>
+    <td align="center" valign="middle" style="width:104px;height:104px;border-radius:24px;background:${tileBg};background-image:linear-gradient(155deg,${fin ? '#e9d49a,#b0883b 60%,#8a6a2a' : '#4d6e84,#2f4757'});text-align:center;border:3px solid ${fin ? '#f6ecd0' : '#e9d9ae'}">
+      <div style="width:64px;height:64px;line-height:64px;margin:0 auto;border-radius:32px;background:${fin ? '#2f4757' : '#fbf3dc'};color:${fin ? '#f6e6b8' : '#2f4757'};font-size:34px;font-weight:800;font-family:${F};border:3px solid ${fin ? '#f6ecd0' : gold}">${day}</div>
     </td></tr></table>`;
   const title = fin ? 'Das letzte Türchen wartet' : `Türchen ${day} ist geöffnet`;
   const lead = fin
@@ -87,7 +85,8 @@ function mailHtml(name: string, day: number, link: string, unsub: string) {
       </td></tr></table>
       <table role="presentation" cellpadding="0" cellspacing="0" align="center" style="margin:26px auto 0"><tr>${dots}</tr></table>
       <div style="border-top:1px solid #dde2df;margin:26px 0 16px"></div>
-      <p style="margin:0;font-size:14px;line-height:1.6;color:#7b8590;text-align:center">Der Link gehört nur dir und führt direkt zu diesem Türchen. Spätere Türchen verraten wir noch nicht.<br>Frohe Adventszeit wünscht dir das Team von Rätslio?</p>
+      <p style="margin:0;font-size:14px;line-height:1.6;color:#7b8590;text-align:center">Der Link gehört nur dir und führt direkt zu diesem Türchen. Spätere Türchen verraten wir noch nicht.</p>
+      <p style="margin:12px 0 0;font-size:16px;line-height:1.6;color:#7b8590;text-align:center">Frohe Weihnachtszeit!</p>
       <p style="margin:14px 0 0;font-size:13px;line-height:1.6;color:#8a929a;text-align:center">Du möchtest keine Adventsmails mehr? <a href="${unsub}" style="color:#5c6468;text-decoration:underline">Hier abmelden</a></p>
     </td></tr>
   </table>
@@ -95,7 +94,7 @@ function mailHtml(name: string, day: number, link: string, unsub: string) {
 </td></tr></table></body></html>`;
 }
 function mailText(name: string, day: number, link: string, unsub: string) {
-  return `${name ? `Hallo ${name},` : 'Hallo,'}\n\nhier kommt dein heutiges Rätslio?-Adventskalender Türchen:\n\n${link}\n\nFrohe Adventszeit wünscht dir das Team von Rätslio?\n\nKeine Adventsmails mehr? Hier abmelden: ${unsub}`;
+  return `${name ? `Hallo ${name},` : 'Hallo,'}\n\nhier kommt dein heutiges Rätslio?-Adventskalender Türchen:\n\n${link}\n\nFrohe Weihnachtszeit!\n\nKeine Adventsmails mehr? Hier abmelden: ${unsub}`;
 }
 
 async function allUsers(admin: any) {
@@ -126,7 +125,6 @@ Deno.serve(async (req) => {
       const id = String(b.id ?? '');
       const day = Number(id.slice(0, 2));
       if (!/^\d{2}[0-9a-f]{16}$/.test(id) || day < 1 || day > 24 || id !== (await dayId(day))) return reply({ ok: false, error: 'invalid' });
-      if (day > openUntil()) return reply({ ok: false, error: 'early', day });
       return reply({ ok: true, day, open: openUntil(), puzzle: PUZZLES[day - 1] });
     }
 

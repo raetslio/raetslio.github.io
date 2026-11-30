@@ -173,7 +173,6 @@ function fail(t,p,e){app.innerHTML='<div class="card"><div class="band"></div><d
 if(!id){fail('Dieses Türchen gibt es nicht','Bitte öffne den Link aus deiner Adventskalender-Mail.')}
 else fetch(FN,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:'puzzle',id:id})}).then(function(r){return r.json()}).then(function(d){
   if(d.ok)return start(d);
-  if(d.error==='early')return fail('Noch nicht so weit','Dieses Türchen öffnet sich erst am '+d.day+'. Dezember. Ein bisschen Geduld, es lohnt sich.','');
   fail('Dieser Link ist ungültig','Bitte öffne den Link direkt aus deiner Adventskalender-Mail.');
 }).catch(function(){fail('Keine Verbindung','Bitte prüfe deine Internetverbindung und lade die Seite neu.','📡')});
 
