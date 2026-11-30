@@ -3,6 +3,9 @@
 // Nutzerverwaltung (ebenfalls nur Admin): "users" (alle Konten), "block" / "unblock" (Konto sperren / entsperren), "delete_user" (Konto samt Daten löschen)
 // und "message" (Nachricht an einen Nutzer, ohne dass er zuerst geschrieben hat; die Mail sagt nirgends, dass sie vom Support kommt).
 // Sperren, Entsperren und Löschen schicken dem Nutzer automatisch eine Mail; optional mit "reason" (Grund des Admins), sonst mit neutralem Standardtext.
+// Sperre auf Zeit: "block" mit "days" (1-3650) und optional "unlock_text" (Text der Entsperr-Mail). Tabelle account_unlocks + pg_cron (supabase/account_unlocks.sql)
+// rufen alle paar Minuten diese Funktion mit dem Header x-cron-secret (Geheimnis CRON_SECRET) auf; sie entsperrt fällige Konten und mailt dem Nutzer.
+// Deploy mit:  supabase functions deploy support-admin --no-verify-jwt   (Admin-Prüfung läuft weiterhin in der Funktion)
 // Aufgerufen von https://raetslio.github.io/answer/ (Liste) und https://raetslio.github.io/answer/<ID>/ (einzelne Nachricht)
 //
 // Geheimnisse (zusätzlich zu GMAIL_USER, GMAIL_APP_PASSWORD, SUPPORT_TO der Funktion "support"):
@@ -103,9 +106,31 @@ const STD_DELETE = 'Wir haben dein Konto gelöscht. Bei Fragen melde dich beim S
 /** Mailtext bei Sperre/Löschung: Satz + optionaler Grund des Admins; ohne Grund nur der neutrale Standardtext. */
 const noticeText = (std: string, reason: string) => reason ? `${std.replace(' Bei Fragen melde dich beim Support.', '')}\n\nGrund:\n${reason}\n\nBei Fragen melde dich beim Support.` : std;
 
+const STD_UNLOCK_BASE = 'Wir haben dein Konto wieder entsperrt. Du kannst dich wieder anmelden.';
+const stdTimedReason = (days: number) => `Grund: die ${days} ${days === 1 ? 'Tag' : 'Tage'}, in denen das Konto gesperrt war, sind vorbei.`;
+
+/** Fällige Sperren auf Zeit beenden: Konto sicher entsperren, Mail senden, Eintrag entfernen. */
+async function processUnlocks(admin: any, gmail: string) {
+  const { data: rows } = await admin.from('account_unlocks').select('*').lte('unlock_at', new Date().toISOString()).limit(50);
+  let done = 0;
+  for (const r of rows ?? []) {
+    const { data: tu } = await admin.auth.admin.getUserById(r.user_id);
+    const t = tu?.user;
+    if (!t) { await admin.from('account_unlocks').delete().eq('user_id', r.user_id); continue; }
+    await admin.auth.admin.updateUserById(r.user_id, { ban_duration: 'none' });
+    const why = String(r.unlock_text ?? '').trim() || stdTimedReason(Number(r.days) || 0);
+    const mailed = t.email ? await sendNote(gmail, t.email, userName(t), 'Dein Konto wurde entsperrt', `${STD_UNLOCK_BASE}\n\n${why}`) : true;
+    if (mailed || (r.attempts ?? 0) >= 4) { await admin.from('account_unlocks').delete().eq('user_id', r.user_id); done++; }
+    else await admin.from('account_unlocks').update({ attempts: (r.attempts ?? 0) + 1 }).eq('user_id', r.user_id);
+  }
+  return done;
+}
+
 /** Alle Konten laden (Supabase liefert sie seitenweise). */
 async function allUsers(admin: any, admins: string[]) {
   const out: any[] = [];
+  const unl: Record<string, string> = {};
+  try { const { data: ur } = await admin.from('account_unlocks').select('user_id,unlock_at'); for (const r of ur ?? []) unl[r.user_id] = r.unlock_at; } catch (_e) { /* Tabelle fehlt noch */ }
   for (let page = 1; page <= 20; page++) {
     const { data, error } = await admin.auth.admin.listUsers({ page, perPage: 200 });
     if (error) throw error;
@@ -117,6 +142,7 @@ async function allUsers(admin: any, admins: string[]) {
         created_at: x.created_at, last_sign_in_at: x.last_sign_in_at ?? null,
         blocked: !!x.banned_until && new Date(x.banned_until).getTime() > Date.now(),
         admin: admins.includes((x.email ?? '').toLowerCase()),
+        unlock_at: unl[x.id] ?? null,
       });
     }
     if (us.length < 200) break;
@@ -128,6 +154,11 @@ Deno.serve(async (req) => {
   if (req.method === 'OPTIONS') return new Response('ok', { headers: CORS });
   try {
     const url = Deno.env.get('SUPABASE_URL')!;
+    const cron = Deno.env.get('CRON_SECRET') ?? '';
+    if (cron && req.headers.get('x-cron-secret') === cron) {
+      const adm = createClient(url, Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!);
+      return reply({ ok: true, unlocked: await processUnlocks(adm, Deno.env.get('GMAIL_USER')!) });
+    }
     const asUser = createClient(url, Deno.env.get('SUPABASE_ANON_KEY')!, { global: { headers: { Authorization: req.headers.get('Authorization') ?? '' } } });
     const { data: u, error: ue } = await asUser.auth.getUser();
     if (ue || !u.user || !u.user.email) return reply(DENIED);
@@ -147,7 +178,8 @@ Deno.serve(async (req) => {
 
     // ---- Nutzerverwaltung ----
     if (b.action === 'users') {
-      try { return reply({ ok: true, users: await allUsers(admin, admins), me: u.user.id }); }
+      try { try { await processUnlocks(admin, gmail); } catch (_e) { /* egal */ }
+        return reply({ ok: true, users: await allUsers(admin, admins), me: u.user.id }); }
       catch (_e) { return reply({ ok: false, error: 'Die Nutzer konnten nicht geladen werden.' }); }
     }
     if (['block', 'unblock', 'delete_user', 'message'].includes(b.action)) {
@@ -163,14 +195,24 @@ Deno.serve(async (req) => {
         if (isAdmin) return reply({ ok: false, error: 'Admin-Konten können hier nicht gesperrt oder gelöscht werden.' });
       }
       if (b.action === 'block') {
-        const { error } = await admin.auth.admin.updateUserById(uid, { ban_duration: BAN });
+        const days = b.days == null || b.days === '' ? 0 : Math.floor(Number(b.days));
+        if (b.days != null && b.days !== '' && (!Number.isFinite(days) || days < 1 || days > 3650)) return reply({ ok: false, error: 'Die Anzahl Tage muss zwischen 1 und 3650 liegen.' });
+        const { error } = await admin.auth.admin.updateUserById(uid, { ban_duration: days ? `${days * 24}h` : BAN });
         if (error) return reply({ ok: false, error: 'Das Konto konnte nicht gesperrt werden.' });
-        const mailed = target.email ? await sendNote(gmail, target.email, userName(target), 'Dein Konto wurde gesperrt', noticeText(STD_BLOCK, reason)) : false;
-        return reply({ ok: true, mailed });
+        let unlockAt: string | null = null;
+        if (days) {
+          unlockAt = new Date(Date.now() + days * 86400000).toISOString();
+          const { error: ie } = await admin.from('account_unlocks').upsert({ user_id: uid, unlock_at: unlockAt, days, unlock_text: String(b.unlock_text ?? '').trim().slice(0, MAX_LEN) || null, attempts: 0 });
+          if (ie) { await admin.auth.admin.updateUserById(uid, { ban_duration: 'none' }); return reply({ ok: false, error: 'Die Sperre auf Zeit konnte nicht gespeichert werden (Tabelle account_unlocks angelegt?). Das Konto wurde nicht gesperrt.' }); }
+        } else { await admin.from('account_unlocks').delete().eq('user_id', uid); }
+        const std = days ? `Wir haben dein Konto für ${days} ${days === 1 ? 'Tag' : 'Tage'} gesperrt. Danach wird es automatisch wieder entsperrt. Bei Fragen melde dich beim Support.` : STD_BLOCK;
+        const mailed = target.email ? await sendNote(gmail, target.email, userName(target), 'Dein Konto wurde gesperrt', noticeText(std, reason)) : false;
+        return reply({ ok: true, mailed, unlock_at: unlockAt });
       }
       if (b.action === 'unblock') {
         const { error } = await admin.auth.admin.updateUserById(uid, { ban_duration: 'none' });
         if (error) return reply({ ok: false, error: 'Das Konto konnte nicht entsperrt werden.' });
+        await admin.from('account_unlocks').delete().eq('user_id', uid);
         const note = reason ? `Wir haben dein Konto wieder entsperrt. Du kannst dich wieder anmelden.\n\n${reason}` : STD_UNBLOCK;
         const mailed = target.email ? await sendNote(gmail, target.email, userName(target), 'Dein Konto wurde entsperrt', note) : false;
         return reply({ ok: true, mailed });
@@ -180,6 +222,7 @@ Deno.serve(async (req) => {
         // Adresse und Name vorher merken, die Mail geht erst nach erfolgreichem Löschen raus.
         const mailTo = target.email ?? '', mailName = userName(target);
         try { await admin.from('user_data').delete().eq('user_id', uid); } catch (_e) { /* egal */ }
+        try { await admin.from('account_unlocks').delete().eq('user_id', uid); } catch (_e) { /* egal */ }
         const { error } = await admin.auth.admin.deleteUser(uid);
         if (error) return reply({ ok: false, error: 'Das Konto konnte nicht gelöscht werden.' });
         const mailed = mailTo ? await sendNote(gmail, mailTo, mailName, 'Dein Konto wurde gelöscht', noticeText(STD_DELETE, reason)) : false;

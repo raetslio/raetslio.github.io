@@ -100,7 +100,7 @@
     var btn = document.getElementById('send'), txt = document.getElementById('txt'), msg = document.getElementById('msg');
     btn.onclick = async function () {
       var v = txt.value.trim(); if (v.length < 2) { msg.className = 'msg err'; msg.textContent = 'Bitte schreibe eine Antwort.'; return; }
-      if (!confirm('Antwort jetzt an ' + t.email + ' senden?')) return;
+      if (!btn.dataset.armed) { btn.dataset.armed = '1'; btn.textContent = 'Ja, jetzt an ' + t.email + ' senden'; msg.className = 'msg'; msg.textContent = 'Bitte bestätige: Die Antwort geht sofort als Mail raus. Zum Ändern einfach weiterschreiben.'; txt.oninput = function () { delete btn.dataset.armed; btn.textContent = 'Antwort senden'; msg.textContent = ''; }; return; }
       btn.disabled = true; msg.className = 'msg'; msg.textContent = 'Wird gesendet …';
       var r = await call({ action: 'send', text: v });
       if (!r.ok) { btn.disabled = false; msg.className = 'msg err'; msg.textContent = r.error || 'Senden fehlgeschlagen.'; return; }
@@ -113,19 +113,39 @@
     return '<nav class="tabs" aria-label="Bereich"><a href="/answer/"' + (cur === 'msg' ? ' aria-current="page"' : '') + '>Nachrichten</a><a href="/answer/#nutzer"' + (cur === 'usr' ? ' aria-current="page"' : '') + '>Nutzer</a></nav>';
   }
 
-  var users = [], me = '', q = '', openMsg = '';
+  var users = [], me = '', q = '', panel = null, notes = {};
+  function dday(v) { try { return new Date(v).toLocaleString('de-DE', { dateStyle: 'medium', timeStyle: 'short' }); } catch (e) { return String(v); } }
   function userRow(x) {
-    var h = '<div class="card" data-uid="' + esc(x.id) + '"><div class="row"><b>' + esc(x.name || x.email) + '</b><span class="tags">' +
-      (x.admin ? '<span class="tag adm">Admin</span> ' : '') + (x.blocked ? '<span class="tag blk">Gesperrt</span>' : '') + '</span></div>' +
+    var i = esc(x.id);
+    var h = '<div class="card" data-uid="' + i + '"><div class="row"><b>' + esc(x.name || x.email) + '</b><span class="tags">' +
+      (x.admin ? '<span class="tag adm">Admin</span> ' : '') + (x.blocked ? '<span class="tag blk">Gesperrt' + (x.unlock_at ? ' bis ' + esc(dday(x.unlock_at)) : '') + '</span>' : '') + '</span></div>' +
       '<div class="sub">' + esc(x.email) + '</div><div class="sub">Registriert ' + esc(fmt(x.created_at)) + ' · Zuletzt aktiv ' + (x.last_sign_in_at ? esc(fmt(x.last_sign_in_at)) : 'nie') + '</div>' +
       '<div class="acts"><button class="btn sec" data-a="msg" type="button">Nachricht schreiben</button>' +
       (x.admin ? '' : '<button class="btn sec' + (x.blocked ? '' : ' danger') + '" data-a="' + (x.blocked ? 'unblock' : 'block') + '" type="button">' + (x.blocked ? 'Entsperren' : 'Sperren') + '</button>' +
         '<button class="btn sec danger" data-a="del" type="button">Konto löschen</button>') + '</div>';
-    if (openMsg === x.id) {
-      h += '<div class="compose"><label for="ms-' + esc(x.id) + '">Betreff (optional)</label><input type="text" id="ms-' + esc(x.id) + '" maxlength="120" placeholder="Nachricht von Rätslio?">' +
-        '<label for="mt-' + esc(x.id) + '" style="margin-top:10px">Nachricht an ' + esc(x.name || x.email) + '</label><textarea id="mt-' + esc(x.id) + '" maxlength="5000" placeholder="Anrede und Gruß ergänzt die Mail automatisch. In der Mail steht nicht, dass sie vom Support kommt."></textarea>' +
+    var k = panel && panel.id === x.id ? panel.kind : '';
+    if (k === 'msg') {
+      h += '<div class="compose"><label for="ms-' + i + '">Betreff (optional)</label><input type="text" id="ms-' + i + '" maxlength="120" placeholder="Nachricht von Rätslio?">' +
+        '<label for="mt-' + i + '" style="margin-top:10px">Nachricht an ' + esc(x.name || x.email) + '</label><textarea id="mt-' + i + '" maxlength="5000" placeholder="Anrede und Gruß ergänzt die Mail automatisch. In der Mail steht nicht, dass sie vom Support kommt."></textarea>' +
         '<p style="margin:12px 0 0"><button class="btn" data-a="send" type="button">Senden</button> <button class="btn sec" data-a="cancel" type="button">Abbrechen</button></p><p class="msg" role="status"></p></div>';
+    } else if (k === 'block') {
+      h += '<div class="compose"><b>Konto sperren: ' + esc(x.email) + '</b>' +
+        '<label for="bd-' + i + '" style="margin-top:10px">Dauer in Tagen (leer lassen = dauerhaft)</label><input type="text" inputmode="numeric" id="bd-' + i + '" maxlength="4" placeholder="z. B. 7">' +
+        '<label for="br-' + i + '" style="margin-top:10px">Grund (optional, steht in der Sperr-Mail)</label><textarea id="br-' + i + '" maxlength="5000" placeholder="Leer = „Wir haben dein Konto gesperrt. Bei Fragen melde dich beim Support.“"></textarea>' +
+        '<label for="bu-' + i + '" style="margin-top:10px">Text der Entsperr-Mail (optional, nur bei Sperre auf Zeit)</label><textarea id="bu-' + i + '" maxlength="5000" placeholder="Leer = „Grund: die x Tage, in denen das Konto gesperrt war, sind vorbei.“"></textarea>' +
+        '<p class="sub" style="margin:8px 0 0">Eine laufende Sitzung endet spätestens nach ca. 1 Stunde. Nach Ablauf der Tage wird das Konto automatisch entsperrt (innerhalb von ca. 5 Minuten) und die Person bekommt eine Mail.</p>' +
+        '<p style="margin:12px 0 0"><button class="btn danger" data-a="doblock" type="button">Sperren</button> <button class="btn sec" data-a="cancel" type="button">Abbrechen</button></p><p class="msg" role="status"></p></div>';
+    } else if (k === 'unblock') {
+      h += '<div class="compose"><b>Konto entsperren: ' + esc(x.email) + '</b>' +
+        '<label for="ur-' + i + '" style="margin-top:10px">Nachricht in der Mail (optional)</label><textarea id="ur-' + i + '" maxlength="5000" placeholder="Leer = „Wir haben dein Konto wieder entsperrt. Du kannst dich wieder anmelden. Bei Fragen melde dich beim Support.“"></textarea>' +
+        '<p style="margin:12px 0 0"><button class="btn" data-a="dounblock" type="button">Entsperren</button> <button class="btn sec" data-a="cancel" type="button">Abbrechen</button></p><p class="msg" role="status"></p></div>';
+    } else if (k === 'del') {
+      h += '<div class="compose"><b>Konto UNWIDERRUFLICH löschen, samt allen Daten und Spielständen.</b>' +
+        '<label for="dt-' + i + '" style="margin-top:10px">Zur Bestätigung die E-Mail-Adresse eingeben: ' + esc(x.email) + '</label><input type="text" id="dt-' + i + '" autocomplete="off" autocapitalize="off" spellcheck="false">' +
+        '<label for="dr-' + i + '" style="margin-top:10px">Grund (optional, steht in der Mail)</label><textarea id="dr-' + i + '" maxlength="5000" placeholder="Leer = „Wir haben dein Konto gelöscht. Bei Fragen melde dich beim Support.“"></textarea>' +
+        '<p style="margin:12px 0 0"><button class="btn danger" data-a="dodel" type="button">Endgültig löschen</button> <button class="btn sec" data-a="cancel" type="button">Abbrechen</button></p><p class="msg" role="status"></p></div>';
     }
+    if (notes[x.id] && !k) h += '<p class="msg ' + notes[x.id].cls + '" role="status">' + esc(notes[x.id].t) + '</p>';
     return h + '</div>';
   }
   function renderUsers() {
@@ -144,52 +164,48 @@
   async function onUserClick(e) {
     var b = e.target.closest && e.target.closest('button[data-a]'); if (!b) return;
     var card = b.closest('.card'), x = find(card.getAttribute('data-uid')), a = b.getAttribute('data-a'); if (!x) return;
-    var msg = card.querySelector('.msg');
-    function say(t, cls) { var m = card.querySelector('.msg') || msg; if (m) { m.className = 'msg ' + (cls || ''); m.textContent = t; } else alert(t); }
-    if (a === 'msg') { openMsg = x.id; renderUsers(); var t0 = document.getElementById('mt-' + x.id); if (t0) t0.focus(); return; }
-    if (a === 'cancel') { openMsg = ''; renderUsers(); return; }
+    var id = x.id;
+    function val(pre) { var el = document.getElementById(pre + '-' + id); return el ? el.value.trim() : ''; }
+    function say(t, cls) { var m = card.querySelector('.msg'); if (m) { m.className = 'msg ' + (cls || ''); m.textContent = t; } }
+    function done(t, cls) { panel = null; notes[id] = { t: t, cls: cls || 'ok' }; renderUsers(); }
+    if (a === 'msg' || a === 'block' || a === 'unblock' || a === 'del') {
+      panel = { id: id, kind: a }; renderUsers();
+      var f = document.querySelector('[data-uid="' + id + '"] .compose input, [data-uid="' + id + '"] .compose textarea'); if (f) f.focus(); return;
+    }
+    if (a === 'cancel') { panel = null; renderUsers(); return; }
     if (a === 'send') {
-      var txt = document.getElementById('mt-' + x.id).value.trim(), subj = document.getElementById('ms-' + x.id).value.trim();
+      var txt = val('mt'), subj = val('ms');
       if (txt.length < 2) { say('Bitte schreibe eine Nachricht.', 'err'); return; }
-      if (!confirm('Nachricht jetzt an ' + x.email + ' senden?')) return;
+      if (!b.dataset.armed) { b.dataset.armed = '1'; b.textContent = 'Ja, jetzt senden'; say('Bitte bestätige: Die Mail geht sofort an ' + x.email + '.'); return; }
       b.disabled = true; say('Wird gesendet …');
-      var r = await call({ action: 'message', user_id: x.id, subject: subj, text: txt });
+      var r = await call({ action: 'message', user_id: id, subject: subj, text: txt });
       if (!r.ok) { b.disabled = false; say(r.error || 'Senden fehlgeschlagen.', 'err'); return; }
-      openMsg = ''; renderUsers();
-      var c2 = document.querySelector('[data-uid="' + x.id + '"]'); if (c2) { var p = document.createElement('p'); p.className = 'msg ok'; p.textContent = 'Gesendet an ' + x.email + '.'; c2.appendChild(p); }
-      return;
+      done('Gesendet an ' + x.email + '.'); return;
     }
-    if (a === 'unblock') {
-      var why3 = prompt('Konto entsperren: ' + x.email + '\nDie Person bekommt eine E-Mail. Nachricht (optional). Leer lassen = neutraler Text „Wir haben dein Konto wieder entsperrt. Du kannst dich wieder anmelden. Bei Fragen melde dich beim Support.“', '');
-      if (why3 == null) return;
-      b.disabled = true;
-      var r2 = await call({ action: 'unblock', user_id: x.id, reason: why3.trim() });
-      if (!r2.ok) { b.disabled = false; alert(r2.error || 'Das hat nicht geklappt.'); return; }
-      x.blocked = false; renderUsers();
-      if (r2.mailed === false) alert('Konto entsperrt, aber die Mail an den Nutzer konnte nicht gesendet werden.');
-      return;
+    if (a === 'dounblock') {
+      b.disabled = true; say('Wird entsperrt …');
+      var r2 = await call({ action: 'unblock', user_id: id, reason: val('ur') });
+      if (!r2.ok) { b.disabled = false; say(r2.error || 'Das hat nicht geklappt.', 'err'); return; }
+      x.blocked = false; x.unlock_at = null;
+      done(r2.mailed === false ? 'Konto entsperrt, aber die Mail an den Nutzer konnte nicht gesendet werden.' : 'Konto entsperrt, Mail gesendet.', r2.mailed === false ? 'err' : 'ok'); return;
     }
-    if (a === 'block') {
-      var why = prompt('Konto sperren: ' + x.email + '\nDie Person bekommt eine E-Mail. Grund (optional, steht in der Mail). Leer lassen = neutraler Text „Wir haben dein Konto gesperrt. Bei Fragen melde dich beim Support.“\n(Eine laufende Sitzung endet spätestens nach ca. 1 Stunde.)', '');
-      if (why == null) return;
-      b.disabled = true;
-      var r2b = await call({ action: 'block', user_id: x.id, reason: why.trim() });
-      if (!r2b.ok) { b.disabled = false; alert(r2b.error || 'Das hat nicht geklappt.'); return; }
-      x.blocked = true; renderUsers();
-      if (r2b.mailed === false) alert('Konto gesperrt, aber die Mail an den Nutzer konnte nicht gesendet werden.');
-      return;
+    if (a === 'doblock') {
+      var ds = val('bd'), days = null;
+      if (ds) { if (!/^\d{1,4}$/.test(ds) || +ds < 1 || +ds > 3650) { say('Bitte eine ganze Zahl von 1 bis 3650 eingeben oder das Feld leer lassen.', 'err'); return; } days = +ds; }
+      if (!b.dataset.armed) { b.dataset.armed = '1'; b.textContent = days ? 'Ja, ' + days + (days === 1 ? ' Tag' : ' Tage') + ' sperren' : 'Ja, dauerhaft sperren'; say('Bitte bestätige: ' + x.email + ' wird ' + (days ? 'für ' + days + (days === 1 ? ' Tag' : ' Tage') : 'dauerhaft') + ' gesperrt und per Mail informiert.'); return; }
+      b.disabled = true; say('Wird gesperrt …');
+      var r3b = await call({ action: 'block', user_id: id, reason: val('br'), days: days, unlock_text: val('bu') });
+      if (!r3b.ok) { b.disabled = false; say(r3b.error || 'Das hat nicht geklappt.', 'err'); return; }
+      x.blocked = true; x.unlock_at = r3b.unlock_at || null;
+      done(r3b.mailed === false ? 'Konto gesperrt, aber die Mail an den Nutzer konnte nicht gesendet werden.' : 'Konto gesperrt, Mail gesendet.', r3b.mailed === false ? 'err' : 'ok'); return;
     }
-    if (a === 'del') {
-      var typed = prompt('Konto UNWIDERRUFLICH löschen, samt allen Daten und Spielständen.\nZur Bestätigung die E-Mail-Adresse eingeben:\n' + x.email);
-      if (typed == null) return;
-      if (typed.trim().toLowerCase() !== String(x.email).toLowerCase()) { alert('Die Adresse stimmt nicht überein. Es wurde nichts gelöscht.'); return; }
-      var why2 = prompt('Die Person bekommt eine E-Mail über die Löschung. Grund (optional, steht in der Mail). Leer lassen = neutraler Text „Wir haben dein Konto gelöscht. Bei Fragen melde dich beim Support.“', '');
-      if (why2 == null) return;
-      b.disabled = true;
-      var r3 = await call({ action: 'delete_user', user_id: x.id, reason: why2.trim() });
-      if (!r3.ok) { b.disabled = false; alert(r3.error || 'Löschen fehlgeschlagen.'); return; }
-      users = users.filter(function (u) { return u.id !== x.id; }); renderUsers();
-      if (r3.mailed === false) alert('Konto gelöscht, aber die Mail an den Nutzer konnte nicht gesendet werden.');
+    if (a === 'dodel') {
+      if (val('dt').toLowerCase() !== String(x.email).toLowerCase()) { say('Die Adresse stimmt nicht überein. Es wurde nichts gelöscht.', 'err'); return; }
+      b.disabled = true; say('Wird gelöscht …');
+      var r4 = await call({ action: 'delete_user', user_id: id, reason: val('dr') });
+      if (!r4.ok) { b.disabled = false; say(r4.error || 'Löschen fehlgeschlagen.', 'err'); return; }
+      users = users.filter(function (u) { return u.id !== id; }); panel = null; renderUsers();
+      if (r4.mailed === false) { var top = document.querySelector('#app .card'); if (top) top.insertAdjacentHTML('afterend', '<p class="msg err" role="status">Konto gelöscht, aber die Mail an den Nutzer konnte nicht gesendet werden.</p>'); }
     }
   }
   async function showUsers() {
