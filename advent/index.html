@@ -15,12 +15,12 @@
 <link rel="stylesheet" href="css/fonts.css">
 <link rel="stylesheet" href="css/tokens.css">
 <style>
-:root{--xr:#8f3a32;--xg:#3f6e49;--xgold:#b8892f;--xgold-soft:#f3ead8;--page:#f5f6f5;--card:#fff;--ink:#23272a;--ink2:#5c6468;--line:#dde2df;--pr:#44596b;--prc:#e2e9ee;--door1:#9a4038;--door2:#7c2f29;--glow:rgba(184,137,47,.38)}
-[data-theme=dark]{--page:#1c2023;--card:#252a2e;--ink:#e6e9e7;--ink2:#a4adb1;--line:#363c41;--pr:#9db8cc;--prc:#2b3640;--xr:#c8645a;--xg:#6fa27a;--xgold:#d3a649;--xgold-soft:#352f22;--door1:#8d3a33;--door2:#6b2823}
-*{box-sizing:border-box}html,body{margin:0}
+:root{--xr:#a63d32;--xg:#3f6e49;--xgold:#b0883b;--xgold-soft:#f4eedf;--page:#f5f6f5;--card:#fff;--ink:#23272a;--ink2:#5c6468;--line:#dde2df;--pr:#3c5a6e;--prc:#e2e9ee;--door1:#4d6e84;--door2:#2f4757;--sage:#4f6b53;--glow:rgba(176,136,59,.30)}
+[data-theme=dark]{--page:#1c2023;--card:#24292d;--ink:#e6e9e7;--ink2:#a9b2b6;--line:#343b40;--pr:#9db8cc;--prc:#2e3d48;--xr:#e07f74;--xg:#88be91;--xgold:#deb16d;--xgold-soft:#393022;--door1:#3d5668;--door2:#26394a;--sage:#84a489}
+*{box-sizing:border-box;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}input{-webkit-user-select:text;user-select:text}html,body{margin:0}
 body{min-height:100vh;background:var(--page);color:var(--ink);font-family:'Hanken Grotesk',system-ui,-apple-system,sans-serif;line-height:1.55;overflow-x:hidden;-webkit-font-smoothing:antialiased}
 h1,h2,.num{font-family:'Outfit','Hanken Grotesk',system-ui,sans-serif}
-body::before{content:"";position:fixed;inset:0;z-index:0;pointer-events:none;background:radial-gradient(900px 520px at 50% -8%,rgba(184,137,47,.14),transparent 70%),radial-gradient(700px 500px at 10% 100%,rgba(63,110,73,.10),transparent 70%),radial-gradient(700px 500px at 95% 90%,rgba(143,58,50,.08),transparent 70%)}
+body::before{content:"";position:fixed;inset:0;z-index:0;pointer-events:none;background:radial-gradient(900px 520px at 50% -8%,rgba(60,90,110,.12),transparent 70%),radial-gradient(700px 500px at 10% 100%,rgba(79,107,83,.10),transparent 70%),radial-gradient(700px 500px at 95% 90%,rgba(176,136,59,.07),transparent 70%)}
 #snow{position:fixed;inset:0;width:100%;height:100%;z-index:1;pointer-events:none}
 .wrap{position:relative;z-index:2;max-width:640px;margin:0 auto;padding:max(18px,env(safe-area-inset-top)) 18px 40px}
 .top{display:flex;align-items:center;justify-content:center;gap:9px;text-decoration:none;color:var(--pr);padding:10px 0 4px}
@@ -33,7 +33,7 @@ body::before{content:"";position:fixed;inset:0;z-index:0;pointer-events:none;bac
 .eyebrow{font-size:.78rem;letter-spacing:.16em;text-transform:uppercase;font-weight:700;color:var(--xgold)}
 .hero h1{margin:6px 0 4px;font-size:clamp(1.9rem,6.5vw,2.5rem);line-height:1.15;color:var(--ink);letter-spacing:-.5px}
 .hero p{margin:0;color:var(--ink2)}
-.badge{position:relative;width:104px;height:104px;margin:0 auto 14px;border-radius:30px;background:linear-gradient(150deg,#4a8157,#356043);color:#fff;display:grid;place-items:center;box-shadow:0 14px 34px rgba(53,96,67,.32),inset 0 1px 0 rgba(255,255,255,.28);animation:pop .9s cubic-bezier(.2,1.3,.4,1) both}
+.badge{position:relative;width:104px;height:104px;margin:0 auto 14px;border-radius:30px;background:linear-gradient(150deg,#4d6e84,#2f4757);color:#fff;display:grid;place-items:center;box-shadow:0 14px 34px rgba(47,71,87,.30),inset 0 1px 0 rgba(255,255,255,.28);animation:pop .9s cubic-bezier(.2,1.3,.4,1) both}
 .badge .num{font-size:3.4rem;font-weight:800;line-height:1}
 .badge::after{content:"";position:absolute;inset:-7px;border-radius:36px;border:1.5px solid var(--xgold);opacity:.55}
 @keyframes pop{from{transform:scale(.6) rotate(-6deg);opacity:0}to{transform:none;opacity:1}}
@@ -42,19 +42,48 @@ body::before{content:"";position:fixed;inset:0;z-index:0;pointer-events:none;bac
 .strip i.past{background:var(--xg);opacity:.55}.strip i.now{background:var(--xgold);box-shadow:0 0 0 3px var(--xgold-soft),0 0 14px var(--glow);opacity:1}
 @keyframes fadeup{from{opacity:0;transform:translateY(6px)}to{opacity:1}}
 .card{background:var(--card);border-radius:26px;border:1px solid var(--line);box-shadow:0 2px 10px rgba(35,39,42,.07);overflow:hidden;animation:fadeup .8s .15s both}
-.band{height:10px;background:linear-gradient(90deg,var(--xr) 0 20%,var(--xg) 20% 40%,var(--xgold) 40% 60%,var(--xg) 60% 80%,var(--xr) 80%)}
+.band{height:10px;background:linear-gradient(90deg,var(--pr) 0 34%,var(--sage) 34% 66%,var(--xgold) 66%)}
 .pad{padding:26px 24px 28px}
 /* Türchen */
-.doorbox{perspective:1100px;display:grid;place-items:center;padding:6px 0 4px}
-.door{position:relative;width:min(300px,76vw);aspect-ratio:3/4;border:0;padding:0;background:none;cursor:pointer;-webkit-tap-highlight-color:transparent}
-.door .in{position:absolute;inset:0;border-radius:20px;background:radial-gradient(circle at 50% 55%,#fff6dc,var(--xgold) 70%);box-shadow:inset 0 0 40px rgba(0,0,0,.25),0 0 60px var(--glow);display:grid;place-items:center;font-size:4.2rem}
-.door .leaf{position:absolute;inset:0;border-radius:20px;background:linear-gradient(155deg,var(--door1),var(--door2));transform-origin:left center;transition:transform 1.25s cubic-bezier(.5,.05,.2,1);box-shadow:0 18px 40px rgba(60,20,16,.35),inset 0 0 0 2px rgba(255,255,255,.14),inset 0 0 0 10px rgba(0,0,0,.05);display:grid;place-items:center;backface-visibility:hidden}
-.door .leaf::before{content:"";position:absolute;inset:16px;border-radius:12px;border:1.5px solid rgba(243,226,180,.55)}
-.door .leaf .n{font:800 5.6rem/1 'Outfit',sans-serif;color:#f6e6b8;text-shadow:0 2px 0 rgba(0,0,0,.25),0 0 28px rgba(243,214,140,.4)}
-.door .knob{position:absolute;right:20px;top:52%;width:15px;height:15px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff2c8,#b8892f 70%);box-shadow:0 2px 4px rgba(0,0,0,.4)}
+.doorbox{perspective:1100px;display:grid;place-items:center;padding:10px 0 4px}
+.door{position:relative;width:min(290px,74vw);aspect-ratio:3/4;border:0;padding:0;background:none;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.door .in{position:absolute;inset:0;border-radius:22px;background:radial-gradient(circle at 50% 50%,#fffaf0,#efe3c6 62%,#d8c08a);box-shadow:inset 0 0 36px rgba(60,90,110,.25),0 0 50px var(--glow);display:grid;place-items:center}
+.door .in svg{width:46%;height:auto;filter:drop-shadow(0 4px 8px rgba(120,90,30,.35))}
+.door .leaf{position:absolute;inset:0;border-radius:22px;background:linear-gradient(155deg,var(--door1),var(--door2));transform-origin:left center;transition:transform 1.25s cubic-bezier(.5,.05,.2,1);box-shadow:0 16px 36px rgba(30,48,60,.32),inset 0 0 0 2px rgba(255,255,255,.12);display:grid;place-items:center;backface-visibility:hidden;overflow:hidden}
+.door .leaf::before{content:"";position:absolute;inset:14px;border-radius:14px;border:1.5px solid rgba(232,208,150,.55)}
+.door .leaf::after{content:"";position:absolute;inset:22px;border-radius:9px;border:1px dashed rgba(255,255,255,.18)}
+.door .rib{position:absolute;left:0;right:0;top:50%;height:22px;margin-top:-11px;background:linear-gradient(180deg,#5f7c63,#455f49);box-shadow:0 1px 0 rgba(255,255,255,.18) inset,0 2px 6px rgba(0,0,0,.25)}
+.door .rib.v{left:50%;right:auto;top:0;bottom:0;width:22px;height:auto;margin:0 0 0 -11px}
+.door .star{position:absolute;top:26px;left:50%;width:30px;margin-left:-15px;filter:drop-shadow(0 2px 4px rgba(0,0,0,.35))}
+.door .nb{position:relative;z-index:2;display:grid;place-items:center;width:112px;height:112px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fbf3dc,#e2cf9c 70%);box-shadow:0 0 0 4px #b0883b,0 0 0 6px rgba(255,255,255,.25),0 8px 18px rgba(0,0,0,.35)}
+.door .leaf .n{font:800 3.8rem/1 'Outfit',sans-serif;color:#2f4757}
+.door .knob{position:absolute;right:20px;top:75%;width:14px;height:14px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff2c8,#b0883b 70%);box-shadow:0 2px 4px rgba(0,0,0,.4)}
 .door:hover .leaf{transform:rotateY(-10deg)}
 .door.open .leaf{transform:rotateY(-118deg);pointer-events:none}
-.door:focus-visible{outline:3px solid var(--pr);outline-offset:6px;border-radius:22px}
+.door:focus-visible{outline:3px solid var(--pr);outline-offset:6px;border-radius:24px}
+/* Türchen 24: golden, mit Doppeltür */
+.door.fin .leaf{background:linear-gradient(155deg,#e9d49a,#b0883b 55%,#8a6a2a);box-shadow:0 18px 44px rgba(138,106,42,.45),inset 0 0 0 2px rgba(255,255,255,.35)}
+.door.fin .leaf::before{border-color:rgba(255,255,255,.65)}.door.fin .leaf::after{border-color:rgba(255,255,255,.4)}
+.door.fin .rib{background:linear-gradient(180deg,#4d6e84,#2f4757)}
+.door.fin .nb{background:radial-gradient(circle at 35% 30%,#4d6e84,#26394a 75%);box-shadow:0 0 0 4px #fbf3dc,0 0 0 6px rgba(138,106,42,.6),0 8px 18px rgba(0,0,0,.35)}
+.door.fin .leaf .n{color:#f6e6b8}.door.fin .star{width:40px;margin-left:-20px}
+.door.fin .in{background:radial-gradient(circle at 50% 50%,#fffdf5,#f3e4b5 60%,#d1a94d);box-shadow:inset 0 0 36px rgba(176,136,59,.35),0 0 80px rgba(176,136,59,.55)}
+.door.fin{animation:glowp 3s ease-in-out infinite}@keyframes glowp{50%{filter:drop-shadow(0 0 16px rgba(176,136,59,.55))}}
+/* Finale */
+.fin-card{border-color:var(--xgold)}.fin-card .band{background:linear-gradient(90deg,#8a6a2a,#e9d49a,#b0883b,#e9d49a,#8a6a2a)}
+.eyebrow.fin{color:var(--xgold)}
+.clue{display:grid;grid-template-columns:44px 1fr;gap:12px;align-items:center;margin:0 0 10px}
+.clue .l{width:44px;height:44px;border-radius:12px;background:var(--prc);display:grid;place-items:center;font:800 1.35rem 'Outfit',sans-serif;color:var(--pr);text-transform:uppercase;transition:.4s}
+.clue.ok .l{background:var(--xgold);color:#fff;box-shadow:0 0 14px var(--glow)}
+.clue .t{font-size:.9rem;color:var(--ink2);margin:0 0 3px;line-height:1.35}
+.clue input{width:100%;min-height:42px;border-radius:12px;border:2px solid var(--line);background:var(--card);color:var(--ink);font:600 1rem 'Hanken Grotesk',sans-serif;padding:0 12px}
+.clue input:focus{outline:none;border-color:var(--pr)}.clue.ok input{border-color:var(--xgold);background:var(--xgold-soft)}
+.sol{display:flex;gap:7px;justify-content:center;margin:16px 0 4px}
+.sol i{width:46px;height:54px;border-radius:12px;border:2px dashed var(--line);display:grid;place-items:center;font:800 1.7rem 'Outfit',sans-serif;color:#fff;font-style:normal;transition:.5s}
+.sol i.on{border:2px solid var(--xgold);background:linear-gradient(150deg,#e9d49a,#b0883b)}
+.wish{text-align:center;padding:6px 0 2px}.wish .bigstar{width:84px;margin:0 auto 6px;display:block;filter:drop-shadow(0 6px 14px rgba(176,136,59,.55));animation:pop .9s cubic-bezier(.2,1.3,.4,1) both}
+.wish h3{font:800 1.7rem/1.2 'Outfit',sans-serif;margin:6px 0;color:var(--ink)}.wish p{margin:0 0 8px;color:var(--ink2);line-height:1.6}
+.wish .sig{font-weight:700;color:var(--pr);margin-top:12px}
 .hint{text-align:center;color:var(--ink2);margin:22px 0 0;font-size:.98rem;animation:breathe 2.8s ease-in-out infinite}
 @keyframes breathe{50%{opacity:.55}}
 /* Rätsel */
@@ -115,7 +144,7 @@ var norm=function(s){return String(s).toLowerCase().replace(/ä/g,'ae').replace(
 var store={get:function(k){try{return localStorage.getItem(k)}catch(e){return null}},set:function(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
 
 /* Lichterkette */
-(function(){var s='',c=['#c8645a','#d3a649','#6fa27a','#d3a649'],i,x,y;s+='<path d="M0 6 Q80 40 160 8 T320 8 T480 8 T640 6" fill="none" stroke="#6b7a70" stroke-width="1.4" vector-effect="non-scaling-stroke" opacity=".6"/>';
+(function(){var s='',c=['#6f93ab','#d3a649','#84a489','#d3a649'],i,x,y;s+='<path d="M0 6 Q80 40 160 8 T320 8 T480 8 T640 6" fill="none" stroke="#6b7a70" stroke-width="1.4" vector-effect="non-scaling-stroke" opacity=".6"/>';
 for(i=0;i<10;i++){x=30+i*64;y=8+Math.sin(i*1.6)*0+(i%2?22:18);s+='<g class="bulb" style="animation-delay:'+(i*.37)+'s"><circle cx="'+x+'" cy="'+y+'" r="9" fill="'+c[i%4]+'" opacity=".22"/><circle cx="'+x+'" cy="'+y+'" r="4.2" fill="'+c[i%4]+'"/></g>'}
 $('#gar').innerHTML=s})();
 
@@ -146,21 +175,23 @@ else fetch(FN,{method:'POST',headers:{'Content-Type':'application/json'},body:JS
 }).catch(function(){fail('Keine Verbindung','Bitte prüfe deine Internetverbindung und lade die Seite neu.','📡')});
 
 function start(d){
-  var day=d.day,p=d.puzzle,key='adv26-'+day,strip='';
+  var day=d.day,p=d.puzzle,key='adv26-'+day,strip='',STAR='<svg viewBox="0 0 48 48" aria-hidden="true"><path d="M24 3l5.6 14.2L45 18.4 33.2 28.2l3.9 15L24 35.1 10.9 43.2l3.9-15L3 18.4l15.4-1.2z" fill="#e9c46a" stroke="#b0883b" stroke-width="1.5" stroke-linejoin="round"/></svg>',fin=day===24;
   for(var i=1;i<=24;i++)strip+='<i class="'+(i<day?'past':i===day?'now':'')+'" style="animation-delay:'+(i*28)+'ms" title="Türchen '+i+'"></i>';
   document.title='Türchen '+day+' — Adventskalender — Rätslio?';
-  app.innerHTML='<div class="hero"><div class="badge"><span class="num">'+day+'</span></div><div class="eyebrow">Adventskalender 2026</div><h1>Türchen '+day+' von 24</h1><p>'+(day===24?'Heiligabend: das letzte Türchen':'Noch '+(24-day)+' '+(24-day===1?'Türchen':'Türchen')+' bis Heiligabend')+'</p></div>'
+  app.innerHTML='<div class="hero"><div class="badge"><span class="num">'+day+'</span></div><div class="eyebrow'+(fin?' fin':'')+'">'+(fin?'★ Heiligabend ★':'Adventskalender 2026')+'</div><h1>Türchen '+day+' von 24</h1><p>'+(day===24?'Das große Finale: dein Weihnachtsgeschenk':'Noch '+(24-day)+' '+(24-day===1?'Türchen':'Türchen')+' bis Heiligabend')+'</p></div>'
   +'<div class="strip" aria-hidden="true">'+strip+'</div>'
-  +'<div class="card" id="doorcard"><div class="band"></div><div class="pad"><div class="doorbox"><button class="door" id="door" aria-label="Türchen '+day+' öffnen"><div class="in">🎁</div><div class="leaf"><span class="n">'+day+'</span><span class="knob"></span></div></button></div><p class="hint" id="hint">Tippe auf das Türchen, um es zu öffnen</p></div></div>'
-  +'<div class="card" id="puz"><div class="band"></div><div class="pad" id="pb"></div></div>';
+  +'<div class="card'+(fin?' fin-card':'')+'" id="doorcard"><div class="band"></div><div class="pad"><div class="doorbox"><button class="door'+(fin?' fin':'')+'" id="door" aria-label="Türchen '+day+' öffnen"><div class="in">'+STAR+'</div><div class="leaf"><span class="rib"></span><span class="rib v"></span><span class="star">'+STAR+'</span><span class="nb"><span class="n">'+day+'</span></span><span class="knob"></span></div></button></div><p class="hint" id="hint">Tippe auf das Türchen, um es zu öffnen</p></div></div>'
+  +'<div class="card'+(fin?' fin-card':'')+'" id="puz"><div class="band"></div><div class="pad" id="pb"></div></div>';
   var door=$('#door');
-  function show(){$('#doorcard').style.display='none';var z=$('#puz');z.style.display='block';z.classList.add('reveal');render(p,$('#pb'),day,key);}
+  function show(){$('#doorcard').style.display='none';var z=$('#puz');z.style.display='block';z.classList.add('reveal');render(p,$('#pb'),day,key,STAR);}
   if(store.get(key+'-open')){show();return}
-  door.addEventListener('click',function(){door.classList.add('open');$('#hint').style.visibility='hidden';store.set(key+'-open','1');var r=door.getBoundingClientRect();burst(r.left+r.width/2,r.top+r.height/2);setTimeout(show,1250)});
+  door.addEventListener('click',function(){door.classList.add('open');$('#hint').style.visibility='hidden';store.set(key+'-open','1');var r=door.getBoundingClientRect();burst(r.left+r.width/2,r.top+r.height/2);if(fin){setTimeout(function(){burst(r.left+r.width/2,r.top+r.height/2)},350)}setTimeout(show,1250)});
 }
 
 function win(box,day,key,txt){store.set(key+'-done','1');var dn=$('.done',box);dn.classList.add('show');dn.innerHTML='<b>Geschafft! 🎉</b><p>'+(txt||'Starkes Rätselwerk. Morgen wartet das nächste Türchen auf dich.')+'</p>';celebrate()}
-function render(p,box,day,key){
+function fwin(box,day,key,p,STAR){store.set(key+'-done','1');var dn=$('.done',box);dn.classList.add('show');dn.style.background='var(--xgold-soft)';
+  dn.innerHTML='<div class="wish"><span class="bigstar">'+STAR+'</span><h3>'+p.word.toUpperCase()+' von Bethlehem ★</h3><p>'+p.wish+'</p><p class="sig">'+p.sign+'</p></div>';celebrate();setTimeout(celebrate,900);setTimeout(celebrate,1800)}
+function render(p,box,day,key,STAR){
   var head='<h2 class="ph">'+p.title+'</h2><p class="pp">'+p.prompt+'</p>',tail='<div class="msg" id="msg" role="status"></div><div class="done" id="done"></div>',msg;
   function say(t,c){msg=$('#msg',box);msg.textContent=t;msg.className='msg '+(c||'')}
   var wasDone=store.get(key+'-done');
@@ -200,6 +231,13 @@ function render(p,box,day,key){
       if(hit){found[hit]=1;line.forEach(function(rc){cel(rc).classList.add('found')});$('[data-w="'+hit+'"]',box).classList.add('d');if(Object.keys(found).length===p.words.length)win(box,day,key,'Alle Wörter gefunden.')}
       start=null;line=[];paint()};
     wg.addEventListener('pointerup',end);wg.addEventListener('pointercancel',end);
+  }
+  if(p.type==='finale'){
+    var ok=[],W=p.word.toUpperCase();
+    box.innerHTML=head+p.clues.map(function(c,i){return '<div class="clue" data-i="'+i+'"><div class="l">?</div><div><p class="t">'+c.t+'</p><input autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Lösung"></div></div>'}).join('')+'<div class="sol" id="sol">'+W.split('').map(function(){return '<i></i>'}).join('')+'</div><p class="pp" style="text-align:center;margin:6px 0 0;font-size:.92rem">Die Anfangsbuchstaben ergeben das Lösungswort.</p>'+tail;
+    box.querySelectorAll('.clue').forEach(function(row){var i=+row.dataset.i,inp=$('input',row),acc=[].concat(p.clues[i].a).map(norm);
+      inp.oninput=function(){if(ok[i])return;if(acc.indexOf(norm(inp.value))>-1){ok[i]=1;inp.disabled=true;row.classList.add('ok');$('.l',row).textContent=W[i];var b=$('#sol',box).children[i];b.textContent=W[i];b.classList.add('on');burst(row.getBoundingClientRect().left+22,row.getBoundingClientRect().top+22);
+        if(ok.filter(Boolean).length===p.clues.length){say('');setTimeout(function(){fwin(box,day,key,p,STAR)},700)}}}});
   }
   if(wasDone){var dn=$('.done',box);if(dn){dn.classList.add('show');dn.innerHTML='<b>Schon gelöst ✓</b><p>Du kannst es gern noch einmal versuchen. Morgen wartet das nächste Türchen.</p>'}}
 }
