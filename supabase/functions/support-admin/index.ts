@@ -2,6 +2,7 @@
 // Nur für dich (Admin): listet alle Support-Nachrichten (action "list"), lädt eine Nachricht anhand der Answer-ID ("get") und schickt die Antwort als schöne HTML-Mail an den Nutzer ("send").
 // Nutzerverwaltung (ebenfalls nur Admin): "users" (alle Konten), "block" / "unblock" (Konto sperren / entsperren), "delete_user" (Konto samt Daten löschen)
 // und "message" (Nachricht an einen Nutzer, ohne dass er zuerst geschrieben hat; die Mail sagt nirgends, dass sie vom Support kommt).
+// Sperren, Entsperren und Löschen schicken dem Nutzer automatisch eine Mail; optional mit "reason" (Grund des Admins), sonst mit neutralem Standardtext.
 // Aufgerufen von https://raetslio.github.io/answer/ (Liste) und https://raetslio.github.io/answer/<ID>/ (einzelne Nachricht)
 //
 // Geheimnisse (zusätzlich zu GMAIL_USER, GMAIL_APP_PASSWORD, SUPPORT_TO der Funktion "support"):
@@ -86,6 +87,22 @@ function noteText(name: string, text: string) {
   return `${name ? `Hallo ${name},` : 'Hallo,'}\n\n${text}\n\nViele Grüße\nRätslio?\n${SITE}/\n`;
 }
 
+/** Neutrale Mail senden (Nachricht, Sperre, Löschung). Gibt true zurück, wenn der Versand geklappt hat. */
+async function sendNote(gmail: string, to: string, name: string, title: string, text: string) {
+  const client = new SMTPClient({ connection: { hostname: 'smtp.gmail.com', port: 465, tls: true, auth: { username: gmail, password: (Deno.env.get('GMAIL_APP_PASSWORD') ?? '').replace(/\s+/g, '') } } });
+  try {
+    await client.send({ from: `Raetslio <${gmail}>`, to, subject: subj(title) || 'Nachricht von Raetslio', content: noteText(name, text), html: noteHtml(name, title, text) });
+    return true;
+  } catch (_e) { return false; }
+  finally { try { await client.close(); } catch (_e) { /* egal */ } }
+}
+const userName = (t: any) => String((t.user_metadata ?? {}).name ?? (t.user_metadata ?? {}).full_name ?? (t.user_metadata ?? {}).display_name ?? '').replace(/[\r\n\t]+/g, ' ').trim().slice(0, 80);
+const STD_BLOCK = 'Wir haben dein Konto gesperrt. Bei Fragen melde dich beim Support.';
+const STD_UNBLOCK = 'Wir haben dein Konto wieder entsperrt. Du kannst dich wieder anmelden. Bei Fragen melde dich beim Support.';
+const STD_DELETE = 'Wir haben dein Konto gelöscht. Bei Fragen melde dich beim Support.';
+/** Mailtext bei Sperre/Löschung: Satz + optionaler Grund des Admins; ohne Grund nur der neutrale Standardtext. */
+const noticeText = (std: string, reason: string) => reason ? `${std.replace(' Bei Fragen melde dich beim Support.', '')}\n\nGrund:\n${reason}\n\nBei Fragen melde dich beim Support.` : std;
+
 /** Alle Konten laden (Supabase liefert sie seitenweise). */
 async function allUsers(admin: any, admins: string[]) {
   const out: any[] = [];
@@ -141,25 +158,32 @@ Deno.serve(async (req) => {
       if (te || !target) return reply({ ok: false, error: 'Unbekannter Nutzer.' });
       const isAdmin = admins.includes((target.email ?? '').toLowerCase()) || target.id === u.user.id;
 
+      const reason = String(b.reason ?? '').trim().slice(0, MAX_LEN);
       if (b.action === 'block' || b.action === 'delete_user') {
         if (isAdmin) return reply({ ok: false, error: 'Admin-Konten können hier nicht gesperrt oder gelöscht werden.' });
       }
       if (b.action === 'block') {
         const { error } = await admin.auth.admin.updateUserById(uid, { ban_duration: BAN });
         if (error) return reply({ ok: false, error: 'Das Konto konnte nicht gesperrt werden.' });
-        return reply({ ok: true });
+        const mailed = target.email ? await sendNote(gmail, target.email, userName(target), 'Dein Konto wurde gesperrt', noticeText(STD_BLOCK, reason)) : false;
+        return reply({ ok: true, mailed });
       }
       if (b.action === 'unblock') {
         const { error } = await admin.auth.admin.updateUserById(uid, { ban_duration: 'none' });
         if (error) return reply({ ok: false, error: 'Das Konto konnte nicht entsperrt werden.' });
-        return reply({ ok: true });
+        const note = reason ? `Wir haben dein Konto wieder entsperrt. Du kannst dich wieder anmelden.\n\n${reason}` : STD_UNBLOCK;
+        const mailed = target.email ? await sendNote(gmail, target.email, userName(target), 'Dein Konto wurde entsperrt', note) : false;
+        return reply({ ok: true, mailed });
       }
       if (b.action === 'delete_user') {
         // Spielstände zuerst entfernen (falls die Tabelle nicht per ON DELETE CASCADE hängt), dann das Konto.
+        // Adresse und Name vorher merken, die Mail geht erst nach erfolgreichem Löschen raus.
+        const mailTo = target.email ?? '', mailName = userName(target);
         try { await admin.from('user_data').delete().eq('user_id', uid); } catch (_e) { /* egal */ }
         const { error } = await admin.auth.admin.deleteUser(uid);
         if (error) return reply({ ok: false, error: 'Das Konto konnte nicht gelöscht werden.' });
-        return reply({ ok: true });
+        const mailed = mailTo ? await sendNote(gmail, mailTo, mailName, 'Dein Konto wurde gelöscht', noticeText(STD_DELETE, reason)) : false;
+        return reply({ ok: true, mailed });
       }
       // message
       if (!target.email) return reply({ ok: false, error: 'Dieser Nutzer hat keine E-Mail-Adresse.' });
@@ -167,17 +191,8 @@ Deno.serve(async (req) => {
       if (text.length < 2) return reply({ ok: false, error: 'Bitte schreibe eine Nachricht.' });
       if (text.length > MAX_LEN) return reply({ ok: false, error: `Die Nachricht ist zu lang (höchstens ${MAX_LEN} Zeichen).` });
       const title = String(b.subject ?? '').replace(/[\r\n\t]+/g, ' ').trim().slice(0, 120) || 'Nachricht von Rätslio?';
-      const md = target.user_metadata ?? {};
-      const name = String(md.name ?? md.full_name ?? md.display_name ?? '').replace(/[\r\n\t]+/g, ' ').trim().slice(0, 80);
-      const client = new SMTPClient({ connection: { hostname: 'smtp.gmail.com', port: 465, tls: true, auth: { username: gmail, password: (Deno.env.get('GMAIL_APP_PASSWORD') ?? '').replace(/\s+/g, '') } } });
-      try {
-        await client.send({
-          from: `Raetslio <${gmail}>`, to: target.email,
-          subject: subj(title) || 'Nachricht von Raetslio',
-          content: noteText(name, text), html: noteHtml(name, title, text),
-        });
-      } catch (_e) { return reply({ ok: false, error: 'Die Mail konnte nicht gesendet werden.' }); }
-      finally { try { await client.close(); } catch (_e) { /* egal */ } }
+      const sent = await sendNote(gmail, target.email, userName(target), title, text);
+      if (!sent) return reply({ ok: false, error: 'Die Mail konnte nicht gesendet werden.' });
       return reply({ ok: true });
     }
 

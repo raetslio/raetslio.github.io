@@ -37,8 +37,21 @@ test('Admin-Nutzerverwaltung: nur Admin, Admins geschuetzt, Nachricht ohne Suppo
   for (const a of ['users', 'block', 'unblock', 'delete_user', 'message']) assert.ok(ts.includes(`'${a}'`), a);
   assert.ok(ts.indexOf('!admins.includes') < ts.indexOf("b.action === 'users'"), 'Admin-Pruefung vor den Nutzeraktionen');
   assert.match(ts, /isAdmin\) return reply/);
-  const note = ts.slice(ts.indexOf('function noteHtml'), ts.indexOf('async function allUsers'));
+  const note = ts.slice(ts.indexOf('function noteHtml'), ts.indexOf('/** Neutrale Mail senden'));
   assert.ok(!/support|antwort/i.test(note), 'Mail-Vorlage darf nicht auf Support hinweisen');
   assert.ok(ts.includes('from: `Raetslio <'));
   assert.ok(ans.includes('#nutzer') && ans.includes("action: 'message'") && ans.includes("'delete_user'"));
+});
+
+test('Sperren und Loeschen schicken eine Mail mit Grund oder neutralem Standardtext', () => {
+  const ts = read('supabase/functions/support-admin/index.ts'), ans = read('answer/index.html');
+  assert.match(ts, /Wir haben dein Konto gesperrt\. Bei Fragen melde dich beim Support\./);
+  assert.match(ts, /Wir haben dein Konto gelöscht\./);
+  assert.ok(ts.includes("noticeText(STD_BLOCK, reason)") && ts.includes("noticeText(STD_DELETE, reason)"));
+  assert.ok(ans.includes("reason: why.trim()") && ans.includes("reason: why2.trim()"));
+});
+
+test('Entsperren schickt ebenfalls eine Mail', () => {
+  const ts = read('supabase/functions/support-admin/index.ts');
+  assert.ok(ts.includes('STD_UNBLOCK') && ts.includes("'Dein Konto wurde entsperrt'"));
 });

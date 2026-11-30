@@ -29,7 +29,8 @@
     .reply small { display:block; color:var(--muted); margin-bottom:2px; }
     h2 { font-size:1rem; margin:0 0 8px; }
     a.item { display:block; color:inherit; text-decoration:none; } a.item:hover { border-color:var(--primary); }
-    .row { display:flex; justify-content:space-between; gap:10px; align-items:baseline; }
+    .row { display:flex; flex-wrap:wrap; justify-content:space-between; gap:6px 10px; align-items:baseline; }
+    .row > b { min-width:0; overflow-wrap:anywhere; } .tags { display:flex; flex-wrap:wrap; gap:6px; }
     .tag { font-size:.8rem; padding:2px 8px; border-radius:99px; background:var(--quote); color:var(--accent); white-space:nowrap; } .tag.done { color:var(--ok); }
     .sys { border:2px solid var(--ok); background:color-mix(in srgb, var(--ok) 12%, var(--card)); border-radius:12px; padding:12px 14px; margin-bottom:14px; font-size:.93rem; }
     .sys b.h { display:block; color:var(--ok); text-transform:uppercase; letter-spacing:.05em; font-size:.78rem; margin-bottom:6px; }
@@ -114,7 +115,7 @@
 
   var users = [], me = '', q = '', openMsg = '';
   function userRow(x) {
-    var h = '<div class="card" data-uid="' + esc(x.id) + '"><div class="row"><b>' + esc(x.name || x.email) + '</b><span>' +
+    var h = '<div class="card" data-uid="' + esc(x.id) + '"><div class="row"><b>' + esc(x.name || x.email) + '</b><span class="tags">' +
       (x.admin ? '<span class="tag adm">Admin</span> ' : '') + (x.blocked ? '<span class="tag blk">Gesperrt</span>' : '') + '</span></div>' +
       '<div class="sub">' + esc(x.email) + '</div><div class="sub">Registriert ' + esc(fmt(x.created_at)) + ' · Zuletzt aktiv ' + (x.last_sign_in_at ? esc(fmt(x.last_sign_in_at)) : 'nie') + '</div>' +
       '<div class="acts"><button class="btn sec" data-a="msg" type="button">Nachricht schreiben</button>' +
@@ -158,21 +159,37 @@
       var c2 = document.querySelector('[data-uid="' + x.id + '"]'); if (c2) { var p = document.createElement('p'); p.className = 'msg ok'; p.textContent = 'Gesendet an ' + x.email + '.'; c2.appendChild(p); }
       return;
     }
-    if (a === 'block' || a === 'unblock') {
-      if (!confirm((a === 'block' ? 'Konto sperren? ' : 'Konto entsperren? ') + x.email + (a === 'block' ? '\nDie Person kann sich dann nicht mehr anmelden (eine laufende Sitzung endet spätestens nach ca. 1 Stunde).' : ''))) return;
+    if (a === 'unblock') {
+      var why3 = prompt('Konto entsperren: ' + x.email + '\nDie Person bekommt eine E-Mail. Nachricht (optional). Leer lassen = neutraler Text „Wir haben dein Konto wieder entsperrt. Du kannst dich wieder anmelden. Bei Fragen melde dich beim Support.“', '');
+      if (why3 == null) return;
       b.disabled = true;
-      var r2 = await call({ action: a, user_id: x.id });
+      var r2 = await call({ action: 'unblock', user_id: x.id, reason: why3.trim() });
       if (!r2.ok) { b.disabled = false; alert(r2.error || 'Das hat nicht geklappt.'); return; }
-      x.blocked = (a === 'block'); renderUsers(); return;
+      x.blocked = false; renderUsers();
+      if (r2.mailed === false) alert('Konto entsperrt, aber die Mail an den Nutzer konnte nicht gesendet werden.');
+      return;
+    }
+    if (a === 'block') {
+      var why = prompt('Konto sperren: ' + x.email + '\nDie Person bekommt eine E-Mail. Grund (optional, steht in der Mail). Leer lassen = neutraler Text „Wir haben dein Konto gesperrt. Bei Fragen melde dich beim Support.“\n(Eine laufende Sitzung endet spätestens nach ca. 1 Stunde.)', '');
+      if (why == null) return;
+      b.disabled = true;
+      var r2b = await call({ action: 'block', user_id: x.id, reason: why.trim() });
+      if (!r2b.ok) { b.disabled = false; alert(r2b.error || 'Das hat nicht geklappt.'); return; }
+      x.blocked = true; renderUsers();
+      if (r2b.mailed === false) alert('Konto gesperrt, aber die Mail an den Nutzer konnte nicht gesendet werden.');
+      return;
     }
     if (a === 'del') {
       var typed = prompt('Konto UNWIDERRUFLICH löschen, samt allen Daten und Spielständen.\nZur Bestätigung die E-Mail-Adresse eingeben:\n' + x.email);
       if (typed == null) return;
       if (typed.trim().toLowerCase() !== String(x.email).toLowerCase()) { alert('Die Adresse stimmt nicht überein. Es wurde nichts gelöscht.'); return; }
+      var why2 = prompt('Die Person bekommt eine E-Mail über die Löschung. Grund (optional, steht in der Mail). Leer lassen = neutraler Text „Wir haben dein Konto gelöscht. Bei Fragen melde dich beim Support.“', '');
+      if (why2 == null) return;
       b.disabled = true;
-      var r3 = await call({ action: 'delete_user', user_id: x.id });
+      var r3 = await call({ action: 'delete_user', user_id: x.id, reason: why2.trim() });
       if (!r3.ok) { b.disabled = false; alert(r3.error || 'Löschen fehlgeschlagen.'); return; }
       users = users.filter(function (u) { return u.id !== x.id; }); renderUsers();
+      if (r3.mailed === false) alert('Konto gelöscht, aber die Mail an den Nutzer konnte nicht gesendet werden.');
     }
   }
   async function showUsers() {
@@ -187,7 +204,7 @@
   function renderList(list) {
     var h = tabs('msg') + '<div class="card"><h2>Alle Support-Nachrichten (' + list.length + ')</h2>' + (list.length ? '' : '<p style="margin:0">Noch keine Nachrichten.</p>') + '</div>';
     list.forEach(function (t) {
-      h += '<a class="card item" href="/answer/' + encodeURIComponent(t.id) + '/"><div class="row"><b>' + esc(t.name || t.email) + '</b>' + (t.ato ? '<span class="tag ato">🔒 Code geprüft</span> ' : '') + '<span class="tag' + (t.replies ? ' done' : '') + '">' + (t.replies ? 'Beantwortet' : 'Offen') + '</span></div>' +
+      h += '<a class="card item" href="/answer/' + encodeURIComponent(t.id) + '/"><div class="row"><b>' + esc(t.name || t.email) + '</b><span class="tags">' + (t.ato ? '<span class="tag ato">🔒 Code geprüft</span>' : '') + '<span class="tag' + (t.replies ? ' done' : '') + '">' + (t.replies ? 'Beantwortet' : 'Offen') + '</span></span></div>' +
         '<div class="sub">' + esc(t.email) + ' · ' + esc(t.topic || '') + ' · ' + esc(fmt(t.created_at)) + '</div><div class="snip">' + esc(t.snippet) + '</div></a>';
     });
     app.innerHTML = h;
