@@ -125,6 +125,7 @@ body::before{content:"";position:fixed;inset:0;z-index:0;pointer-events:none;bac
 .dots{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--pr);animation:breathe 1s infinite}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
 .band{height:5px}.card{border-radius:18px}#snow{opacity:.55}.eyebrow{letter-spacing:.12em}
+.bx{display:grid;grid-template-columns:repeat(6,1fr);gap:4px;max-width:320px;margin:14px auto}.bc{aspect-ratio:1;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--pr);font:700 1.4rem 'Outfit',sans-serif;cursor:pointer}.bc.g{background:var(--prc);cursor:default}.mq{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;max-width:270px;margin:14px auto}.mc{aspect-ratio:1;border:1px solid var(--line);border-radius:12px;background:var(--card);display:grid;place-items:center;font:700 1.7rem 'Outfit',sans-serif;color:var(--pr)}.mc.g{background:var(--prc)}.mc input{width:100%;height:100%;border:0;background:transparent;text-align:center;font:inherit;color:var(--ink)}
 </style>
 </head>
 <body>
@@ -232,6 +233,17 @@ function render(p,box,day,key,STAR){
       if(hit){found[hit]=1;line.forEach(function(rc){cel(rc).classList.add('found')});$('[data-w="'+hit+'"]',box).classList.add('d');if(Object.keys(found).length===p.words.length)win(box,day,key,'Alle Wörter gefunden.')}
       start=null;line=[];paint()};
     wg.addEventListener('pointerup',end);wg.addEventListener('pointercancel',end);
+  }
+  if(p.type==='binoxxo'){
+    var cu=p.given.slice();
+    box.innerHTML=head+'<div class="bx" id="bx"></div><p class="pp" style="text-align:center;margin:8px 0 0;font-size:.9rem">Tippe ein Feld mehrfach: O, X, leer.</p>'+tail;
+    var bx=$('#bx',box);
+    var dr=function(){bx.innerHTML='';cu.forEach(function(v,i){var b=document.createElement('button');b.className='bc'+(p.given[i]>-1?' g':'');b.textContent=v===0?'O':v===1?'X':'';b.onclick=function(){if(p.given[i]>-1)return;cu[i]=cu[i]===-1?0:cu[i]===0?1:-1;dr();if(cu.indexOf(-1)<0){if(cu.join()===p.solution.join()){say('');win(box,day,key,'Sauber gelöst.')}else say('Ein Feld stimmt noch nicht. Prüfe die Regeln.','bad')}else say('')};bx.appendChild(b)})};dr();
+  }
+  if(p.type==='magic'){
+    var h2='<div class="mq">';p.given.forEach(function(v,i){h2+=v?'<div class="mc g">'+v+'</div>':'<div class="mc"><input inputmode="numeric" pattern="[0-9]*" maxlength="1" data-i="'+i+'" aria-label="Feld"></div>'});h2+='</div>';
+    box.innerHTML=head+h2+'<button class="btn" id="go">Prüfen</button>'+tail;
+    $('#go',box).onclick=function(){var v=p.given.slice();box.querySelectorAll('input').forEach(function(x){v[+x.dataset.i]=+x.value||0});var L=[[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]],ok=v.indexOf(0)<0&&new Set(v).size===9&&v.every(function(n){return n>=1&&n<=9})&&L.every(function(l){return v[l[0]]+v[l[1]]+v[l[2]]===15});if(ok){box.querySelectorAll('input').forEach(function(x){x.disabled=true});say('');win(box,day,key,'Das Quadrat ist magisch.')}else say('Noch nicht ganz. Jede Zeile, Spalte und Diagonale ergibt 15.','bad')};
   }
   if(p.type==='finale'){
     var ok=[],W=p.word.toUpperCase();

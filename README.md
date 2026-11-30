@@ -181,4 +181,4 @@ Auf Geräten, auf denen ein Passkey eingerichtet oder benutzt wurde (Merker `rs_
 ## Adventskalender 2026
 `/advent/` (Seite, wird nur über `/advent-ID-<ID>/` aus der Mail geöffnet; `404.html` leitet um) und die Edge Function `supabase/functions/advent/` (liefert Rätsel erst ab dem jeweiligen Tag, verschickt täglich um 1 Uhr die Mail an alle nicht gesperrten Konten inkl. Admins). Zeitplan: `.github/workflows/advent-mail.yml`. Geheimnis: `ADVENT_SECRET` (Supabase und GitHub).
 
-Hinweis: Türchen 1–23 sind Sudoku, Zahlenmauer und Suchsel (Rätseltypen, die es auch auf Rätslio gibt); Türchen 24 ist das Finale.
+Hinweis: Türchen 1–23 sind Sudoku, Zahlenmauer, Binoxxo, Magisches Quadrat und zwei Suchsel (Rätseltypen, die es auch auf Rätslio gibt); Türchen 24 ist das Finale.
