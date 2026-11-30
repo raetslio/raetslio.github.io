@@ -51,7 +51,7 @@ function mailHtml(name: string, answer: string, topic: string, original: string)
       <div style="font-size:12px;color:#7a7268;margin-bottom:6px;text-transform:uppercase;letter-spacing:.6px">Deine Nachricht an uns · ${esc(topic)}</div>
       <div style="font-size:15px;line-height:1.55;color:#4a4a48;white-space:pre-wrap">${esc(original)}</div>
     </div>
-    <p style="margin:0;font-size:15px;line-height:1.6;color:#7b8590">Noch eine Frage? Schreib uns einfach nochmal über die <a href="${SITE}/support/" style="color:#3c5a6e;font-weight:600">Supportseite</a> bei Rätslio?. Antworten auf diese E-Mail werden nicht gelesen.
+    <p style="margin:0;font-size:15px;line-height:1.6;color:#7b8590">Noch eine Frage? Schreib uns einfach nochmal über die <a href="${SITE}/support/" style="color:#3c5a6e;font-weight:600">Supportseite</a> bei Rätslio?, oder antworte auf diese E-Mail.
   </td></tr></table>
   <p style="margin:26px 0 0;font-size:15px;color:#8a929a">Rätslio?</p>
 </td></tr></table></body></html>`;
