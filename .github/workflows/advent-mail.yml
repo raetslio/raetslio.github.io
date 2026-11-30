@@ -1,0 +1,32 @@
+# Verschickt vom 1. bis 24. Dezember 2026 jeden Morgen um 1 Uhr (deutsche Zeit) die Adventskalender-Mail.
+# GitHub rechnet in UTC: 00:00 UTC = 01:00 MEZ (im Dezember immer Winterzeit).
+# Einmalig nötig: Repo-Geheimnis ADVENT_SECRET (Settings > Secrets and variables > Actions), gleicher Wert wie in Supabase.
+name: Adventskalender-Mail
+on:
+  schedule:
+    - cron: '0 0 1-24 12 *'
+  workflow_dispatch:
+    inputs:
+      day: { description: 'Türchen (leer = heute)', required: false }
+      only: { description: 'Nur Testmail an diese Adresse (leer = alle)', required: false }
+concurrency: { group: advent-mail, cancel-in-progress: false }
+jobs:
+  senden:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Mails in Paketen versenden
+        env:
+          S: ${{ secrets.ADVENT_SECRET }}
+          DAY: ${{ github.event.inputs.day }}
+          ONLY: ${{ github.event.inputs.only }}
+        run: |
+          URL="https://dnhjzlnbuqmyqgjxxygx.supabase.co/functions/v1/advent"
+          off=0
+          for i in $(seq 1 60); do
+            body=$(jq -nc --argjson o "$off" --arg d "$DAY" --arg only "$ONLY" '{action:"send",offset:$o,limit:40} + (if $d!="" then {day:($d|tonumber)} else {} end) + (if $only!="" then {only:$only} else {} end)')
+            res=$(curl -sS -X POST "$URL" -H "x-advent-secret: $S" -H 'Content-Type: application/json' -d "$body")
+            echo "$res"
+            echo "$res" | jq -e '.ok == true' >/dev/null || exit 1
+            echo "$res" | jq -e '.done == true' >/dev/null && exit 0
+            off=$(echo "$res" | jq -r '.next')
+          done
