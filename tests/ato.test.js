@@ -55,3 +55,13 @@ test('Entsperren schickt ebenfalls eine Mail', () => {
   const ts = read('supabase/functions/support-admin/index.ts');
   assert.ok(ts.includes('STD_UNBLOCK') && ts.includes("'Dein Konto wurde entsperrt'"));
 });
+
+test('E-Mail-Eingang: Funktion prueft Geheimnis, nutzt Tabelle support_tickets und zaehlt nicht gegen Support-Limits', () => {
+  const inb = read('supabase/functions/inbound-mail/index.ts'), sup = read('supabase/functions/support/index.ts'), gs = read('supabase/gmail-inbound.gs');
+  assert.match(inb, /x-inbound-secret/);
+  assert.match(inb, /Mail\.raetslio@icloud\.com/);
+  assert.match(inb, /from\('support_tickets'\)\.insert/);
+  assert.match(sup, /neq\('topic', INBOUND_TOPIC\)/);
+  assert.match(gs, /inbound-mail/);
+  assert.match(gs, /Raetslio Support/);
+});

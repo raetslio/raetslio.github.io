@@ -24,6 +24,7 @@ const MAX_PER_DAY = 5;        // Nachrichten pro Nutzer und Tag
 const MAX_ANON_PER_EMAIL = 3; // ohne Anmeldung: pro E-Mail-Adresse und Tag
 const MAX_ANON_TOTAL = 30;    // ohne Anmeldung: alle zusammen pro Tag
 const MAX_LEN = 4000;         // Zeichen pro Nachricht
+const INBOUND_TOPIC = 'E-Mail-Antwort'; // Tickets aus der Funktion inbound-mail zählen nicht gegen die Limits ohne Anmeldung
 const TOPICS: Record<string, string> = { question: 'Frage', bug: 'Fehler melden', idea: 'Idee / Wunsch', other: 'Sonstiges' };
 
 const FAIL = 'Die Nachricht konnte nicht gesendet werden. Bitte versuche es später erneut.';
@@ -64,9 +65,9 @@ Deno.serve(async (req) => {
     if (authed && count >= MAX_PER_DAY) return reply({ ok: false, error: `Du kannst pro Tag höchstens ${MAX_PER_DAY} Nachrichten senden.` });
     if (!authed) {
       const since = `${today}T00:00:00Z`;
-      const { count: c1 } = await admin.from('support_tickets').select('id', { count: 'exact', head: true }).is('user_id', null).gte('created_at', since);
+      const { count: c1 } = await admin.from('support_tickets').select('id', { count: 'exact', head: true }).is('user_id', null).neq('topic', INBOUND_TOPIC).gte('created_at', since);
       if ((c1 ?? 0) >= MAX_ANON_TOTAL) return reply({ ok: false, error: 'Der Support ist heute stark ausgelastet. Bitte versuche es morgen erneut oder melde dich an.' });
-      const { count: c2 } = await admin.from('support_tickets').select('id', { count: 'exact', head: true }).is('user_id', null).eq('email', anonEmail).gte('created_at', since);
+      const { count: c2 } = await admin.from('support_tickets').select('id', { count: 'exact', head: true }).is('user_id', null).neq('topic', INBOUND_TOPIC).eq('email', anonEmail).gte('created_at', since);
       if ((c2 ?? 0) >= MAX_ANON_PER_EMAIL) return reply({ ok: false, error: `Mit dieser E-Mail-Adresse kannst du pro Tag höchstens ${MAX_ANON_PER_EMAIL} Nachrichten senden.` });
     }
 
