@@ -177,3 +177,6 @@ Der Druck verwendet dieselben Generatoren wie der Bildschirm, ein gedrucktes Rä
 ## Passkey beim Anmelden
 
 Auf Geräten, auf denen ein Passkey eingerichtet oder benutzt wurde (Merker `rs_pk_dev` in `localStorage`), öffnet die Anmeldeseite die Passkey-Abfrage (Face ID / Fingerabdruck) sofort, sobald das Captcha gelöst ist (`autoPasskey` in `js/account-src/06-start.js`). Nicht nach „Abmelden“ (Merker `rs_no_autopk` in `sessionStorage`), nur einmal je Seitenaufruf; bei Abbruch bleibt die normale Anmeldung. Nach Änderungen `python3 tools/build-account.py` ausführen.
+
+## Adventskalender 2026
+`/advent/` (Seite, wird nur über `/advent-ID-<ID>/` aus der Mail geöffnet; `404.html` leitet um) und die Edge Function `supabase/functions/advent/` (liefert Rätsel erst ab dem jeweiligen Tag, verschickt täglich um 1 Uhr die Mail an alle nicht gesperrten Konten inkl. Admins). Zeitplan: `.github/workflows/advent-mail.yml`. Geheimnis: `ADVENT_SECRET` (Supabase und GitHub).

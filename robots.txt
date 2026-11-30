@@ -6,6 +6,8 @@ Disallow: /support/
 Disallow: /login/
 Disallow: /konto/
 Disallow: /answer/
+Disallow: /advent/
+Disallow: /advent-ID-
 Disallow: /ato/
 
 Sitemap: https://raetslio.github.io/sitemap.xml

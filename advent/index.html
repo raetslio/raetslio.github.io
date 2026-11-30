@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<base href="/">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<script>(function(){try{var m=localStorage.getItem('rs_theme')||'system';var d=m==='dark'||(m!=='light'&&matchMedia('(prefers-color-scheme: dark)').matches);if(d)document.documentElement.setAttribute('data-theme','dark');}catch(e){}})();</script>
+<title>Adventskalender — Rätslio?</title>
+<link rel="icon" href="/icons/rl.ico?v=3" sizes="any">
+<link rel="icon" type="image/png" sizes="32x32" href="/icons/rl-32.png?v=3">
+<link rel="apple-touch-icon" href="/icons/rl-180.png?v=3">
+<link rel="preload" href="fonts/outfit-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/hanken-grotesk-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="css/fonts.css">
+<link rel="stylesheet" href="css/tokens.css">
+<style>
+:root{--xr:#8f3a32;--xg:#3f6e49;--xgold:#b8892f;--xgold-soft:#f3ead8;--page:#f5f6f5;--card:#fff;--ink:#23272a;--ink2:#5c6468;--line:#dde2df;--pr:#44596b;--prc:#e2e9ee;--door1:#9a4038;--door2:#7c2f29;--glow:rgba(184,137,47,.38)}
+[data-theme=dark]{--page:#1c2023;--card:#252a2e;--ink:#e6e9e7;--ink2:#a4adb1;--line:#363c41;--pr:#9db8cc;--prc:#2b3640;--xr:#c8645a;--xg:#6fa27a;--xgold:#d3a649;--xgold-soft:#352f22;--door1:#8d3a33;--door2:#6b2823}
+*{box-sizing:border-box}html,body{margin:0}
+body{min-height:100vh;background:var(--page);color:var(--ink);font-family:'Hanken Grotesk',system-ui,-apple-system,sans-serif;line-height:1.55;overflow-x:hidden;-webkit-font-smoothing:antialiased}
+h1,h2,.num{font-family:'Outfit','Hanken Grotesk',system-ui,sans-serif}
+body::before{content:"";position:fixed;inset:0;z-index:0;pointer-events:none;background:radial-gradient(900px 520px at 50% -8%,rgba(184,137,47,.14),transparent 70%),radial-gradient(700px 500px at 10% 100%,rgba(63,110,73,.10),transparent 70%),radial-gradient(700px 500px at 95% 90%,rgba(143,58,50,.08),transparent 70%)}
+#snow{position:fixed;inset:0;width:100%;height:100%;z-index:1;pointer-events:none}
+.wrap{position:relative;z-index:2;max-width:640px;margin:0 auto;padding:max(18px,env(safe-area-inset-top)) 18px 40px}
+.top{display:flex;align-items:center;justify-content:center;gap:9px;text-decoration:none;color:var(--pr);padding:10px 0 4px}
+.top b{font:800 2rem/1 'Outfit',sans-serif;letter-spacing:-1px}.top img{width:34px;height:34px;border-radius:9px}
+.lights{position:relative;height:46px;margin:0 -18px;overflow:hidden}
+.lights svg{width:100%;height:46px;display:block}
+.bulb{animation:tw 3.6s ease-in-out infinite}
+@keyframes tw{0%,100%{opacity:.55}50%{opacity:1}}
+.hero{text-align:center;margin:6px 0 22px}
+.eyebrow{font-size:.78rem;letter-spacing:.16em;text-transform:uppercase;font-weight:700;color:var(--xgold)}
+.hero h1{margin:6px 0 4px;font-size:clamp(1.9rem,6.5vw,2.5rem);line-height:1.15;color:var(--ink);letter-spacing:-.5px}
+.hero p{margin:0;color:var(--ink2)}
+.badge{position:relative;width:104px;height:104px;margin:0 auto 14px;border-radius:30px;background:linear-gradient(150deg,#4a8157,#356043);color:#fff;display:grid;place-items:center;box-shadow:0 14px 34px rgba(53,96,67,.32),inset 0 1px 0 rgba(255,255,255,.28);animation:pop .9s cubic-bezier(.2,1.3,.4,1) both}
+.badge .num{font-size:3.4rem;font-weight:800;line-height:1}
+.badge::after{content:"";position:absolute;inset:-7px;border-radius:36px;border:1.5px solid var(--xgold);opacity:.55}
+@keyframes pop{from{transform:scale(.6) rotate(-6deg);opacity:0}to{transform:none;opacity:1}}
+.strip{display:grid;grid-template-columns:repeat(12,1fr);gap:6px;margin:0 auto 26px;max-width:480px}
+.strip i{aspect-ratio:1;border-radius:50%;background:var(--line);display:block;position:relative;animation:fadeup .6s both}
+.strip i.past{background:var(--xg);opacity:.55}.strip i.now{background:var(--xgold);box-shadow:0 0 0 3px var(--xgold-soft),0 0 14px var(--glow);opacity:1}
+@keyframes fadeup{from{opacity:0;transform:translateY(6px)}to{opacity:1}}
+.card{background:var(--card);border-radius:26px;border:1px solid var(--line);box-shadow:0 2px 10px rgba(35,39,42,.07);overflow:hidden;animation:fadeup .8s .15s both}
+.band{height:10px;background:linear-gradient(90deg,var(--xr) 0 20%,var(--xg) 20% 40%,var(--xgold) 40% 60%,var(--xg) 60% 80%,var(--xr) 80%)}
+.pad{padding:26px 24px 28px}
+/* Türchen */
+.doorbox{perspective:1100px;display:grid;place-items:center;padding:6px 0 4px}
+.door{position:relative;width:min(300px,76vw);aspect-ratio:3/4;border:0;padding:0;background:none;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.door .in{position:absolute;inset:0;border-radius:20px;background:radial-gradient(circle at 50% 55%,#fff6dc,var(--xgold) 70%);box-shadow:inset 0 0 40px rgba(0,0,0,.25),0 0 60px var(--glow);display:grid;place-items:center;font-size:4.2rem}
+.door .leaf{position:absolute;inset:0;border-radius:20px;background:linear-gradient(155deg,var(--door1),var(--door2));transform-origin:left center;transition:transform 1.25s cubic-bezier(.5,.05,.2,1);box-shadow:0 18px 40px rgba(60,20,16,.35),inset 0 0 0 2px rgba(255,255,255,.14),inset 0 0 0 10px rgba(0,0,0,.05);display:grid;place-items:center;backface-visibility:hidden}
+.door .leaf::before{content:"";position:absolute;inset:16px;border-radius:12px;border:1.5px solid rgba(243,226,180,.55)}
+.door .leaf .n{font:800 5.6rem/1 'Outfit',sans-serif;color:#f6e6b8;text-shadow:0 2px 0 rgba(0,0,0,.25),0 0 28px rgba(243,214,140,.4)}
+.door .knob{position:absolute;right:20px;top:52%;width:15px;height:15px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff2c8,#b8892f 70%);box-shadow:0 2px 4px rgba(0,0,0,.4)}
+.door:hover .leaf{transform:rotateY(-10deg)}
+.door.open .leaf{transform:rotateY(-118deg);pointer-events:none}
+.door:focus-visible{outline:3px solid var(--pr);outline-offset:6px;border-radius:22px}
+.hint{text-align:center;color:var(--ink2);margin:22px 0 0;font-size:.98rem;animation:breathe 2.8s ease-in-out infinite}
+@keyframes breathe{50%{opacity:.55}}
+/* Rätsel */
+#puz{display:none}.reveal{animation:rise .9s cubic-bezier(.2,.8,.2,1) both}
+@keyframes rise{from{opacity:0;transform:translateY(18px) scale(.98)}to{opacity:1;transform:none}}
+.ph{margin:0 0 4px;font-size:1.55rem;line-height:1.2;color:var(--ink)}
+.pp{margin:0 0 18px;color:var(--ink2);font-size:1.02rem}
+.btn{min-height:46px;padding:0 22px;border-radius:14px;border:0;background:var(--pr);color:#fff;font:700 1rem 'Hanken Grotesk',sans-serif;cursor:pointer}
+[data-theme=dark] .btn{color:#1c2023}
+.btn:active{transform:scale(.98)}.btn.ghost{background:transparent;color:var(--pr);border:2px solid var(--pr)}
+.msg{min-height:1.5em;margin:14px 0 0;font-weight:600;color:var(--ink2)}.msg.bad{color:var(--xr)}.msg.good{color:var(--xg)}
+.shake{animation:shk .4s}@keyframes shk{20%,60%{transform:translateX(-6px)}40%,80%{transform:translateX(6px)}}
+.opts{display:grid;gap:10px}.opt{min-height:52px;text-align:left;padding:0 18px;border-radius:14px;border:2px solid var(--line);background:var(--card);color:var(--ink);font:600 1.05rem 'Hanken Grotesk',sans-serif;cursor:pointer;transition:.2s}
+.opt:hover{border-color:var(--pr)}.opt.ok{border-color:var(--xg);background:rgba(63,110,73,.12)}.opt.no{border-color:var(--xr);background:rgba(143,58,50,.10)}
+.row{display:flex;gap:10px;flex-wrap:wrap}
+.inp{flex:1;min-width:150px;min-height:48px;border-radius:14px;border:2px solid var(--line);background:var(--card);color:var(--ink);font:600 1.1rem 'Hanken Grotesk',sans-serif;padding:0 16px}
+.inp:focus{outline:none;border-color:var(--pr)}
+/* Sudoku */
+.sg{display:grid;grid-template-columns:repeat(4,1fr);width:min(100%,300px);margin:0 auto 16px;border:3px solid var(--pr);border-radius:14px;overflow:hidden;background:var(--pr)}
+.sc{aspect-ratio:1;border:0;background:var(--card);color:var(--pr);font:700 1.8rem 'Outfit',sans-serif;margin:0 1px 1px 0;cursor:pointer;padding:0}
+.sc.g{background:var(--prc);color:var(--ink);cursor:default}.sc.sel{background:var(--xgold-soft);box-shadow:inset 0 0 0 3px var(--xgold)}
+.sc:nth-child(4n+2),.sc:nth-child(4n+3){}.sc:nth-child(4n+2){margin-right:3px}.sc:nth-child(n+5):nth-child(-n+8){margin-bottom:3px}
+.sc:nth-child(4n+2){margin-right:3px}.sc:nth-child(-n+8):nth-child(n+5){margin-bottom:3px}
+.pad4{display:flex;gap:8px;justify-content:center}.pad4 button{width:56px;height:52px;border-radius:14px;border:2px solid var(--line);background:var(--card);color:var(--ink);font:700 1.3rem 'Outfit',sans-serif;cursor:pointer}
+/* Mauer */
+.mw{display:grid;gap:6px;justify-items:center;margin:0 auto 18px}.mr{display:flex;gap:6px}
+.mb{width:62px;height:50px;border-radius:12px;background:var(--prc);display:grid;place-items:center;font:700 1.25rem 'Outfit',sans-serif;color:var(--ink)}
+.mb input{width:100%;height:100%;border:2px solid var(--xgold);border-radius:12px;background:var(--card);color:var(--pr);text-align:center;font:700 1.25rem 'Outfit',sans-serif;padding:0}
+.mb input:focus{outline:none;box-shadow:0 0 0 3px var(--xgold-soft)}
+/* Suchsel */
+.wg{display:grid;grid-template-columns:repeat(10,1fr);width:100%;max-width:380px;margin:0 auto 16px;touch-action:none;user-select:none;-webkit-user-select:none;border:1px solid var(--line);border-radius:14px;padding:6px;background:var(--card)}
+.wc{aspect-ratio:1;display:grid;place-items:center;font:700 clamp(.95rem,4.6vw,1.3rem) 'Outfit',sans-serif;color:var(--ink);border-radius:50%;transition:background .15s}
+.wc.pick{background:var(--xgold-soft);box-shadow:inset 0 0 0 2px var(--xgold)}.wc.found{background:var(--xg);color:#fff}
+.wl{display:flex;flex-wrap:wrap;gap:7px;justify-content:center}.wl span{padding:4px 12px;border-radius:99px;background:var(--prc);color:var(--ink);font-weight:600;font-size:.92rem}.wl span.d{text-decoration:line-through;opacity:.5}
+.done{display:none;margin-top:20px;text-align:center;padding:18px;border-radius:18px;background:var(--xgold-soft);border:1px solid var(--xgold)}
+.done.show{display:block;animation:rise .8s both}.done b{font:700 1.2rem 'Outfit',sans-serif;color:var(--ink)}.done p{margin:4px 0 0;color:var(--ink2)}
+.err{text-align:center;padding:36px 22px}.err h2{margin:10px 0 6px}.err p{color:var(--ink2);margin:0 0 20px}
+.foot{text-align:center;margin:26px 0 0;color:var(--ink2);font-size:.92rem}.foot a{color:var(--pr);font-weight:600}
+.dots{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--pr);animation:breathe 1s infinite}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
+</style>
+</head>
+<body>
+<canvas id="snow" aria-hidden="true"></canvas>
+<div class="wrap">
+  <a class="top" href="/" aria-label="Zu Rätslio?"><b>Rätslio</b><img src="/icons/rl-180.png" alt="?"></a>
+  <div class="lights" aria-hidden="true"><svg id="gar" viewBox="0 0 640 46" preserveAspectRatio="none"></svg></div>
+  <main id="app"><div class="card"><div class="band"></div><div class="err"><span class="dots"></span></div></div></main>
+  <p class="foot">Der Link gehört nur dir. <a href="/">Zu Rätslio?</a></p>
+</div>
+<script>
+(function(){
+'use strict';
+var FN='https://dnhjzlnbuqmyqgjxxygx.supabase.co/functions/v1/advent';
+var $=function(s,r){return (r||document).querySelector(s)},app=$('#app');
+var el=function(h){var t=document.createElement('template');t.innerHTML=h.trim();return t.content.firstChild};
+var norm=function(s){return String(s).toLowerCase().replace(/ä/g,'ae').replace(/ö/g,'oe').replace(/ü/g,'ue').replace(/ß/g,'ss').replace(/[^a-z0-9]/g,'')};
+var store={get:function(k){try{return localStorage.getItem(k)}catch(e){return null}},set:function(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
+
+/* Lichterkette */
+(function(){var s='',c=['#c8645a','#d3a649','#6fa27a','#d3a649'],i,x,y;s+='<path d="M0 6 Q80 40 160 8 T320 8 T480 8 T640 6" fill="none" stroke="#6b7a70" stroke-width="1.4" vector-effect="non-scaling-stroke" opacity=".6"/>';
+for(i=0;i<10;i++){x=30+i*64;y=8+Math.sin(i*1.6)*0+(i%2?22:18);s+='<g class="bulb" style="animation-delay:'+(i*.37)+'s"><circle cx="'+x+'" cy="'+y+'" r="9" fill="'+c[i%4]+'" opacity=".22"/><circle cx="'+x+'" cy="'+y+'" r="4.2" fill="'+c[i%4]+'"/></g>'}
+$('#gar').innerHTML=s})();
+
+/* Schnee: weiche Flocken in drei Tiefenebenen */
+var cv=$('#snow'),cx=cv.getContext('2d'),W,H,fl=[],dpr=Math.min(devicePixelRatio||1,2),still=matchMedia('(prefers-reduced-motion: reduce)').matches,sp=[];
+function size(){W=innerWidth;H=innerHeight;cv.width=W*dpr;cv.height=H*dpr;cx.setTransform(dpr,0,0,dpr,0,0)}
+function mk(top){var z=Math.random();return{x:Math.random()*W,y:top?-10:Math.random()*H,r:.8+z*2.6,v:.25+z*.9,ph:Math.random()*6.28,a:.25+z*.55}}
+size();for(var i=0;i<(W<600?55:95);i++)fl.push(mk(0));addEventListener('resize',size);
+function dark(){return document.documentElement.getAttribute('data-theme')==='dark'}
+var t0=0;function tick(t){cx.clearRect(0,0,W,H);var d=dark(),col=d?'255,255,255':'120,150,175';
+for(var f of fl){f.ph+=.008;f.y+=f.v;f.x+=Math.sin(f.ph)*.35+.12;if(f.y>H+10||f.x>W+10){Object.assign(f,mk(1))}
+var g=cx.createRadialGradient(f.x,f.y,0,f.x,f.y,f.r*2);g.addColorStop(0,'rgba('+col+','+(f.a*(d?.9:.7))+')');g.addColorStop(1,'rgba('+col+',0)');cx.fillStyle=g;cx.beginPath();cx.arc(f.x,f.y,f.r*2,0,6.283);cx.fill()}
+for(var k=sp.length-1;k>=0;k--){var p=sp[k];p.x+=p.vx;p.y+=p.vy;p.vy+=.045;p.l-=.016;if(p.l<=0){sp.splice(k,1);continue}
+var q=cx.createRadialGradient(p.x,p.y,0,p.x,p.y,p.r*3);q.addColorStop(0,'rgba(222,178,84,'+p.l+')');q.addColorStop(1,'rgba(222,178,84,0)');cx.fillStyle=q;cx.beginPath();cx.arc(p.x,p.y,p.r*3,0,6.283);cx.fill()}
+if(!still||sp.length)requestAnimationFrame(tick)}
+requestAnimationFrame(tick);
+function burst(x,y){for(var i=0;i<46;i++){var a=Math.random()*6.283,s=1.5+Math.random()*4;sp.push({x:x,y:y,vx:Math.cos(a)*s,vy:Math.sin(a)*s-2.5,r:1+Math.random()*2.2,l:1})}if(still)requestAnimationFrame(tick)}
+function celebrate(){var r=app.getBoundingClientRect();burst(innerWidth/2,Math.min(innerHeight*.45,r.top+160));setTimeout(function(){burst(innerWidth*.25,innerHeight*.4)},250);setTimeout(function(){burst(innerWidth*.75,innerHeight*.4)},450)}
+
+/* Laden */
+var m=/[?&]id=([A-Za-z0-9]+)/.exec(location.search),id=m&&m[1];
+function fail(t,p,e){app.innerHTML='<div class="card"><div class="band"></div><div class="err"><div style="font-size:2.6rem">'+(e||'🎄')+'</div><h2>'+t+'</h2><p>'+p+'</p><a class="btn" style="display:inline-flex;align-items:center;text-decoration:none" href="/">Zu Rätslio?</a></div></div>'}
+if(!id){fail('Dieses Türchen gibt es nicht','Bitte öffne den Link aus deiner Adventskalender-Mail.')}
+else fetch(FN,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:'puzzle',id:id})}).then(function(r){return r.json()}).then(function(d){
+  if(d.ok)return start(d);
+  if(d.error==='early')return fail('Noch nicht so weit','Dieses Türchen öffnet sich erst am '+d.day+'. Dezember. Ein bisschen Geduld, es lohnt sich.','⏳');
+  fail('Dieser Link ist ungültig','Bitte öffne den Link direkt aus deiner Adventskalender-Mail.');
+}).catch(function(){fail('Keine Verbindung','Bitte prüfe deine Internetverbindung und lade die Seite neu.','📡')});
+
+function start(d){
+  var day=d.day,p=d.puzzle,key='adv26-'+day,strip='';
+  for(var i=1;i<=24;i++)strip+='<i class="'+(i<day?'past':i===day?'now':'')+'" style="animation-delay:'+(i*28)+'ms" title="Türchen '+i+'"></i>';
+  document.title='Türchen '+day+' — Adventskalender — Rätslio?';
+  app.innerHTML='<div class="hero"><div class="badge"><span class="num">'+day+'</span></div><div class="eyebrow">Adventskalender 2026</div><h1>Türchen '+day+' von 24</h1><p>'+(day===24?'Heiligabend: das letzte Türchen':'Noch '+(24-day)+' '+(24-day===1?'Türchen':'Türchen')+' bis Heiligabend')+'</p></div>'
+  +'<div class="strip" aria-hidden="true">'+strip+'</div>'
+  +'<div class="card" id="doorcard"><div class="band"></div><div class="pad"><div class="doorbox"><button class="door" id="door" aria-label="Türchen '+day+' öffnen"><div class="in">🎁</div><div class="leaf"><span class="n">'+day+'</span><span class="knob"></span></div></button></div><p class="hint" id="hint">Tippe auf das Türchen, um es zu öffnen</p></div></div>'
+  +'<div class="card" id="puz"><div class="band"></div><div class="pad" id="pb"></div></div>';
+  var door=$('#door');
+  function show(){$('#doorcard').style.display='none';var z=$('#puz');z.style.display='block';z.classList.add('reveal');render(p,$('#pb'),day,key);}
+  if(store.get(key+'-open')){show();return}
+  door.addEventListener('click',function(){door.classList.add('open');$('#hint').style.visibility='hidden';store.set(key+'-open','1');var r=door.getBoundingClientRect();burst(r.left+r.width/2,r.top+r.height/2);setTimeout(show,1250)});
+}
+
+function win(box,day,key,txt){store.set(key+'-done','1');var dn=$('.done',box);dn.classList.add('show');dn.innerHTML='<b>Geschafft! 🎉</b><p>'+(txt||'Starkes Rätselwerk. Morgen wartet das nächste Türchen auf dich.')+'</p>';celebrate()}
+function render(p,box,day,key){
+  var head='<h2 class="ph">'+p.title+'</h2><p class="pp">'+p.prompt+'</p>',tail='<div class="msg" id="msg" role="status"></div><div class="done" id="done"></div>',msg;
+  function say(t,c){msg=$('#msg',box);msg.textContent=t;msg.className='msg '+(c||'')}
+  var wasDone=store.get(key+'-done');
+  if(p.type==='choice'){
+    box.innerHTML=head+'<div class="opts">'+p.options.map(function(o,i){return '<button class="opt" data-i="'+i+'">'+o+'</button>'}).join('')+'</div>'+tail;
+    box.querySelectorAll('.opt').forEach(function(b){b.onclick=function(){var i=+b.dataset.i;if(i===p.correct){b.classList.add('ok');box.querySelectorAll('.opt').forEach(function(x){x.disabled=true});win(box,day,key,'Richtig!')}else{b.classList.add('no','shake');say('Leider nicht. Versuch es noch einmal.','bad');setTimeout(function(){b.classList.remove('shake')},400)}}});
+  }
+  if(p.type==='text'){
+    box.innerHTML=head+'<div class="row"><input class="inp" id="ans" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Deine Antwort"><button class="btn" id="go">Prüfen</button></div>'+tail;
+    var acc=[].concat(p.answer).map(norm),chk=function(){var v=norm($('#ans',box).value);if(!v)return;if(acc.indexOf(v)>-1){say('');$('#ans',box).disabled=true;win(box,day,key,'Genau richtig.')}else{say('Das ist es noch nicht. Du schaffst das!','bad');$('#ans',box).classList.add('shake');setTimeout(function(){$('#ans',box).classList.remove('shake')},400)}};
+    $('#go',box).onclick=chk;$('#ans',box).onkeydown=function(e){if(e.key==='Enter')chk()};
+  }
+  if(p.type==='sudoku'){
+    var cur=p.given.slice(),sel=-1;
+    box.innerHTML=head+'<div class="sg" id="sg"></div><div class="pad4">'+[1,2,3,4].map(function(n){return '<button data-n="'+n+'">'+n+'</button>'}).join('')+'<button data-n="0" aria-label="Löschen">⌫</button></div>'+tail;
+    var sg=$('#sg',box);
+    var draw=function(){sg.innerHTML='';cur.forEach(function(v,i){var b=document.createElement('button');b.className='sc'+(p.given[i]?' g':'')+(i===sel?' sel':'');b.textContent=v||'';b.onclick=function(){if(!p.given[i]){sel=i;draw()}};sg.appendChild(b)})};draw();
+    box.querySelectorAll('.pad4 button').forEach(function(b){b.onclick=function(){if(sel<0)return;cur[sel]=+b.dataset.n;draw();if(cur.indexOf(0)<0){if(cur.join()===p.solution.join()){sel=-1;draw();say('');win(box,day,key,'Sauber gelöst.')}else say('Ein Feld stimmt noch nicht. Prüfe Zeilen, Spalten und 2×2-Felder.','bad')}else say('')}});
+  }
+  if(p.type==='mauer'){
+    var h='<div class="mw">';p.rows.forEach(function(r,ri){h+='<div class="mr">'+r.map(function(v,ci){return p.show[ri][ci]?'<div class="mb">'+v+'</div>':'<div class="mb"><input inputmode="numeric" pattern="[0-9]*" data-r="'+ri+'" data-c="'+ci+'" aria-label="Stein"></div>'}).join('')+'</div>'});h+='</div>';
+    box.innerHTML=head+h+'<button class="btn" id="go">Prüfen</button>'+tail;
+    $('#go',box).onclick=function(){var ok=true,any=false;box.querySelectorAll('input').forEach(function(i){var v=p.rows[+i.dataset.r][+i.dataset.c];if(+i.value!==v||i.value===''){ok=false}});if(ok){box.querySelectorAll('input').forEach(function(i){i.disabled=true});say('');win(box,day,key,'Die Mauer steht.')}else say('Noch nicht ganz. Rechne von unten nach oben.','bad')};
+  }
+  if(p.type==='suchsel'){
+    var N=10,grid=p.grid,found={},cells='';
+    for(var r=0;r<N;r++)for(var c=0;c<N;c++)cells+='<div class="wc" data-r="'+r+'" data-c="'+c+'">'+grid[r][c]+'</div>';
+    box.innerHTML=head+'<div class="wg" id="wg">'+cells+'</div><div class="wl" id="wl">'+p.words.map(function(w){return '<span data-w="'+w+'">'+w+'</span>'}).join('')+'</div>'+tail;
+    var wg=$('#wg',box),start=null,line=[];
+    var at=function(x,y){var e=document.elementFromPoint(x,y);return e&&e.classList&&e.classList.contains('wc')&&wg.contains(e)?[+e.dataset.r,+e.dataset.c]:null};
+    var mkline=function(a,b){var dr=b[0]-a[0],dc=b[1]-a[1],n=Math.max(Math.abs(dr),Math.abs(dc));if(dr&&dc&&Math.abs(dr)!==Math.abs(dc))return [a];var sr=Math.sign(dr),sc=Math.sign(dc),o=[];for(var i=0;i<=n;i++)o.push([a[0]+sr*i,a[1]+sc*i]);return o};
+    var cel=function(rc){return wg.children[rc[0]*N+rc[1]]};
+    var paint=function(){wg.querySelectorAll('.pick').forEach(function(x){x.classList.remove('pick')});line.forEach(function(rc){cel(rc).classList.add('pick')})};
+    wg.addEventListener('pointerdown',function(e){var a=at(e.clientX,e.clientY);if(!a)return;start=a;line=[a];paint();wg.setPointerCapture(e.pointerId)});
+    wg.addEventListener('pointermove',function(e){if(!start)return;var b=at(e.clientX,e.clientY);if(b){line=mkline(start,b);paint()}});
+    var end=function(){if(!start)return;var w=line.map(function(rc){return grid[rc[0]][rc[1]]}).join(''),rw=w.split('').reverse().join(''),hit=p.words.filter(function(x){return !found[x]&&(x===w||x===rw)})[0];
+      if(hit){found[hit]=1;line.forEach(function(rc){cel(rc).classList.add('found')});$('[data-w="'+hit+'"]',box).classList.add('d');if(Object.keys(found).length===p.words.length)win(box,day,key,'Alle Wörter gefunden.')}
+      start=null;line=[];paint()};
+    wg.addEventListener('pointerup',end);wg.addEventListener('pointercancel',end);
+  }
+  if(wasDone){var dn=$('.done',box);if(dn){dn.classList.add('show');dn.innerHTML='<b>Schon gelöst ✓</b><p>Du kannst es gern noch einmal versuchen. Morgen wartet das nächste Türchen.</p>'}}
+}
+})();
+</script>
+</body>
+</html>

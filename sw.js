@@ -47,6 +47,7 @@ self.addEventListener('fetch', (event) => {
 
   /* Anmeldung und Datenbank (Supabase, Google) nie zwischenspeichern */
   if (url.origin === self.location.origin && url.pathname.indexOf('/answer/') === 0) return; /* Antwortseite nie zwischenspeichern */
+  if (url.origin === self.location.origin && (url.pathname.indexOf('/advent') === 0)) return; /* Adventskalender nie zwischenspeichern */
   if (url.hostname.endsWith('supabase.co') || url.hostname.endsWith('google.com')) return;
 
   /* Eigene Dateien */
