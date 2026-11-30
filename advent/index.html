@@ -147,7 +147,7 @@ var norm=function(s){return String(s).toLowerCase().replace(/ä/g,'ae').replace(
 var store={get:function(k){try{return localStorage.getItem(k)}catch(e){return null}},set:function(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
 
 /* Lichterkette */
-(function(){var s='',c=['#6f93ab','#d3a649','#84a489','#d3a649'],i,x,y;s+='<path d="M0 6 Q80 40 160 8 T320 8 T480 8 T640 6" fill="none" stroke="#6b7a70" stroke-width="1.4" vector-effect="non-scaling-stroke" opacity=".6"/>';
+(function(){var s='',c=['#6f93ab','#d3a649','#84a489','#d3a649'],i,x,y;s+='<path d="M0 6 Q80 40 160 8 Q240 40 320 8 Q400 40 480 8 Q560 40 640 6" fill="none" stroke="#6b7a70" stroke-width="1.4" vector-effect="non-scaling-stroke" opacity=".6"/>';
 for(i=0;i<10;i++){x=30+i*64;y=8+Math.sin(i*1.6)*0+(i%2?22:18);s+='<g class="bulb" style="animation-delay:'+(i*.37)+'s"><circle cx="'+x+'" cy="'+y+'" r="9" fill="'+c[i%4]+'" opacity=".22"/><circle cx="'+x+'" cy="'+y+'" r="4.2" fill="'+c[i%4]+'"/></g>'}
 $('#gar').innerHTML=s})();
 
@@ -181,7 +181,7 @@ function start(d){
   var day=d.day,p=d.puzzle,key='adv26-'+day,strip='',STAR='<svg viewBox="0 0 48 48" aria-hidden="true"><path d="M24 3l5.6 14.2L45 18.4 33.2 28.2l3.9 15L24 35.1 10.9 43.2l3.9-15L3 18.4l15.4-1.2z" fill="#e9c46a" stroke="#b0883b" stroke-width="1.5" stroke-linejoin="round"/></svg>',fin=day===24;
   for(var i=1;i<=24;i++)strip+='<i class="'+(i<day?'past':i===day?'now':'')+'" style="animation-delay:'+(i*28)+'ms" title="Türchen '+i+'"></i>';
   document.title='Türchen '+day+' — Adventskalender — Rätslio?';
-  app.innerHTML='<div class="hero"><div class="badge"><span class="num">'+day+'</span></div><div class="eyebrow'+(fin?' fin':'')+'">'+(fin?'✦ Heiligabend ✦':'Adventskalender 2026')+'</div><h1>Türchen '+day+' von 24</h1><p>'+(day===24?'Das große Finale: dein Weihnachtsgeschenk':'Noch '+(24-day)+' '+(24-day===1?'Türchen':'Türchen')+' bis Heiligabend')+'</p></div>'
+  app.innerHTML='<div class="hero"><div class="badge"><span class="num">'+day+'</span></div><div class="eyebrow'+(fin?' fin':'')+'">'+(fin?'Heiligabend':'Adventskalender 2026')+'</div><h1>Türchen '+day+' von 24</h1><p>'+(day===24?'Das große Finale: dein Weihnachtsgeschenk':'Noch '+(24-day)+' '+(24-day===1?'Türchen':'Türchen')+' bis Heiligabend')+'</p></div>'
   +'<div class="strip" aria-hidden="true">'+strip+'</div>'
   +'<div class="card'+(fin?' fin-card':'')+'" id="doorcard"><div class="band"></div><div class="pad"><div class="doorbox"><button class="door'+(fin?' fin':'')+'" id="door" aria-label="Türchen '+day+' öffnen"><div class="in">'+STAR+'</div><div class="leaf"><span class="rib"></span><span class="rib v"></span><span class="star">'+STAR+'</span><span class="nb"><span class="n">'+day+'</span></span><span class="knob"></span></div></button></div><p class="hint" id="hint">Tippe auf das Türchen, um es zu öffnen</p></div></div>'
   +'<div class="card'+(fin?' fin-card':'')+'" id="puz"><div class="band"></div><div class="pad" id="pb"></div></div>';

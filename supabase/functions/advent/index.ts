@@ -61,7 +61,7 @@ function mailHtml(name: string, day: number, link: string, unsub: string) {
   const title = fin ? 'Das letzte Türchen wartet' : `Türchen ${day} ist geöffnet`;
   const lead = fin
     ? 'heute ist Heiligabend, und hinter dem 24. Türchen wartet etwas ganz Besonderes: ein großes Weihnachtsrätsel mit einer kleinen Überraschung von uns. Öffne das goldene Türchen und finde das Lösungswort.'
-    : `heute wartet hinter dem ${day}. Türchen ein Weihnachtsrätsel auf dich. Öffne das Türchen und knacke es.`;
+    : 'hier kommt dein heutiges Rätslio?-Adventskalender Türchen.';
   const left = 24 - day;
   const sub = fin ? 'Das große Finale zu Heiligabend' : `Noch ${left} ${left === 1 ? 'Türchen' : 'Türchen'} bis Heiligabend`;
   return `<!doctype html><html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light"><title>Rätslio Adventskalender</title></head>
@@ -72,7 +72,7 @@ function mailHtml(name: string, day: number, link: string, unsub: string) {
     <td style="font-size:42px;line-height:1;font-weight:800;color:${slate};padding-right:10px;letter-spacing:-1px;font-family:${F}">Rätslio</td>
     <td><img src="${SITE}/icons/rl-180.png" width="48" height="48" alt="?" style="display:block;border-radius:12px"></td>
   </tr></table>
-  <div style="font-size:14px;letter-spacing:10px;color:${gold};margin:0 0 18px;padding-left:10px">&#10052; &#10022; &#10052; &#10022; &#10052;</div>
+  <div style="height:18px;font-size:0;line-height:0">&nbsp;</div>
   <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:600px;background:#ffffff;border-radius:26px;overflow:hidden;border:1px solid #dde2df">
     <tr><td style="font-size:0;line-height:0"><table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr>${band}</tr></table></td></tr>
     <tr><td style="padding:32px 34px 30px">
@@ -95,7 +95,7 @@ function mailHtml(name: string, day: number, link: string, unsub: string) {
 </td></tr></table></body></html>`;
 }
 function mailText(name: string, day: number, link: string, unsub: string) {
-  return `${name ? `Hallo ${name},` : 'Hallo,'}\n\nTürchen ${day} im Rätslio?-Adventskalender ist geöffnet. Heute wartet ein besonderes Weihnachtsrätsel auf dich:\n\n${link}\n\nFrohe Adventszeit wünscht dir das Team von Rätslio?\n\nKeine Adventsmails mehr? Hier abmelden: ${unsub}`;
+  return `${name ? `Hallo ${name},` : 'Hallo,'}\n\nhier kommt dein heutiges Rätslio?-Adventskalender Türchen:\n\n${link}\n\nFrohe Adventszeit wünscht dir das Team von Rätslio?\n\nKeine Adventsmails mehr? Hier abmelden: ${unsub}`;
 }
 
 async function allUsers(admin: any) {
