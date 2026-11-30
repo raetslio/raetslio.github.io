@@ -23,9 +23,9 @@ h1,h2,.num{font-family:'Outfit','Hanken Grotesk',system-ui,sans-serif}
 body::before{content:"";position:fixed;inset:0;z-index:0;pointer-events:none;background:radial-gradient(900px 520px at 50% -8%,rgba(60,90,110,.12),transparent 70%),radial-gradient(700px 500px at 10% 100%,rgba(79,107,83,.10),transparent 70%),radial-gradient(700px 500px at 95% 90%,rgba(176,136,59,.07),transparent 70%)}
 #snow{position:fixed;inset:0;width:100%;height:100%;z-index:1;pointer-events:none}
 .wrap{position:relative;z-index:2;max-width:640px;margin:0 auto;padding:max(18px,env(safe-area-inset-top)) 18px 40px}
-.top{display:flex;align-items:center;justify-content:center;gap:9px;text-decoration:none;color:var(--pr);padding:10px 0 4px}
+.top{display:flex;align-items:center;justify-content:center;gap:9px;text-decoration:none;color:var(--pr);padding:10px 0 18px}
 .top b{font:800 2rem/1 'Outfit',sans-serif;letter-spacing:-1px}.top img{width:34px;height:34px;border-radius:9px}
-.lights{position:relative;height:46px;margin:0 -18px;overflow:hidden}
+.lights{position:relative;height:46px;margin:6px -18px 0;overflow:hidden}
 .lights svg{width:100%;height:46px;display:block}
 .bulb{animation:tw 3.6s ease-in-out infinite}
 @keyframes tw{0%,100%{opacity:.55}50%{opacity:1}}
@@ -101,6 +101,7 @@ body::before{content:"";position:fixed;inset:0;z-index:0;pointer-events:none;bac
 .row{display:flex;gap:10px;flex-wrap:wrap}
 .inp{flex:1;min-width:150px;min-height:48px;border-radius:14px;border:2px solid var(--line);background:var(--card);color:var(--ink);font:600 1.1rem 'Hanken Grotesk',sans-serif;padding:0 16px}
 .inp:focus{outline:none;border-color:var(--pr)}
+.tools{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}.tools:empty{display:none}.tools .btn{min-height:42px;padding:0 18px;font-size:.95rem}
 /* Sudoku */
 .sg{display:grid;grid-template-columns:repeat(4,1fr);width:min(100%,300px);margin:0 auto 16px;border:3px solid var(--pr);border-radius:14px;overflow:hidden;background:var(--pr)}
 .sc{aspect-ratio:1;border:0;background:var(--card);color:var(--pr);font:700 1.8rem 'Outfit',sans-serif;margin:0 1px 1px 0;cursor:pointer;padding:0}
@@ -194,7 +195,7 @@ function win(box,day,key,txt){store.set(key+'-done','1');var dn=$('.done',box);d
 function fwin(box,day,key,p,STAR){store.set(key+'-done','1');var dn=$('.done',box);dn.classList.add('show');dn.style.background='var(--xgold-soft)';
   dn.innerHTML='<div class="wish"><span class="bigstar">'+STAR+'</span><h3>'+p.word.toUpperCase()+' von Bethlehem ★</h3><p>'+p.wish+'</p><p class="sig">'+p.sign+'</p></div>';celebrate();setTimeout(celebrate,900);setTimeout(celebrate,1800)}
 function render(p,box,day,key,STAR){
-  var head='<h2 class="ph">'+p.title+'</h2><p class="pp">'+p.prompt+'</p>',tail='<div class="msg" id="msg" role="status"></div><div class="done" id="done"></div>',msg;
+  var head='<h2 class="ph">'+p.title+'</h2><p class="pp">'+p.prompt+'</p>',tail='<div class="tools" id="tools"></div><div class="msg" id="msg" role="status"></div><div class="done" id="done"></div>',msg;
   function say(t,c){msg=$('#msg',box);msg.textContent=t;msg.className='msg '+(c||'')}
   var wasDone=store.get(key+'-done');
   if(p.type==='choice'){
@@ -252,6 +253,19 @@ function render(p,box,day,key,STAR){
       inp.oninput=function(){if(ok[i])return;if(acc.indexOf(norm(inp.value))>-1){ok[i]=1;inp.disabled=true;row.classList.add('ok');$('.l',row).textContent=W[i];var b=$('#sol',box).children[i];b.textContent=W[i];b.classList.add('on');burst(row.getBoundingClientRect().left+22,row.getBoundingClientRect().top+22);
         if(ok.filter(Boolean).length===p.clues.length){say('');setTimeout(function(){fwin(box,day,key,p,STAR)},700)}}}});
   }
+  function tools(chk,sol){var t=$('#tools',box);if(!t)return;if(chk){var b=el('<button class="btn ghost" type="button">Prüfen</button>');b.onclick=chk;t.appendChild(b)}var o=el('<button class="btn ghost" type="button">Lösung anzeigen</button>');o.onclick=sol;t.appendChild(o)}
+  function shown(){say('Lösung angezeigt.','good')}
+  if(p.type==='choice')tools(0,function(){box.querySelectorAll('.opt').forEach(function(x,i){x.classList.remove('no');x.classList.toggle('ok',i===p.correct)});shown()});
+  if(p.type==='text')tools(0,function(){$('#ans',box).value=[].concat(p.answer)[0];shown()});
+  if(p.type==='sudoku')tools(function(){var bad=0,emp=0;cur.forEach(function(v,i){if(!v)emp++;else if(v!==p.solution[i])bad++});if(bad)say(bad+(bad===1?' Feld stimmt':' Felder stimmen')+' noch nicht.','bad');else if(emp)say('Bisher alles richtig. Es fehlen noch '+emp+' Felder.','good');else{sel=-1;draw();say('');win(box,day,key,'Sauber gelöst.')}},function(){cur=p.solution.slice();sel=-1;draw();shown()});
+  if(p.type==='mauer')tools(0,function(){box.querySelectorAll('input').forEach(function(i){i.value=p.rows[+i.dataset.r][+i.dataset.c]});shown()});
+  if(p.type==='suchsel')tools(function(){var n=Object.keys(found).length;say(n+' von '+p.words.length+' Wörtern gefunden.',n?'good':'bad')},function(){var D=[[0,1],[1,0],[1,1],[1,-1],[0,-1],[-1,0],[-1,-1],[-1,1]];p.words.forEach(function(w){for(var r=0;r<N;r++)for(var c=0;c<N;c++)for(var k=0;k<8;k++){var ok2=true,i;for(i=0;i<w.length;i++){var y=r+D[k][0]*i,x=c+D[k][1]*i;if(y<0||x<0||y>=N||x>=N||grid[y][x]!==w[i]){ok2=false;break}}if(ok2){for(i=0;i<w.length;i++)cel([r+D[k][0]*i,c+D[k][1]*i]).classList.add('found');found[w]=1;var sp=$('[data-w="'+w+'"]',box);if(sp)sp.classList.add('d');return}}});shown()});
+  if(p.type==='binoxxo')tools(function(){var bad=0,emp=0;cu.forEach(function(v,i){if(v===-1)emp++;else if(v!==p.solution[i])bad++});if(bad)say(bad+(bad===1?' Feld stimmt':' Felder stimmen')+' noch nicht.','bad');else if(emp)say('Bisher alles richtig. Es fehlen noch '+emp+' Felder.','good');else{say('');win(box,day,key,'Sauber gelöst.')}},function(){cu=p.solution.slice();dr();shown()});
+  if(p.type==='magic')tools(0,function(){var L=[[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]],v=p.given.slice(),free=[],used={},i;p.given.forEach(function(g,j){if(g)used[g]=1;else free.push(j)});var rest=[];for(i=1;i<=9;i++)if(!used[i])rest.push(i);
+    var good=function(){return L.every(function(l){return v[l[0]]+v[l[1]]+v[l[2]]===15})};
+    var go=function(k,left){if(k===free.length)return good();for(var a=0;a<left.length;a++){v[free[k]]=left[a];if(go(k+1,left.filter(function(_,b){return b!==a})))return true}v[free[k]]=0;return false};
+    if(go(0,rest))box.querySelectorAll('input').forEach(function(x){x.value=v[+x.dataset.i]});shown()});
+  if(p.type==='finale'){var fin=box.querySelectorAll('.clue input');tools(function(){fin.forEach(function(x){if(!x.disabled&&x.value)x.oninput()});var n=ok.filter(Boolean).length;if(n<p.clues.length)say(n+' von '+p.clues.length+' Hinweisen gelöst.',n?'good':'bad')},function(){fin.forEach(function(x,i){if(!x.disabled){x.value=[].concat(p.clues[i].a)[0];x.oninput()}});shown()})}
   if(wasDone){var dn=$('.done',box);if(dn){dn.classList.add('show');dn.innerHTML='<b>Schon gelöst ✓</b><p>Du kannst es gern noch einmal versuchen. Morgen wartet das nächste Türchen.</p>'}}
 }
 })();
