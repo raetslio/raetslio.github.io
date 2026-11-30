@@ -233,7 +233,7 @@ function render(p,box,day,key,STAR){
   if(p.type==='mauer'){
     var h='<div class="mw">';p.rows.forEach(function(r,ri){h+='<div class="mr">'+r.map(function(v,ci){return p.show[ri][ci]?'<div class="mb">'+v+'</div>':'<div class="mb"><input inputmode="numeric" pattern="[0-9]*" data-r="'+ri+'" data-c="'+ci+'" aria-label="Stein"></div>'}).join('')+'</div>'});h+='</div>';
     box.innerHTML=head+h+'<button class="btn" id="go">Prüfen</button>'+tail;
-    $('#go',box).onclick=function(){var ok=true,any=false;box.querySelectorAll('input').forEach(function(i){var v=p.rows[+i.dataset.r][+i.dataset.c];if(+i.value!==v||i.value===''){ok=false}});if(ok){box.querySelectorAll('input').forEach(function(i){i.disabled=true});say('');win(box,day,key,'Die Mauer steht.')}else say('Noch nicht ganz. Rechne von unten nach oben.','bad')};
+    $('#go',box).onclick=function(){var ok=true,any=false;box.querySelectorAll('.mb input').forEach(function(i){var v=p.rows[+i.dataset.r][+i.dataset.c];if(+i.value!==v||i.value===''){ok=false}});if(ok){box.querySelectorAll('.mb input').forEach(function(i){i.disabled=true});say('');win(box,day,key,'Die Mauer steht.')}else say('Noch nicht ganz. Rechne von unten nach oben.','bad')};
   }
   if(p.type==='suchsel'){
     var N=10,grid=p.grid,found={},cells='';
@@ -288,7 +288,7 @@ function render(p,box,day,key,STAR){
   if(p.type==='magic'){
     var h2='<div class="mq">';p.given.forEach(function(v,i){h2+=v?'<div class="mc g">'+v+'</div>':'<div class="mc"><input inputmode="numeric" pattern="[0-9]*" maxlength="1" data-i="'+i+'" aria-label="Feld"></div>'});h2+='</div>';
     box.innerHTML=head+h2+'<button class="btn" id="go">Prüfen</button>'+tail;
-    $('#go',box).onclick=function(){var v=p.given.slice();box.querySelectorAll('input').forEach(function(x){v[+x.dataset.i]=+x.value||0});var L=[[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]],ok=v.indexOf(0)<0&&new Set(v).size===9&&v.every(function(n){return n>=1&&n<=9})&&L.every(function(l){return v[l[0]]+v[l[1]]+v[l[2]]===15});if(ok){box.querySelectorAll('input').forEach(function(x){x.disabled=true});say('');win(box,day,key,'Das Quadrat ist magisch.')}else say('Noch nicht ganz. Jede Zeile, Spalte und Diagonale ergibt 15.','bad')};
+    $('#go',box).onclick=function(){var v=p.given.slice();box.querySelectorAll('.mc input').forEach(function(x){v[+x.dataset.i]=+x.value||0});var L=[[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]],ok=v.indexOf(0)<0&&new Set(v).size===9&&v.every(function(n){return n>=1&&n<=9})&&L.every(function(l){return v[l[0]]+v[l[1]]+v[l[2]]===15});if(ok){box.querySelectorAll('.mc input').forEach(function(x){x.disabled=true});say('');win(box,day,key,'Das Quadrat ist magisch.')}else say('Noch nicht ganz. Jede Zeile, Spalte und Diagonale ergibt 15.','bad')};
   }
   if(p.type==='finale'){
     var ok=[],W=p.word.toUpperCase();
@@ -306,13 +306,13 @@ function render(p,box,day,key,STAR){
     var cb=el('<button class="btn ghost" type="button">Neu starten</button>');cb.onclick=function(){if(rdone)return;rsol=false;rpath=[rS];say('');rd()};
     $('#tools',box).appendChild(ub);$('#tools',box).appendChild(cb)}
   if(p.type==='sudoku')tools(function(){var bad=0,emp=0;cur.forEach(function(v,i){if(!v)emp++;else if(v!==p.solution[i])bad++});if(bad)say(bad+(bad===1?' Feld stimmt':' Felder stimmen')+' noch nicht.','bad');else if(emp)say('Bisher alles richtig. Es fehlen noch '+emp+' Felder.','good');else{sel=-1;draw();say('');win(box,day,key,'Sauber gelöst.')}},function(){cur=p.solution.slice();sel=-1;draw();shown()});
-  if(p.type==='mauer')tools(0,function(){box.querySelectorAll('input').forEach(function(i){i.value=p.rows[+i.dataset.r][+i.dataset.c]});shown()});
+  if(p.type==='mauer')tools(0,function(){box.querySelectorAll('.mb input').forEach(function(i){i.value=p.rows[+i.dataset.r][+i.dataset.c]});shown()});
   if(p.type==='suchsel')tools(function(){var n=Object.keys(found).length;say(n+' von '+p.words.length+' Wörtern gefunden.',n?'good':'bad')},function(){var D=[[0,1],[1,0],[1,1],[1,-1],[0,-1],[-1,0],[-1,-1],[-1,1]];p.words.forEach(function(w){for(var r=0;r<N;r++)for(var c=0;c<N;c++)for(var k=0;k<8;k++){var ok2=true,i;for(i=0;i<w.length;i++){var y=r+D[k][0]*i,x=c+D[k][1]*i;if(y<0||x<0||y>=N||x>=N||grid[y][x]!==w[i]){ok2=false;break}}if(ok2){for(i=0;i<w.length;i++)cel([r+D[k][0]*i,c+D[k][1]*i]).classList.add('found');found[w]=1;var sp=$('[data-w="'+w+'"]',box);if(sp)sp.classList.add('d');return}}});shown()});
   if(p.type==='binoxxo')tools(function(){var bad=0,emp=0;cu.forEach(function(v,i){if(v===-1)emp++;else if(v!==p.solution[i])bad++});if(bad)say(bad+(bad===1?' Feld stimmt':' Felder stimmen')+' noch nicht.','bad');else if(emp)say('Bisher alles richtig. Es fehlen noch '+emp+' Felder.','good');else{say('');win(box,day,key,'Sauber gelöst.')}},function(){cu=p.solution.slice();dr();shown()});
   if(p.type==='magic')tools(0,function(){var L=[[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]],v=p.given.slice(),free=[],used={},i;p.given.forEach(function(g,j){if(g)used[g]=1;else free.push(j)});var rest=[];for(i=1;i<=9;i++)if(!used[i])rest.push(i);
     var good=function(){return L.every(function(l){return v[l[0]]+v[l[1]]+v[l[2]]===15})};
     var go=function(k,left){if(k===free.length)return good();for(var a=0;a<left.length;a++){v[free[k]]=left[a];if(go(k+1,left.filter(function(_,b){return b!==a})))return true}v[free[k]]=0;return false};
-    if(go(0,rest))box.querySelectorAll('input').forEach(function(x){x.value=v[+x.dataset.i]});shown()});
+    if(go(0,rest))box.querySelectorAll('.mc input').forEach(function(x){x.value=v[+x.dataset.i]});shown()});
   if(p.type==='finale'){var fin=box.querySelectorAll('.clue input');tools(function(){fin.forEach(function(x){if(!x.disabled&&x.value)x.oninput()});var n=ok.filter(Boolean).length;if(n<p.clues.length)say(n+' von '+p.clues.length+' Hinweisen gelöst.',n?'good':'bad')},function(){fin.forEach(function(x,i){if(!x.disabled){x.value=[].concat(p.clues[i].a)[0];x.oninput()}});shown()})}
   var ZB={rl:['#rlb',420],sudoku:['#sg',300],binoxxo:['#bx',320],suchsel:['#wg',380],mauer:['.mw',0],magic:['.mq',0]}[p.type];
   if(ZB){var bd=$(ZB[0],box),zs=el('<div class="zs"></div>'),pn=p.type==='rl'||p.type==='suchsel',cz=100;
