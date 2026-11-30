@@ -302,8 +302,8 @@ function render(p,box,day,key,STAR){
   if(p.type==='choice')tools(0,function(){box.querySelectorAll('.opt').forEach(function(x,i){x.classList.remove('no');x.classList.toggle('ok',i===p.correct)});shown()});
   if(p.type==='text')tools(0,function(){$('#ans',box).value=[].concat(p.answer)[0];shown()});
   if(p.type==='rl'){tools(function(){var a=ana(rpath);if(a.solved)rfin();else if(a.nc)say('Hindernis getroffen, Zwilling aus dem Feld gelaufen oder die Wege kreuzen sich.','bad');else say('Bisher kein Fehler, aber das Ziel Z ist noch nicht erreicht.','good')},function(){rsol=true;rd();shown()});
-    var ub=el('<button class="btn ghost" type="button">Zurück</button>');ub.onclick=function(){if(rsol||rdone||rpath.length<2)return;rpath.pop();say('');rd()};
-    var cb=el('<button class="btn ghost" type="button">Neu starten</button>');cb.onclick=function(){if(rdone)return;rsol=false;rpath=[rS];say('');rd()};
+    var ub=el('<button class="btn ghost" type="button">Zurück</button>');ub.onclick=function(){var dd=$('.done',box);if(rsol){rsol=false;say('');rd();return}if(rpath.length<2)return;rdone=false;if(dd)dd.classList.remove('show');rpath.pop();say('');rd()};
+    var cb=el('<button class="btn ghost" type="button">Neu starten</button>');cb.onclick=function(){var dd=$('.done',box);rdone=false;rsol=false;rpath=[rS];if(dd)dd.classList.remove('show');say('');rd()};
     $('#tools',box).appendChild(ub);$('#tools',box).appendChild(cb)}
   if(p.type==='sudoku')tools(function(){var bad=0,emp=0;cur.forEach(function(v,i){if(!v)emp++;else if(v!==p.solution[i])bad++});if(bad)say(bad+(bad===1?' Feld stimmt':' Felder stimmen')+' noch nicht.','bad');else if(emp)say('Bisher alles richtig. Es fehlen noch '+emp+' Felder.','good');else{sel=-1;draw();say('');win(box,day,key,'Sauber gelöst.')}},function(){cur=p.solution.slice();sel=-1;draw();shown()});
   if(p.type==='mauer')tools(0,function(){box.querySelectorAll('.mb input').forEach(function(i){i.value=p.rows[+i.dataset.r][+i.dataset.c]});shown()});
