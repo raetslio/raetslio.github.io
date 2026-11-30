@@ -102,6 +102,11 @@ body::before{content:"";position:fixed;inset:0;z-index:0;pointer-events:none;bac
 .inp{flex:1;min-width:150px;min-height:48px;border-radius:14px;border:2px solid var(--line);background:var(--card);color:var(--ink);font:600 1.1rem 'Hanken Grotesk',sans-serif;padding:0 16px}
 .inp:focus{outline:none;border-color:var(--pr)}
 .tools{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}.tools:empty{display:none}.tools .btn{min-height:42px;padding:0 18px;font-size:.95rem}
+.rlb{max-width:420px;margin:0 auto 14px}.rls{display:block;width:100%;height:auto;touch-action:none;user-select:none;-webkit-user-select:none;border-radius:8px;cursor:crosshair}
+.rc{fill:var(--card);stroke:var(--line);stroke-width:.3}.rc.rr{fill:var(--prc)}.rc.rw{fill:var(--ink)}.rx{stroke:var(--card);stroke-width:.8;stroke-linecap:round;opacity:.7;fill:none}
+.ra{stroke:var(--ink);stroke-width:.5;stroke-dasharray:1.6 1.2;opacity:.8}.rb{fill:var(--xr);opacity:.45}
+.rln{fill:none;stroke-linecap:round;stroke-linejoin:round;opacity:.92}.rp{stroke:var(--pr);stroke-width:3.2}.rq{stroke:var(--xgold);stroke-width:3;stroke-dasharray:3.6 2.8;stroke-linecap:butt}
+.rm{stroke:var(--ink);stroke-width:.5;fill:var(--card)}.rm.q{fill:var(--xgold-soft)}.rt{font:700 3.6px 'Outfit',sans-serif;fill:var(--ink);pointer-events:none}.rh{fill:var(--pr);stroke:var(--card);stroke-width:.6;pointer-events:none}
 /* Sudoku */
 .sg{display:grid;grid-template-columns:repeat(4,1fr);width:min(100%,300px);margin:0 auto 16px;border:3px solid var(--pr);border-radius:14px;overflow:hidden;background:var(--pr)}
 .sc{aspect-ratio:1;border:0;background:var(--card);color:var(--pr);font:700 1.8rem 'Outfit',sans-serif;margin:0 1px 1px 0;cursor:pointer;padding:0}
@@ -182,7 +187,7 @@ function start(d){
   document.title='Türchen '+day+' — Adventskalender — Rätslio?';
   app.innerHTML='<div class="hero"><div class="badge"><span class="num">'+day+'</span></div><div class="eyebrow'+(fin?' fin':'')+'">'+(fin?'Heiligabend':'Adventskalender 2026')+'</div><h1>Türchen '+day+' von 24</h1><p>'+(day===24?'Das große Finale: dein Weihnachtsgeschenk':'Noch '+(24-day)+' '+(24-day===1?'Türchen':'Türchen')+' bis Heiligabend')+'</p></div>'
   +'<div class="strip" aria-hidden="true">'+strip+'</div>'
-  +'<div class="card'+(fin?' fin-card':'')+'" id="doorcard"><div class="band"></div><div class="pad"><div class="doorbox"><button class="door'+(fin?' fin':'')+'" id="door" aria-label="Türchen '+day+' öffnen"><div class="in">'+STAR+'</div><div class="leaf"><span class="rib"></span><span class="rib v"></span><span class="star">'+STAR+'</span><span class="nb"><span class="n">'+day+'</span></span><span class="knob"></span></div></button></div><p class="hint" id="hint">Tippe auf das Türchen, um es zu öffnen</p></div></div>'
+  +'<div class="card'+(fin?' fin-card':'')+'" id="doorcard"><div class="band"></div><div class="pad"><div class="doorbox"><button class="door'+(fin?' fin':'')+'" id="door" aria-label="Türchen '+day+' öffnen"><div class="in">'+STAR+'</div><div class="leaf"><span class="rib"></span><span class="rib v"></span><span class="nb"><span class="n">'+day+'</span></span></div></button></div><p class="hint" id="hint">Tippe auf das Türchen, um es zu öffnen</p></div></div>'
   +'<div class="card'+(fin?' fin-card':'')+'" id="puz"><div class="band"></div><div class="pad" id="pb"></div></div>';
   var door=$('#door');
   function show(){$('#doorcard').style.display='none';var z=$('#puz');z.style.display='block';z.classList.add('reveal');render(p,$('#pb'),day,key,STAR);}
@@ -192,7 +197,7 @@ function start(d){
 
 function win(box,day,key,txt){store.set(key+'-done','1');var dn=$('.done',box);dn.classList.add('show');dn.innerHTML='<b>Geschafft!</b><p>'+(txt||'Starkes Rätselwerk. Morgen wartet das nächste Türchen auf dich.')+'</p>';celebrate()}
 function fwin(box,day,key,p,STAR){store.set(key+'-done','1');var dn=$('.done',box);dn.classList.add('show');dn.style.background='var(--xgold-soft)';
-  dn.innerHTML='<div class="wish"><span class="bigstar">'+STAR+'</span><h3>'+p.word.toUpperCase()+' von Bethlehem ★</h3><p>'+p.wish+'</p><p class="sig">'+p.sign+'</p></div>';celebrate();setTimeout(celebrate,900);setTimeout(celebrate,1800)}
+  dn.innerHTML='<div class="wish"><span class="bigstar">'+STAR+'</span><h3>'+(p.word?p.word.toUpperCase()+' von Bethlehem ★':'Frohe Weihnachten ★')+'</h3><p>'+p.wish+'</p><p class="sig">'+p.sign+'</p></div>';celebrate();setTimeout(celebrate,900);setTimeout(celebrate,1800)}
 function render(p,box,day,key,STAR){
   var head='<h2 class="ph">'+p.title+'</h2><p class="pp">'+p.prompt+'</p>',tail='<div class="tools" id="tools"></div><div class="msg" id="msg" role="status"></div><div class="done" id="done"></div>',msg;
   function say(t,c){msg=$('#msg',box);msg.textContent=t;msg.className='msg '+(c||'')}
@@ -234,6 +239,34 @@ function render(p,box,day,key,STAR){
       start=null;line=[];paint()};
     wg.addEventListener('pointerup',end);wg.addEventListener('pointercancel',end);
   }
+  if(p.type==='rl'){
+    var W=p.w,H=p.h,CS=10,RN=p.n,rpath=[p.s1[0]*W+p.s1[1]],rsol=false,rdone=false,rdrag=false,rS=rpath[0],rG=p.g1[0]*W+p.g1[1];
+    box.innerHTML=head+'<div class="rlb" id="rlb"></div><p class="pp" style="text-align:center;margin:0;font-size:.9rem">Links läufst du (durchgehende Linie), rechts läuft dein Zwilling (gestrichelt) seitenverkehrt mit.</p>'+tail;
+    var twm=function(i){var r=Math.floor(i/W),c=i%W,tr=r+p.s2[0]-p.s1[0],tc=p.s2[1]-(c-p.s1[1]);return(tr<0||tr>=H||tc<0||tc>=W)?-1:tr*W+tc};
+    var ana=function(pa){var conf={},inP={},nc=0,i;pa.forEach(function(x){inP[x]=1});pa.forEach(function(x){var r=Math.floor(x/W),c=x%W,q=twm(x);if(p.wall[r][c])conf[x]=1;if(q<0)conf[x]=1;else{var qr=Math.floor(q/W),qc=q%W;if(p.wall[qr][qc]){conf[x]=1;conf[q]=1}if(inP[q]){conf[x]=1;conf[q]=1}}});for(i in conf)nc++;return{conf:conf,nc:nc,solved:pa.length>1&&pa[0]===rS&&pa[pa.length-1]===rG&&nc===0}};
+    var rd=function(){var pa=rsol?p.solution:rpath,an=ana(pa),h='',i,k;
+      var ct=function(x){return[(x%W)*CS+CS/2,Math.floor(x/W)*CS+CS/2]};
+      for(i=0;i<W*H;i++){var r=Math.floor(i/W),c=i%W,wl=p.wall[r][c];h+='<rect class="rc'+(c>=RN?' rr':'')+(wl?' rw':'')+'" x="'+c*CS+'" y="'+r*CS+'" width="'+CS+'" height="'+CS+'"/>';if(wl)h+='<path class="rx" d="M'+(c*CS+2.6)+' '+(r*CS+2.6)+'l'+(CS-5.2)+' '+(CS-5.2)+'M'+(c*CS+CS-2.6)+' '+(r*CS+2.6)+'l'+(-(CS-5.2))+' '+(CS-5.2)+'"/>'}
+      pa.forEach(function(x){var q=twm(x);[an.conf[x]?x:-1,q>=0&&an.conf[q]?q:-1].forEach(function(y){if(y>=0)h+='<rect class="rb" x="'+(y%W)*CS+'" y="'+Math.floor(y/W)*CS+'" width="'+CS+'" height="'+CS+'"/>'})});
+      h+='<line class="ra" x1="'+RN*CS+'" y1="0" x2="'+RN*CS+'" y2="'+H*CS+'"/>';
+      var ln=function(cl,cells){var pt=cells.map(function(x){var q=ct(x);return q[0]+','+q[1]});return pt.length>1?'<polyline class="rln '+cl+'" points="'+pt.join(' ')+'"/>':''};
+      h+=ln('rp',pa);var tq=[];pa.forEach(function(x){var q=twm(x);if(q>=0)tq.push(q)});h+=ln('rq',tq);
+      var mk=function(x,t,cl){var q=ct(x);return'<circle class="rm '+cl+'" cx="'+q[0]+'" cy="'+q[1]+'" r="3.7"/><text class="rt" x="'+q[0]+'" y="'+(q[1]+1.5)+'" text-anchor="middle">'+t+'</text>'};
+      h+=mk(rS,'S','')+mk(rG,'Z','')+mk(p.s2[0]*W+p.s2[1],'S′','q')+mk(p.g2[0]*W+p.g2[1],'Z′','q');
+      if(!rsol&&!an.solved){var hp=ct(pa[pa.length-1]);h+='<circle class="rh" cx="'+hp[0]+'" cy="'+hp[1]+'" r="2.1"/>'}
+      $('#rlb',box).innerHTML='<svg class="rls" viewBox="-0.5 -0.5 '+(W*CS+1)+' '+(H*CS+1)+'" role="img" aria-label="Rätslio-Spielfeld">'+h+'</svg>'};
+    var rfin=function(){if(!rdone&&ana(rpath).solved){rdone=true;rd();say('');if(p.wish)fwin(box,day,key,p,STAR);else win(box,day,key,'Beide Wege sind frei und erreichen ihr Ziel.')}};
+    var rat=function(i){if(rsol||rdone)return;var pp=rpath,k=pp.indexOf(i),ch=false;
+      if(k>=0){if(k<pp.length-1){pp.length=k+1;ch=true}}
+      else{var hd=pp[pp.length-1],hr=Math.floor(hd/W),hc=hd%W,ir=Math.floor(i/W),ic=i%W;if(hr!==ir&&hc!==ic)return;var dr=Math.sign(ir-hr),dc=Math.sign(ic-hc),cur=hd;while(cur!==i&&cur!==rG){var nx=cur+dr*W+dc;if(pp.indexOf(nx)>=0)break;pp.push(nx);cur=nx;ch=true}}
+      if(!ch)return;say('');rd();rfin()};
+    var rcell=function(e){var sv=$('#rlb svg',box);if(!sv)return -1;var b=sv.getBoundingClientRect(),x=(e.clientX-b.left)/b.width*(W*CS+1)-.5,y=(e.clientY-b.top)/b.height*(H*CS+1)-.5,c=Math.floor(x/CS),r=Math.floor(y/CS);return(c<0||c>=W||r<0||r>=H)?-1:r*W+c};
+    var rb=$('#rlb',box);
+    rb.addEventListener('pointerdown',function(e){var i=rcell(e);if(i<0)return;rdrag=true;try{rb.setPointerCapture(e.pointerId)}catch(x){}e.preventDefault();rat(i)});
+    rb.addEventListener('pointermove',function(e){if(!rdrag)return;var i=rcell(e);if(i>=0)rat(i)});
+    ['pointerup','pointercancel','lostpointercapture'].forEach(function(ev){rb.addEventListener(ev,function(){rdrag=false})});
+    rd();
+  }
   if(p.type==='binoxxo'){
     var cu=p.given.slice();
     box.innerHTML=head+'<div class="bx" id="bx"></div><p class="pp" style="text-align:center;margin:8px 0 0;font-size:.9rem">Tippe ein Feld mehrfach: O, X, leer.</p>'+tail;
@@ -256,6 +289,10 @@ function render(p,box,day,key,STAR){
   function shown(){say('Lösung angezeigt.','good')}
   if(p.type==='choice')tools(0,function(){box.querySelectorAll('.opt').forEach(function(x,i){x.classList.remove('no');x.classList.toggle('ok',i===p.correct)});shown()});
   if(p.type==='text')tools(0,function(){$('#ans',box).value=[].concat(p.answer)[0];shown()});
+  if(p.type==='rl'){tools(function(){var a=ana(rpath);if(a.solved)rfin();else if(a.nc)say('Hindernis getroffen, Zwilling aus dem Feld gelaufen oder die Wege kreuzen sich.','bad');else say('Bisher kein Fehler, aber das Ziel Z ist noch nicht erreicht.','good')},function(){rsol=true;rd();shown()});
+    var ub=el('<button class="btn ghost" type="button">Zurück</button>');ub.onclick=function(){if(rsol||rdone||rpath.length<2)return;rpath.pop();say('');rd()};
+    var cb=el('<button class="btn ghost" type="button">Neu starten</button>');cb.onclick=function(){if(rdone)return;rsol=false;rpath=[rS];say('');rd()};
+    $('#tools',box).appendChild(ub);$('#tools',box).appendChild(cb)}
   if(p.type==='sudoku')tools(function(){var bad=0,emp=0;cur.forEach(function(v,i){if(!v)emp++;else if(v!==p.solution[i])bad++});if(bad)say(bad+(bad===1?' Feld stimmt':' Felder stimmen')+' noch nicht.','bad');else if(emp)say('Bisher alles richtig. Es fehlen noch '+emp+' Felder.','good');else{sel=-1;draw();say('');win(box,day,key,'Sauber gelöst.')}},function(){cur=p.solution.slice();sel=-1;draw();shown()});
   if(p.type==='mauer')tools(0,function(){box.querySelectorAll('input').forEach(function(i){i.value=p.rows[+i.dataset.r][+i.dataset.c]});shown()});
   if(p.type==='suchsel')tools(function(){var n=Object.keys(found).length;say(n+' von '+p.words.length+' Wörtern gefunden.',n?'good':'bad')},function(){var D=[[0,1],[1,0],[1,1],[1,-1],[0,-1],[-1,0],[-1,-1],[-1,1]];p.words.forEach(function(w){for(var r=0;r<N;r++)for(var c=0;c<N;c++)for(var k=0;k<8;k++){var ok2=true,i;for(i=0;i<w.length;i++){var y=r+D[k][0]*i,x=c+D[k][1]*i;if(y<0||x<0||y>=N||x>=N||grid[y][x]!==w[i]){ok2=false;break}}if(ok2){for(i=0;i<w.length;i++)cel([r+D[k][0]*i,c+D[k][1]*i]).classList.add('found');found[w]=1;var sp=$('[data-w="'+w+'"]',box);if(sp)sp.classList.add('d');return}}});shown()});
