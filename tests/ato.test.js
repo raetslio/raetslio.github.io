@@ -47,8 +47,8 @@ test('Sperren und Loeschen schicken eine Mail mit Grund oder neutralem Standardt
   const ts = read('supabase/functions/support-admin/index.ts'), ans = read('answer/index.html');
   assert.match(ts, /Wir haben dein Konto gesperrt\. Bei Fragen melde dich beim Support\./);
   assert.match(ts, /Wir haben dein Konto gelöscht\./);
-  assert.ok(ts.includes("noticeText(STD_BLOCK, reason)") && ts.includes("noticeText(STD_DELETE, reason)"));
-  assert.ok(ans.includes("reason: why.trim()") && ans.includes("reason: why2.trim()"));
+  assert.ok(ts.includes("noticeText(std, reason)") && ts.includes("STD_BLOCK") && ts.includes("noticeText(STD_DELETE, reason)"));
+  assert.ok(ans.includes("reason: val('br')") && ans.includes("reason: val('dr')"));
 });
 
 test('Entsperren schickt ebenfalls eine Mail', () => {
