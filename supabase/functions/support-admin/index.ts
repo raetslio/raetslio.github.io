@@ -1,5 +1,7 @@
 // Supabase Edge Function: support-admin
 // Nur für dich (Admin): listet alle Support-Nachrichten (action "list"), lädt eine Nachricht anhand der Answer-ID ("get") und schickt die Antwort als schöne HTML-Mail an den Nutzer ("send").
+// Nutzerverwaltung (ebenfalls nur Admin): "users" (alle Konten), "block" / "unblock" (Konto sperren / entsperren), "delete_user" (Konto samt Daten löschen)
+// und "message" (Nachricht an einen Nutzer, ohne dass er zuerst geschrieben hat; die Mail sagt nirgends, dass sie vom Support kommt).
 // Aufgerufen von https://raetslio.github.io/answer/ (Liste) und https://raetslio.github.io/answer/<ID>/ (einzelne Nachricht)
 //
 // Geheimnisse (zusätzlich zu GMAIL_USER, GMAIL_APP_PASSWORD, SUPPORT_TO der Funktion "support"):
@@ -55,6 +57,56 @@ function mailText(name: string, answer: string, topic: string, original: string)
   return `${name ? `Hallo ${name},` : 'Hallo,'}\n\n${answer}\n\nViele Grüße\nDein Rätslio?-Team\n\n---\nDeine Nachricht an uns (${topic}):\n${original}\n\nNoch eine Frage? Schreib uns einfach nochmal über die Kontoseite bei Rätslio? (${SITE}/konto/). Antworten auf diese E-Mail werden nicht gelesen.\n`;
 }
 
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+const BAN = '876000h'; // ca. 100 Jahre = dauerhaft gesperrt (Supabase kennt keine unbefristete Sperre)
+
+/** Neutrale Mail von Rätslio?: gleicher Look, aber ohne "Support", ohne zitierte Nutzernachricht und ohne Hinweis auf eine Antwort. */
+function noteHtml(name: string, title: string, text: string) {
+  const hello = name ? `Hallo ${esc(name)},` : 'Hallo,';
+  return `<!doctype html><html lang="de"><body style="margin:0;padding:0;background:#e9edf2">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#e9edf2"><tr><td align="center" style="padding:36px 14px 28px;font-family:-apple-system,'Segoe UI',Arial,sans-serif">
+  <table role="presentation" cellpadding="0" cellspacing="0" style="margin:0 auto 26px"><tr>
+    <td style="font-size:44px;line-height:1;font-weight:800;color:#3c5a6e;padding-right:10px;letter-spacing:-1px">Rätslio</td>
+    <td><img src="${SITE}/icons/rl-180.png" width="50" height="50" alt="?" style="display:block;border-radius:12px"></td>
+  </tr></table>
+  <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:600px;background:#ffffff;border-top:10px solid #44596b;border-radius:26px"><tr><td style="padding:34px 34px 30px">
+    <h1 style="margin:0 0 20px;font-size:28px;line-height:1.25;color:#3a4b5a">${esc(title)}</h1>
+    <p style="margin:0 0 14px;font-size:17px;line-height:1.65;color:#3f4a53">${hello}</p>
+    ${para(text)}
+    <p style="margin:20px 0 0;font-size:17px;line-height:1.65;color:#3f4a53">Viele Grüße<br><b>Rätslio?</b></p>
+    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin:28px 0 0"><tr><td align="center">
+      <a href="${SITE}/" style="display:block;background:#44596b;color:#ffffff;text-decoration:none;font-size:19px;font-weight:700;padding:18px 24px;border-radius:18px;text-align:center">Zu Rätslio?</a>
+    </td></tr></table>
+  </td></tr></table>
+  <p style="margin:26px 0 0;font-size:15px;color:#8a929a">Rätslio?</p>
+</td></tr></table></body></html>`;
+}
+
+function noteText(name: string, text: string) {
+  return `${name ? `Hallo ${name},` : 'Hallo,'}\n\n${text}\n\nViele Grüße\nRätslio?\n${SITE}/\n`;
+}
+
+/** Alle Konten laden (Supabase liefert sie seitenweise). */
+async function allUsers(admin: any, admins: string[]) {
+  const out: any[] = [];
+  for (let page = 1; page <= 20; page++) {
+    const { data, error } = await admin.auth.admin.listUsers({ page, perPage: 200 });
+    if (error) throw error;
+    const us = data?.users ?? [];
+    for (const x of us) {
+      const md = x.user_metadata ?? {};
+      out.push({
+        id: x.id, email: x.email ?? '', name: String(md.name ?? md.full_name ?? md.display_name ?? ''),
+        created_at: x.created_at, last_sign_in_at: x.last_sign_in_at ?? null,
+        blocked: !!x.banned_until && new Date(x.banned_until).getTime() > Date.now(),
+        admin: admins.includes((x.email ?? '').toLowerCase()),
+      });
+    }
+    if (us.length < 200) break;
+  }
+  return out.sort((a, b) => String(b.created_at).localeCompare(String(a.created_at)));
+}
+
 Deno.serve(async (req) => {
   if (req.method === 'OPTIONS') return new Response('ok', { headers: CORS });
   try {
@@ -74,6 +126,59 @@ Deno.serve(async (req) => {
       const { data: rows, error: le } = await admin.from('support_tickets').select('id,email,name,topic,message,created_at,replies,ato').order('created_at', { ascending: false }).limit(200);
       if (le) return reply({ ok: false, error: 'Die Nachrichten konnten nicht geladen werden.' });
       return reply({ ok: true, tickets: (rows ?? []).map((r: any) => ({ id: r.id, email: r.email, name: r.name, topic: r.topic, snippet: String(r.message ?? '').slice(0, 160), created_at: r.created_at, replies: (r.replies ?? []).length, ato: !!r.ato })) });
+    }
+
+    // ---- Nutzerverwaltung ----
+    if (b.action === 'users') {
+      try { return reply({ ok: true, users: await allUsers(admin, admins), me: u.user.id }); }
+      catch (_e) { return reply({ ok: false, error: 'Die Nutzer konnten nicht geladen werden.' }); }
+    }
+    if (['block', 'unblock', 'delete_user', 'message'].includes(b.action)) {
+      const uid = String(b.user_id ?? '').trim();
+      if (!UUID.test(uid)) return reply({ ok: false, error: 'Unbekannter Nutzer.' });
+      const { data: tu, error: te } = await admin.auth.admin.getUserById(uid);
+      const target = tu?.user;
+      if (te || !target) return reply({ ok: false, error: 'Unbekannter Nutzer.' });
+      const isAdmin = admins.includes((target.email ?? '').toLowerCase()) || target.id === u.user.id;
+
+      if (b.action === 'block' || b.action === 'delete_user') {
+        if (isAdmin) return reply({ ok: false, error: 'Admin-Konten können hier nicht gesperrt oder gelöscht werden.' });
+      }
+      if (b.action === 'block') {
+        const { error } = await admin.auth.admin.updateUserById(uid, { ban_duration: BAN });
+        if (error) return reply({ ok: false, error: 'Das Konto konnte nicht gesperrt werden.' });
+        return reply({ ok: true });
+      }
+      if (b.action === 'unblock') {
+        const { error } = await admin.auth.admin.updateUserById(uid, { ban_duration: 'none' });
+        if (error) return reply({ ok: false, error: 'Das Konto konnte nicht entsperrt werden.' });
+        return reply({ ok: true });
+      }
+      if (b.action === 'delete_user') {
+        // Spielstände zuerst entfernen (falls die Tabelle nicht per ON DELETE CASCADE hängt), dann das Konto.
+        try { await admin.from('user_data').delete().eq('user_id', uid); } catch (_e) { /* egal */ }
+        const { error } = await admin.auth.admin.deleteUser(uid);
+        if (error) return reply({ ok: false, error: 'Das Konto konnte nicht gelöscht werden.' });
+        return reply({ ok: true });
+      }
+      // message
+      if (!target.email) return reply({ ok: false, error: 'Dieser Nutzer hat keine E-Mail-Adresse.' });
+      const text = String(b.text ?? '').trim();
+      if (text.length < 2) return reply({ ok: false, error: 'Bitte schreibe eine Nachricht.' });
+      if (text.length > MAX_LEN) return reply({ ok: false, error: `Die Nachricht ist zu lang (höchstens ${MAX_LEN} Zeichen).` });
+      const title = String(b.subject ?? '').replace(/[\r\n\t]+/g, ' ').trim().slice(0, 120) || 'Nachricht von Rätslio?';
+      const md = target.user_metadata ?? {};
+      const name = String(md.name ?? md.full_name ?? md.display_name ?? '').replace(/[\r\n\t]+/g, ' ').trim().slice(0, 80);
+      const client = new SMTPClient({ connection: { hostname: 'smtp.gmail.com', port: 465, tls: true, auth: { username: gmail, password: (Deno.env.get('GMAIL_APP_PASSWORD') ?? '').replace(/\s+/g, '') } } });
+      try {
+        await client.send({
+          from: `Raetslio <${gmail}>`, to: target.email,
+          subject: subj(title) || 'Nachricht von Raetslio',
+          content: noteText(name, text), html: noteHtml(name, title, text),
+        });
+      } catch (_e) { return reply({ ok: false, error: 'Die Mail konnte nicht gesendet werden.' }); }
+      finally { try { await client.close(); } catch (_e) { /* egal */ } }
+      return reply({ ok: true });
     }
 
     const id = String(b.id ?? '').trim();

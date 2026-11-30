@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
   <meta name="robots" content="noindex, nofollow">
-  <title>Antworten – Rätslio? Support</title>
+  <title>Admin – Rätslio?</title>
   <link rel="icon" href="/favicon.ico">
   <style>
     :root { --bg:#f4f6f5; --card:#fff; --ink:#23272a; --muted:#6b7378; --line:#dde2df; --primary:#3c5a6e; --on:#fff; --accent:#d9946e; --quote:#f6f2ee; --err:#a63d32; --ok:#3f6e49; }
@@ -36,12 +36,23 @@
     .sys dl { display:grid; grid-template-columns:auto 1fr; gap:3px 12px; margin:8px 0; } .sys dt { color:var(--muted); } .sys dd { margin:0; overflow-wrap:anywhere; }
     .lbl { color:var(--muted); font-size:.78rem; text-transform:uppercase; letter-spacing:.05em; margin:0 0 4px; }
     .tag.ato { color:var(--ok); border:1px solid var(--ok); }
+    .tabs { display:flex; gap:8px; margin:0 0 16px; }
+    .tabs a { flex:1; text-align:center; padding:10px 12px; border:1px solid var(--line); border-radius:10px; background:var(--card); color:inherit; text-decoration:none; font-weight:600; }
+    .tabs a[aria-current="page"] { background:var(--primary); color:var(--on); border-color:var(--primary); }
+    input[type=search], input[type=text] { width:100%; font:inherit; color:inherit; background:var(--bg); border:1px solid var(--line); border-radius:10px; padding:10px 12px; }
+    input:focus-visible { outline:2px solid var(--primary); outline-offset:2px; }
+    .btn.sec { background:transparent; color:var(--primary); border:1px solid var(--primary); padding:8px 14px; font-size:.9rem; }
+    .btn.danger { background:var(--err); color:#fff; }
+    .btn.danger.sec { background:transparent; color:var(--err); border-color:var(--err); }
+    .acts { display:flex; flex-wrap:wrap; gap:8px; margin-top:10px; }
+    .tag.blk { color:var(--err); border:1px solid var(--err); } .tag.adm { color:var(--primary); border:1px solid var(--primary); }
+    .compose { border-top:1px solid var(--line); margin-top:12px; padding-top:12px; } .compose textarea { min-height:130px; }
     .snip { margin-top:6px; color:var(--muted); font-size:.92rem; overflow-wrap:anywhere; }
   </style>
 </head>
 <body>
 <main>
-  <header><img src="/apple-touch-icon.png" alt=""><div><h1>Support antworten</h1><div class="sub">Rätslio?</div></div></header>
+  <header><img src="/apple-touch-icon.png" alt=""><div><h1>Admin</h1><div class="sub">Rätslio?</div></div></header>
   <div id="app"><div class="card">Wird geladen …</div></div>
 </main>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -55,14 +66,14 @@
 
   /* Answer-ID aus dem Link: /answer/ID-xxxx/ (die 404-Seite leitet auf ?id= um). Ohne ID: Liste aller Nachrichten. */
   var id = (new URLSearchParams(location.search).get('id') || (/\/answer\/(ID-[A-Za-z0-9]+)/.exec(location.pathname) || [])[1] || '').trim();
-  try { history.replaceState(null, '', id ? '/answer/' + encodeURIComponent(id) + '/' : '/answer/'); } catch (e) {}
+  try { history.replaceState(null, '', (id ? '/answer/' + encodeURIComponent(id) + '/' : '/answer/') + (id ? '' : location.hash)); } catch (e) {}
   function toSite() { location.replace('/'); }
 
   var sb = window.supabase && window.supabase.createClient(URL_, KEY, { auth: { persistSession: true, autoRefreshToken: true } });
   if (!sb) { card('Der Dienst konnte nicht geladen werden. Bitte lade die Seite neu.'); return; }
 
   async function call(body) {
-    var r = await sb.functions.invoke('support-admin', { body: Object.assign(id ? { id: id } : {}, body) });
+    var r = await sb.functions.invoke('support-admin', { body: Object.assign(id && !body.user_id ? { id: id } : {}, body) });
     if (r.error) return { ok: false, error: 'Die Anfrage ist fehlgeschlagen. Bitte versuche es erneut.' };
     return r.data || { ok: false, error: 'Keine Antwort erhalten.' };
   }
@@ -97,8 +108,84 @@
     };
   }
 
+  function tabs(cur) {
+    return '<nav class="tabs" aria-label="Bereich"><a href="/answer/"' + (cur === 'msg' ? ' aria-current="page"' : '') + '>Nachrichten</a><a href="/answer/#nutzer"' + (cur === 'usr' ? ' aria-current="page"' : '') + '>Nutzer</a></nav>';
+  }
+
+  var users = [], me = '', q = '', openMsg = '';
+  function userRow(x) {
+    var h = '<div class="card" data-uid="' + esc(x.id) + '"><div class="row"><b>' + esc(x.name || x.email) + '</b><span>' +
+      (x.admin ? '<span class="tag adm">Admin</span> ' : '') + (x.blocked ? '<span class="tag blk">Gesperrt</span>' : '') + '</span></div>' +
+      '<div class="sub">' + esc(x.email) + '</div><div class="sub">Registriert ' + esc(fmt(x.created_at)) + ' · Zuletzt aktiv ' + (x.last_sign_in_at ? esc(fmt(x.last_sign_in_at)) : 'nie') + '</div>' +
+      '<div class="acts"><button class="btn sec" data-a="msg" type="button">Nachricht schreiben</button>' +
+      (x.admin ? '' : '<button class="btn sec' + (x.blocked ? '' : ' danger') + '" data-a="' + (x.blocked ? 'unblock' : 'block') + '" type="button">' + (x.blocked ? 'Entsperren' : 'Sperren') + '</button>' +
+        '<button class="btn sec danger" data-a="del" type="button">Konto löschen</button>') + '</div>';
+    if (openMsg === x.id) {
+      h += '<div class="compose"><label for="ms-' + esc(x.id) + '">Betreff (optional)</label><input type="text" id="ms-' + esc(x.id) + '" maxlength="120" placeholder="Nachricht von Rätslio?">' +
+        '<label for="mt-' + esc(x.id) + '" style="margin-top:10px">Nachricht an ' + esc(x.name || x.email) + '</label><textarea id="mt-' + esc(x.id) + '" maxlength="5000" placeholder="Anrede und Gruß ergänzt die Mail automatisch. In der Mail steht nicht, dass sie vom Support kommt."></textarea>' +
+        '<p style="margin:12px 0 0"><button class="btn" data-a="send" type="button">Senden</button> <button class="btn sec" data-a="cancel" type="button">Abbrechen</button></p><p class="msg" role="status"></p></div>';
+    }
+    return h + '</div>';
+  }
+  function renderUsers() {
+    var needle = q.trim().toLowerCase();
+    var list = users.filter(function (x) { return !needle || (x.email + ' ' + x.name).toLowerCase().indexOf(needle) >= 0; });
+    var keep = document.getElementById('q'), pos = keep ? keep.selectionStart : 0, had = keep && document.activeElement === keep;
+    var h = tabs('usr') + '<div class="card"><h2>Alle Nutzer (' + users.length + (needle ? ', ' + list.length + ' Treffer' : '') + ')</h2><input type="search" id="q" placeholder="Suchen nach E-Mail oder Name" value="' + esc(q) + '" aria-label="Nutzer suchen"></div><div id="ulist">';
+    list.forEach(function (x) { h += userRow(x); });
+    app.innerHTML = h + '</div>';
+    var qi = document.getElementById('q');
+    qi.oninput = function () { q = qi.value; renderUsers(); };
+    if (had) { qi.focus(); try { qi.setSelectionRange(pos, pos); } catch (e) {} }
+    document.getElementById('ulist').onclick = onUserClick;
+  }
+  function find(id) { for (var i = 0; i < users.length; i++) if (users[i].id === id) return users[i]; }
+  async function onUserClick(e) {
+    var b = e.target.closest && e.target.closest('button[data-a]'); if (!b) return;
+    var card = b.closest('.card'), x = find(card.getAttribute('data-uid')), a = b.getAttribute('data-a'); if (!x) return;
+    var msg = card.querySelector('.msg');
+    function say(t, cls) { var m = card.querySelector('.msg') || msg; if (m) { m.className = 'msg ' + (cls || ''); m.textContent = t; } else alert(t); }
+    if (a === 'msg') { openMsg = x.id; renderUsers(); var t0 = document.getElementById('mt-' + x.id); if (t0) t0.focus(); return; }
+    if (a === 'cancel') { openMsg = ''; renderUsers(); return; }
+    if (a === 'send') {
+      var txt = document.getElementById('mt-' + x.id).value.trim(), subj = document.getElementById('ms-' + x.id).value.trim();
+      if (txt.length < 2) { say('Bitte schreibe eine Nachricht.', 'err'); return; }
+      if (!confirm('Nachricht jetzt an ' + x.email + ' senden?')) return;
+      b.disabled = true; say('Wird gesendet …');
+      var r = await call({ action: 'message', user_id: x.id, subject: subj, text: txt });
+      if (!r.ok) { b.disabled = false; say(r.error || 'Senden fehlgeschlagen.', 'err'); return; }
+      openMsg = ''; renderUsers();
+      var c2 = document.querySelector('[data-uid="' + x.id + '"]'); if (c2) { var p = document.createElement('p'); p.className = 'msg ok'; p.textContent = 'Gesendet an ' + x.email + '.'; c2.appendChild(p); }
+      return;
+    }
+    if (a === 'block' || a === 'unblock') {
+      if (!confirm((a === 'block' ? 'Konto sperren? ' : 'Konto entsperren? ') + x.email + (a === 'block' ? '\nDie Person kann sich dann nicht mehr anmelden (eine laufende Sitzung endet spätestens nach ca. 1 Stunde).' : ''))) return;
+      b.disabled = true;
+      var r2 = await call({ action: a, user_id: x.id });
+      if (!r2.ok) { b.disabled = false; alert(r2.error || 'Das hat nicht geklappt.'); return; }
+      x.blocked = (a === 'block'); renderUsers(); return;
+    }
+    if (a === 'del') {
+      var typed = prompt('Konto UNWIDERRUFLICH löschen, samt allen Daten und Spielständen.\nZur Bestätigung die E-Mail-Adresse eingeben:\n' + x.email);
+      if (typed == null) return;
+      if (typed.trim().toLowerCase() !== String(x.email).toLowerCase()) { alert('Die Adresse stimmt nicht überein. Es wurde nichts gelöscht.'); return; }
+      b.disabled = true;
+      var r3 = await call({ action: 'delete_user', user_id: x.id });
+      if (!r3.ok) { b.disabled = false; alert(r3.error || 'Löschen fehlgeschlagen.'); return; }
+      users = users.filter(function (u) { return u.id !== x.id; }); renderUsers();
+    }
+  }
+  async function showUsers() {
+    card('Wird geladen …');
+    var r = await call({ action: 'users' });
+    if (r.denied) { toSite(); return; }
+    if (!r.ok) { app.innerHTML = tabs('usr') + '<div class="card"><p style="margin:0">' + esc(r.error || 'Die Nutzer konnten nicht geladen werden.') + '</p></div>'; return; }
+    users = r.users || []; me = r.me || ''; renderUsers();
+  }
+  window.addEventListener('hashchange', function () { if (!id) route(); });
+
   function renderList(list) {
-    var h = '<div class="card"><h2>Alle Support-Nachrichten (' + list.length + ')</h2>' + (list.length ? '' : '<p style="margin:0">Noch keine Nachrichten.</p>') + '</div>';
+    var h = tabs('msg') + '<div class="card"><h2>Alle Support-Nachrichten (' + list.length + ')</h2>' + (list.length ? '' : '<p style="margin:0">Noch keine Nachrichten.</p>') + '</div>';
     list.forEach(function (t) {
       h += '<a class="card item" href="/answer/' + encodeURIComponent(t.id) + '/"><div class="row"><b>' + esc(t.name || t.email) + '</b>' + (t.ato ? '<span class="tag ato">🔒 Code geprüft</span> ' : '') + '<span class="tag' + (t.replies ? ' done' : '') + '">' + (t.replies ? 'Beantwortet' : 'Offen') + '</span></div>' +
         '<div class="sub">' + esc(t.email) + ' · ' + esc(t.topic || '') + ' · ' + esc(fmt(t.created_at)) + '</div><div class="snip">' + esc(t.snippet) + '</div></a>';
@@ -106,16 +193,19 @@
     app.innerHTML = h;
   }
 
+  async function route() {
+    if (location.hash === '#nutzer') { await showUsers(); return; }
+    var l = await call({ action: 'list' });
+    if (l.denied) { toSite(); return; }
+    if (!l.ok) { app.innerHTML = tabs('msg') + '<div class="card"><p style="margin:0">' + esc(l.error || 'Die Nachrichten konnten nicht geladen werden.') + '</p></div>'; return; }
+    renderList(l.tickets || []);
+  }
+
   (async function () {
     var s = await sb.auth.getSession();
     /* Nicht angemeldet: zur Rätslio?-Anmeldung (danach zurück hierher). Kein Admin: zu Rätslio?. */
     if (!s.data || !s.data.session) { location.replace('/login/?next=' + encodeURIComponent(id ? '/answer/' + id + '/' : '/answer/')); return; }
-    if (!id) {
-      var l = await call({ action: 'list' });
-      if (l.denied) { toSite(); return; }
-      if (!l.ok) { card('<p style="margin:0">' + esc(l.error || 'Die Nachrichten konnten nicht geladen werden.') + '</p>'); return; }
-      renderList(l.tickets || []); return;
-    }
+    if (!id) { await route(); return; }
     var r = await call({ action: 'get' });
     if (r.denied) { toSite(); return; }
     if (!r.ok) { card('<p style="margin:0 0 14px">' + esc(r.error || 'Kein Zugriff.') + '</p><a class="btn" href="/answer/">Alle Nachrichten</a>'); return; }

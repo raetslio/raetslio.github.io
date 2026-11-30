@@ -31,3 +31,14 @@ test('Support-Nachricht aus /ato/: Prüfvermerk kommt vom Server in eigener Spal
   assert.ok(adm.includes('ato: t.ato') && ans.includes('System-Prüfung'));
   assert.ok(read('supabase/ato.sql').includes('ato_logout_session'));
 });
+
+test('Admin-Nutzerverwaltung: nur Admin, Admins geschuetzt, Nachricht ohne Support-Hinweis', () => {
+  const ts = read('supabase/functions/support-admin/index.ts'), ans = read('answer/index.html');
+  for (const a of ['users', 'block', 'unblock', 'delete_user', 'message']) assert.ok(ts.includes(`'${a}'`), a);
+  assert.ok(ts.indexOf('!admins.includes') < ts.indexOf("b.action === 'users'"), 'Admin-Pruefung vor den Nutzeraktionen');
+  assert.match(ts, /isAdmin\) return reply/);
+  const note = ts.slice(ts.indexOf('function noteHtml'), ts.indexOf('async function allUsers'));
+  assert.ok(!/support|antwort/i.test(note), 'Mail-Vorlage darf nicht auf Support hinweisen');
+  assert.ok(ts.includes('from: `Raetslio <'));
+  assert.ok(ans.includes('#nutzer') && ans.includes("action: 'message'") && ans.includes("'delete_user'"));
+});
