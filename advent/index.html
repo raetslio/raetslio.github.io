@@ -124,6 +124,7 @@ body::before{content:"";position:fixed;inset:0;z-index:0;pointer-events:none;bac
 .foot{text-align:center;margin:26px 0 0;color:var(--ink2);font-size:.92rem}.foot a{color:var(--pr);font-weight:600}
 .dots{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--pr);animation:breathe 1s infinite}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
+.band{height:5px}.card{border-radius:18px}#snow{opacity:.55}.eyebrow{letter-spacing:.12em}
 </style>
 </head>
 <body>
@@ -152,7 +153,7 @@ $('#gar').innerHTML=s})();
 var cv=$('#snow'),cx=cv.getContext('2d'),W,H,fl=[],dpr=Math.min(devicePixelRatio||1,2),still=matchMedia('(prefers-reduced-motion: reduce)').matches,sp=[];
 function size(){W=innerWidth;H=innerHeight;cv.width=W*dpr;cv.height=H*dpr;cx.setTransform(dpr,0,0,dpr,0,0)}
 function mk(top){var z=Math.random();return{x:Math.random()*W,y:top?-10:Math.random()*H,r:.8+z*2.6,v:.25+z*.9,ph:Math.random()*6.28,a:.25+z*.55}}
-size();for(var i=0;i<(W<600?55:95);i++)fl.push(mk(0));addEventListener('resize',size);
+size();for(var i=0;i<(W<600?30:55);i++)fl.push(mk(0));addEventListener('resize',size);
 function dark(){return document.documentElement.getAttribute('data-theme')==='dark'}
 var t0=0;function tick(t){cx.clearRect(0,0,W,H);var d=dark(),col=d?'255,255,255':'120,150,175';
 for(var f of fl){f.ph+=.008;f.y+=f.v;f.x+=Math.sin(f.ph)*.35+.12;if(f.y>H+10||f.x>W+10){Object.assign(f,mk(1))}
@@ -166,11 +167,11 @@ function celebrate(){var r=app.getBoundingClientRect();burst(innerWidth/2,Math.m
 
 /* Laden */
 var m=/[?&]id=([A-Za-z0-9]+)/.exec(location.search),id=m&&m[1];
-function fail(t,p,e){app.innerHTML='<div class="card"><div class="band"></div><div class="err"><div style="font-size:2.6rem">'+(e||'🎄')+'</div><h2>'+t+'</h2><p>'+p+'</p><a class="btn" style="display:inline-flex;align-items:center;text-decoration:none" href="/">Zu Rätslio?</a></div></div>'}
+function fail(t,p,e){app.innerHTML='<div class="card"><div class="band"></div><div class="err"><div style="font-size:2.6rem">'+(e||'')+'</div><h2>'+t+'</h2><p>'+p+'</p><a class="btn" style="display:inline-flex;align-items:center;text-decoration:none" href="/">Zu Rätslio?</a></div></div>'}
 if(!id){fail('Dieses Türchen gibt es nicht','Bitte öffne den Link aus deiner Adventskalender-Mail.')}
 else fetch(FN,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:'puzzle',id:id})}).then(function(r){return r.json()}).then(function(d){
   if(d.ok)return start(d);
-  if(d.error==='early')return fail('Noch nicht so weit','Dieses Türchen öffnet sich erst am '+d.day+'. Dezember. Ein bisschen Geduld, es lohnt sich.','⏳');
+  if(d.error==='early')return fail('Noch nicht so weit','Dieses Türchen öffnet sich erst am '+d.day+'. Dezember. Ein bisschen Geduld, es lohnt sich.','');
   fail('Dieser Link ist ungültig','Bitte öffne den Link direkt aus deiner Adventskalender-Mail.');
 }).catch(function(){fail('Keine Verbindung','Bitte prüfe deine Internetverbindung und lade die Seite neu.','📡')});
 
@@ -178,7 +179,7 @@ function start(d){
   var day=d.day,p=d.puzzle,key='adv26-'+day,strip='',STAR='<svg viewBox="0 0 48 48" aria-hidden="true"><path d="M24 3l5.6 14.2L45 18.4 33.2 28.2l3.9 15L24 35.1 10.9 43.2l3.9-15L3 18.4l15.4-1.2z" fill="#e9c46a" stroke="#b0883b" stroke-width="1.5" stroke-linejoin="round"/></svg>',fin=day===24;
   for(var i=1;i<=24;i++)strip+='<i class="'+(i<day?'past':i===day?'now':'')+'" style="animation-delay:'+(i*28)+'ms" title="Türchen '+i+'"></i>';
   document.title='Türchen '+day+' — Adventskalender — Rätslio?';
-  app.innerHTML='<div class="hero"><div class="badge"><span class="num">'+day+'</span></div><div class="eyebrow'+(fin?' fin':'')+'">'+(fin?'★ Heiligabend ★':'Adventskalender 2026')+'</div><h1>Türchen '+day+' von 24</h1><p>'+(day===24?'Das große Finale: dein Weihnachtsgeschenk':'Noch '+(24-day)+' '+(24-day===1?'Türchen':'Türchen')+' bis Heiligabend')+'</p></div>'
+  app.innerHTML='<div class="hero"><div class="badge"><span class="num">'+day+'</span></div><div class="eyebrow'+(fin?' fin':'')+'">'+(fin?'✦ Heiligabend ✦':'Adventskalender 2026')+'</div><h1>Türchen '+day+' von 24</h1><p>'+(day===24?'Das große Finale: dein Weihnachtsgeschenk':'Noch '+(24-day)+' '+(24-day===1?'Türchen':'Türchen')+' bis Heiligabend')+'</p></div>'
   +'<div class="strip" aria-hidden="true">'+strip+'</div>'
   +'<div class="card'+(fin?' fin-card':'')+'" id="doorcard"><div class="band"></div><div class="pad"><div class="doorbox"><button class="door'+(fin?' fin':'')+'" id="door" aria-label="Türchen '+day+' öffnen"><div class="in">'+STAR+'</div><div class="leaf"><span class="rib"></span><span class="rib v"></span><span class="star">'+STAR+'</span><span class="nb"><span class="n">'+day+'</span></span><span class="knob"></span></div></button></div><p class="hint" id="hint">Tippe auf das Türchen, um es zu öffnen</p></div></div>'
   +'<div class="card'+(fin?' fin-card':'')+'" id="puz"><div class="band"></div><div class="pad" id="pb"></div></div>';
@@ -188,7 +189,7 @@ function start(d){
   door.addEventListener('click',function(){door.classList.add('open');$('#hint').style.visibility='hidden';store.set(key+'-open','1');var r=door.getBoundingClientRect();burst(r.left+r.width/2,r.top+r.height/2);if(fin){setTimeout(function(){burst(r.left+r.width/2,r.top+r.height/2)},350)}setTimeout(show,1250)});
 }
 
-function win(box,day,key,txt){store.set(key+'-done','1');var dn=$('.done',box);dn.classList.add('show');dn.innerHTML='<b>Geschafft! 🎉</b><p>'+(txt||'Starkes Rätselwerk. Morgen wartet das nächste Türchen auf dich.')+'</p>';celebrate()}
+function win(box,day,key,txt){store.set(key+'-done','1');var dn=$('.done',box);dn.classList.add('show');dn.innerHTML='<b>Geschafft!</b><p>'+(txt||'Starkes Rätselwerk. Morgen wartet das nächste Türchen auf dich.')+'</p>';celebrate()}
 function fwin(box,day,key,p,STAR){store.set(key+'-done','1');var dn=$('.done',box);dn.classList.add('show');dn.style.background='var(--xgold-soft)';
   dn.innerHTML='<div class="wish"><span class="bigstar">'+STAR+'</span><h3>'+p.word.toUpperCase()+' von Bethlehem ★</h3><p>'+p.wish+'</p><p class="sig">'+p.sign+'</p></div>';celebrate();setTimeout(celebrate,900);setTimeout(celebrate,1800)}
 function render(p,box,day,key,STAR){
