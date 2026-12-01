@@ -96,7 +96,7 @@
     app.innerHTML = '<p style="margin:0 0 12px"><a href="/answer/">← Alle Nachrichten</a></p><div class="card">' + h + '</div>' +
       (rep ? '<div class="card"><h2>Bisherige Antworten</h2>' + rep + '</div>' : '') +
       '<div class="card"><label for="txt">Deine Antwort an ' + esc(t.name || t.email) + '</label><textarea id="txt" maxlength="5000" placeholder="Schreibe hier. Anrede, Gruß und die ursprüngliche Nachricht ergänzt die Mail automatisch."></textarea>' +
-      '<p style="margin:14px 0 0"><button class="btn" id="send" type="button">Antwort senden</button></p><p class="msg" id="msg" role="status"></p></div>';
+      '<p style="margin:14px 0 0"><button class="btn" id="send" type="button">Antwort senden</button></p><p class="msg" id="msg" role="status"></p><p style="margin:14px 0 0"><button class="btn sec danger" id="delt" type="button">Nachricht löschen</button></p></div>';
     var btn = document.getElementById('send'), txt = document.getElementById('txt'), msg = document.getElementById('msg');
     btn.onclick = async function () {
       var v = txt.value.trim(); if (v.length < 2) { msg.className = 'msg err'; msg.textContent = 'Bitte schreibe eine Antwort.'; return; }
@@ -106,6 +106,14 @@
       if (!r.ok) { btn.disabled = false; msg.className = 'msg err'; msg.textContent = r.error || 'Senden fehlgeschlagen.'; return; }
       t.replies = r.replies; render(t);
       var m2 = document.getElementById('msg'); m2.className = 'msg ok'; m2.textContent = 'Gesendet an ' + t.email + '.';
+    };
+    var dl = document.getElementById('delt');
+    dl.onclick = async function () {
+      if (!dl.dataset.armed) { dl.dataset.armed = '1'; dl.textContent = 'Ja, Nachricht endgültig löschen'; return; }
+      dl.disabled = true;
+      var r = await call({ action: 'delete_ticket' });
+      if (!r.ok) { dl.disabled = false; msg.className = 'msg err'; msg.textContent = r.error || 'Löschen fehlgeschlagen.'; return; }
+      location.replace('/answer/');
     };
   }
 
@@ -118,9 +126,11 @@
   function userRow(x) {
     var i = esc(x.id);
     var h = '<div class="card" data-uid="' + i + '"><div class="row"><b>' + esc(x.name || x.email) + '</b><span class="tags">' +
-      (x.admin ? '<span class="tag adm">Admin</span> ' : '') + (x.blocked ? '<span class="tag blk">Gesperrt' + (x.unlock_at ? ' bis ' + esc(dday(x.unlock_at)) : '') + '</span>' : '') + '</span></div>' +
-      '<div class="sub">' + esc(x.email) + '</div><div class="sub">Registriert ' + esc(fmt(x.created_at)) + ' · Zuletzt aktiv ' + (x.last_sign_in_at ? esc(fmt(x.last_sign_in_at)) : 'nie') + '</div>' +
+      (x.admin ? '<span class="tag adm">Admin</span> ' : '') + (x.mfa ? '<span class="tag adm">2FA</span> ' : '') + (x.blocked ? '<span class="tag blk">Gesperrt' + (x.unlock_at ? ' bis ' + esc(dday(x.unlock_at)) : '') + '</span>' : '') + '</span></div>' +
+      '<div class="sub">' + esc(x.email) + '</div>' + '<div class="sub" style="user-select:all;-webkit-user-select:all">UID: ' + esc(x.id) + '</div>' + '<div class="sub">Registriert ' + esc(fmt(x.created_at)) + ' · Zuletzt aktiv ' + (x.last_sign_in_at ? esc(fmt(x.last_sign_in_at)) : 'nie') + '</div>' +
       '<div class="acts"><button class="btn sec" data-a="msg" type="button">Nachricht schreiben</button>' +
+      '<button class="btn sec" data-a="rn" type="button">Name ändern</button><button class="btn sec" data-a="pw" type="button">Passwort-Link senden</button>' +
+      (x.mfa && !x.admin ? '<button class="btn sec" data-a="f2" type="button">2FA deaktivieren</button>' : '') + '<button class="btn sec" data-a="lo" type="button">Überall abmelden</button>' +
       (x.admin ? '' : '<button class="btn sec' + (x.blocked ? '' : ' danger') + '" data-a="' + (x.blocked ? 'unblock' : 'block') + '" type="button">' + (x.blocked ? 'Entsperren' : 'Sperren') + '</button>' +
         '<button class="btn sec danger" data-a="del" type="button">Konto löschen</button>') + '</div>';
     var k = panel && panel.id === x.id ? panel.kind : '';
@@ -128,6 +138,12 @@
       h += '<div class="compose"><label for="ms-' + i + '">Betreff (optional)</label><input type="text" id="ms-' + i + '" maxlength="120" placeholder="Nachricht von Rätslio?">' +
         '<label for="mt-' + i + '" style="margin-top:10px">Nachricht an ' + esc(x.name || x.email) + '</label><textarea id="mt-' + i + '" maxlength="5000" placeholder="Anrede und Gruß ergänzt die Mail automatisch. In der Mail steht nicht, dass sie vom Support kommt."></textarea>' +
         '<p style="margin:12px 0 0"><button class="btn" data-a="send" type="button">Senden</button> <button class="btn sec" data-a="cancel" type="button">Abbrechen</button></p><p class="msg" role="status"></p></div>';
+    } else if (k === 'rn') {
+      h += '<div class="compose"><label for="rn-' + i + '">Neuer Nutzername für ' + esc(x.email) + '</label><input type="text" id="rn-' + i + '" maxlength="40" value="' + esc(x.name) + '">' +
+        '<p style="margin:12px 0 0"><button class="btn" data-a="dorn" type="button">Speichern</button> <button class="btn sec" data-a="cancel" type="button">Abbrechen</button></p><p class="msg" role="status"></p></div>';
+    } else if (k === 'pw' || k === 'f2' || k === 'lo') {
+      var tx = { pw: 'Link zum Zurücksetzen des Passworts per Mail an ' + x.email + ' senden?', f2: 'Zwei-Faktor-Anmeldung von ' + x.email + ' deaktivieren? Die Person wird per Mail informiert.', lo: x.email + ' auf allen Geräten abmelden? Laufende Sitzungen enden sofort bzw. spätestens nach ca. 1 Stunde.' }[k];
+      h += '<div class="compose"><b>' + esc(tx) + '</b><p style="margin:12px 0 0"><button class="btn' + (k === 'pw' ? '' : ' danger') + '" data-a="do' + k + '" type="button">Ja, ausführen</button> <button class="btn sec" data-a="cancel" type="button">Abbrechen</button></p><p class="msg" role="status"></p></div>';
     } else if (k === 'block') {
       h += '<div class="compose"><b>Konto sperren: ' + esc(x.email) + '</b>' +
         '<label for="bd-' + i + '" style="margin-top:10px">Dauer in Tagen (leer lassen = dauerhaft)</label><input type="text" inputmode="numeric" id="bd-' + i + '" maxlength="4" placeholder="z. B. 7">' +
@@ -149,6 +165,7 @@
     return h + '</div>';
   }
   function renderUsers() {
+    app.onclick = null;
     var needle = q.trim().toLowerCase();
     var list = users.filter(function (x) { return !needle || (x.email + ' ' + x.name).toLowerCase().indexOf(needle) >= 0; });
     var keep = document.getElementById('q'), pos = keep ? keep.selectionStart : 0, had = keep && document.activeElement === keep;
@@ -168,7 +185,7 @@
     function val(pre) { var el = document.getElementById(pre + '-' + id); return el ? el.value.trim() : ''; }
     function say(t, cls) { var m = card.querySelector('.msg'); if (m) { m.className = 'msg ' + (cls || ''); m.textContent = t; } }
     function done(t, cls) { panel = null; notes[id] = { t: t, cls: cls || 'ok' }; renderUsers(); }
-    if (a === 'msg' || a === 'block' || a === 'unblock' || a === 'del') {
+    if (a === 'msg' || a === 'block' || a === 'unblock' || a === 'del' || a === 'rn' || a === 'pw' || a === 'f2' || a === 'lo') {
       panel = { id: id, kind: a }; renderUsers();
       var f = document.querySelector('[data-uid="' + id + '"] .compose input, [data-uid="' + id + '"] .compose textarea'); if (f) f.focus(); return;
     }
@@ -181,6 +198,21 @@
       var r = await call({ action: 'message', user_id: id, subject: subj, text: txt });
       if (!r.ok) { b.disabled = false; say(r.error || 'Senden fehlgeschlagen.', 'err'); return; }
       done('Gesendet an ' + x.email + '.'); return;
+    }
+    if (a === 'dorn') {
+      var nn = val('rn'); if (!nn) { say('Bitte einen Namen eingeben.', 'err'); return; }
+      b.disabled = true; say('Wird gespeichert …');
+      var rr = await call({ action: 'rename', user_id: id, name: nn });
+      if (!rr.ok) { b.disabled = false; say(rr.error || 'Das hat nicht geklappt.', 'err'); return; }
+      x.name = rr.name || nn; done('Name geändert.'); return;
+    }
+    if (a === 'dopw' || a === 'dof2' || a === 'dolo') {
+      var act = { dopw: 'reset_pw', dof2: 'disable_2fa', dolo: 'logout_all' }[a];
+      b.disabled = true; say('Wird ausgeführt …');
+      var r5 = await call({ action: act, user_id: id });
+      if (!r5.ok) { b.disabled = false; say(r5.error || 'Das hat nicht geklappt.', 'err'); return; }
+      if (act === 'disable_2fa') x.mfa = false;
+      done(act === 'reset_pw' ? 'Link per Mail gesendet.' : act === 'logout_all' ? 'Auf allen Geräten abgemeldet.' : (r5.removed ? '2FA deaktiviert.' : 'Es war keine 2FA aktiv.')); return;
     }
     if (a === 'dounblock') {
       b.disabled = true; say('Wird entsperrt …');
@@ -220,10 +252,19 @@
   function renderList(list) {
     var h = tabs('msg') + '<div class="card"><h2>Alle Support-Nachrichten (' + list.length + ')</h2>' + (list.length ? '' : '<p style="margin:0">Noch keine Nachrichten.</p>') + '</div>';
     list.forEach(function (t) {
-      h += '<a class="card item" href="/answer/' + encodeURIComponent(t.id) + '/"><div class="row"><b>' + esc(t.name || t.email) + '</b><span class="tags">' + (t.ato ? '<span class="tag ato">🔒 Code geprüft</span>' : '') + '<span class="tag' + (t.replies ? ' done' : '') + '">' + (t.replies ? 'Beantwortet' : 'Offen') + '</span></span></div>' +
-        '<div class="sub">' + esc(t.email) + ' · ' + esc(t.topic || '') + ' · ' + esc(fmt(t.created_at)) + '</div><div class="snip">' + esc(t.snippet) + '</div></a>';
+      h += '<div class="card" data-tid="' + esc(t.id) + '"><a class="item" href="/answer/' + encodeURIComponent(t.id) + '/"><div class="row"><b>' + esc(t.name || t.email) + '</b><span class="tags">' + (t.ato ? '<span class="tag ato">🔒 Code geprüft</span>' : '') + '<span class="tag' + (t.replies ? ' done' : '') + '">' + (t.replies ? 'Beantwortet' : 'Offen') + '</span></span></div>' +
+        '<div class="sub">' + esc(t.email) + ' · ' + esc(t.topic || '') + ' · ' + esc(fmt(t.created_at)) + '</div><div class="snip">' + esc(t.snippet) + '</div></a>' +
+        '<div class="acts"><button class="btn sec danger" data-a="delt" type="button">Löschen</button></div></div>';
     });
     app.innerHTML = h;
+    app.onclick = async function (e) {
+      var b = e.target.closest && e.target.closest('button[data-a="delt"]'); if (!b) return;
+      if (!b.dataset.armed) { b.dataset.armed = '1'; b.textContent = 'Ja, endgültig löschen'; return; }
+      b.disabled = true;
+      var c = b.closest('.card'), r = await call({ action: 'delete_ticket', id: c.getAttribute('data-tid') });
+      if (!r.ok) { b.disabled = false; b.textContent = r.error || 'Fehlgeschlagen'; return; }
+      route();
+    };
   }
 
   async function route() {

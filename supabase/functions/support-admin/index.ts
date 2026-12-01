@@ -1,6 +1,7 @@
 // Supabase Edge Function: support-admin
 // Nur für dich (Admin): listet alle Support-Nachrichten (action "list"), lädt eine Nachricht anhand der Answer-ID ("get") und schickt die Antwort als schöne HTML-Mail an den Nutzer ("send").
 // Nutzerverwaltung (ebenfalls nur Admin): "users" (alle Konten), "block" / "unblock" (Konto sperren / entsperren), "delete_user" (Konto samt Daten löschen)
+// "reset_pw" (Link zum Zurücksetzen des Passworts mailen), "disable_2fa", "rename" (Nutzername ändern), "logout_all" (von allen Geräten abmelden), "delete_ticket" (Support-Nachricht löschen)
 // und "message" (Nachricht an einen Nutzer, ohne dass er zuerst geschrieben hat; die Mail sagt nirgends, dass sie vom Support kommt).
 // Sperren, Entsperren und Löschen schicken dem Nutzer automatisch eine Mail; optional mit "reason" (Grund des Admins), sonst mit neutralem Standardtext.
 // Sperre auf Zeit: "block" mit "days" (1-3650) und optional "unlock_text" (Text der Entsperr-Mail). Tabelle account_unlocks + pg_cron (supabase/account_unlocks.sql)
@@ -65,7 +66,7 @@ const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const BAN = '876000h'; // ca. 100 Jahre = dauerhaft gesperrt (Supabase kennt keine unbefristete Sperre)
 
 /** Neutrale Mail von Rätslio?: gleicher Look, aber ohne "Support", ohne zitierte Nutzernachricht und ohne Hinweis auf eine Antwort. */
-function noteHtml(name: string, title: string, text: string) {
+function noteHtml(name: string, title: string, text: string, btn?: { label: string; url: string }) {
   const hello = name ? `Hallo ${esc(name)},` : 'Hallo,';
   return `<!doctype html><html lang="de"><body style="margin:0;padding:0;background:#e9edf2">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#e9edf2"><tr><td align="center" style="padding:36px 14px 28px;font-family:-apple-system,'Segoe UI',Arial,sans-serif">
@@ -79,7 +80,7 @@ function noteHtml(name: string, title: string, text: string) {
     ${para(text)}
     <p style="margin:20px 0 0;font-size:17px;line-height:1.65;color:#3f4a53">Viele Grüße<br><b>Rätslio?</b></p>
     <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin:28px 0 0"><tr><td align="center">
-      <a href="${SITE}/" style="display:block;background:#44596b;color:#ffffff;text-decoration:none;font-size:19px;font-weight:700;padding:18px 24px;border-radius:18px;text-align:center">Zu Rätslio?</a>
+      <a href="${btn ? esc(btn.url) : SITE + '/'}" style="display:block;background:#44596b;color:#ffffff;text-decoration:none;font-size:19px;font-weight:700;padding:18px 24px;border-radius:18px;text-align:center">${btn ? esc(btn.label) : 'Zu Rätslio?'}</a>
     </td></tr></table>
   </td></tr></table>
   <p style="margin:26px 0 0;font-size:15px;color:#8a929a">Rätslio?</p>
@@ -91,13 +92,61 @@ function noteText(name: string, text: string) {
 }
 
 /** Neutrale Mail senden (Nachricht, Sperre, Löschung). Gibt true zurück, wenn der Versand geklappt hat. */
-async function sendNote(gmail: string, to: string, name: string, title: string, text: string) {
+async function sendNote(gmail: string, to: string, name: string, title: string, text: string, btn?: { label: string; url: string }) {
   const client = new SMTPClient({ connection: { hostname: 'smtp.gmail.com', port: 465, tls: true, auth: { username: gmail, password: (Deno.env.get('GMAIL_APP_PASSWORD') ?? '').replace(/\s+/g, '') } } });
   try {
-    await client.send({ from: `Raetslio <${gmail}>`, to, subject: subj(title) || 'Nachricht von Raetslio', content: noteText(name, text), html: noteHtml(name, title, text) });
+    await client.send({ from: `Raetslio <${gmail}>`, to, subject: subj(title) || 'Nachricht von Raetslio', content: noteText(name, btn ? `${text}\n\n${btn.label}: ${btn.url}` : text), html: noteHtml(name, title, text, btn) });
     return true;
   } catch (_e) { return false; }
   finally { try { await client.close(); } catch (_e) { /* egal */ } }
+}
+async function mailMfaOffByAdmin(to: string) {
+  const gmail = Deno.env.get('GMAIL_USER') ?? '', pass = Deno.env.get('GMAIL_APP_PASSWORD') ?? '';
+  if (!gmail || !pass || !to) return;
+  const html = `<!DOCTYPE html>
+<html lang="de"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0"><meta name="color-scheme" content="light"><title>Zwei-Faktor-Authentifizierung deaktiviert</title></head>
+<body style="margin:0;padding:0;background:#e9eef2">
+<div style="display:none;max-height:0;overflow:hidden;opacity:0">Die Zwei-Faktor-Authentifizierung wurde deaktiviert.</div>
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#e9eef2"><tr><td align="center" style="padding:28px 14px">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:560px">
+<tr><td align="center" style="padding:0 0 18px"><a href="https://raetslio.github.io/" target="_blank" style="text-decoration:none"><span style="font-family:Arial,Helvetica,sans-serif;font-size:38px;font-weight:bold;color:#3c5a6e;vertical-align:middle;letter-spacing:-0.5px">Rätslio</span><img src="https://raetslio.github.io/icons/rl-512.png" width="40" height="40" alt="?" style="display:inline-block;border:0;border-radius:10px;vertical-align:middle;margin-left:5px"></a></td></tr>
+<tr><td style="background:#ffffff;border-radius:18px;padding:34px 32px;border-top:5px solid #3c5a6e">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0">
+<tr><td style="font-family:Arial,Helvetica,sans-serif;font-size:22px;font-weight:bold;color:#2b3a44;padding:0 0 14px">Zwei-Faktor-Authentifizierung deaktiviert</td></tr>
+<tr><td style="font-family:Arial,Helvetica,sans-serif;font-size:15px;line-height:1.6;color:#44525c;padding:0 0 22px">Hallo, für dein Konto <b>${esc(to)}</b> wurde die Zwei-Faktor-Authentifizierung von uns deaktiviert. Du kannst sie in deinem Konto jederzeit neu einrichten.</td></tr>
+<tr><td style="font-family:Arial,Helvetica,sans-serif;font-size:13px;line-height:1.6;color:#7a8892;padding:12px 0 0;border-top:1px solid #e3e9ee"><b>Das warst nicht du?</b> Ändere bitte sofort dein Passwort.</td></tr>
+</table></td></tr>
+<tr><td align="center" style="font-family:Arial,Helvetica,sans-serif;font-size:12px;line-height:1.6;color:#8a97a0;padding:18px 10px 0"><a href="https://raetslio.github.io/" style="color:#8a97a0;text-decoration:none">Rätslio?</a></td></tr>
+</table></td></tr></table></body></html>`;
+  const text = `Zwei-Faktor-Authentifizierung deaktiviert\n\nFür dein Konto ${to} wurde die Zwei-Faktor-Authentifizierung von uns deaktiviert. Du kannst sie in deinem Konto jederzeit neu einrichten.\n\nDas warst nicht du? Ändere bitte sofort dein Passwort.\nhttps://raetslio.github.io/`;
+  const client = new SMTPClient({ connection: { hostname: 'smtp.gmail.com', port: 465, tls: true, auth: { username: gmail, password: pass } } });
+  try { await client.send({ from: `Raetslio <${gmail}>`, to, subject: 'Zwei-Faktor-Authentifizierung deaktiviert', content: text, html }); } catch (_e) { /* egal */ } finally { try { await client.close(); } catch (_e) { /* egal */ } }
+/** „Passwort zurücksetzen“-Mail: Gestaltung und Text 1:1 wie das Supabase-Template (Authentication > Emails > Reset Password), nur mit selbst erzeugtem Link. */
+async function mailPwReset(to: string, link: string) {
+  const gmail = Deno.env.get('GMAIL_USER') ?? '', pass = (Deno.env.get('GMAIL_APP_PASSWORD') ?? '').replace(/\s+/g, '');
+  if (!gmail || !pass || !to) return false;
+  const F = 'font-family:Arial,Helvetica,sans-serif';
+  const html = `<!DOCTYPE html>
+<html lang="de"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><meta name="color-scheme" content="light"><title>Passwort zurücksetzen</title></head>
+<body style="margin:0;padding:0;background:#e9eef2">
+<div style="display:none;max-height:0;overflow:hidden;opacity:0">Lege ein neues Passwort für dein Konto fest.</div>
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#e9eef2"><tr><td align="center" style="padding:28px 14px">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:560px">
+<tr><td align="center" style="padding:0 0 18px"><a href="${SITE}/" target="_blank" style="text-decoration:none"><span style="${F};font-size:38px;font-weight:bold;color:#3c5a6e;vertical-align:middle;letter-spacing:-0.5px">Rätslio</span><img src="${SITE}/icons/rl-512.png" width="40" height="40" alt="?" style="display:inline-block;border:0;border-radius:10px;vertical-align:middle;margin-left:5px"></a></td></tr>
+<tr><td style="background:#ffffff;border-radius:18px;padding:34px 32px;border-top:5px solid #3c5a6e">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0">
+<tr><td style="${F};font-size:22px;font-weight:bold;color:#2b3a44;padding:0 0 14px">Passwort zurücksetzen</td></tr>
+<tr><td style="${F};font-size:15px;line-height:1.6;color:#44525c;padding:0 0 22px">Hallo, wir haben eine Anfrage erhalten, das Passwort für dein Konto <b>${esc(to)}</b> zurückzusetzen. Klicke auf den Button und wähle ein neues Passwort:</td></tr>
+<tr><td align="center" style="padding:8px 0 24px"><a href="${esc(link)}" target="_blank" style="display:inline-block;background:#3c5a6e;color:#ffffff;${F};font-size:16px;font-weight:bold;text-decoration:none;padding:14px 30px;border-radius:12px">Neues Passwort festlegen</a></td></tr>
+<tr><td style="${F};font-size:15px;line-height:1.6;color:#44525c;padding:0 0 16px">Der Link ist nur kurz gültig. Ist er abgelaufen, fordere auf der Anmeldeseite über „Passwort vergessen?“ einen neuen an.</td></tr>
+<tr><td style="${F};font-size:13px;line-height:1.6;color:#7a8892;padding:12px 0 0;border-top:1px solid #e3e9ee">Du hast das nicht angefordert? Dann kannst du diese E-Mail ignorieren – dein Passwort bleibt unverändert.</td></tr>
+</table></td></tr>
+<tr><td align="center" style="${F};font-size:12px;line-height:1.6;color:#8a97a0;padding:18px 10px 0"><a href="${SITE}/" style="color:#8a97a0;text-decoration:none">Rätslio?</a></td></tr>
+</table></td></tr></table></body></html>`;
+  const text = `Passwort zurücksetzen\n\nHallo, wir haben eine Anfrage erhalten, das Passwort für dein Konto ${to} zurückzusetzen. Öffne diesen Link und wähle ein neues Passwort:\n${link}\n\nDer Link ist nur kurz gültig. Ist er abgelaufen, fordere auf der Anmeldeseite über „Passwort vergessen?“ einen neuen an.\n\nDu hast das nicht angefordert? Dann kannst du diese E-Mail ignorieren – dein Passwort bleibt unverändert.\n${SITE}/`;
+  const client = new SMTPClient({ connection: { hostname: 'smtp.gmail.com', port: 465, tls: true, auth: { username: gmail, password: pass } } });
+  try { await client.send({ from: `Raetslio <${gmail}>`, to, subject: 'Passwort zuruecksetzen', content: text, html }); return true; }
+  catch (_e) { return false; } finally { try { await client.close(); } catch (_e) { /* egal */ } }
 }
 const userName = (t: any) => String((t.user_metadata ?? {}).name ?? (t.user_metadata ?? {}).full_name ?? (t.user_metadata ?? {}).display_name ?? '').replace(/[\r\n\t]+/g, ' ').trim().slice(0, 80);
 const STD_BLOCK = 'Wir haben dein Konto gesperrt. Bei Fragen melde dich beim Support.';
@@ -142,6 +191,7 @@ async function allUsers(admin: any, admins: string[]) {
         created_at: x.created_at, last_sign_in_at: x.last_sign_in_at ?? null,
         blocked: !!x.banned_until && new Date(x.banned_until).getTime() > Date.now(),
         admin: admins.includes((x.email ?? '').toLowerCase()),
+        mfa: ((x as any).factors ?? []).some((f: any) => f.status === 'verified'),
         unlock_at: unl[x.id] ?? null,
       });
     }
@@ -182,7 +232,7 @@ Deno.serve(async (req) => {
         return reply({ ok: true, users: await allUsers(admin, admins), me: u.user.id }); }
       catch (_e) { return reply({ ok: false, error: 'Die Nutzer konnten nicht geladen werden.' }); }
     }
-    if (['block', 'unblock', 'delete_user', 'message'].includes(b.action)) {
+    if (['block', 'unblock', 'delete_user', 'message', 'reset_pw', 'disable_2fa', 'rename', 'logout_all'].includes(b.action)) {
       const uid = String(b.user_id ?? '').trim();
       if (!UUID.test(uid)) return reply({ ok: false, error: 'Unbekannter Nutzer.' });
       const { data: tu, error: te } = await admin.auth.admin.getUserById(uid);
@@ -228,6 +278,47 @@ Deno.serve(async (req) => {
         const mailed = mailTo ? await sendNote(gmail, mailTo, mailName, 'Dein Konto wurde gelöscht', noticeText(STD_DELETE, reason)) : false;
         return reply({ ok: true, mailed });
       }
+      if (b.action === 'reset_pw') {
+        if (!target.email) return reply({ ok: false, error: 'Dieser Nutzer hat keine E-Mail-Adresse.' });
+        // Supabase verlangt für „Passwort vergessen“ ein Captcha, daher: Link selbst erzeugen und im Look des Supabase-Templates per Gmail senden.
+        const { data: gl, error: ge } = await admin.auth.admin.generateLink({ type: 'recovery', email: target.email, options: { redirectTo: `${SITE}/login/` } });
+        const link = (gl as any)?.properties?.action_link;
+        if (ge || !link) return reply({ ok: false, error: 'Der Link konnte nicht erstellt werden.' });
+        if (!(await mailPwReset(target.email, link))) return reply({ ok: false, error: 'Die Mail konnte nicht gesendet werden.' });
+        return reply({ ok: true });
+      }
+      if (b.action === 'disable_2fa') {
+        if (isAdmin) return reply({ ok: false, error: 'Bei Admin-Konten bitte direkt in Supabase deaktivieren.' });
+        const key = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!;
+        const H = { apikey: key, Authorization: `Bearer ${key}` };
+        const ur = await (await fetch(`${url}/auth/v1/admin/users/${uid}`, { headers: H })).json().catch(() => ({}));
+        let n = 0;
+        for (const f of (ur.factors ?? [])) {
+          const rr = await fetch(`${url}/auth/v1/admin/users/${uid}/factors/${f.id}`, { method: 'DELETE', headers: H });
+          if (!rr.ok) return reply({ ok: false, error: 'Die 2FA konnte nicht vollständig deaktiviert werden.' });
+          n++;
+        }
+        try { await admin.from('mfa_recovery').delete().eq('user_id', uid); } catch (_e) { /* egal */ }
+        const mailed = n && target.email ? (await mailMfaOffByAdmin(target.email), true) : true; // Mail im selben Look wie bei der Deaktivierung per Wiederherstellungscode
+        return reply({ ok: true, removed: n, mailed });
+      }
+      if (b.action === 'rename') {
+        const nm = String(b.name ?? '').replace(/\s+/g, ' ').trim().slice(0, 40);
+        if (nm.length < 1) return reply({ ok: false, error: 'Bitte einen Namen eingeben.' });
+        const md = { ...(target.user_metadata ?? {}), name: nm, full_name: nm, display_name: nm };
+        const { error } = await admin.auth.admin.updateUserById(uid, { user_metadata: md });
+        if (error) return reply({ ok: false, error: 'Der Name konnte nicht geändert werden.' });
+        try { // Profilname in den Spielständen (falls vorhanden) mitziehen
+          const { data: pr } = await admin.from('user_data').select('v').eq('user_id', uid).eq('k', 'profile').maybeSingle();
+          if (pr && pr.v && typeof pr.v === 'object') await admin.from('user_data').update({ v: { ...pr.v, name: nm } }).eq('user_id', uid).eq('k', 'profile');
+        } catch (_e) { /* egal */ }
+        return reply({ ok: true, name: nm });
+      }
+      if (b.action === 'logout_all') {
+        const { error } = await admin.rpc('ato_logout_all', { p_user: uid });
+        if (error) return reply({ ok: false, error: 'Abmelden fehlgeschlagen. Wurde supabase/ato.sql ausgeführt?' });
+        return reply({ ok: true });
+      }
       // message
       if (!target.email) return reply({ ok: false, error: 'Dieser Nutzer hat keine E-Mail-Adresse.' });
       const text = String(b.text ?? '').trim();
@@ -243,6 +334,12 @@ Deno.serve(async (req) => {
     if (!/^ID-[A-Za-z0-9]{6,40}$/.test(id)) return reply(UNKNOWN);
     const { data: t } = await admin.from('support_tickets').select('*').eq('id', id).maybeSingle();
     if (!t) return reply(UNKNOWN);
+
+    if (b.action === 'delete_ticket') {
+      const { error: de } = await admin.from('support_tickets').delete().eq('id', id);
+      if (de) return reply({ ok: false, error: 'Die Nachricht konnte nicht gelöscht werden.' });
+      return reply({ ok: true });
+    }
 
     if (b.action === 'get') {
       return reply({ ok: true, ticket: { id: t.id, email: t.email, name: t.name, topic: t.topic, message: t.message, created_at: t.created_at, replies: t.replies ?? [], ato: t.ato ?? null } });
