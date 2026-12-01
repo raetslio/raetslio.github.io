@@ -1,3 +1,87 @@
+  /* ---------- Sicherheit: Datenleck-Prüfung, Sperre nach Fehlversuchen, erneute Bestätigung ---------- */
+  /* Passwort gegen bekannte Datenlecks prüfen (Have I Been Pwned, k-Anonymität: nur die ersten 5 Zeichen des SHA-1-Hashes verlassen das Gerät). Bei Netzfehler wird nicht blockiert. */
+  async function pwLeaked(pw) {
+    try {
+      if (!window.crypto || !crypto.subtle) return false;
+      var buf = await crypto.subtle.digest('SHA-1', new TextEncoder().encode(pw));
+      var hex = Array.prototype.map.call(new Uint8Array(buf), function (b) { return ('0' + b.toString(16)).slice(-2); }).join('').toUpperCase();
+      var ctl = new AbortController(), to = setTimeout(function () { ctl.abort(); }, 4000), res;
+      try { res = await fetch('https://api.pwnedpasswords.com/range/' + hex.slice(0, 5), { headers: { 'Add-Padding': 'true' }, signal: ctl.signal }); } finally { clearTimeout(to); }
+      if (!res.ok) return false;
+      var lines = (await res.text()).split('\n'), suf = hex.slice(5);
+      for (var i = 0; i < lines.length; i++) { var q = lines[i].trim().split(':'); if (q[0] === suf && parseInt(q[1], 10) > 0) return true; }
+    } catch (e) {}
+    return false;
+  }
+  async function pwBad(p) {
+    if (!(await pwLeaked(p))) return false;
+    msg('Dieses Passwort taucht in bekannten Datenlecks auf und ist deshalb unsicher. Bitte wähle ein anderes.', 'warning'); return true;
+  }
+  /* Sperre nach 5 Fehlversuchen für 15 Minuten (pro E-Mail auf diesem Gerät; die echte Sperre pro Konto liegt in Supabase, siehe supabase/login_lockout.sql) */
+  var LF_KEY = 'rs_login_fail', LF_MAX = 5, LF_WIN = 15 * 60000, LF_LOCK = 15 * 60000;
+  function lfGet() { try { return JSON.parse(localStorage.getItem(LF_KEY) || '{}') || {}; } catch (e) { return {}; } }
+  function lfSet(o) { try { localStorage.setItem(LF_KEY, JSON.stringify(o)); } catch (e) {} }
+  function lfWait(e) { var o = lfGet()[String(e).toLowerCase()]; return o && o.until > Date.now() ? Math.ceil((o.until - Date.now()) / 60000) : 0; }
+  function lfFail(e) { var k = String(e).toLowerCase(), a = lfGet(), o = a[k] || { n: 0, t: 0, until: 0 }, now = Date.now(); if (now - o.t > LF_WIN) o.n = 0; o.n++; o.t = now; if (o.n >= LF_MAX) { o.until = now + LF_LOCK; o.n = 0; } a[k] = o; lfSet(a); }
+  function lfClear(e) { var a = lfGet(); delete a[String(e).toLowerCase()]; lfSet(a); }
+  /* Erneute Bestätigung vor heiklen Aktionen (Passwort, bei reinen Google-/GitHub-Konten Code per E-Mail). Gilt danach 5 Minuten. */
+  var reauthAt = 0;
+  function reauth(text) {
+    if (!user || !user.email || Date.now() - reauthAt < 300000) return Promise.resolve(true);
+    return new Promise(function (resolve) {
+      var stage = hasEmailLogin() ? 'pw' : 'send', capT = '', capW = null, busy = false;
+      var m = document.createElement('div'); m.className = 'modal-backdrop rs-confirm'; m.setAttribute('data-open', 'true'); m.setAttribute('data-rs-confirm', '1'); m.setAttribute('role', 'dialog'); m.setAttribute('aria-modal', 'true');
+      var card = document.createElement('div'); card.className = 'modal-card'; m.appendChild(card);
+      function end(v) { document.removeEventListener('keydown', key, true); m.remove(); if (v) reauthAt = Date.now(); resolve(v); }
+      function key(e) { if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); end(false); } }
+      function note(t, k) { var n = card.querySelector('.rs-ra-msg'); if (n) { n.className = 'feedback-banner rs-ra-msg ' + (k || 'info') + (t ? '' : ' hidden'); n.textContent = t || ''; } }
+      function capReset2() { capT = ''; try { if (window.turnstile && capW !== null) window.turnstile.reset(capW); } catch (e) {} }
+      function capDraw() {
+        capT = ''; capW = null; if (!capOn() || !$('rs-ra-cap')) return;
+        (function d() {
+          var c = $('rs-ra-cap'); if (!c) return;
+          if (!window.turnstile) { if (!document.querySelector('script[src*="turnstile"]')) { var sc = document.createElement('script'); sc.src = 'https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit'; sc.async = true; document.head.appendChild(sc); } setTimeout(d, 300); return; }
+          try { capW = window.turnstile.render(c, { sitekey: TURNSTILE_SITE_KEY, language: 'de', callback: function (t) { capT = t; }, 'expired-callback': function () { capT = ''; }, 'error-callback': function () { capT = ''; } }); } catch (e) {}
+        })();
+      }
+      function draw() {
+        var h = '<h2 class="section-title">Bitte bestätige, dass du es bist</h2><p>' + esc(text) + '</p><div class="feedback-banner rs-ra-msg hidden"></div>';
+        if (stage === 'pw') h += field('rs-ra-pw', 'Passwort', 'password', 'current-password');
+        else if (stage === 'send') h += '<p class="muted-note">Wir senden einen Code an ' + esc(user.email) + '.</p>';
+        else h += field('rs-ra-code', 'Code aus der E-Mail', 'text', 'one-time-code');
+        if (capOn() && stage !== 'code') h += '<div id="rs-ra-cap" style="display:flex;justify-content:center;min-height:65px;margin:4px 0"></div>';
+        h += '<div class="rs-confirm-actions"><button type="button" class="btn" id="rs-ra-no">Abbrechen</button><button type="button" class="btn btn-primary" id="rs-ra-ok">' + (stage === 'send' ? 'Code senden' : 'Bestätigen') + '</button></div>';
+        card.innerHTML = h; capDraw(); $('rs-ra-no').onclick = function () { end(false); }; $('rs-ra-ok').onclick = go;
+        var f = card.querySelector('input'); if (f) f.focus();
+      }
+      async function go() {
+        if (busy) return;
+        if (stage !== 'code' && capOn() && !capT) { note('Bitte bestätige zuerst das Captcha.', 'warning'); return; }
+        var o = capOn() ? { captchaToken: capT } : {}; busy = true;
+        try {
+          if (stage === 'pw') {
+            var p = $('rs-ra-pw').value; if (!p) { note('Bitte Passwort eingeben.', 'warning'); return; }
+            note('Wird geprüft …', 'info'); var r; otpGate = true;
+            try { r = await sb.auth.signInWithPassword({ email: user.email, password: p, options: o }); } catch (x) { r = { error: x }; } finally { otpGate = false; }
+            if (r.error) { note(err(r.error), 'error'); capReset2(); return; }
+            end(true);
+          } else if (stage === 'send') {
+            note('Code wird gesendet …', 'info');
+            var s = await sb.auth.signInWithOtp({ email: user.email, options: Object.assign({ shouldCreateUser: false }, o) });
+            if (s.error) { note(err(s.error), 'error'); capReset2(); return; }
+            stage = 'code'; draw(); note('Wir haben einen Code an ' + user.email + ' geschickt.', 'success');
+          } else {
+            var c = $('rs-ra-code').value.replace(/\s/g, ''); if (!c) { note('Bitte den Code aus der E-Mail eingeben.', 'warning'); return; }
+            var v = await sb.auth.verifyOtp({ email: user.email, token: c, type: 'email' });
+            if (v.error) { note(err(v.error), 'error'); return; }
+            end(true);
+          }
+        } finally { busy = false; }
+      }
+      document.addEventListener('keydown', key, true); document.body.appendChild(m); draw();
+    });
+  }
+
   /* ---------- Öffentliche API ---------- */
   window.RSAUTH = {
     open: function () {
@@ -12,11 +96,13 @@
     show: function (v) { view = v; msg(''); render(); },
     login: async function () {
       var e = val('acct-email').trim(), p = val('acct-pw'); if (!e || !p) { msg('Bitte E-Mail und Passwort eingeben.', 'warning'); return; }
+      var lw = lfWait(e); if (lw) { msg('Zu viele Fehlversuche. Bitte warte noch ' + lw + ' Minute' + (lw > 1 ? 'n' : '') + ' oder melde dich mit Passkey, Google oder einem Code per E-Mail an.', 'warning'); return; }
       if (capNeed()) return;
       msg('Anmelden …', 'info');
       otpGate = true; var r;
       try { r = await sb.auth.signInWithPassword({ email: e, password: p, options: capOpt() }); } finally { otpGate = false; }
-      if (r.error) { capReset(); msg(err(r.error), 'error'); return; }
+      if (r.error) { capReset(); if (r.error.code === 'invalid_credentials' || /invalid login/i.test(r.error.message || '')) lfFail(e); msg(err(r.error), 'error'); return; }
+      lfClear(e);
       var umd = (r.data && r.data.user && r.data.user.user_metadata) || {};
       if (umd.otp_required) {
         /* Passwort stimmt, aber der Code per E-Mail fehlt noch: Sitzung sofort wieder beenden */
@@ -28,6 +114,7 @@
     register: async function () {
       var e = val('acct-email').trim(), p = val('acct-pw'); if (!e || p.length < 8) { msg('Bitte E-Mail und ein Passwort mit mindestens 8 Zeichen eingeben.', 'warning'); return; }
       if (capNeed()) return;
+      if (await pwBad(p)) return;
       msg('Konto wird erstellt …', 'info');
       var r = await sb.auth.signUp({ email: e, password: p, options: Object.assign({ emailRedirectTo: location.origin + location.pathname }, capOpt()) });
       if (r.error) { capReset(); msg(err(r.error), 'error'); return; }
@@ -47,6 +134,7 @@
       var a = val('acct-pw1'), b = val('acct-pw2');
       if (a.length < 8) { msg('Das Passwort muss mindestens 8 Zeichen haben.', 'warning'); return; }
       if (a !== b) { msg('Die Passwörter stimmen nicht überein.', 'warning'); return; }
+      if (await pwBad(a)) return;
       var r = await sb.auth.updateUser({ password: a, data: { pw_set: true } });
       if (r.error) { msg(err(r.error), 'error'); return; }
       var wasWelcome = welcome; welcome = false; clearWelcome();
@@ -54,6 +142,8 @@
     },
     changePassword: async function () {
       var a = val('acct-pw1'); if (a.length < 8) { msg('Das Passwort muss mindestens 8 Zeichen haben.', 'warning'); return; }
+      if (await pwBad(a)) return;
+      if (!(await reauth('Zum Ändern deines Passworts brauchen wir noch einmal deine Bestätigung.'))) return;
       var r = await sb.auth.updateUser({ password: a, data: { pw_set: true } });
       if (r.error) { msg(err(r.error), 'error'); return; }
       $('acct-pw1').value = ''; msg('Passwort geändert.', 'success');
@@ -158,6 +248,7 @@
     },
     deleteAccount: async function () {
       if (val('acct-del').trim().toUpperCase() !== 'LÖSCHEN') { msg('Bitte gib zur Bestätigung LÖSCHEN ein.', 'warning'); return; }
+      if (!(await reauth('Zum endgültigen Löschen deines Kontos brauchen wir noch einmal deine Bestätigung.'))) return;
       clearTimeout(pushTimer);
       var r = await sb.rpc('delete_my_account');
       if (r.error) { msg('Konto konnte nicht gelöscht werden: ' + err(r.error), 'error'); return; }
@@ -178,6 +269,8 @@
     },
     addEmailLogin: async function () {
       var a = val('acct-addpw'); if (a.length < 8) { msg('Das Passwort muss mindestens 8 Zeichen haben.', 'warning'); return; }
+      if (await pwBad(a)) return;
+      if (!(await reauth('Zum Hinzufügen der E-Mail-Anmeldung brauchen wir noch einmal deine Bestätigung.'))) return;
       msg('Wird hinzugefügt …', 'info');
       var r = await sb.auth.updateUser({ password: a, data: { pw_set: true } });
       if (r.error) { msg(err(r.error), 'error'); return; }
@@ -188,6 +281,7 @@
       var ids = (user && user.identities) || [], idn = ids.filter(function (i) { return i.provider === prov; })[0];
       if (!idn || ids.length < 2) { msg('Mindestens eine Anmeldemethode muss bleiben.', 'warning'); return; }
       if (!(await rsConfirm(provName(prov) + ' wirklich von deinem Konto trennen? Du kannst dich dann nicht mehr damit anmelden.', { title: 'Anmeldemethode trennen', ok: 'Trennen', danger: true }))) return;
+      if (!(await reauth('Zum Trennen dieser Anmeldemethode brauchen wir noch einmal deine Bestätigung.'))) return;
       var r = await sb.auth.unlinkIdentity(idn);
       if (r.error) { msg(err(r.error), 'error'); return; }
       var g = await sb.auth.getUser(); if (g.data && g.data.user) user = g.data.user;
@@ -258,6 +352,7 @@
     },
     passkeyDelete: async function (id) {
       if (!(await rsConfirm('Diesen Face-ID-/Fingerabdruck-Zugang wirklich löschen? Das lässt sich nicht rückgängig machen.', { title: 'Zugang löschen', ok: 'Löschen', danger: true }))) return;
+      if (!(await reauth('Zum Löschen dieses Zugangs brauchen wir noch einmal deine Bestätigung.'))) return;
       var r; try { r = await sb.auth.passkey.delete({ passkeyId: id }); } catch (x) { r = { error: x }; }
       if (r && r.error) { msg(pkErr(r.error), 'error'); return; }
       msg('Zugang gelöscht.', 'success'); loadPasskeys();

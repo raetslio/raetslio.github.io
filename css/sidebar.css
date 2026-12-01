@@ -389,3 +389,6 @@ html[data-theme="dark"] .rs-sw-hi { background: rgba(255, 255, 255, .15); box-sh
   body.rs-konto .acct-pane { min-height: 0; max-width: 640px; overflow-y: auto; overscroll-behavior: contain; padding: 0 var(--space-sm) calc(var(--space-2xl, 48px) + 24px) 0; scrollbar-gutter: stable; }
   body.rs-konto .acct-pane > .acct-pane-title { position: sticky; top: 0; z-index: 2; margin: 0; padding: 0 0 var(--space-sm); background: var(--background); flex: none; }
 }
+
+/* Meldungen im Konto: beim Hinscrollen unter der festen Kopfzeile und dem Titel anhalten */
+#acct-msg { scroll-margin-top: calc(var(--rs-hdr, 64px) + 80px); }

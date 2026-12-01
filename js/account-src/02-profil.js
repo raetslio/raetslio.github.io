@@ -114,5 +114,6 @@
     var el = $('acct-msg'); if (!el) return;
     if (!text) { el.classList.add('hidden'); return; }
     el.className = 'feedback-banner ' + (kind || 'info'); el.textContent = text;
+    try { el.scrollIntoView({ block: 'start', behavior: 'smooth' }); } catch (e) {} /* Meldung nicht unter Kopfzeile/Titel verstecken */
   }
 
