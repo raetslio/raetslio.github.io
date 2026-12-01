@@ -79,6 +79,8 @@ Deno.serve(async (req) => {
     if (action === 'verify') {
       if (!(await authOk())) return reply({ ok: false, error: b.emailcode ? 'Der E-Mail-Code ist falsch oder abgelaufen.' : 'Das Passwort ist falsch.' });
       const exp = Date.now() + 15 * 6e4;
+      const { error } = await admin.from('mfa_enroll_ok').upsert({ user_id: uid, until_at: new Date(exp).toISOString() });
+      if (error) return reply({ ok: false, error: 'Speichern fehlgeschlagen. Wurde supabase/mfa.sql (neueste Fassung) ausgeführt?' });
       return reply({ ok: true, proof: `${exp}.${await hmac(`${uid}:${exp}`)}` });
     }
 
