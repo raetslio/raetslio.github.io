@@ -1,7 +1,7 @@
   /* ---------- Zwei-Faktor-Anmeldung (TOTP) mit Wiederherstellungscodes ---------- */
   /* Supabase-MFA (Authentication > MFA > TOTP muss aktiv sein). Wiederherstellungscodes: Edge Function "mfa-recovery" + supabase/mfa.sql.
      Wer einen Zweitfaktor hat, muss ihn nach JEDER Anmeldeart (Passwort, Code per E-Mail, Google, GitHub, Passkey) bestätigen (Sitzungsstufe aal2). */
-  var mfaDone = false, mfaSess = null, mfaEnr = null, mfaCodes = null, mfaAskFor = '', mfaPw = '', mfaMail = false, mfaHasPw = null;
+  var mfaDone = false, mfaSess = null, mfaEnr = null, mfaCodes = null, mfaAskFor = '', mfaPw = '', mfaMail = false, mfaHasPw = null, mfaCapT = '';
   function mfaErr(e) {
     var c = e && e.code, m = (e && e.message) || '';
     if (c === 'mfa_verification_failed' || /invalid.*(totp|code)/i.test(m)) return 'Der Code stimmt nicht. Prüfe die Uhrzeit deines Geräts und gib den aktuellen Code ein.';
@@ -25,9 +25,15 @@
     var all = (r.data && r.data.all) || [];
     return { ver: all.filter(function (f) { return f.factor_type === 'totp' && f.status === 'verified'; })[0] || null, all: all };
   }
+  function mfaCapDraw() {
+    mfaCapT = ''; if (!capOn() || mfaMail || !$('acct-mfa-cap')) return;
+    function draw() { var c = $('acct-mfa-cap'); if (!c || !window.turnstile) return; try { window.turnstile.render(c, { sitekey: TURNSTILE_SITE_KEY, language: 'de', callback: function (t) { mfaCapT = t; }, 'expired-callback': function () { mfaCapT = ''; }, 'error-callback': function () { mfaCapT = ''; } }); } catch (e) {} }
+    if (window.turnstile) draw(); else { var n = 0, iv = setInterval(function () { if (window.turnstile || ++n > 40) { clearInterval(iv); draw(); } }, 250); }
+  }
   async function mfaCall(action, extra) {
     try { var r = await sb.functions.invoke('mfa-recovery', { body: Object.assign({ action: action }, extra || {}) }); return r.data || { ok: false, error: 'Keine Antwort vom Server.' }; }
     catch (x) { return { ok: false, error: 'Der Dienst ist nicht erreichbar. Ist die Funktion „mfa-recovery“ bereitgestellt?' }; }
+    finally { try { if (extra && extra.captchaToken && window.turnstile) window.turnstile.reset(); } catch (e) {} }
   }
   function mfaCodesHtml() {
     return '<p class="muted-note"><b>Wiederherstellungscodes.</b> Jeder Code funktioniert nur einmal und ersetzt den Authenticator, falls du dein Handy verlierst. Speichere sie jetzt an einem sicheren Ort (z. B. Passwörter-App oder ausgedruckt). Sie werden nur dieses eine Mal angezeigt.</p>' +
@@ -47,9 +53,9 @@
     if (mfaCodes) { box.innerHTML = head + mfaCodesHtml() + '</div>'; return; }
     if (mfaAskFor) {
       var tx = { start: 'Zum Aktivieren der Zwei-Faktor-Anmeldung', codes: 'Zum Erneuern der Wiederherstellungscodes', off: 'Zum Deaktivieren der Zwei-Faktor-Anmeldung' }[mfaAskFor];
-      box.innerHTML = head + '<p class="muted-note">' + tx + ' bitte ' + (mfaMail ? 'den Code aus der E-Mail eingeben.</p>' + field('acct-mfa-pw', 'Code aus der E-Mail', 'text', 'one-time-code') : 'dein Passwort eingeben.</p>' + field('acct-mfa-pw', 'Passwort', 'password', 'current-password') + (mfaHasPw === true ? '' : '<button type="button" class="btn btn-sm" onclick="RSAUTH.mfaMailSend()">Kein Passwort? Code per E-Mail senden</button> ')) +
+      box.innerHTML = head + '<p class="muted-note">' + tx + ' bitte ' + (mfaMail ? 'den Code aus der E-Mail eingeben.</p>' + field('acct-mfa-pw', 'Code aus der E-Mail', 'text', 'one-time-code') : 'dein Passwort eingeben.</p>' + field('acct-mfa-pw', 'Passwort', 'password', 'current-password') + (capOn() ? '<div id="acct-mfa-cap" style="display:flex;justify-content:center;min-height:65px;margin:4px 0"></div>' : '') + (mfaHasPw === true ? '' : '<button type="button" class="btn btn-sm" onclick="RSAUTH.mfaMailSend()">Kein Passwort? Code per E-Mail senden</button> ')) +
         '<button type="button" class="btn btn-primary btn-sm" onclick="RSAUTH.mfaPwGo()">Weiter</button> <button type="button" class="btn btn-sm" onclick="RSAUTH.mfaPwCancel()">Abbrechen</button></div>';
-      var pi = $('acct-mfa-pw'); if (pi) { pi.focus(); pi.addEventListener('keydown', function (e) { if (e.key === 'Enter') RSAUTH.mfaPwGo(); }); }
+      mfaCapDraw(); var pi = $('acct-mfa-pw'); if (pi) { pi.focus(); pi.addEventListener('keydown', function (e) { if (e.key === 'Enter') RSAUTH.mfaPwGo(); }); }
       return;
     }
     if (mfaEnr) { box.innerHTML = head + mfaEnrollHtml() + '</div>'; var i = $('acct-mfa-new'); if (i) i.setAttribute('inputmode', 'numeric'); return; }
@@ -101,19 +107,21 @@
       mfaDone = true; loggedIn(s); sync(); msg('Angemeldet. Der Zweitfaktor wurde entfernt. Richte ihn unter „Mein Konto“ neu ein.', 'success');
     },
     mfaMailSend: async function () {
-      msg('Wird gesendet …', 'info'); var r = await mfaCall('mailsend'); if (!r.ok) { msg(r.error || 'Fehlgeschlagen.', 'error'); return; }
+      if (capOn() && !mfaCapT) { msg('Bitte bestätige zuerst das Captcha.', 'warning'); return; }
+      msg('Wird gesendet …', 'info'); var r = await mfaCall('mailsend', { captchaToken: mfaCapT || undefined }); mfaCapT = ''; if (!r.ok) { msg(r.error || 'Fehlgeschlagen.', 'error'); return; }
       mfaMail = true; mfaLoad(); msg('Wir haben dir einen Code per E-Mail geschickt.', 'success');
     },
     mfaAsk: async function (what) {
       mfaMail = false; mfaAskFor = what; mfaHasPw = null; msg(''); mfaLoad();
       var m = await mfaCall('method'); if (mfaAskFor !== what) return;
       mfaHasPw = m && m.ok ? m.password : null;
-      if (mfaHasPw === false) { await RSAUTH.mfaMailSend(); } else mfaLoad(); /* ohne Passwort: gleich Code per E-Mail */
+      mfaLoad(); /* ohne Passwort: gleich Code per E-Mail */
     },
     mfaPwCancel: function () { mfaMail = false; mfaHasPw = null; mfaAskFor = ''; mfaPw = ''; msg(''); mfaLoad(); },
     mfaPwGo: async function () {
       var pw = val('acct-mfa-pw'), what = mfaAskFor; if (!pw) { msg(mfaMail ? 'Bitte den Code aus der E-Mail eingeben.' : 'Bitte dein Passwort eingeben.', 'warning'); return; }
-      var cred = mfaMail ? { emailcode: pw } : { password: pw };
+      if (!mfaMail && capOn() && !mfaCapT) { msg('Bitte bestätige zuerst das Captcha.', 'warning'); return; }
+      var cred = mfaMail ? { emailcode: pw } : { password: pw, captchaToken: mfaCapT || undefined }; mfaCapT = '';
       msg('Wird geprüft …', 'info');
       if (what === 'start') {
         var v = await mfaCall('verify', cred); if (!v.ok) { msg(v.error || 'Prüfung fehlgeschlagen.', 'error'); return; }
