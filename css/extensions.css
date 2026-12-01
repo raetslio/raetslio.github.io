@@ -691,3 +691,15 @@ main:focus { outline: none; }
 .rs-zoomscroll { width: 100%; }
 .rs-zoomscroll > * { margin-left: auto; margin-right: auto; flex: none; }
 .rs-zoomscroll.rs-zoomed { overflow: auto; -webkit-overflow-scrolling: touch; }
+
+/* Pop-up-Meldungen (msg() in js/account-src/02-profil.js); das feste Banner #acct-msg bleibt dauerhaft aus dem Layout */
+#acct-msg { display: none !important; }
+#rs-toasts { position: fixed; left: 0; right: 0; top: calc(env(safe-area-inset-top, 0px) + 12px); z-index: 1200; display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 0 var(--space-sm); pointer-events: none; }
+.rs-toast { pointer-events: auto; touch-action: none; user-select: none; -webkit-user-select: none; width: 100%; max-width: 440px; padding: 14px 16px; border-radius: 16px; font-size: 0.95rem; font-weight: 500; line-height: 1.4; overflow-wrap: anywhere; border: var(--hairline); box-shadow: 0 8px 28px rgba(0,0,0,.35); animation: rsToastIn .28s var(--ease-out, ease-out); transition: transform .2s, opacity .2s; }
+.rs-toast.out { opacity: 0; transform: translateY(-16px); }
+.rs-toast.info { background: var(--primary-container); color: var(--on-primary-container); border-color: var(--primary); }
+.rs-toast.success { background: var(--positive-container); color: var(--positive); border-color: var(--positive); }
+.rs-toast.warning { background: var(--warning-container); color: var(--warning); border-color: var(--warning); }
+.rs-toast.error { background: var(--error-container); color: var(--error); border-color: var(--error); }
+@keyframes rsToastIn { from { opacity: 0; transform: translateY(-20px); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) { .rs-toast { animation: none; } }

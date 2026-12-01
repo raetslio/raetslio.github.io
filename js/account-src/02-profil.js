@@ -110,10 +110,19 @@
   function getH() { try { return JSON.parse(localStorage.getItem(HK + '_' + (user ? user.id : '')) || '{}'); } catch (e) { return {}; } }
   function setH(h) { try { localStorage.setItem(HK + '_' + user.id, JSON.stringify(h)); } catch (e) {} }
 
+  /* Meldungen als Pop-up (wie bei Supabase): oben eingeblendet, per Wischen oder Tippen wegschiebbar, verschwindet nach einigen Sekunden */
   function msg(text, kind) {
-    var el = $('acct-msg'); if (!el) return;
-    if (!text) { el.classList.add('hidden'); return; }
-    el.className = 'feedback-banner ' + (kind || 'info'); el.textContent = text;
-    try { el.scrollIntoView({ block: 'start', behavior: 'smooth' }); } catch (e) {} /* Meldung nicht unter Kopfzeile/Titel verstecken */
+    var host = $('rs-toasts');
+    if (!host) { host = document.createElement('div'); host.id = 'rs-toasts'; host.setAttribute('aria-live', 'polite'); document.body.appendChild(host); }
+    if (!text) { host.innerHTML = ''; return; }
+    var k = kind || 'info', t = document.createElement('div'); t.className = 'rs-toast ' + k; t.setAttribute('role', k === 'error' ? 'alert' : 'status'); t.textContent = text;
+    var x0 = 0, y0 = 0, dx = 0, dy = 0, drag = false, tm = 0;
+    function gone() { clearTimeout(tm); if (!t.parentNode) return; t.classList.add('out'); setTimeout(function () { if (t.parentNode) t.remove(); }, 200); }
+    function arm() { clearTimeout(tm); tm = setTimeout(gone, k === 'error' || k === 'warning' ? 9000 : 5000); }
+    t.addEventListener('pointerdown', function (e) { drag = true; x0 = e.clientX; y0 = e.clientY; dx = dy = 0; clearTimeout(tm); try { t.setPointerCapture(e.pointerId); } catch (z) {} });
+    t.addEventListener('pointermove', function (e) { if (!drag) return; dx = e.clientX - x0; dy = Math.min(0, e.clientY - y0); t.style.transition = 'none'; t.style.transform = 'translate(' + dx + 'px,' + dy + 'px)'; t.style.opacity = String(Math.max(0.2, 1 - Math.max(Math.abs(dx) / 220, Math.abs(dy) / 120))); });
+    function up() { if (!drag) return; drag = false; if (Math.abs(dx) > 70 || dy < -35 || (Math.abs(dx) < 4 && dy === 0)) { gone(); return; } t.style.transition = ''; t.style.transform = ''; t.style.opacity = ''; arm(); }
+    t.addEventListener('pointerup', up); t.addEventListener('pointercancel', up);
+    host.innerHTML = ''; host.appendChild(t); arm();
   }
 
