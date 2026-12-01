@@ -187,3 +187,10 @@ Hinweis: Türchen 1–23 sind Sudoku, Zahlenmauer, Binoxxo, Magisches Quadrat un
 **Passwort-Regeln:** mindestens 8 Zeichen mit Groß- und Kleinbuchstaben und Zahl (in Supabase unter Authentication → Passwords aktiviert; `pwRule` in `js/account-src/05-api.js` prüft vorab mit deutscher Meldung).
 
 **Anmelde-Sperre:** Nach 5 falschen Passwörtern innerhalb von 15 Minuten ist die Passwort-Anmeldung für diese E-Mail 15 Minuten gesperrt. Das greift sofort und wirkt geräteweit (Zähler pro E-Mail in Supabase, `supabase/login_lockout_email.sql`; im Browser zusätzlich als Rückfall).
+
+## Zwei-Faktor-Anmeldung (TOTP) und Wiederherstellungscodes
+
+- Konto > Anmeldung: „Zwei-Faktor-Anmeldung“ einrichten (QR-Code, 6-stelliger Code). Teil `js/account-src/05c-mfa.js`; nach Änderungen `python3 tools/build-account.py`.
+- Wer einen Authenticator hat, muss ihn nach jeder Anmeldeart bestätigen (Sitzungsstufe aal2, Einstieg über `loggedIn` in `04-sync.js`). Die Datenbank erzwingt das zusätzlich (`supabase/rls_pruefen.sql`, Richtlinie `user_data_mfa`).
+- Wiederherstellungscodes: 10 Einmalcodes, Funktion `mfa-recovery` (`supabase functions deploy mfa-recovery`) und `supabase/mfa.sql`. Ein eingelöster Code entfernt den Authenticator, sodass er neu eingerichtet werden kann.
+- Row Level Security: `supabase/rls_pruefen.sql` einschalten/prüfen (jede Tabelle RLS an, `user_data` nur eigene Zeilen).

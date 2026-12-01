@@ -271,6 +271,8 @@
     });
   }
   function loggedIn(session) {
+    if (!session) mfaDone = false;
+    if (session && !mfaDone && sb && sb.auth && sb.auth.mfa) { mfaCheck(session); return; } /* Zweitfaktor zuerst (05c-mfa.js) */
     if (!session) { atoCode = ''; atoAct = ''; atoInfo = null; } /* Notfall-Code nie nach dem Abmelden im Speicher lassen */
     user = session ? session.user : null;
     if (ensureNamespace()) return;

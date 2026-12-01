@@ -106,7 +106,7 @@
   function capNeed() { if (capOn() && !capToken) { msg('Bitte bestätige zuerst das Captcha.', 'warning'); return true; } return false; }
   function capOpt() { return capOn() ? { captchaToken: capToken } : {}; }
 
-  function render() { renderBody(); if (!user || (user && $('acct-captcha'))) capInit(); if (user) { loadPasskeys(); atoLoad(); } }
+  function render() { renderBody(); if (!user || (user && $('acct-captcha'))) capInit(); if (user) { loadPasskeys(); atoLoad(); mfaLoad(); } }
   function renderBody() {
     var body = $('acct-body'), t = $('acct-title'); if (!body) return;
     if (ON_LOGIN) { /* Logo oben auf der Anmeldeseite (Kopie aus der Kopfzeile) */
@@ -181,7 +181,7 @@
       var panes = {
         profil: mailNotice + '<div class="panel-subblock">' + profileBlock() + '</div>' + designSection() + '<div class="panel-subblock"><p id="acct-sync" class="muted-note">' + esc(lastMsg || 'Deine Rätselstände, Hefte und Arbeitsblatt-Einstellungen werden auf allen Geräten synchronisiert.') + '</p><button type="button" class="btn btn-primary" onclick="RSAUTH.syncNow()">Jetzt synchronisieren</button></div>',
         ab: abBlock(),
-        sec: mailBlock + pwBlock + methodsBlock() + '<div id="acct-otpbox"></div>' + sessBlock + '<div class="panel-subblock" id="acct-atobox"></div>' + delBlock,
+        sec: mailBlock + pwBlock + methodsBlock() + '<div id="acct-otpbox"></div><div id="acct-mfabox"></div>' + sessBlock + '<div class="panel-subblock" id="acct-atobox"></div>' + delBlock,
         invite: inviteBlock,
         support: supportBlock
       };
@@ -220,6 +220,7 @@
       try { var hd0 = document.querySelector('.site-header'); if (hd0) document.documentElement.style.setProperty('--rs-hdr', hd0.offsetHeight + 'px'); } catch (x) {}
       return;
     }
+    if ((view === 'mfa' || view === 'mfarec') && mfaView(body, t)) return;
     if (view === 'otp') {
       t.textContent = 'Code bestätigen';
       body.innerHTML = otpStage === 'send'
