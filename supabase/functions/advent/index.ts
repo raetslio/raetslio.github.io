@@ -79,7 +79,7 @@ function mailHtml(name: string, day: number, link: string, unsub: string) {
       <h1 style="margin:0 0 6px;font-size:28px;line-height:1.25;color:${ink};text-align:center">${title}</h1>
       <p style="margin:0 0 24px;font-size:15px;line-height:1.5;color:${muted};text-align:center">${sub}</p>
       <p style="margin:0 0 12px;font-size:17px;line-height:1.65;color:#3f4a53">${hello}</p>
-      <p style="margin:0 0 26px;font-size:17px;line-height:1.65;color:#3f4a53">${lead}</p>
+      <p style="margin:0 0 ${day === 1 ? 16 : 26}px;font-size:17px;line-height:1.65;color:#3f4a53">${lead}</p>${day === 1 ? `<p style="margin:0 0 26px;font-size:15px;line-height:1.65;color:#5c6468;background:#f4eedf;border-radius:12px;padding:14px 16px">Du bekommst diese Mail, weil du ein Konto bei Rätslio? hast. Bis Heiligabend wird dir jeden Morgen ein neues Adventskalender Türchen mit einem kleinen Weihnachtsrätsel gesendet. Tippe auf den Knopf, öffne das Türchen und löse das Rätsel. Es gibt 24 Türchen, und hinter dem letzten wartet ein Rätsel. Spätere Türchen bleiben bis zu ihrem Tag geheim. Wenn du keine Mails mehr möchtest, kannst du dich ganz unten abmelden.</p>` : ''}
       <table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr><td align="center" style="border-radius:16px;background:${fin ? gold : slate}">
         <a href="${link}" style="display:block;color:#ffffff;text-decoration:none;font-size:19px;font-weight:700;padding:17px 24px;border-radius:16px;text-align:center;font-family:${F}">${fin ? '★ Goldenes Türchen öffnen' : `Türchen ${day} öffnen`}</a>
       </td></tr></table>
@@ -94,7 +94,7 @@ function mailHtml(name: string, day: number, link: string, unsub: string) {
 </td></tr></table></body></html>`;
 }
 function mailText(name: string, day: number, link: string, unsub: string) {
-  return `${name ? `Hallo ${name},` : 'Hallo,'}\n\nhier kommt dein heutiges Rätslio?-Adventskalender Türchen:\n\n${link}\n\nFrohe Weihnachtszeit!\n\nKeine Adventsmails mehr? Hier abmelden: ${unsub}`;
+  return `${name ? `Hallo ${name},` : 'Hallo,'}\n\nhier kommt dein heutiges Rätslio?-Adventskalender Türchen:\n\n${day === 1 ? 'Du bekommst diese Mail, weil du ein Konto bei Rätslio? hast. Bis Heiligabend wird dir jeden Morgen ein neues Adventskalender Türchen mit einem kleinen Weihnachtsrätsel gesendet. Tippe auf den Knopf, öffne das Türchen und löse das Rätsel. Es gibt 24 Türchen, und hinter dem letzten wartet ein Rätsel. Spätere Türchen bleiben bis zu ihrem Tag geheim. Wenn du keine Mails mehr möchtest, kannst du dich ganz unten abmelden.\n\n' : ''}${link}\n\nFrohe Weihnachtszeit!\n\nKeine Adventsmails mehr? Hier abmelden: ${unsub}`;
 }
 
 async function allUsers(admin: any) {
@@ -107,7 +107,7 @@ async function allUsers(admin: any) {
       if (!x.email) continue;
       if (x.banned_until && new Date(x.banned_until).getTime() > Date.now()) continue; // gesperrte Nutzer: keine Mail
       const md = x.user_metadata ?? {};
-      out.push({ email: x.email.toLowerCase(), name: String(md.name ?? md.full_name ?? md.display_name ?? ''), id: x.id, off: md.advent_optout === true });
+      out.push({ email: x.email.toLowerCase(), name: String(md.display_name ?? '').replace(/\s+/g, ' ').trim().slice(0, 40), id: x.id, off: md.advent_optout === true });
     }
     if (us.length < 200) break;
   }
@@ -135,13 +135,20 @@ Deno.serve(async (req) => {
       if (i < 1 || tk.slice(i + 1) !== (await unsubSig(email))) return reply({ ok: false, error: 'invalid' });
       const admin = createClient(Deno.env.get('SUPABASE_URL')!, Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!, { auth: { persistSession: false, autoRefreshToken: false } });
       const off = b.undo !== true;
+      let hit = false;
       for (let page = 1; page <= 50; page++) {
-        const { data } = await admin.auth.admin.listUsers({ page, perPage: 200 });
+        const { data, error: le } = await admin.auth.admin.listUsers({ page, perPage: 200 });
+        if (le) return reply({ ok: false, error: 'Fehler.' }, 500);
         const us = data?.users ?? [];
         const u = us.find((x: any) => (x.email ?? '').toLowerCase() === email);
-        if (u) { await admin.auth.admin.updateUserById(u.id, { user_metadata: { ...(u.user_metadata ?? {}), advent_optout: off } }); break; }
+        if (u) {
+          const { error: ue } = await admin.auth.admin.updateUserById(u.id, { user_metadata: { ...(u.user_metadata ?? {}), advent_optout: off } });
+          if (ue) return reply({ ok: false, error: 'Fehler.' }, 500);
+          hit = true; break;
+        }
         if (us.length < 200) break;
       }
+      if (!hit) return reply({ ok: false, error: 'invalid' });
       return reply({ ok: true, off });
     }
 
@@ -151,14 +158,25 @@ Deno.serve(async (req) => {
       if (!(day >= 1 && day <= 24)) return reply({ ok: true, done: true, note: 'Heute kein Türchen.' });
       const url = Deno.env.get('SUPABASE_URL')!;
       const admin = createClient(url, Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!, { auth: { persistSession: false, autoRefreshToken: false } });
-      let list: { email: string; name: string; off?: boolean }[]; const offSet = new Set<string>();
-      if (b.only) list = [{ email: String(b.only).toLowerCase(), name: '' }]; // Testmail an eine Adresse
+      let list: { email: string; name: string; id?: string; off?: boolean }[]; const offSet = new Set<string>();
+      if (b.only) { // Testmail an eine Adresse (Name aus dem passenden Konto, falls vorhanden)
+        const em = String(b.only).toLowerCase();
+        const acc = (await allUsers(admin)).find((u) => u.email === em);
+        list = [{ email: em, name: '', id: acc?.id }];
+      }
       else {
         const all = await allUsers(admin); all.forEach((u) => { if (u.off) offSet.add(u.email); }); list = all.filter((u) => !u.off);
         for (const a of (Deno.env.get('ADMIN_EMAILS') ?? '').split(',').map((s) => s.trim().toLowerCase()).filter(Boolean)) if (!offSet.has(a) && !list.some((u) => u.email === a)) list.push({ email: a, name: '' });
       }
       const offset = Number(b.offset ?? 0), limit = Math.min(Number(b.limit ?? 40), 80);
       const part = list.slice(offset, offset + limit);
+      // Anzeigename: der auf der Website gewählte (Auth-Feld display_name; Ersatz: Tabelle user_data, Schlüssel 'profile')
+      const ids = part.map((u) => u.id).filter(Boolean) as string[];
+      if (ids.length) {
+        const { data: prof } = await admin.from('user_data').select('user_id,v').eq('k', 'profile').in('user_id', ids);
+        const nm = new Map<string, string>((prof ?? []).map((r: any) => [r.user_id, String(r?.v?.name ?? '').replace(/\s+/g, ' ').trim().slice(0, 40)]));
+        for (const u of part) if (u.id && !u.name) u.name = nm.get(u.id) ?? '';
+      }
       const gmail = Deno.env.get('GMAIL_USER') ?? '';
       const link = `${SITE}/advent-ID-${await dayId(day)}/`;
       const client = new SMTPClient({ connection: { hostname: 'smtp.gmail.com', port: 465, tls: true, auth: { username: gmail, password: (Deno.env.get('GMAIL_APP_PASSWORD') ?? '').replace(/\s+/g, '') } } });
