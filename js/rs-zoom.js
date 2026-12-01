@@ -20,6 +20,13 @@
     var id = 'zoom-' + k;
     bar.innerHTML = '<label for="' + id + '">Raster-Zoom:</label><input id="' + id + '" type="range" min="60" max="200" step="10" value="100"><span class="stat-pill" id="' + id + '-val">100 %</span>';
     top.parentNode.insertBefore(bar, top.nextSibling);
+    if (k === 'labyrinth' || k === 'raetslio') {
+      /* „Bewegen“: Spielfeld ignoriert Berührungen, damit man den gezoomten Ausschnitt verschieben kann, ohne etwas zu markieren oder zu zeichnen */
+      var mv = document.createElement('button'); mv.type = 'button'; mv.className = 'btn rs-movebtn'; mv.textContent = 'Bewegen'; mv.setAttribute('aria-pressed', 'false');
+      mv.title = 'An: Wischen verschiebt den Ausschnitt, nichts wird markiert';
+      mv.addEventListener('click', function () { var on = !box.classList.contains('rs-pan'); box.classList.toggle('rs-pan', on); mv.classList.toggle('active', on); mv.setAttribute('aria-pressed', String(on)); mv.textContent = on ? 'Bewegen: an' : 'Bewegen'; });
+      bar.appendChild(mv);
+    }
     var sl = bar.querySelector('input'), val = bar.querySelector('span'), cur = load(k);
     function layout() {
       var avail = box.getBoundingClientRect().width;

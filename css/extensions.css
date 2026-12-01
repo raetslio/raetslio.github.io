@@ -690,6 +690,10 @@ main:focus { outline: none; }
 .rs-zoombar { margin: 8px 0 12px; }
 .rs-zoomscroll { width: 100%; }
 .rs-zoomscroll > * { margin-left: auto; margin-right: auto; flex: none; }
+.rs-zoomscroll.rs-pan { overflow: auto; -webkit-overflow-scrolling: touch; touch-action: pan-x pan-y; cursor: grab; }
+.rs-zoomscroll.rs-pan > * { pointer-events: none; user-select: none; -webkit-user-select: none; }
+.rs-movebtn { padding: 6px 12px; min-height: 36px; }
+.rs-movebtn.active { background: var(--primary); color: var(--on-primary, #fff); }
 .rs-zoomscroll.rs-zoomed { overflow: auto; -webkit-overflow-scrolling: touch; }
 
 /* Pop-up-Meldungen (msg() in js/account-src/02-profil.js); das feste Banner #acct-msg bleibt dauerhaft aus dem Layout */
