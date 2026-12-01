@@ -351,8 +351,6 @@
           '<span style="display:inline-flex;gap:6px;flex:none"><button type="button" class="btn btn-sm" onclick="RSAUTH.passkeyRename(\'' + esc(p.id) + '\')">Umbenennen</button>' +
           '<button type="button" class="btn btn-sm" onclick="RSAUTH.passkeyDelete(\'' + esc(p.id) + '\')">Löschen</button></span></div>';
       }).join('');
-      var ob = $('acct-otpbox'); if (ob) ob.innerHTML = list.length ? '<div class="panel-subblock"><span class="label">Zusätzliche Sicherheit</span>' + otpToggleHtml() + '</div>' : '';
-      if (!list.length && otpOn()) { sb.auth.updateUser({ data: { otp_required: false } }).then(function (u) { if (u && u.data && u.data.user) user = u.data.user; }); }
     } catch (e) {}
   }
   function otpOn() { return !!(user && user.user_metadata && user.user_metadata.otp_required); }
@@ -475,7 +473,7 @@
       var panes = {
         profil: mailNotice + '<div class="panel-subblock">' + profileBlock() + '</div>' + designSection() + '<div class="panel-subblock"><p id="acct-sync" class="muted-note">' + esc(lastMsg || 'Deine Rätselstände, Hefte und Arbeitsblatt-Einstellungen werden auf allen Geräten synchronisiert.') + '</p><button type="button" class="btn btn-primary" onclick="RSAUTH.syncNow()">Jetzt synchronisieren</button></div>',
         ab: abBlock(),
-        sec: mailBlock + pwBlock + methodsBlock() + '<div id="acct-otpbox"></div><div id="acct-mfabox"></div>' + sessBlock + '<div class="panel-subblock" id="acct-atobox"></div>' + delBlock,
+        sec: mailBlock + pwBlock + methodsBlock() + '<div id="acct-otpbox">' + (hasEmailLogin() ? '<div class="panel-subblock"><span class="label">Zusätzliche Sicherheit</span>' + otpToggleHtml() + '</div>' : '') + '</div><div id="acct-mfabox"></div>' + sessBlock + '<div class="panel-subblock" id="acct-atobox"></div>' + delBlock,
         invite: inviteBlock,
         support: supportBlock
       };

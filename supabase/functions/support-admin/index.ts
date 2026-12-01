@@ -296,11 +296,22 @@ Deno.serve(async (req) => {
         if (isAdmin) return reply({ ok: false, error: 'Bei Admin-Konten bitte direkt in Supabase deaktivieren.' });
         const key = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!;
         const H = { apikey: key, Authorization: `Bearer ${key}` };
-        const ur = await (await fetch(`${url}/auth/v1/admin/users/${uid}`, { headers: H })).json().catch(() => ({}));
+        // Faktoren auf mehreren Wegen sammeln (die einzelnen Abfragen liefern je nach Supabase-Version unterschiedlich viel)
+        const ids = new Set<string>();
+        try { const { data: lf } = await (admin.auth.admin as any).mfa.listFactors({ userId: uid }); for (const f of (lf?.factors ?? [])) ids.add(f.id); } catch (_e) { /* weiter */ }
+        try { const ur = await (await fetch(`${url}/auth/v1/admin/users/${uid}`, { headers: H })).json(); for (const f of (ur.factors ?? [])) ids.add(f.id); } catch (_e) { /* weiter */ }
+        for (const f of ((target as any).factors ?? [])) ids.add(f.id);
         let n = 0;
-        for (const f of (ur.factors ?? [])) {
-          const rr = await fetch(`${url}/auth/v1/admin/users/${uid}/factors/${f.id}`, { method: 'DELETE', headers: H });
-          if (!rr.ok) return reply({ ok: false, error: 'Die 2FA konnte nicht vollständig deaktiviert werden.' });
+        for (const fid of ids) {
+          let msg = '';
+          try {
+            const { error: de } = await (admin.auth.admin as any).mfa.deleteFactor({ id: fid, userId: uid });
+            if (de) msg = de.message ?? 'Fehler';
+          } catch (e) { msg = (e as Error).message; }
+          if (msg) { // Ersatzweg: direkt über die Auth-API
+            const rr = await fetch(`${url}/auth/v1/admin/users/${uid}/factors/${fid}`, { method: 'DELETE', headers: H });
+            if (!rr.ok) return reply({ ok: false, error: `Die 2FA konnte nicht vollständig deaktiviert werden: ${msg} (${rr.status})` });
+          }
           n++;
         }
         try { await admin.from('mfa_recovery').delete().eq('user_id', uid); } catch (_e) { /* egal */ }
@@ -321,12 +332,16 @@ Deno.serve(async (req) => {
         const md = { ...(target.user_metadata ?? {}), name: nm, full_name: nm, display_name: nm };
         const { error } = await admin.auth.admin.updateUserById(uid, { user_metadata: md });
         if (error) return reply({ ok: false, error: 'Der Name konnte nicht geändert werden.' });
-        try { // Profilname in den Spielständen (das sieht der Nutzer): Zeile anlegen, falls es noch keine gibt
-          const { data: pr } = await admin.from('user_data').select('v').eq('user_id', uid).eq('k', 'profile').maybeSingle();
+        try { // Profilname in den Spielständen (das sieht der Nutzer): bestehende Zeile ändern, sonst neue anlegen
+          const { data: pr, error: se } = await admin.from('user_data').select('v').eq('user_id', uid).eq('k', 'profile').maybeSingle();
+          if (se) return reply({ ok: false, error: `Name im Konto geändert, Profil lesen fehlgeschlagen: ${se.message}` });
+          const now = new Date().toISOString();
           const base = pr && pr.v && typeof pr.v === 'object' ? pr.v : { avatar: null };
-          const { error: pe } = await admin.from('user_data').upsert({ user_id: uid, k: 'profile', v: { ...base, name: nm }, updated_at: new Date().toISOString() });
-          if (pe) return reply({ ok: false, error: 'Der Name wurde im Konto geändert, aber nicht im Profil des Nutzers gespeichert.' });
-        } catch (_e) { return reply({ ok: false, error: 'Der Name wurde im Konto geändert, aber nicht im Profil des Nutzers gespeichert.' }); }
+          const { error: pe } = pr
+            ? await admin.from('user_data').update({ v: { ...base, name: nm }, updated_at: now }).eq('user_id', uid).eq('k', 'profile')
+            : await admin.from('user_data').insert({ user_id: uid, k: 'profile', v: { ...base, name: nm }, updated_at: now });
+          if (pe) return reply({ ok: false, error: `Name im Konto geändert, Profil speichern fehlgeschlagen: ${pe.message}` });
+        } catch (e) { return reply({ ok: false, error: `Name im Konto geändert, Profil speichern fehlgeschlagen: ${(e as Error).message}` }); }
         return reply({ ok: true, name: nm });
       }
       if (b.action === 'logout_all') {
