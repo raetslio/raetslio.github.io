@@ -31,6 +31,7 @@
       [/Email not confirmed/i, 'Bitte bestätige zuerst deine E-Mail-Adresse (Link in der Bestätigungsmail).'],
       [/already registered|already been registered/i, 'Diese E-Mail ist bereits registriert. Bitte melde dich an.'],
       [/Password should be at least/i, 'Das Passwort ist zu kurz (mindestens 8 Zeichen).'],
+      [/weak_password|should contain at least one character|Password is too weak/i, 'Das Passwort ist zu schwach: mindestens 8 Zeichen, Groß- und Kleinbuchstaben und eine Zahl.'],
       [/captcha/i, 'Die Captcha-Prüfung ist fehlgeschlagen. Bitte versuche es erneut.'],
       [/rate limit|too many/i, 'Zu viele Versuche. Bitte warte kurz und versuche es erneut.'],
       [/same password/i, 'Das neue Passwort muss sich vom alten unterscheiden.'],

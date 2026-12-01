@@ -837,17 +837,30 @@
     } catch (e) {}
     return false;
   }
+  /* Passwortregel (muss zu Supabase passen: Authentication -> Passwords -> Mindestlänge 8 + Kleinbuchstaben, Großbuchstaben, Zahlen) */
+  function pwRule(p) {
+    p = String(p || '');
+    if (p.length < 8) return 'Das Passwort muss mindestens 8 Zeichen haben.';
+    if (!/[a-zäöüß]/.test(p)) return 'Das Passwort braucht mindestens einen Kleinbuchstaben.';
+    if (!/[A-ZÄÖÜ]/.test(p)) return 'Das Passwort braucht mindestens einen Großbuchstaben.';
+    if (!/[0-9]/.test(p)) return 'Das Passwort braucht mindestens eine Zahl.';
+    return '';
+  }
   async function pwBad(p) {
     if (!(await pwLeaked(p))) return false;
     msg('Dieses Passwort taucht in bekannten Datenlecks auf und ist deshalb unsicher. Bitte wähle ein anderes.', 'warning'); return true;
   }
-  /* Sperre nach 5 Fehlversuchen für 15 Minuten (pro E-Mail auf diesem Gerät; die echte Sperre pro Konto liegt in Supabase, siehe supabase/login_lockout.sql) */
+  /* Sperre nach 5 Fehlversuchen für 15 Minuten (Zusatz im Browser; die geräteweite Sperre pro E-Mail liegt in Supabase, siehe supabase/login_lockout.sql) */
   var LF_KEY = 'rs_login_fail', LF_MAX = 5, LF_WIN = 15 * 60000, LF_LOCK = 15 * 60000;
   function lfGet() { try { return JSON.parse(localStorage.getItem(LF_KEY) || '{}') || {}; } catch (e) { return {}; } }
   function lfSet(o) { try { localStorage.setItem(LF_KEY, JSON.stringify(o)); } catch (e) {} }
   function lfWait(e) { var o = lfGet()[String(e).toLowerCase()]; return o && o.until > Date.now() ? Math.ceil((o.until - Date.now()) / 60000) : 0; }
   function lfFail(e) { var k = String(e).toLowerCase(), a = lfGet(), o = a[k] || { n: 0, t: 0, until: 0 }, now = Date.now(); if (now - o.t > LF_WIN) o.n = 0; o.n++; o.t = now; if (o.n >= LF_MAX) { o.until = now + LF_LOCK; o.n = 0; } a[k] = o; lfSet(a); }
   function lfClear(e) { var a = lfGet(); delete a[String(e).toLowerCase()]; lfSet(a); }
+  /* Geräteweit: Zähler pro E-Mail liegt zusätzlich in Supabase (supabase/login_lockout_email.sql); lokal bleibt als Rückfall */
+  async function lockWait(e) { var l = lfWait(e), r = 0; try { var x = await sb.rpc('login_lock_wait', { p_email: String(e).toLowerCase() }); r = Number(x && x.data) || 0; } catch (z) {} return Math.max(l, r); }
+  async function lockFail(e) { lfFail(e); try { await sb.rpc('login_lock_fail', { p_email: String(e).toLowerCase() }); } catch (z) {} }
+  async function lockClear(e) { lfClear(e); try { await sb.rpc('login_lock_clear', { p_email: String(e).toLowerCase() }); } catch (z) {} }
   /* Erneute Bestätigung vor heiklen Aktionen (Passwort, bei reinen Google-/GitHub-Konten Code per E-Mail). Gilt danach 5 Minuten. */
   var reauthAt = 0;
   function reauth(text) {
@@ -920,13 +933,13 @@
     show: function (v) { view = v; msg(''); render(); },
     login: async function () {
       var e = val('acct-email').trim(), p = val('acct-pw'); if (!e || !p) { msg('Bitte E-Mail und Passwort eingeben.', 'warning'); return; }
-      var lw = lfWait(e); if (lw) { msg('Zu viele Fehlversuche. Bitte warte noch ' + lw + ' Minute' + (lw > 1 ? 'n' : '') + ' oder melde dich mit Passkey, Google oder einem Code per E-Mail an.', 'warning'); return; }
+      var lw = await lockWait(e); if (lw) { msg('Zu viele Fehlversuche. Bitte warte noch ' + lw + ' Minute' + (lw > 1 ? 'n' : '') + ' oder melde dich mit Passkey, Google oder einem Code per E-Mail an.', 'warning'); return; }
       if (capNeed()) return;
       msg('Anmelden …', 'info');
       otpGate = true; var r;
       try { r = await sb.auth.signInWithPassword({ email: e, password: p, options: capOpt() }); } finally { otpGate = false; }
-      if (r.error) { capReset(); if (r.error.code === 'invalid_credentials' || /invalid login/i.test(r.error.message || '')) lfFail(e); msg(err(r.error), 'error'); return; }
-      lfClear(e);
+      if (r.error) { capReset(); if (r.error.code === 'invalid_credentials' || /invalid login/i.test(r.error.message || '')) await lockFail(e); msg(err(r.error), 'error'); return; }
+      lockClear(e);
       var umd = (r.data && r.data.user && r.data.user.user_metadata) || {};
       if (umd.otp_required) {
         /* Passwort stimmt, aber der Code per E-Mail fehlt noch: Sitzung sofort wieder beenden */
@@ -936,7 +949,7 @@
       markFresh(); loggedIn(r.data.session); msg('Angemeldet.', 'success'); sync();
     },
     register: async function () {
-      var e = val('acct-email').trim(), p = val('acct-pw'); if (!e || p.length < 8) { msg('Bitte E-Mail und ein Passwort mit mindestens 8 Zeichen eingeben.', 'warning'); return; }
+      var e = val('acct-email').trim(), p = val('acct-pw'); if (!e || !p) { msg('Bitte E-Mail und Passwort eingeben.', 'warning'); return; } var pr = pwRule(p); if (pr) { msg(pr, 'warning'); return; }
       if (capNeed()) return;
       if (await pwBad(p)) return;
       msg('Konto wird erstellt …', 'info');
@@ -956,7 +969,7 @@
     },
     setNewPassword: async function () {
       var a = val('acct-pw1'), b = val('acct-pw2');
-      if (a.length < 8) { msg('Das Passwort muss mindestens 8 Zeichen haben.', 'warning'); return; }
+      var pr = pwRule(a); if (pr) { msg(pr, 'warning'); return; }
       if (a !== b) { msg('Die Passwörter stimmen nicht überein.', 'warning'); return; }
       if (await pwBad(a)) return;
       var r = await sb.auth.updateUser({ password: a, data: { pw_set: true } });
@@ -965,7 +978,7 @@
       view = 'login'; render(); msg(wasWelcome ? 'Passwort gespeichert. Willkommen bei Rätslio? – du bist angemeldet.' : 'Passwort geändert. Du bist angemeldet.', 'success'); sync(); if (ON_LOGIN) { try { if (wasWelcome && user && user.email) localStorage.setItem('rs_prof_new', user.email.toLowerCase()); } catch (x) {} setTimeout(toApp, 900); return; } try { if (wasWelcome && user && user.email) localStorage.setItem('rs_prof_new', user.email.toLowerCase()); } catch (x) {} setTimeout(checkProf, 1000); setTimeout(checkPk, 1200); setTimeout(checkImport, 2000);
     },
     changePassword: async function () {
-      var a = val('acct-pw1'); if (a.length < 8) { msg('Das Passwort muss mindestens 8 Zeichen haben.', 'warning'); return; }
+      var a = val('acct-pw1'); var pr = pwRule(a); if (pr) { msg(pr, 'warning'); return; }
       if (await pwBad(a)) return;
       if (!(await reauth('Zum Ändern deines Passworts brauchen wir noch einmal deine Bestätigung.'))) return;
       var r = await sb.auth.updateUser({ password: a, data: { pw_set: true } });
@@ -1092,7 +1105,7 @@
       if (r.error) msg(/manual linking/i.test(r.error.message || '') ? 'Das Verknüpfen ist in Supabase noch nicht aktiviert (Authentication → Sign In / Providers → „Allow manual linking").' : err(r.error), 'error');
     },
     addEmailLogin: async function () {
-      var a = val('acct-addpw'); if (a.length < 8) { msg('Das Passwort muss mindestens 8 Zeichen haben.', 'warning'); return; }
+      var a = val('acct-addpw'); var pr = pwRule(a); if (pr) { msg(pr, 'warning'); return; }
       if (await pwBad(a)) return;
       if (!(await reauth('Zum Hinzufügen der E-Mail-Anmeldung brauchen wir noch einmal deine Bestätigung.'))) return;
       msg('Wird hinzugefügt …', 'info');
