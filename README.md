@@ -28,7 +28,7 @@ Das Skript schreibt auch `sitemap.xml` neu. Nach jeder Änderung an `sudoku/inde
 | `start/index.html` | Startseite, von Hand gepflegte Kopie der Kopf-Vorlage (siehe oben) |
 | `answer/index.html` | Admin-Seite zum Beantworten von Support-Nachrichten |
 | `hist/index.html` | Admin-Protokoll (nur Admin, wie `/answer/`): Tabelle aller Admin-Aktionen mit Suche, Filter, CSV, änderbaren Notizen und eigenen Einträgen |
-| `supabase/admin_log.sql` | Tabelle `admin_log` für das Protokoll (einmalig im Supabase-SQL-Editor ausführen) |
+| `supabase/admin_log.sql` | Tabellen `admin_log` (Protokoll, mit Volltext und AID) und `admins` (Admins mit AID; Oberadmin = Geheimnis `SUPER_ADMIN_EMAILS`, sieht auf `/answer/` den Bereich „Admins“) (einmalig im Supabase-SQL-Editor ausführen) |
 | `css/` | Aussehen, nach Themen aufgeteilt (siehe unten) |
 | `fonts/` | Selbst ausgelieferte Schriften (Outfit, Hanken Grotesk als `.woff2`, siehe `fonts/LIES-MICH.txt`). Kein Abruf bei Google. |
 | `js/` | Programmcode, nach Rätselarten und Funktionen aufgeteilt |

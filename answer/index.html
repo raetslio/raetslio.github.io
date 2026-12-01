@@ -54,6 +54,7 @@
 <body>
 <main>
   <header><img src="/apple-touch-icon.png" alt=""><div><h1>Admin</h1><div class="sub">Rätslio?</div></div></header>
+  <div id="adm"></div>
   <div id="app"><div class="card">Wird geladen …</div></div>
 </main>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -276,11 +277,43 @@
     renderList(l.tickets || []);
   }
 
+  /* Admin-Bereich: nur für den Oberadmin (Geheimnis SUPER_ADMIN_EMAILS in Supabase). Alle anderen sehen nichts davon. */
+  async function showAdmins() {
+    var box = document.getElementById('adm'); if (!box) return;
+    var w = await call({ action: 'whoami' });
+    if (!w || !w.ok || !w.super) { box.innerHTML = ''; return; }
+    async function load(note, cls) {
+      var r = await call({ action: 'admins_list' });
+      if (!r.ok) { box.innerHTML = '<div class="card"><h2>Admins</h2><p class="msg err">' + esc(r.error || 'Fehler') + '</p></div>'; return; }
+      box.innerHTML = '<div class="card"><h2>Admins</h2><p class="sub" style="margin:0 0 10px">Die AID steht klein unten in allen Mails, die ein Admin auslöst („gesendet von Admin AID …“). Nur du als Oberadmin siehst diesen Bereich.</p>' +
+        r.admins.map(function (a) {
+          return '<div class="row" style="padding:8px 0;border-top:1px solid var(--line)"><span style="min-width:0;overflow-wrap:anywhere"><b>' + esc(a.email) + '</b>' + (a.super ? ' <span class="tag adm">Oberadmin</span>' : '') + (a.fixed && !a.super ? ' <span class="tag">in Supabase</span>' : '') + '<br><span class="sub">AID <span style="user-select:all;-webkit-user-select:all;font-family:ui-monospace,monospace;letter-spacing:.05em">' + esc(a.aid) + '</span></span></span>' +
+            (a.fixed ? '' : '<button class="btn sec danger" data-rm="' + esc(a.email) + '" type="button">Entfernen</button>') + '</div>';
+        }).join('') +
+        '<div class="compose"><label for="adm-new">Neuen Admin hinzufügen (E-Mail seines Rätslio?-Kontos)</label><input type="text" id="adm-new" inputmode="email" autocomplete="off" maxlength="200" placeholder="name@beispiel.de">' +
+        '<p style="margin:12px 0 0"><button class="btn" id="adm-add" type="button">Hinzufügen</button></p><p class="msg ' + (cls || '') + '" id="adm-msg" role="status">' + esc(note || '') + '</p></div></div>';
+      document.getElementById('adm-add').onclick = async function () {
+        var em = document.getElementById('adm-new').value.trim();
+        var a = await call({ action: 'admin_add', email: em });
+        if (!a.ok) { var m = document.getElementById('adm-msg'); m.className = 'msg err'; m.textContent = a.error || 'Das hat nicht geklappt.'; return; }
+        load('Admin hinzugefügt. Seine AID steht oben in der Liste.', 'ok');
+      };
+      box.onclick = async function (e) {
+        var b = e.target.closest && e.target.closest('button[data-rm]'); if (!b) return;
+        if (!b.dataset.armed) { b.dataset.armed = '1'; b.textContent = 'Wirklich entfernen?'; return; }
+        b.disabled = true;
+        var a = await call({ action: 'admin_remove', email: b.getAttribute('data-rm') });
+        load(a.ok ? 'Admin entfernt.' : (a.error || 'Das hat nicht geklappt.'), a.ok ? 'ok' : 'err');
+      };
+    }
+    load();
+  }
+
   (async function () {
     var s = await sb.auth.getSession();
     /* Nicht angemeldet: zur Rätslio?-Anmeldung (danach zurück hierher). Kein Admin: zu Rätslio?. */
     if (!s.data || !s.data.session) { location.replace('/login/?next=' + encodeURIComponent(id ? '/answer/' + id + '/' : '/answer/')); return; }
-    if (!id) { await route(); return; }
+    if (!id) { showAdmins(); await route(); return; }
     var r = await call({ action: 'get' });
     if (r.denied) { toSite(); return; }
     if (!r.ok) { card('<p style="margin:0 0 14px">' + esc(r.error || 'Kein Zugriff.') + '</p><a class="btn" href="/answer/">Alle Nachrichten</a>'); return; }
