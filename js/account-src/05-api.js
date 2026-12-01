@@ -176,6 +176,14 @@
       if (r.error) { try { sessionStorage.removeItem('rs_link_prov'); } catch (e) {} }
       if (r.error) msg(/manual linking/i.test(r.error.message || '') ? 'Das Verknüpfen ist in Supabase noch nicht aktiviert (Authentication → Sign In / Providers → „Allow manual linking").' : err(r.error), 'error');
     },
+    addEmailLogin: async function () {
+      var a = val('acct-addpw'); if (a.length < 8) { msg('Das Passwort muss mindestens 8 Zeichen haben.', 'warning'); return; }
+      msg('Wird hinzugefügt …', 'info');
+      var r = await sb.auth.updateUser({ password: a, data: { pw_set: true } });
+      if (r.error) { msg(err(r.error), 'error'); return; }
+      var g = await sb.auth.getUser(); if (g.data && g.data.user) user = g.data.user;
+      render(); msg('E-Mail-Anmeldung hinzugefügt. Du kannst dich jetzt auch mit ' + (user && user.email ? user.email : 'deiner E-Mail-Adresse') + ' und deinem Passwort anmelden.', 'success');
+    },
     unlink: async function (prov) {
       var ids = (user && user.identities) || [], idn = ids.filter(function (i) { return i.provider === prov; })[0];
       if (!idn || ids.length < 2) { msg('Mindestens eine Anmeldemethode muss bleiben.', 'warning'); return; }

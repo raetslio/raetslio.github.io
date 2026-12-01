@@ -257,7 +257,8 @@
     var add = ['google', 'github'].filter(function (k) { return have.indexOf(k) < 0; }).map(function (k) {
       return '<button type="button" class="btn btn-sm" onclick="RSAUTH.link(\'' + k + '\')" style="display:inline-flex;align-items:center;gap:6px">' + provIcon(k) + provName(k) + ' verknüpfen</button>';
     }).join(' ');
-    return '<div class="panel-subblock"><span class="label">Anmeldemethoden</span>' + rows + (add ? '<div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:8px">' + add + '</div>' : '') + pkBlock() + '</div>';
+    var addMail = (!hasEmailLogin() && user && user.email) ? '<div style="margin-top:10px"><span class="muted-note" style="display:block">E-Mail-Anmeldung hinzufügen: Lege ein Passwort für ' + esc(user.email) + ' fest, dann kannst du dich zusätzlich mit E-Mail und Passwort anmelden.</span>' + field('acct-addpw', 'Passwort (min. 8 Zeichen)', 'password', 'new-password') + '<button type="button" class="btn btn-sm" onclick="RSAUTH.addEmailLogin()">E-Mail &amp; Passwort hinzufügen</button></div>' : '';
+    return '<div class="panel-subblock"><span class="label">Anmeldemethoden</span>' + rows + (add ? '<div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:8px">' + add + '</div>' : '') + addMail + pkBlock() + '</div>';
   }
   function markFresh() { try { sessionStorage.setItem('rs_fresh_login', '1'); } catch (e) {} }
   function consumeFresh() {
@@ -997,6 +998,14 @@
       var r = await sb.auth.linkIdentity({ provider: prov, options: { redirectTo: location.origin + location.pathname } });
       if (r.error) { try { sessionStorage.removeItem('rs_link_prov'); } catch (e) {} }
       if (r.error) msg(/manual linking/i.test(r.error.message || '') ? 'Das Verknüpfen ist in Supabase noch nicht aktiviert (Authentication → Sign In / Providers → „Allow manual linking").' : err(r.error), 'error');
+    },
+    addEmailLogin: async function () {
+      var a = val('acct-addpw'); if (a.length < 8) { msg('Das Passwort muss mindestens 8 Zeichen haben.', 'warning'); return; }
+      msg('Wird hinzugefügt …', 'info');
+      var r = await sb.auth.updateUser({ password: a, data: { pw_set: true } });
+      if (r.error) { msg(err(r.error), 'error'); return; }
+      var g = await sb.auth.getUser(); if (g.data && g.data.user) user = g.data.user;
+      render(); msg('E-Mail-Anmeldung hinzugefügt. Du kannst dich jetzt auch mit ' + (user && user.email ? user.email : 'deiner E-Mail-Adresse') + ' und deinem Passwort anmelden.', 'success');
     },
     unlink: async function (prov) {
       var ids = (user && user.identities) || [], idn = ids.filter(function (i) { return i.provider === prov; })[0];
