@@ -40,7 +40,7 @@
       : await sb.from('user_data').delete().eq('k', 'profile');
     if (r.error) throw r.error;
     /* Anzeigename zusätzlich im Auth-Konto (display_name) speichern, damit z. B. die Adventsmail ihn lesen kann */
-    try { await sb.auth.updateUser({ data: { display_name: nm || '' } }); } catch (e) {}
+    try { await sb.auth.updateUser({ data: { display_name: nm || '', name: nm || '', full_name: nm || '' } }); } catch (e) {}
     avatarCustom = av; nameCustom = nm || '';
     setAvCache(av);
     try {
