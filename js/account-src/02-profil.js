@@ -59,12 +59,17 @@
   }
 
   /* ---------- Konto existiert nicht mehr (z. B. in Supabase gelöscht) ---------- */
-  var aliveChecked = false;
+  var aliveChecked = false, aliveAt = 0;
   async function checkAlive() {
     if (!sb || !user) return true;
     try {
       var r = await sb.auth.getUser();
-      if (!r.error) { aliveChecked = true; return true; }
+      if (!r.error) {
+        aliveChecked = true; aliveAt = Date.now();
+        /* Änderungen durch den Admin (E-Mail-Code, Name …) stehen sonst nur im Server-Konto, nicht in der gespeicherten Sitzung */
+        if (r.data && r.data.user && JSON.stringify(r.data.user.user_metadata || {}) !== JSON.stringify((user && user.user_metadata) || {})) { user = r.data.user; try { render(); } catch (e) {} }
+        return true;
+      }
       var st = r.error.status, code = r.error.code || '', m = r.error.message || '';
       if (st === 401 || st === 403 || st === 404 || /user_not_found|session_not_found|bad_jwt/i.test(code) || /does not exist|user not found|session.*not.*found|invalid jwt/i.test(m)) {
         await accountGone(); return false;

@@ -12,6 +12,7 @@ Die App besteht aus **einer gemeinsamen Oberfläche `app-body.html`** (Markup un
 - Support: `/support/` (Formular, auch ohne Anmeldung nutzbar; dort mit E-Mail-Feld; nicht in der Sitemap, per `robots.txt` gesperrt)
 - Konto: `/login/`, `/konto/` (beide nicht indexierbar)
 - Notfall: `/ato/` (Account Takeover, eigenständige Seite ohne `app-body.html`, ohne Anmeldung, nicht indexierbar; siehe „Notfall-Code“)
+- Admin-Protokoll: `/hist/` (nur Admin, nicht indexierbar, eigenständige Seite ohne `app-body.html`)
 - Support-Antworten: `/answer/` (Liste aller Nachrichten) und `/answer/<ID>/` (nur für den Admin, alle anderen werden zu Rätslio? weitergeleitet, eigenständige Seite ohne `app-body.html`, nicht indexierbar; siehe „Support“)
 
 Das Skript schreibt auch `sitemap.xml` neu. Nach jeder Änderung an `sudoku/index.html` muss das Skript laufen, damit alle Unterseiten gleich bleiben. **Achtung:** `/start/` steht nicht in `ROUTES` und wird vom Skript nicht erzeugt. `start/index.html` ist eine Kopie von `sudoku/index.html` mit eigenem Titel, eigener Beschreibung, `canonical` und `og:`-Tags; Änderungen am Kopf müssen dort von Hand nachgezogen werden. Die `index.html` im Hauptordner leitet nur auf `/start/` weiter, `404.html` leitet unbekannte Adressen um.
@@ -26,6 +27,8 @@ Das Skript schreibt auch `sitemap.xml` neu. Nach jeder Änderung an `sudoku/inde
 | `sudoku/index.html` | Kopf-Vorlage für alle Unterseiten (nur Meta-Daten unterscheiden sich) |
 | `start/index.html` | Startseite, von Hand gepflegte Kopie der Kopf-Vorlage (siehe oben) |
 | `answer/index.html` | Admin-Seite zum Beantworten von Support-Nachrichten |
+| `hist/index.html` | Admin-Protokoll (nur Admin, wie `/answer/`): Tabelle aller Admin-Aktionen mit Suche, Filter, CSV, änderbaren Notizen und eigenen Einträgen |
+| `supabase/admin_log.sql` | Tabelle `admin_log` für das Protokoll (einmalig im Supabase-SQL-Editor ausführen) |
 | `css/` | Aussehen, nach Themen aufgeteilt (siehe unten) |
 | `fonts/` | Selbst ausgelieferte Schriften (Outfit, Hanken Grotesk als `.woff2`, siehe `fonts/LIES-MICH.txt`). Kein Abruf bei Google. |
 | `js/` | Programmcode, nach Rätselarten und Funktionen aufgeteilt |

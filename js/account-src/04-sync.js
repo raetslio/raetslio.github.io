@@ -161,7 +161,7 @@
     var needReload = false;
     try {
       var res = await sb.from('user_data').select('k,v,updated_at'); if (res.error) throw res.error;
-      if (!aliveChecked && !(await checkAlive())) { syncing = false; return; }
+      if ((!aliveChecked || Date.now() - aliveAt > 60000) && !(await checkAlive())) { syncing = false; return; }
       var remote = {}; res.data.forEach(function (r) { remote[r.k] = r.v; });
       if ('profile' in remote) {
         var pa = remote.profile && remote.profile.avatar != null ? remote.profile.avatar : null, pn = remote.profile && remote.profile.name || ''; delete remote.profile;

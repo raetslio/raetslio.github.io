@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Protokoll – Rätslio?</title>
+  <link rel="icon" href="/favicon.ico">
+  <style>
+    :root { --bg:#f4f6f5; --card:#fff; --ink:#23272a; --muted:#6b7378; --line:#dde2df; --primary:#3c5a6e; --on:#fff; --accent:#d9946e; --quote:#f6f2ee; --err:#a63d32; --ok:#3f6e49; }
+    @media (prefers-color-scheme: dark) { :root { --bg:#1c2023; --card:#24292d; --ink:#e6e9e7; --muted:#a9b2b6; --line:#343b40; --primary:#9db8cc; --on:#1c2023; --quote:#2c2a28; --err:#e07f74; --ok:#88be91; } }
+    * { box-sizing: border-box; }
+    body { margin:0; background:var(--bg); color:var(--ink); font:16px/1.55 system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif; padding:24px 16px 48px; }
+    main { max-width:1150px; margin:0 auto; }
+    header { display:flex; align-items:center; gap:12px; margin-bottom:18px; }
+    header img { width:44px; height:44px; border-radius:10px; }
+    h1 { font-size:1.3rem; margin:0; } .sub { color:var(--muted); font-size:.9rem; }
+    .card { background:var(--card); border:1px solid var(--line); border-radius:14px; padding:18px; margin-bottom:16px; }
+    .meta { display:grid; grid-template-columns:auto 1fr; gap:4px 14px; font-size:.95rem; margin:0 0 12px; }
+    .meta dt { color:var(--muted); } .meta dd { margin:0; overflow-wrap:anywhere; }
+    .quote { border-left:4px solid var(--accent); background:var(--quote); border-radius:6px; padding:12px 14px; white-space:pre-wrap; overflow-wrap:anywhere; }
+    label { display:block; font-weight:600; margin-bottom:6px; }
+    textarea { width:100%; min-height:200px; resize:vertical; font:inherit; color:inherit; background:var(--bg); border:1px solid var(--line); border-radius:10px; padding:12px; }
+    textarea:focus-visible, button:focus-visible, a:focus-visible { outline:2px solid var(--primary); outline-offset:2px; }
+    .btn { display:inline-block; font:inherit; font-weight:600; background:var(--primary); color:var(--on); border:0; border-radius:10px; padding:12px 20px; cursor:pointer; text-decoration:none; white-space:nowrap; }
+    .btn[disabled] { opacity:.6; cursor:default; }
+    .msg { margin:12px 0 0; font-size:.95rem; } .msg.err { color:var(--err); } .msg.ok { color:var(--ok); }
+    .reply { border-top:1px solid var(--line); padding-top:10px; margin-top:10px; font-size:.95rem; white-space:pre-wrap; overflow-wrap:anywhere; }
+    .reply small { display:block; color:var(--muted); margin-bottom:2px; }
+    h2 { font-size:1rem; margin:0 0 8px; }
+    a.item { display:block; color:inherit; text-decoration:none; } a.item:hover { border-color:var(--primary); }
+    .row { display:flex; flex-wrap:wrap; justify-content:space-between; gap:6px 10px; align-items:baseline; }
+    .row > b { min-width:0; overflow-wrap:anywhere; } .tags { display:flex; flex-wrap:wrap; gap:6px; }
+    .tag { font-size:.8rem; padding:2px 8px; border-radius:99px; background:var(--quote); color:var(--accent); white-space:nowrap; } .tag.done { color:var(--ok); }
+    .sys { border:2px solid var(--ok); background:color-mix(in srgb, var(--ok) 12%, var(--card)); border-radius:12px; padding:12px 14px; margin-bottom:14px; font-size:.93rem; }
+    .sys b.h { display:block; color:var(--ok); text-transform:uppercase; letter-spacing:.05em; font-size:.78rem; margin-bottom:6px; }
+    .sys dl { display:grid; grid-template-columns:auto 1fr; gap:3px 12px; margin:8px 0; } .sys dt { color:var(--muted); } .sys dd { margin:0; overflow-wrap:anywhere; }
+    .lbl { color:var(--muted); font-size:.78rem; text-transform:uppercase; letter-spacing:.05em; margin:0 0 4px; }
+    .tag.ato { color:var(--ok); border:1px solid var(--ok); }
+    .tabs { display:flex; gap:8px; margin:0 0 16px; }
+    .tabs a { flex:1; text-align:center; padding:10px 12px; border:1px solid var(--line); border-radius:10px; background:var(--card); color:inherit; text-decoration:none; font-weight:600; }
+    .tabs a[aria-current="page"] { background:var(--primary); color:var(--on); border-color:var(--primary); }
+    input[type=search], input[type=text] { width:100%; font:inherit; color:inherit; background:var(--bg); border:1px solid var(--line); border-radius:10px; padding:10px 12px; }
+    input:focus-visible { outline:2px solid var(--primary); outline-offset:2px; }
+    .btn.sec { background:transparent; color:var(--primary); border:1px solid var(--primary); padding:8px 14px; font-size:.9rem; }
+    .btn.danger { background:var(--err); color:#fff; }
+    .btn.danger.sec { background:transparent; color:var(--err); border-color:var(--err); }
+    .acts { display:flex; flex-wrap:wrap; gap:8px; margin-top:10px; }
+    .tag.blk { color:var(--err); border:1px solid var(--err); } .tag.adm { color:var(--primary); border:1px solid var(--primary); }
+    .compose { border-top:1px solid var(--line); margin-top:12px; padding-top:12px; } .compose textarea { min-height:130px; }
+    .snip { margin-top:6px; color:var(--muted); font-size:.92rem; overflow-wrap:anywhere; }
+      .tw { overflow-x:auto; border:1px solid var(--line); border-radius:12px; background:var(--card); }
+    table { border-collapse:collapse; width:100%; font-size:.9rem; min-width:860px; }
+    th, td { text-align:left; vertical-align:top; padding:8px 10px; border-bottom:1px solid var(--line); overflow-wrap:anywhere; }
+    th { color:var(--muted); font-size:.78rem; text-transform:uppercase; letter-spacing:.05em; position:sticky; top:0; background:var(--card); }
+    td.t { white-space:nowrap; } td input { padding:6px 8px; font-size:.9rem; }
+    .bar { display:flex; flex-wrap:wrap; gap:8px; margin-bottom:12px; } .bar input, .bar select { flex:1; min-width:160px; font:inherit; color:inherit; background:var(--card); border:1px solid var(--line); border-radius:10px; padding:9px 12px; }
+    .bar .btn { flex:none; } tr.man td:first-child { box-shadow:inset 3px 0 var(--accent); }
+    .add { display:grid; grid-template-columns:1fr 1fr; gap:8px; } .add input, .add textarea { width:100%; } .add textarea { min-height:70px; grid-column:1/-1; }
+  </style>
+</head>
+<body>
+<main>
+  <header><img src="/apple-touch-icon.png" alt=""><div><h1>Admin-Protokoll</h1><div class="sub">Rätslio?</div></div></header>
+  <div id="app"><div class="card">Wird geladen …</div></div>
+</main>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+(function () {
+  var URL_ = 'https://dnhjzlnbuqmyqgjxxygx.supabase.co', KEY = 'sb_publishable_BrUErzbAbLbrL2LXEPBiuQ_1ijwQtWQ';
+  var app = document.getElementById('app'), rows = [], q = '', fa = '';
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+  function fmt(d) { try { return new Date(d).toLocaleString('de-DE', { dateStyle: 'medium', timeStyle: 'medium' }); } catch (e) { return d; } }
+  var sb = window.supabase && window.supabase.createClient(URL_, KEY, { auth: { persistSession: true, autoRefreshToken: true } });
+  if (!sb) { app.innerHTML = '<div class="card">Der Dienst konnte nicht geladen werden. Bitte lade die Seite neu.</div>'; return; }
+  async function call(body) {
+    var r = await sb.functions.invoke('support-admin', { body: body });
+    if (r.error) return { ok: false, error: 'Die Anfrage ist fehlgeschlagen. Bitte versuche es erneut.' };
+    return r.data || { ok: false, error: 'Keine Antwort erhalten.' };
+  }
+  function tabs() { return '<nav class="tabs" aria-label="Bereich"><a href="/answer/">Nachrichten</a><a href="/answer/#nutzer">Nutzer</a><a href="/hist/" aria-current="page">Protokoll</a></nav>'; }
+  function shown() {
+    var n = q.trim().toLowerCase();
+    return rows.filter(function (r) { return (!fa || r.action === fa) && (!n || [r.admin_email, r.action, r.target_email, r.target_id, r.details, r.note].join(' ').toLowerCase().indexOf(n) >= 0); });
+  }
+  function toast(t, cls) { var m = document.getElementById('msg'); if (m) { m.className = 'msg ' + (cls || ''); m.textContent = t; } }
+  function body() {
+    var list = shown();
+    return list.length ? list.map(function (r) {
+      return '<tr data-id="' + r.id + '"' + (r.manual ? ' class="man"' : '') + '><td class="t">' + esc(fmt(r.at)) + '</td><td>' + esc(r.admin_email || '') + '</td><td><b>' + esc(r.action) + '</b></td>' +
+        '<td>' + esc(r.target_email || '') + (r.target_id ? '<div class="sub" style="user-select:all">' + esc(r.target_id) + '</div>' : '') + '</td><td>' + esc(r.details || '') + '</td>' +
+        '<td style="min-width:200px"><input type="text" maxlength="2000" data-n="' + r.id + '" value="' + esc(r.note || '') + '" placeholder="Notiz …" aria-label="Notiz"></td>' +
+        '<td><button class="btn sec danger" data-a="del" type="button">Löschen</button></td></tr>';
+    }).join('') : '<tr><td colspan="7" class="sub">Keine Einträge.</td></tr>';
+  }
+  function render() {
+    var acts = []; rows.forEach(function (r) { if (acts.indexOf(r.action) < 0) acts.push(r.action); }); acts.sort();
+    app.innerHTML = tabs() +
+      '<div class="bar"><input type="search" id="q" placeholder="Suchen (Nutzer, Admin, Text …)" value="' + esc(q) + '"><select id="fa" aria-label="Aktion"><option value="">Alle Aktionen</option>' + acts.map(function (a) { return '<option' + (a === fa ? ' selected' : '') + '>' + esc(a) + '</option>'; }).join('') + '</select>' +
+      '<button class="btn sec" id="csv" type="button">CSV laden</button><button class="btn sec" id="rl" type="button">Aktualisieren</button></div>' +
+      '<div class="tw"><table><thead><tr><th>Zeit</th><th>Admin</th><th>Aktion</th><th>Nutzer</th><th>Details</th><th>Notiz (änderbar)</th><th></th></tr></thead><tbody id="tb">' + body() + '</tbody></table></div>' +
+      '<p class="msg" id="msg" role="status"></p>' +
+      '<div class="card" style="margin-top:16px"><h2>Eigenen Eintrag hinzufügen</h2><div class="add"><input type="text" id="at" maxlength="80" placeholder="Titel (z. B. Beschwerde erhalten)"><input type="text" id="ae" maxlength="200" placeholder="Nutzer-E-Mail (optional)"><textarea id="an" maxlength="2000" placeholder="Text"></textarea></div><p style="margin:12px 0 0"><button class="btn" id="add" type="button">Eintrag speichern</button></p></div>' +
+      '<p class="sub">Zeit, Admin, Aktion, Nutzer und Details werden automatisch geschrieben und bleiben unverändert. Notizen kannst du ändern, Einträge löschen. ' + rows.length + ' Einträge geladen (neueste 1000).</p>';
+    var qi = document.getElementById('q');
+    qi.oninput = function () { q = qi.value; var p = qi.selectionStart; document.getElementById('tb').innerHTML = body(); };
+    document.getElementById('fa').onchange = function (e) { fa = e.target.value; document.getElementById('tb').innerHTML = body(); };
+    document.getElementById('rl').onclick = load;
+    document.getElementById('csv').onclick = function () {
+      var c = function (v) { return '"' + String(v == null ? '' : v).replace(/"/g, '""') + '"'; };
+      var t = '\ufeffZeit;Admin;Aktion;Nutzer;Nutzer-ID;Details;Notiz\n' + shown().map(function (r) { return [r.at, r.admin_email, r.action, r.target_email, r.target_id, r.details, r.note].map(c).join(';'); }).join('\n');
+      var a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([t], { type: 'text/csv;charset=utf-8' })); a.download = 'admin-protokoll.csv'; a.click();
+    };
+    document.getElementById('add').onclick = async function () {
+      var r = await call({ action: 'log_add', title: document.getElementById('at').value, target_email: document.getElementById('ae').value, note: document.getElementById('an').value });
+      if (!r.ok) { toast(r.error || 'Das hat nicht geklappt.', 'err'); return; }
+      await load(); toast('Eintrag gespeichert.', 'ok');
+    };
+    var tb = document.getElementById('tb');
+    tb.onchange = async function (e) {
+      var n = e.target.getAttribute && e.target.getAttribute('data-n'); if (!n) return;
+      var r = await call({ action: 'log_note', log_id: Number(n), note: e.target.value });
+      if (!r.ok) { toast(r.error || 'Das hat nicht geklappt.', 'err'); return; }
+      rows.forEach(function (x) { if (String(x.id) === n) x.note = e.target.value.trim() || null; }); toast('Notiz gespeichert.', 'ok');
+    };
+    tb.onclick = async function (e) {
+      var b = e.target.closest && e.target.closest('button[data-a="del"]'); if (!b) return;
+      if (!b.dataset.armed) { b.dataset.armed = '1'; b.textContent = 'Wirklich?'; return; }
+      var id = Number(b.closest('tr').getAttribute('data-id')); b.disabled = true;
+      var r = await call({ action: 'log_delete', log_id: id });
+      if (!r.ok) { b.disabled = false; toast(r.error || 'Das hat nicht geklappt.', 'err'); return; }
+      rows = rows.filter(function (x) { return x.id !== id; }); document.getElementById('tb').innerHTML = body(); toast('Eintrag gelöscht.', 'ok');
+    };
+  }
+  async function load() {
+    var r = await call({ action: 'log_list' });
+    if (r.denied) { location.replace('/'); return; }
+    if (!r.ok) { app.innerHTML = tabs() + '<div class="card"><p style="margin:0">' + esc(r.error || 'Das Protokoll konnte nicht geladen werden.') + '</p></div>'; return; }
+    rows = r.rows || []; render();
+  }
+  (async function () {
+    var s = await sb.auth.getSession();
+    /* Nicht angemeldet: zur Anmeldung (danach zurück hierher). Kein Admin: zu Rätslio?. */
+    if (!s.data || !s.data.session) { location.replace('/login/?next=' + encodeURIComponent('/hist/')); return; }
+    await load();
+  })();
+})();
+</script>
+</body>
+</html>

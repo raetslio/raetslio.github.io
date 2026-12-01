@@ -6,6 +6,7 @@
 // Sperren, Entsperren und Löschen schicken dem Nutzer automatisch eine Mail; optional mit "reason" (Grund des Admins), sonst mit neutralem Standardtext.
 // Sperre auf Zeit: "block" mit "days" (1-3650) und optional "unlock_text" (Text der Entsperr-Mail). Tabelle account_unlocks + pg_cron (supabase/account_unlocks.sql)
 // rufen alle paar Minuten diese Funktion mit dem Header x-cron-secret (Geheimnis CRON_SECRET) auf; sie entsperrt fällige Konten und mailt dem Nutzer.
+// Protokoll: jede Admin-Aktion landet in der Tabelle admin_log (supabase/admin_log.sql); Aktionen "log_list", "log_note" (Notiz ändern), "log_delete", "log_add" für die Seite /hist/.
 // Deploy mit:  supabase functions deploy support-admin --no-verify-jwt   (Admin-Prüfung läuft weiterhin in der Funktion)
 // Aufgerufen von https://raetslio.github.io/answer/ (Liste) und https://raetslio.github.io/answer/<ID>/ (einzelne Nachricht)
 //
@@ -224,11 +225,36 @@ Deno.serve(async (req) => {
 
     const b = await req.json().catch(() => ({}));
     const admin = createClient(url, Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!);
+    /** Protokolleintrag schreiben; ein Fehler hier darf die eigentliche Aktion nie stören. */
+    const log = async (action: string, tid: string | null, temail: string | null, details = '') => {
+      try { await admin.from('admin_log').insert({ admin_email: u.user!.email, action, target_id: tid, target_email: temail, details: details.slice(0, 1000) || null }); } catch (_e) { /* egal */ }
+    };
 
     if (b.action === 'list') {
       const { data: rows, error: le } = await admin.from('support_tickets').select('id,email,name,topic,message,created_at,replies,ato').order('created_at', { ascending: false }).limit(200);
       if (le) return reply({ ok: false, error: 'Die Nachrichten konnten nicht geladen werden.' });
       return reply({ ok: true, tickets: (rows ?? []).map((r: any) => ({ id: r.id, email: r.email, name: r.name, topic: r.topic, snippet: String(r.message ?? '').slice(0, 160), created_at: r.created_at, replies: (r.replies ?? []).length, ato: !!r.ato })) });
+    }
+
+    // ---- Protokoll (Seite /hist/) ----
+    if (b.action === 'log_list') {
+      const { data: rows, error: le } = await admin.from('admin_log').select('*').order('at', { ascending: false }).limit(1000);
+      if (le) return reply({ ok: false, error: 'Das Protokoll konnte nicht geladen werden. Wurde supabase/admin_log.sql ausgeführt?' });
+      return reply({ ok: true, rows: rows ?? [] });
+    }
+    if (b.action === 'log_note') {
+      const { error: ne } = await admin.from('admin_log').update({ note: String(b.note ?? '').trim().slice(0, 2000) || null }).eq('id', Number(b.log_id));
+      return reply(ne ? { ok: false, error: 'Die Notiz konnte nicht gespeichert werden.' } : { ok: true });
+    }
+    if (b.action === 'log_delete') {
+      const { error: de } = await admin.from('admin_log').delete().eq('id', Number(b.log_id));
+      return reply(de ? { ok: false, error: 'Der Eintrag konnte nicht gelöscht werden.' } : { ok: true });
+    }
+    if (b.action === 'log_add') {
+      const text = String(b.note ?? '').trim().slice(0, 2000);
+      if (text.length < 2) return reply({ ok: false, error: 'Bitte einen Text eingeben.' });
+      const { error: ae } = await admin.from('admin_log').insert({ admin_email: u.user.email, action: String(b.title ?? '').trim().slice(0, 80) || 'Eigener Eintrag', target_email: String(b.target_email ?? '').trim().slice(0, 200) || null, note: text, manual: true });
+      return reply(ae ? { ok: false, error: 'Der Eintrag konnte nicht gespeichert werden.' } : { ok: true });
     }
 
     // ---- Nutzerverwaltung ----
@@ -262,6 +288,7 @@ Deno.serve(async (req) => {
         } else { await admin.from('account_unlocks').delete().eq('user_id', uid); }
         const std = days ? `Wir haben dein Konto für ${days} ${days === 1 ? 'Tag' : 'Tage'} gesperrt. Danach wird es automatisch wieder entsperrt. Bei Fragen melde dich beim Support.` : STD_BLOCK;
         const mailed = target.email ? await sendNote(gmail, target.email, userName(target), 'Dein Konto wurde gesperrt', noticeText(std, reason)) : false;
+        await log(days ? 'Sperre auf Zeit' : 'Sperre', uid, target.email ?? null, [days ? `${days} Tage` : 'dauerhaft', reason && `Grund: ${reason}`].filter(Boolean).join(' · '));
         return reply({ ok: true, mailed, unlock_at: unlockAt });
       }
       if (b.action === 'unblock') {
@@ -270,6 +297,7 @@ Deno.serve(async (req) => {
         await admin.from('account_unlocks').delete().eq('user_id', uid);
         const note = reason ? `Wir haben dein Konto wieder entsperrt. Du kannst dich wieder anmelden.\n\n${reason}` : STD_UNBLOCK;
         const mailed = target.email ? await sendNote(gmail, target.email, userName(target), 'Dein Konto wurde entsperrt', note) : false;
+        await log('Entsperrt', uid, target.email ?? null, reason && `Text: ${reason}`);
         return reply({ ok: true, mailed });
       }
       if (b.action === 'delete_user') {
@@ -281,6 +309,7 @@ Deno.serve(async (req) => {
         const { error } = await admin.auth.admin.deleteUser(uid);
         if (error) return reply({ ok: false, error: 'Das Konto konnte nicht gelöscht werden.' });
         const mailed = mailTo ? await sendNote(gmail, mailTo, mailName, 'Dein Konto wurde gelöscht', noticeText(STD_DELETE, reason)) : false;
+        await log('Konto gelöscht', uid, mailTo || null, reason && `Grund: ${reason}`);
         return reply({ ok: true, mailed });
       }
       if (b.action === 'reset_pw') {
@@ -290,6 +319,7 @@ Deno.serve(async (req) => {
         const link = (gl as any)?.properties?.action_link;
         if (ge || !link) return reply({ ok: false, error: 'Der Link konnte nicht erstellt werden.' });
         if (!(await mailPwReset(target.email, link))) return reply({ ok: false, error: 'Die Mail konnte nicht gesendet werden.' });
+        await log('Passwort-Link gesendet', uid, target.email ?? null);
         return reply({ ok: true });
       }
       if (b.action === 'disable_2fa') {
@@ -316,6 +346,7 @@ Deno.serve(async (req) => {
         }
         try { await admin.from('mfa_recovery').delete().eq('user_id', uid); } catch (_e) { /* egal */ }
         const mailed = n && target.email ? (await mailMfaOffByAdmin(target.email), true) : true; // Mail im selben Look wie bei der Deaktivierung per Wiederherstellungscode
+        await log('2FA deaktiviert', uid, target.email ?? null, `${n} Faktor(en) entfernt`);
         return reply({ ok: true, removed: n, mailed });
       }
       if (b.action === 'disable_otp') {
@@ -324,6 +355,7 @@ Deno.serve(async (req) => {
         const { error: oe } = await admin.auth.admin.updateUserById(uid, { user_metadata: { ...(target.user_metadata ?? {}), otp_required: false } });
         if (oe) return reply({ ok: false, error: 'Der E-Mail-Code konnte nicht deaktiviert werden.' });
         if (target.email) await sendNote(gmail, target.email, userName(target), 'E-Mail-Code deaktiviert', 'Wir haben den Code per E-Mail bei der Anmeldung für dein Konto deaktiviert. Du kannst ihn in deinem Konto jederzeit wieder aktivieren.');
+        await log('E-Mail-Code deaktiviert', uid, target.email ?? null);
         return reply({ ok: true, removed: 1 });
       }
       if (b.action === 'rename') {
@@ -342,11 +374,13 @@ Deno.serve(async (req) => {
             : await admin.from('user_data').insert({ user_id: uid, k: 'profile', v: { ...base, name: nm }, updated_at: now });
           if (pe) return reply({ ok: false, error: `Name im Konto geändert, Profil speichern fehlgeschlagen: ${pe.message}` });
         } catch (e) { return reply({ ok: false, error: `Name im Konto geändert, Profil speichern fehlgeschlagen: ${(e as Error).message}` }); }
+        await log('Name geändert', uid, target.email ?? null, `${userName(target) || '(leer)'} → ${nm}`);
         return reply({ ok: true, name: nm });
       }
       if (b.action === 'logout_all') {
         const { error } = await admin.rpc('ato_logout_all', { p_user: uid });
         if (error) return reply({ ok: false, error: 'Abmelden fehlgeschlagen. Wurde supabase/ato.sql ausgeführt?' });
+        await log('Überall abgemeldet', uid, target.email ?? null);
         return reply({ ok: true });
       }
       // message
@@ -357,6 +391,7 @@ Deno.serve(async (req) => {
       const title = String(b.subject ?? '').replace(/[\r\n\t]+/g, ' ').trim().slice(0, 120) || 'Nachricht von Rätslio?';
       const sent = await sendNote(gmail, target.email, userName(target), title, text);
       if (!sent) return reply({ ok: false, error: 'Die Mail konnte nicht gesendet werden.' });
+      await log('Nachricht gesendet', uid, target.email ?? null, `Betreff: ${title}`);
       return reply({ ok: true });
     }
 
@@ -368,6 +403,7 @@ Deno.serve(async (req) => {
     if (b.action === 'delete_ticket') {
       const { error: de } = await admin.from('support_tickets').delete().eq('id', id);
       if (de) return reply({ ok: false, error: 'Die Nachricht konnte nicht gelöscht werden.' });
+      await log('Support-Nachricht gelöscht', null, t.email ?? null, `${id} · ${t.topic ?? ''}`);
       return reply({ ok: true });
     }
 
@@ -390,6 +426,7 @@ Deno.serve(async (req) => {
       } finally { try { await client.close(); } catch (_e) { /* egal */ } }
       const replies = [...(t.replies ?? []), { at: new Date().toISOString(), text: answer }];
       await admin.from('support_tickets').update({ replies }).eq('id', id);
+      await log('Support-Antwort gesendet', null, t.email ?? null, `${id} · ${topic}`);
       return reply({ ok: true, replies });
     }
     return reply({ ok: false, error: 'Unbekannte Aktion.' });
