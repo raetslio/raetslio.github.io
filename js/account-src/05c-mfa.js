@@ -1,7 +1,7 @@
   /* ---------- Zwei-Faktor-Anmeldung (TOTP) mit Wiederherstellungscodes ---------- */
   /* Supabase-MFA (Authentication > MFA > TOTP muss aktiv sein). Wiederherstellungscodes: Edge Function "mfa-recovery" + supabase/mfa.sql.
      Wer einen Zweitfaktor hat, muss ihn nach JEDER Anmeldeart (Passwort, Code per E-Mail, Google, GitHub, Passkey) bestätigen (Sitzungsstufe aal2). */
-  var mfaDone = false, mfaSess = null, mfaEnr = null, mfaCodes = null;
+  var mfaDone = false, mfaSess = null, mfaEnr = null, mfaCodes = null, mfaAskFor = '', mfaPw = '', mfaMail = false, mfaHasPw = null;
   function mfaErr(e) {
     var c = e && e.code, m = (e && e.message) || '';
     if (c === 'mfa_verification_failed' || /invalid.*(totp|code)/i.test(m)) return 'Der Code stimmt nicht. Prüfe die Uhrzeit deines Geräts und gib den aktuellen Code ein.';
@@ -45,15 +45,22 @@
     var box = $('acct-mfabox'); if (!box || !user || !sb) return;
     var head = '<div class="panel-subblock"><span style="font-weight:600">Zwei-Faktor-Anmeldung (Authenticator-App)</span>';
     if (mfaCodes) { box.innerHTML = head + mfaCodesHtml() + '</div>'; return; }
+    if (mfaAskFor) {
+      var tx = { start: 'Zum Aktivieren der Zwei-Faktor-Anmeldung', codes: 'Zum Erneuern der Wiederherstellungscodes', off: 'Zum Deaktivieren der Zwei-Faktor-Anmeldung' }[mfaAskFor];
+      box.innerHTML = head + '<p class="muted-note">' + tx + ' bitte ' + (mfaMail ? 'den Code aus der E-Mail eingeben.</p>' + field('acct-mfa-pw', 'Code aus der E-Mail', 'text', 'one-time-code') : 'dein Passwort eingeben.</p>' + field('acct-mfa-pw', 'Passwort', 'password', 'current-password') + (mfaHasPw === true ? '' : '<button type="button" class="btn btn-sm" onclick="RSAUTH.mfaMailSend()">Kein Passwort? Code per E-Mail senden</button> ')) +
+        '<button type="button" class="btn btn-primary btn-sm" onclick="RSAUTH.mfaPwGo()">Weiter</button> <button type="button" class="btn btn-sm" onclick="RSAUTH.mfaPwCancel()">Abbrechen</button></div>';
+      var pi = $('acct-mfa-pw'); if (pi) { pi.focus(); pi.addEventListener('keydown', function (e) { if (e.key === 'Enter') RSAUTH.mfaPwGo(); }); }
+      return;
+    }
     if (mfaEnr) { box.innerHTML = head + mfaEnrollHtml() + '</div>'; var i = $('acct-mfa-new'); if (i) i.setAttribute('inputmode', 'numeric'); return; }
     var f = await mfaFactors(); box = $('acct-mfabox'); if (!box || mfaEnr || mfaCodes) return;
     if (f.ver) {
       var st = await mfaCall('status'), left = st && st.ok ? st.remaining : null;
       box = $('acct-mfabox'); if (!box || mfaEnr || mfaCodes) return;
       box.innerHTML = head + '<p class="muted-note">Aktiv. Bei jeder Anmeldung brauchst du zusätzlich einen Code aus deiner App.' + (left === null ? '' : ' Noch <b>' + left + '</b> Wiederherstellungscode' + (left === 1 ? '' : 's') + (left < 3 ? ' – erzeuge bald neue.' : '.')) + '</p>' +
-        '<button type="button" class="btn btn-sm" onclick="RSAUTH.mfaNewCodes()">Neue Wiederherstellungscodes</button> <button type="button" class="btn btn-sm" onclick="RSAUTH.mfaOff()">Ausschalten</button></div>';
+        '<button type="button" class="btn btn-sm" onclick="RSAUTH.mfaAsk(\'codes\')">Neue Wiederherstellungscodes</button> <button type="button" class="btn btn-sm" onclick="RSAUTH.mfaAsk(\'off\')">Ausschalten</button></div>';
     } else {
-      box.innerHTML = head + '<p class="muted-note">Schützt dein Konto auch dann, wenn jemand dein Passwort kennt. Empfohlen.</p><button type="button" class="btn btn-sm" onclick="RSAUTH.mfaStart()">Einrichten</button></div>';
+      box.innerHTML = head + '<p class="muted-note">Schützt dein Konto auch dann, wenn jemand dein Passwort kennt. Empfohlen.</p><button type="button" class="btn btn-sm" onclick="RSAUTH.mfaAsk(\'start\')">Einrichten</button></div>';
     }
   }
   function mfaView(body, t) {
@@ -93,6 +100,36 @@
       if (!s) { mfaDone = false; loggedIn(null); return; }
       mfaDone = true; loggedIn(s); sync(); msg('Angemeldet. Der Zweitfaktor wurde entfernt. Richte ihn unter „Mein Konto“ neu ein.', 'success');
     },
+    mfaMailSend: async function () {
+      msg('Wird gesendet …', 'info'); var r = await mfaCall('mailsend'); if (!r.ok) { msg(r.error || 'Fehlgeschlagen.', 'error'); return; }
+      mfaMail = true; mfaLoad(); msg('Wir haben dir einen Code per E-Mail geschickt.', 'success');
+    },
+    mfaAsk: async function (what) {
+      mfaMail = false; mfaAskFor = what; mfaHasPw = null; msg(''); mfaLoad();
+      var m = await mfaCall('method'); if (mfaAskFor !== what) return;
+      mfaHasPw = m && m.ok ? m.password : null;
+      if (mfaHasPw === false) { await RSAUTH.mfaMailSend(); } else mfaLoad(); /* ohne Passwort: gleich Code per E-Mail */
+    },
+    mfaPwCancel: function () { mfaMail = false; mfaHasPw = null; mfaAskFor = ''; mfaPw = ''; msg(''); mfaLoad(); },
+    mfaPwGo: async function () {
+      var pw = val('acct-mfa-pw'), what = mfaAskFor; if (!pw) { msg(mfaMail ? 'Bitte den Code aus der E-Mail eingeben.' : 'Bitte dein Passwort eingeben.', 'warning'); return; }
+      var cred = mfaMail ? { emailcode: pw } : { password: pw };
+      msg('Wird geprüft …', 'info');
+      if (what === 'start') {
+        var v = await mfaCall('verify', cred); if (!v.ok) { msg(v.error || 'Prüfung fehlgeschlagen.', 'error'); return; }
+        mfaPw = v.proof; mfaAskFor = ''; RSAUTH.mfaStart(); return;
+      }
+      if (what === 'codes') {
+        if (!confirm('Neue Codes erzeugen? Die alten Codes werden ungültig.')) return;
+        var k = await mfaCall('create', cred); if (!k.ok) { msg(k.error || 'Fehlgeschlagen.', 'error'); return; }
+        mfaAskFor = ''; mfaCodes = k.codes; msg(''); mfaLoad(); return;
+      }
+      if (what === 'off') {
+        if (!confirm('Zwei-Faktor-Anmeldung wirklich ausschalten? Dein Konto ist dann nur noch durch die normale Anmeldung geschützt.')) return;
+        var d = await mfaCall('disable', cred); if (!d.ok) { msg(d.error || 'Fehlgeschlagen.', 'error'); return; }
+        mfaAskFor = ''; msg('Zwei-Faktor-Anmeldung ist ausgeschaltet.', 'success'); mfaLoad();
+      }
+    },
     mfaStart: async function () {
       msg('Wird vorbereitet …', 'info');
       var f = await mfaFactors();
@@ -105,28 +142,15 @@
       var c = val('acct-mfa-new').replace(/\s/g, ''); if (!/^\d{6}$/.test(c)) { msg('Bitte den 6-stelligen Code eingeben.', 'warning'); return; }
       var r; try { r = await sb.auth.mfa.challengeAndVerify({ factorId: mfaEnr.id, code: c }); } catch (x) { r = { error: x }; }
       if (r.error) { msg(mfaErr(r.error), 'error'); return; }
-      mfaEnr = null; var k = await mfaCall('create');
+      mfaEnr = null; var k = await mfaCall('create', { proof: mfaPw }); mfaPw = '';
       if (k.ok && k.codes) { mfaCodes = k.codes; msg('Zwei-Faktor-Anmeldung ist aktiv. Sichere jetzt deine Wiederherstellungscodes.', 'success'); }
       else msg('Aktiv, aber die Wiederherstellungscodes konnten nicht erstellt werden: ' + (k.error || 'unbekannter Fehler') + ' Erzeuge sie unter „Neue Wiederherstellungscodes“.', 'warning');
       mfaLoad();
     },
-    mfaCancel: async function () { var id = mfaEnr && mfaEnr.id; mfaEnr = null; if (id) { try { await sb.auth.mfa.unenroll({ factorId: id }); } catch (x) {} } msg(''); mfaLoad(); },
-    mfaNewCodes: async function () {
-      if (!confirm('Neue Codes erzeugen? Die alten Codes werden ungültig.')) return;
-      var k = await mfaCall('create'); if (!k.ok) { msg(k.error || 'Fehlgeschlagen.', 'error'); return; }
-      mfaCodes = k.codes; msg(''); mfaLoad();
-    },
+    mfaCancel: async function () { var id = mfaEnr && mfaEnr.id; mfaEnr = null; mfaPw = ''; if (id) { try { await sb.auth.mfa.unenroll({ factorId: id }); } catch (x) {} } msg(''); mfaLoad(); },
     mfaCodesDone: function () { mfaCodes = null; msg(''); mfaLoad(); },
     mfaCopy: async function () { try { await navigator.clipboard.writeText(mfaCodes.join('\n')); msg('Kopiert.', 'success'); } catch (x) { msg('Kopieren nicht möglich. Markiere die Codes und kopiere sie von Hand.', 'warning'); } },
     mfaSave: function () {
       try { var a = document.createElement('a'); a.href = URL.createObjectURL(new Blob(['Rätslio Wiederherstellungscodes (jeder nur einmal gültig)\n\n' + mfaCodes.join('\n') + '\n'], { type: 'text/plain' })); a.download = 'raetslio-wiederherstellungscodes.txt'; document.body.appendChild(a); a.click(); a.remove(); setTimeout(function () { URL.revokeObjectURL(a.href); }, 2000); } catch (x) { msg('Speichern nicht möglich.', 'warning'); }
-    },
-    mfaOff: async function () {
-      if (!confirm('Zwei-Faktor-Anmeldung wirklich ausschalten? Dein Konto ist dann nur noch durch die normale Anmeldung geschützt.')) return;
-      var f = await mfaFactors(); if (!f.ver) { mfaLoad(); return; }
-      var c = await mfaCall('clear'); if (!c.ok) { msg(c.error || 'Fehlgeschlagen.', 'error'); return; }
-      var r; try { r = await sb.auth.mfa.unenroll({ factorId: f.ver.id }); } catch (x) { r = { error: x }; }
-      if (r.error) { msg(mfaErr(r.error), 'error'); return; }
-      msg('Zwei-Faktor-Anmeldung ist ausgeschaltet.', 'success'); mfaLoad();
     }
   });

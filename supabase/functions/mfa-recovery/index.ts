@@ -1,8 +1,12 @@
 // Supabase Edge Function: mfa-recovery  (Wiederherstellungscodes für die Zwei-Faktor-Anmeldung)
 // Angemeldet (Authorization-Kopf), Aktionen:
 //   status  -> wie viele Codes sind noch übrig
-//   create  -> 10 neue Einmalcodes erzeugen (alte werden ungültig); nur mit Sitzungsstufe aal2 (Zweitfaktor eben bestätigt)
-//   clear   -> alle Codes löschen (beim Ausschalten); nur mit aal2
+//   method  -> hat das Konto ein Passwort? (Funktion mfa_has_password aus supabase/mfa.sql)
+//   mailsend-> sendet einen Code per E-Mail (für Konten ohne Passwort)
+//   verify  -> prüft Passwort/E-Mail-Code, liefert 15 Min. gültigen "proof" (vor dem Aktivieren)
+//   create  -> 10 neue Einmalcodes erzeugen (alte werden ungültig); nur mit aal2 UND Passwort ("password") oder E-Mail-Code ("emailcode") oder "proof"
+//   clear   -> alle Codes löschen; nur mit aal2 und Passwort
+//   disable -> Codes löschen und Zweitfaktor entfernen (Ausschalten); nur mit aal2 und Passwort
 //   use     -> Code einlösen: gültig -> Zweitfaktor des Kontos wird entfernt, alle Codes verfallen (Sitzung kann aal1 sein)
 // Gespeichert werden nur gesalzene SHA-256-Hashes (Tabelle mfa_recovery, supabase/mfa.sql). 10 Zeichen aus 32 = 50 Bit;
 // nach 5 Fehlversuchen 15 Minuten Sperre.
@@ -37,12 +41,56 @@ Deno.serve(async (req) => {
     const uid = u.user.id;
     const b = await req.json().catch(() => ({}));
     const action = String(b.action ?? '');
+    const H = { apikey: key, Authorization: `Bearer ${key}` };
+    // Berechtigung serverseitig prüfen: Passwort, ODER Code per E-Mail (für Konten ohne Passwort), ODER kurzlebiger Nachweis ("proof") aus "verify".
+    const anon = Deno.env.get('SUPABASE_ANON_KEY') ?? key;
+    const hmac = async (m: string) => {
+      const k = await crypto.subtle.importKey('raw', new TextEncoder().encode(key + (Deno.env.get('MFA_PEPPER') ?? '')), { name: 'HMAC', hash: 'SHA-256' }, false, ['sign']);
+      return Array.from(new Uint8Array(await crypto.subtle.sign('HMAC', k, new TextEncoder().encode(m))), (x) => x.toString(16).padStart(2, '0')).join('');
+    };
+    const authOk = async () => {
+      const email = u.user.email;
+      if (b.proof) {
+        const [exp, sig] = String(b.proof).split('.');
+        return Number(exp) > Date.now() && sig === await hmac(`${uid}:${exp}`);
+      }
+      if (!email) return false;
+      if (b.emailcode) {
+        const r = await fetch(`${url}/auth/v1/verify`, { method: 'POST', headers: { apikey: anon, 'Content-Type': 'application/json' }, body: JSON.stringify({ type: 'email', email, token: String(b.emailcode).replace(/\s/g, '') }) });
+        return r.ok;
+      }
+      const pw = String(b.password ?? ''); if (!pw) return false;
+      const r = await fetch(`${url}/auth/v1/token?grant_type=password`, { method: 'POST', headers: { apikey: anon, 'Content-Type': 'application/json' }, body: JSON.stringify({ email, password: pw }) });
+      return r.ok;
+    };
     const row = async () => (await admin.from('mfa_recovery').select('*').eq('user_id', uid).maybeSingle()).data;
 
     if (action === 'status') return reply({ ok: true, remaining: ((await row())?.hashes ?? []).length });
 
-    if (action === 'create' || action === 'clear') {
+    if (action === 'method') { // hat das Konto ein Passwort? (null = unbekannt, z. B. mfa.sql noch nicht neu ausgeführt)
+      const { data, error } = await admin.rpc('mfa_has_password', { uid });
+      return reply({ ok: true, password: error ? null : !!data });
+    }
+    if (action === 'mailsend') {
+      if (!u.user.email) return reply({ ok: false, error: 'Für dieses Konto ist keine E-Mail-Adresse hinterlegt.' });
+      const r = await fetch(`${url}/auth/v1/otp`, { method: 'POST', headers: { apikey: anon, 'Content-Type': 'application/json' }, body: JSON.stringify({ email: u.user.email, create_user: false }) });
+      return r.ok ? reply({ ok: true }) : reply({ ok: false, error: 'Die E-Mail konnte nicht gesendet werden. Bitte später erneut versuchen.' });
+    }
+    if (action === 'verify') {
+      if (!(await authOk())) return reply({ ok: false, error: b.emailcode ? 'Der E-Mail-Code ist falsch oder abgelaufen.' : 'Das Passwort ist falsch.' });
+      const exp = Date.now() + 15 * 6e4;
+      return reply({ ok: true, proof: `${exp}.${await hmac(`${uid}:${exp}`)}` });
+    }
+
+    if (action === 'create' || action === 'clear' || action === 'disable') {
       if (jwtAal(jwt) !== 'aal2') return reply({ ok: false, error: 'Bitte bestätige zuerst den Zweitfaktor (neu anmelden).' });
+      if (!(await authOk())) return reply({ ok: false, error: b.emailcode ? 'Der E-Mail-Code ist falsch oder abgelaufen.' : 'Das Passwort ist falsch.' });
+      if (action === 'disable') {
+        await admin.from('mfa_recovery').delete().eq('user_id', uid);
+        const ur = await (await fetch(`${url}/auth/v1/admin/users/${uid}`, { headers: H })).json();
+        for (const f of (ur.factors ?? [])) await fetch(`${url}/auth/v1/admin/users/${uid}/factors/${f.id}`, { method: 'DELETE', headers: H });
+        return reply({ ok: true });
+      }
       if (action === 'clear') { await admin.from('mfa_recovery').delete().eq('user_id', uid); return reply({ ok: true }); }
       const salt = rnd(16), codes = Array.from({ length: 10 }, () => rnd(10));
       const hashes = await Promise.all(codes.map((c) => hash(c, salt)));
@@ -64,7 +112,6 @@ Deno.serve(async (req) => {
       }
       // Gültig: erst Code verbrauchen (alle Codes verfallen), dann Zweitfaktor entfernen
       await admin.from('mfa_recovery').delete().eq('user_id', uid);
-      const H = { apikey: key, Authorization: `Bearer ${key}` };
       const ur = await (await fetch(`${url}/auth/v1/admin/users/${uid}`, { headers: H })).json();
       for (const f of (ur.factors ?? [])) await fetch(`${url}/auth/v1/admin/users/${uid}/factors/${f.id}`, { method: 'DELETE', headers: H });
       return reply({ ok: true });

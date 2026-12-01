@@ -192,5 +192,6 @@ Hinweis: Türchen 1–23 sind Sudoku, Zahlenmauer, Binoxxo, Magisches Quadrat un
 
 - Konto > Anmeldung: „Zwei-Faktor-Anmeldung“ einrichten (QR-Code, 6-stelliger Code). Teil `js/account-src/05c-mfa.js`; nach Änderungen `python3 tools/build-account.py`.
 - Wer einen Authenticator hat, muss ihn nach jeder Anmeldeart bestätigen (Sitzungsstufe aal2, Einstieg über `loggedIn` in `04-sync.js`). Die Datenbank erzwingt das zusätzlich (`supabase/rls_pruefen.sql`, Richtlinie `user_data_mfa`).
+- Aktivieren, Deaktivieren und Erneuern der Wiederherstellungscodes verlangen das Passwort (serverseitig in `mfa-recovery` geprüft; Aktionen `verify`, `create`, `disable`). Die Funktion erkennt über `mfa_has_password` (in `supabase/mfa.sql`), ob das Konto ein Passwort hat, und fragt dann Passwort oder E-Mail-Code ab. Wer kein Passwort hat, bestätigt stattdessen mit einem Code per E-Mail (`mailsend`; die E-Mail-Vorlage „Magic Link“ muss `{{ .Token }}` enthalten).
 - Wiederherstellungscodes: 10 Einmalcodes, Funktion `mfa-recovery` (`supabase functions deploy mfa-recovery`) und `supabase/mfa.sql`. Ein eingelöster Code entfernt den Authenticator, sodass er neu eingerichtet werden kann.
 - Row Level Security: `supabase/rls_pruefen.sql` einschalten/prüfen (jede Tabelle RLS an, `user_data` nur eigene Zeilen).
