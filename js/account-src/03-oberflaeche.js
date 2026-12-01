@@ -76,6 +76,8 @@
   /* Passwort-Bereich nur zeigen, wenn das Konto auch per E-Mail/Passwort nutzbar ist (nicht bei reinen Google-Konten) */
   function hasEmailLogin() {
     try {
+      /* Wurde per „E-Mail-Anmeldung hinzufügen“ ein Passwort gesetzt, legt Supabase keine E-Mail-Identität an – das Flag pw_set zeigt es dann an */
+      if (user && user.user_metadata && user.user_metadata.pw_set) return true;
       var ids = user && user.identities;
       if (Array.isArray(ids) && ids.length) return ids.some(function (i) { return i.provider === 'email'; });
       var pr = user && user.app_metadata && user.app_metadata.providers;

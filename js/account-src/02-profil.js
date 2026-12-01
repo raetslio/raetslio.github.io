@@ -87,9 +87,10 @@
   }
   function methodsBlock() {
     var ids = (user && user.identities) || [], have = ids.map(function (i) { return i.provider; });
+    if (hasEmailLogin() && have.indexOf('email') < 0 && user && user.email) { ids = ids.concat([{ provider: 'email', synthetic: true }]); have.push('email'); }
     var rows = ids.map(function (i) {
       return '<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin:4px 0"><span style="display:inline-flex;align-items:center;gap:8px">' + provIcon(i.provider) + provName(i.provider) + '</span>' +
-        (ids.length > 1 ? '<button type="button" class="btn btn-sm" onclick="RSAUTH.unlink(\'' + i.provider + '\')">Trennen</button>' : '') + '</div>';
+        (ids.filter(function (x) { return !x.synthetic; }).length > 1 && !i.synthetic ? '<button type="button" class="btn btn-sm" onclick="RSAUTH.unlink(\'' + i.provider + '\')">Trennen</button>' : '') + '</div>';
     }).join('');
     var add = ['google', 'github'].filter(function (k) { return have.indexOf(k) < 0; }).map(function (k) {
       return '<button type="button" class="btn btn-sm" onclick="RSAUTH.link(\'' + k + '\')" style="display:inline-flex;align-items:center;gap:6px">' + provIcon(k) + provName(k) + ' verknüpfen</button>';

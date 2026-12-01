@@ -1,7 +1,7 @@
 // Supabase Edge Function: support-admin
 // Nur für dich (Admin): listet alle Support-Nachrichten (action "list"), lädt eine Nachricht anhand der Answer-ID ("get") und schickt die Antwort als schöne HTML-Mail an den Nutzer ("send").
 // Nutzerverwaltung (ebenfalls nur Admin): "users" (alle Konten), "block" / "unblock" (Konto sperren / entsperren), "delete_user" (Konto samt Daten löschen)
-// "reset_pw" (Link zum Zurücksetzen des Passworts mailen), "disable_2fa", "rename" (Nutzername ändern), "logout_all" (von allen Geräten abmelden), "delete_ticket" (Support-Nachricht löschen)
+// "disable_otp" (E-Mail-Code bei der Anmeldung abschalten, getrennt von der Authenticator-2FA), "reset_pw" (Link zum Zurücksetzen des Passworts mailen), "disable_2fa", "rename" (Nutzername ändern), "logout_all" (von allen Geräten abmelden), "delete_ticket" (Support-Nachricht löschen)
 // und "message" (Nachricht an einen Nutzer, ohne dass er zuerst geschrieben hat; die Mail sagt nirgends, dass sie vom Support kommt).
 // Sperren, Entsperren und Löschen schicken dem Nutzer automatisch eine Mail; optional mit "reason" (Grund des Admins), sonst mit neutralem Standardtext.
 // Sperre auf Zeit: "block" mit "days" (1-3650) und optional "unlock_text" (Text der Entsperr-Mail). Tabelle account_unlocks + pg_cron (supabase/account_unlocks.sql)
@@ -42,17 +42,18 @@ function mailHtml(name: string, answer: string, topic: string, original: string)
   </tr></table>
   <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:600px;background:#ffffff;border-top:10px solid #44596b;border-radius:26px"><tr><td style="padding:34px 34px 30px">
     <h1 style="margin:0 0 20px;font-size:28px;line-height:1.25;color:#3a4b5a">Antwort vom Rätslio?-Support</h1>
-    <p style="margin:0 0 14px;font-size:17px;line-height:1.65;color:m3f4a53">${hello}</p>
+    <p style="margin:0 0 14px;font-size:17px;line-height:1.65;color:#3f4a53">${hello}</p>
     ${para(answer)}
     <p style="margin:20px 0 0;font-size:17px;line-height:1.65;color:#3f4a53">Viele Grüße<br><b>Der Rätslio?-Support</b></p>
     <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin:28px 0 0"><tr><td align="center">
       <a href="${SITE}/" style="display:block;background:#44596b;color:#ffffff;text-decoration:none;font-size:19px;font-weight:700;padding:18px 24px;border-radius:18px;text-align:center">Zu Rätslio?</a>
+    </td></tr></table>
     <div style="border-top:2px solid #e3e8ee;margin:30px 0 20px"></div>
     <div style="border-left:4px solid #d9946e;background:#f6f2ee;border-radius:6px;padding:12px 16px;margin:0 0 18px">
       <div style="font-size:12px;color:#7a7268;margin-bottom:6px;text-transform:uppercase;letter-spacing:.6px">Deine Nachricht an uns · ${esc(topic)}</div>
       <div style="font-size:15px;line-height:1.55;color:#4a4a48;white-space:pre-wrap">${esc(original)}</div>
     </div>
-    <p style="margin:0;font-size:15px;line-height:1.6;color:#7b8590">Noch eine Frage? Schreib uns einfach nochmal über die <a href="${SITE}/support/" style="color:#3c5a6e;font-weight:600">Supportseite</a> bei Rätslio?, oder antworte auf diese E-Mail.
+    <p style="margin:0;font-size:15px;line-height:1.6;color:#7b8590">Noch eine Frage? Schreib uns einfach nochmal über die <a href="${SITE}/support/" style="color:#3c5a6e;font-weight:600">Supportseite</a> bei Rätslio?, oder antworte auf diese E-Mail.</p>
   </td></tr></table>
   <p style="margin:26px 0 0;font-size:15px;color:#8a929a">Rätslio?</p>
 </td></tr></table></body></html>`;
@@ -121,6 +122,7 @@ async function mailMfaOffByAdmin(to: string) {
   const text = `Zwei-Faktor-Authentifizierung deaktiviert\n\nFür dein Konto ${to} wurde die Zwei-Faktor-Authentifizierung von uns deaktiviert. Du kannst sie in deinem Konto jederzeit neu einrichten.\n\nDas warst nicht du? Ändere bitte sofort dein Passwort.\nhttps://raetslio.github.io/`;
   const client = new SMTPClient({ connection: { hostname: 'smtp.gmail.com', port: 465, tls: true, auth: { username: gmail, password: pass } } });
   try { await client.send({ from: `Raetslio <${gmail}>`, to, subject: 'Zwei-Faktor-Authentifizierung deaktiviert', content: text, html }); } catch (_e) { /* egal */ } finally { try { await client.close(); } catch (_e) { /* egal */ } }
+}
 /** „Passwort zurücksetzen“-Mail: Gestaltung und Text 1:1 wie das Supabase-Template (Authentication > Emails > Reset Password), nur mit selbst erzeugtem Link. */
 async function mailPwReset(to: string, link: string) {
   const gmail = Deno.env.get('GMAIL_USER') ?? '', pass = (Deno.env.get('GMAIL_APP_PASSWORD') ?? '').replace(/\s+/g, '');
@@ -180,6 +182,8 @@ async function allUsers(admin: any, admins: string[]) {
   const out: any[] = [];
   const unl: Record<string, string> = {};
   try { const { data: ur } = await admin.from('account_unlocks').select('user_id,unlock_at'); for (const r of ur ?? []) unl[r.user_id] = r.unlock_at; } catch (_e) { /* Tabelle fehlt noch */ }
+  const rec = new Set<string>();
+  try { const { data: rr } = await admin.from('mfa_recovery').select('user_id'); for (const r of rr ?? []) rec.add(r.user_id); } catch (_e) { /* Tabelle fehlt */ }
   for (let page = 1; page <= 20; page++) {
     const { data, error } = await admin.auth.admin.listUsers({ page, perPage: 200 });
     if (error) throw error;
@@ -191,7 +195,8 @@ async function allUsers(admin: any, admins: string[]) {
         created_at: x.created_at, last_sign_in_at: x.last_sign_in_at ?? null,
         blocked: !!x.banned_until && new Date(x.banned_until).getTime() > Date.now(),
         admin: admins.includes((x.email ?? '').toLowerCase()),
-        mfa: ((x as any).factors ?? []).some((f: any) => f.status === 'verified'),
+        mfa: ((x as any).factors ?? []).some((f: any) => f.status === 'verified') || rec.has(x.id),
+        otp: md.otp_required === true,
         unlock_at: unl[x.id] ?? null,
       });
     }
@@ -232,7 +237,7 @@ Deno.serve(async (req) => {
         return reply({ ok: true, users: await allUsers(admin, admins), me: u.user.id }); }
       catch (_e) { return reply({ ok: false, error: 'Die Nutzer konnten nicht geladen werden.' }); }
     }
-    if (['block', 'unblock', 'delete_user', 'message', 'reset_pw', 'disable_2fa', 'rename', 'logout_all'].includes(b.action)) {
+    if (['block', 'unblock', 'delete_user', 'message', 'reset_pw', 'disable_2fa', 'disable_otp', 'rename', 'logout_all'].includes(b.action)) {
       const uid = String(b.user_id ?? '').trim();
       if (!UUID.test(uid)) return reply({ ok: false, error: 'Unbekannter Nutzer.' });
       const { data: tu, error: te } = await admin.auth.admin.getUserById(uid);
@@ -302,16 +307,26 @@ Deno.serve(async (req) => {
         const mailed = n && target.email ? (await mailMfaOffByAdmin(target.email), true) : true; // Mail im selben Look wie bei der Deaktivierung per Wiederherstellungscode
         return reply({ ok: true, removed: n, mailed });
       }
+      if (b.action === 'disable_otp') {
+        // E-Mail-Code-Anmeldung (otp_required) ist etwas anderes als die Authenticator-2FA und wird getrennt abgeschaltet.
+        if (!(target.user_metadata ?? {}).otp_required) return reply({ ok: true, removed: 0 });
+        const { error: oe } = await admin.auth.admin.updateUserById(uid, { user_metadata: { ...(target.user_metadata ?? {}), otp_required: false } });
+        if (oe) return reply({ ok: false, error: 'Der E-Mail-Code konnte nicht deaktiviert werden.' });
+        if (target.email) await sendNote(gmail, target.email, userName(target), 'E-Mail-Code deaktiviert', 'Wir haben den Code per E-Mail bei der Anmeldung für dein Konto deaktiviert. Du kannst ihn in deinem Konto jederzeit wieder aktivieren.');
+        return reply({ ok: true, removed: 1 });
+      }
       if (b.action === 'rename') {
         const nm = String(b.name ?? '').replace(/\s+/g, ' ').trim().slice(0, 40);
         if (nm.length < 1) return reply({ ok: false, error: 'Bitte einen Namen eingeben.' });
         const md = { ...(target.user_metadata ?? {}), name: nm, full_name: nm, display_name: nm };
         const { error } = await admin.auth.admin.updateUserById(uid, { user_metadata: md });
         if (error) return reply({ ok: false, error: 'Der Name konnte nicht geändert werden.' });
-        try { // Profilname in den Spielständen (falls vorhanden) mitziehen
+        try { // Profilname in den Spielständen (das sieht der Nutzer): Zeile anlegen, falls es noch keine gibt
           const { data: pr } = await admin.from('user_data').select('v').eq('user_id', uid).eq('k', 'profile').maybeSingle();
-          if (pr && pr.v && typeof pr.v === 'object') await admin.from('user_data').update({ v: { ...pr.v, name: nm } }).eq('user_id', uid).eq('k', 'profile');
-        } catch (_e) { /* egal */ }
+          const base = pr && pr.v && typeof pr.v === 'object' ? pr.v : { avatar: null };
+          const { error: pe } = await admin.from('user_data').upsert({ user_id: uid, k: 'profile', v: { ...base, name: nm }, updated_at: new Date().toISOString() });
+          if (pe) return reply({ ok: false, error: 'Der Name wurde im Konto geändert, aber nicht im Profil des Nutzers gespeichert.' });
+        } catch (_e) { return reply({ ok: false, error: 'Der Name wurde im Konto geändert, aber nicht im Profil des Nutzers gespeichert.' }); }
         return reply({ ok: true, name: nm });
       }
       if (b.action === 'logout_all') {

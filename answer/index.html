@@ -126,11 +126,11 @@
   function userRow(x) {
     var i = esc(x.id);
     var h = '<div class="card" data-uid="' + i + '"><div class="row"><b>' + esc(x.name || x.email) + '</b><span class="tags">' +
-      (x.admin ? '<span class="tag adm">Admin</span> ' : '') + (x.mfa ? '<span class="tag adm">2FA</span> ' : '') + (x.blocked ? '<span class="tag blk">Gesperrt' + (x.unlock_at ? ' bis ' + esc(dday(x.unlock_at)) : '') + '</span>' : '') + '</span></div>' +
+      (x.admin ? '<span class="tag adm">Admin</span> ' : '') + (x.mfa ? '<span class="tag adm">2FA</span> ' : '') + (x.otp ? '<span class="tag adm">E-Mail-Code</span> ' : '') + (x.blocked ? '<span class="tag blk">Gesperrt' + (x.unlock_at ? ' bis ' + esc(dday(x.unlock_at)) : '') + '</span>' : '') + '</span></div>' +
       '<div class="sub">' + esc(x.email) + '</div>' + '<div class="sub" style="user-select:all;-webkit-user-select:all">UID: ' + esc(x.id) + '</div>' + '<div class="sub">Registriert ' + esc(fmt(x.created_at)) + ' · Zuletzt aktiv ' + (x.last_sign_in_at ? esc(fmt(x.last_sign_in_at)) : 'nie') + '</div>' +
       '<div class="acts"><button class="btn sec" data-a="msg" type="button">Nachricht schreiben</button>' +
       '<button class="btn sec" data-a="rn" type="button">Name ändern</button><button class="btn sec" data-a="pw" type="button">Passwort-Link senden</button>' +
-      (x.mfa && !x.admin ? '<button class="btn sec" data-a="f2" type="button">2FA deaktivieren</button>' : '') + '<button class="btn sec" data-a="lo" type="button">Überall abmelden</button>' +
+      (x.mfa && !x.admin ? '<button class="btn sec" data-a="f2" type="button">2FA deaktivieren</button>' : '') + (x.otp && !x.admin ? '<button class="btn sec" data-a="ot" type="button">E-Mail-Code deaktivieren</button>' : '') + '<button class="btn sec" data-a="lo" type="button">Überall abmelden</button>' +
       (x.admin ? '' : '<button class="btn sec' + (x.blocked ? '' : ' danger') + '" data-a="' + (x.blocked ? 'unblock' : 'block') + '" type="button">' + (x.blocked ? 'Entsperren' : 'Sperren') + '</button>' +
         '<button class="btn sec danger" data-a="del" type="button">Konto löschen</button>') + '</div>';
     var k = panel && panel.id === x.id ? panel.kind : '';
@@ -141,8 +141,8 @@
     } else if (k === 'rn') {
       h += '<div class="compose"><label for="rn-' + i + '">Neuer Nutzername für ' + esc(x.email) + '</label><input type="text" id="rn-' + i + '" maxlength="40" value="' + esc(x.name) + '">' +
         '<p style="margin:12px 0 0"><button class="btn" data-a="dorn" type="button">Speichern</button> <button class="btn sec" data-a="cancel" type="button">Abbrechen</button></p><p class="msg" role="status"></p></div>';
-    } else if (k === 'pw' || k === 'f2' || k === 'lo') {
-      var tx = { pw: 'Link zum Zurücksetzen des Passworts per Mail an ' + x.email + ' senden?', f2: 'Zwei-Faktor-Anmeldung von ' + x.email + ' deaktivieren? Die Person wird per Mail informiert.', lo: x.email + ' auf allen Geräten abmelden? Laufende Sitzungen enden sofort bzw. spätestens nach ca. 1 Stunde.' }[k];
+    } else if (k === 'pw' || k === 'f2' || k === 'ot' || k === 'lo') {
+      var tx = { pw: 'Link zum Zurücksetzen des Passworts per Mail an ' + x.email + ' senden?', f2: 'Zwei-Faktor-Anmeldung von ' + x.email + ' deaktivieren? Die Person wird per Mail informiert.', ot: 'Den Code per E-Mail bei der Anmeldung von ' + x.email + ' deaktivieren? Die Person wird per Mail informiert.', lo: x.email + ' auf allen Geräten abmelden? Laufende Sitzungen enden sofort bzw. spätestens nach ca. 1 Stunde.' }[k];
       h += '<div class="compose"><b>' + esc(tx) + '</b><p style="margin:12px 0 0"><button class="btn' + (k === 'pw' ? '' : ' danger') + '" data-a="do' + k + '" type="button">Ja, ausführen</button> <button class="btn sec" data-a="cancel" type="button">Abbrechen</button></p><p class="msg" role="status"></p></div>';
     } else if (k === 'block') {
       h += '<div class="compose"><b>Konto sperren: ' + esc(x.email) + '</b>' +
@@ -185,7 +185,7 @@
     function val(pre) { var el = document.getElementById(pre + '-' + id); return el ? el.value.trim() : ''; }
     function say(t, cls) { var m = card.querySelector('.msg'); if (m) { m.className = 'msg ' + (cls || ''); m.textContent = t; } }
     function done(t, cls) { panel = null; notes[id] = { t: t, cls: cls || 'ok' }; renderUsers(); }
-    if (a === 'msg' || a === 'block' || a === 'unblock' || a === 'del' || a === 'rn' || a === 'pw' || a === 'f2' || a === 'lo') {
+    if (a === 'msg' || a === 'block' || a === 'unblock' || a === 'del' || a === 'rn' || a === 'pw' || a === 'f2' || a === 'ot' || a === 'lo') {
       panel = { id: id, kind: a }; renderUsers();
       var f = document.querySelector('[data-uid="' + id + '"] .compose input, [data-uid="' + id + '"] .compose textarea'); if (f) f.focus(); return;
     }
@@ -206,13 +206,14 @@
       if (!rr.ok) { b.disabled = false; say(rr.error || 'Das hat nicht geklappt.', 'err'); return; }
       x.name = rr.name || nn; done('Name geändert.'); return;
     }
-    if (a === 'dopw' || a === 'dof2' || a === 'dolo') {
-      var act = { dopw: 'reset_pw', dof2: 'disable_2fa', dolo: 'logout_all' }[a];
+    if (a === 'dopw' || a === 'dof2' || a === 'doot' || a === 'dolo') {
+      var act = { dopw: 'reset_pw', dof2: 'disable_2fa', doot: 'disable_otp', dolo: 'logout_all' }[a];
       b.disabled = true; say('Wird ausgeführt …');
       var r5 = await call({ action: act, user_id: id });
       if (!r5.ok) { b.disabled = false; say(r5.error || 'Das hat nicht geklappt.', 'err'); return; }
       if (act === 'disable_2fa') x.mfa = false;
-      done(act === 'reset_pw' ? 'Link per Mail gesendet.' : act === 'logout_all' ? 'Auf allen Geräten abgemeldet.' : (r5.removed ? '2FA deaktiviert.' : 'Es war keine 2FA aktiv.')); return;
+      if (act === 'disable_otp') x.otp = false;
+      done(act === 'reset_pw' ? 'Link per Mail gesendet.' : act === 'logout_all' ? 'Auf allen Geräten abgemeldet.' : (r5.removed ? (act === 'disable_otp' ? 'E-Mail-Code deaktiviert.' : '2FA deaktiviert.') : (act === 'disable_otp' ? 'Es war kein E-Mail-Code aktiv.' : 'Es war keine 2FA aktiv.'))); return;
     }
     if (a === 'dounblock') {
       b.disabled = true; say('Wird entsperrt …');
