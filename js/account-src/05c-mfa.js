@@ -27,7 +27,7 @@
   }
   function mfaCapDraw() {
     mfaCapT = ''; if (!capOn() || mfaMail || !$('acct-mfa-cap')) return;
-    function draw() { var c = $('acct-mfa-cap'); if (!c || !window.turnstile) return; try { window.turnstile.render(c, { sitekey: TURNSTILE_SITE_KEY, language: 'de', callback: function (t) { mfaCapT = t; }, 'expired-callback': function () { mfaCapT = ''; }, 'error-callback': function () { mfaCapT = ''; } }); } catch (e) {} }
+    function draw() { var c = $('acct-mfa-cap'); if (!c || !window.turnstile) return; try { window.turnstile.render(c, { sitekey: TURNSTILE_SITE_KEY, language: 'de', callback: function (t) { mfaCapT = t; if (mfaHasPw === false && !mfaMail && mfaAskFor) RSAUTH.mfaMailSend(); }, 'expired-callback': function () { mfaCapT = ''; }, 'error-callback': function () { mfaCapT = ''; } }); } catch (e) {} }
     if (!window.turnstile && !document.querySelector('script[src*="turnstile/v0/api.js"]')) { var sc = document.createElement('script'); sc.src = 'https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit'; sc.async = true; document.head.appendChild(sc); }
     if (window.turnstile) draw(); else { var n = 0, iv = setInterval(function () { if (window.turnstile || ++n > 40) { clearInterval(iv); draw(); } }, 250); }
   }
@@ -54,8 +54,9 @@
     if (mfaCodes) { box.innerHTML = head + mfaCodesHtml() + '</div>'; return; }
     if (mfaAskFor) {
       var tx = { start: 'Zum Aktivieren der Zwei-Faktor-Anmeldung', codes: 'Zum Erneuern der Wiederherstellungscodes', off: 'Zum Deaktivieren der Zwei-Faktor-Anmeldung' }[mfaAskFor];
-      box.innerHTML = head + '<p class="muted-note">' + tx + ' bitte ' + (mfaMail ? 'den Code aus der E-Mail eingeben.</p>' + field('acct-mfa-pw', 'Code aus der E-Mail', 'text', 'one-time-code') : 'dein Passwort eingeben.</p>' + field('acct-mfa-pw', 'Passwort', 'password', 'current-password') + (capOn() ? '<div id="acct-mfa-cap" style="display:flex;justify-content:center;min-height:65px;margin:4px 0"></div>' : '') + (mfaHasPw === true ? '' : '<button type="button" class="btn btn-sm" onclick="RSAUTH.mfaMailSend()">Kein Passwort? Code per E-Mail senden</button> ')) +
-        '<button type="button" class="btn btn-primary btn-sm" onclick="RSAUTH.mfaPwGo()">Weiter</button> <button type="button" class="btn btn-sm" onclick="RSAUTH.mfaPwCancel()">Abbrechen</button></div>';
+      var nopw = mfaHasPw === false && !mfaMail;
+      box.innerHTML = head + '<p class="muted-note">' + tx + ' ' + (mfaMail ? 'bitte den Code aus der E-Mail eingeben.</p>' + field('acct-mfa-pw', 'Code aus der E-Mail', 'text', 'one-time-code') : nopw ? 'senden wir dir einen Code per E-Mail. Bitte bestätige kurz das Captcha.</p>' + (capOn() ? '<div id="acct-mfa-cap" style="display:flex;justify-content:center;min-height:65px;margin:4px 0"></div>' : '') : 'bitte dein Passwort eingeben.</p>' + field('acct-mfa-pw', 'Passwort', 'password', 'current-password') + (capOn() ? '<div id="acct-mfa-cap" style="display:flex;justify-content:center;min-height:65px;margin:4px 0"></div>' : '')) +
+        (nopw ? '' : '<button type="button" class="btn btn-primary btn-sm" onclick="RSAUTH.mfaPwGo()">Weiter</button> ') + '<button type="button" class="btn btn-sm" onclick="RSAUTH.mfaPwCancel()">Abbrechen</button></div>';
       mfaCapDraw(); var pi = $('acct-mfa-pw'); if (pi) { pi.focus(); pi.addEventListener('keydown', function (e) { if (e.key === 'Enter') RSAUTH.mfaPwGo(); }); }
       return;
     }
@@ -116,7 +117,7 @@
       mfaMail = false; mfaAskFor = what; mfaHasPw = null; msg(''); mfaLoad();
       var m = await mfaCall('method'); if (mfaAskFor !== what) return;
       mfaHasPw = m && m.ok ? m.password : null;
-      mfaLoad(); /* ohne Passwort: gleich Code per E-Mail */
+      if (mfaHasPw === false && !capOn()) await RSAUTH.mfaMailSend(); else mfaLoad(); /* ohne Passwort: Code per E-Mail (nach Captcha) */
     },
     mfaPwCancel: function () { mfaMail = false; mfaHasPw = null; mfaAskFor = ''; mfaPw = ''; msg(''); mfaLoad(); },
     mfaPwGo: async function () {
