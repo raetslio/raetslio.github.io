@@ -12,6 +12,7 @@
 // nach 5 Fehlversuchen 15 Minuten Sperre.
 // Einrichten: 1) supabase/mfa.sql im SQL-Editor ausführen   2) supabase functions deploy mfa-recovery
 //             3) optional: supabase secrets set MFA_PEPPER="zufälliger langer Text"  (nachträglich ändern entwertet alle Codes)
+import { SMTPClient } from 'https://deno.land/x/denomailer@1.6.0/mod.ts';
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.45.4';
 
 const CORS = {
@@ -29,6 +30,32 @@ const hash = async (code: string, salt: string) => {
 const jwtAal = (jwt: string) => {
   try { return JSON.parse(atob(jwt.split('.')[1].replace(/-/g, '+').replace(/_/g, '/'))).aal ?? ''; } catch { return ''; }
 };
+
+// Hinweis-Mail (gleiches Layout wie die Supabase-Mail "MFA-Methode entfernt"), wenn ein Wiederherstellungscode benutzt wurde.
+// Nutzt dieselben Geheimnisse wie die Funktion "support": GMAIL_USER, GMAIL_APP_PASSWORD. Fehler werden still ignoriert.
+const esc = (t: string) => t.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c] as string));
+async function mailRecoveryUsed(to: string) {
+  const gmail = Deno.env.get('GMAIL_USER') ?? '', pass = Deno.env.get('GMAIL_APP_PASSWORD') ?? '';
+  if (!gmail || !pass || !to) return;
+  const html = `<!DOCTYPE html>
+<html lang="de"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0"><meta name="color-scheme" content="light"><title>Zwei-Faktor-Authentifizierung deaktiviert</title></head>
+<body style="margin:0;padding:0;background:#e9eef2">
+<div style="display:none;max-height:0;overflow:hidden;opacity:0">Die Zwei-Faktor-Authentifizierung wurde mit einem Wiederherstellungscode deaktiviert.</div>
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#e9eef2"><tr><td align="center" style="padding:28px 14px">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:560px">
+<tr><td align="center" style="padding:0 0 18px"><a href="https://raetslio.github.io/" target="_blank" style="text-decoration:none"><span style="font-family:Arial,Helvetica,sans-serif;font-size:38px;font-weight:bold;color:#3c5a6e;vertical-align:middle;letter-spacing:-0.5px">Rätslio</span><img src="https://raetslio.github.io/icons/rl-512.png" width="40" height="40" alt="?" style="display:inline-block;border:0;border-radius:10px;vertical-align:middle;margin-left:5px"></a></td></tr>
+<tr><td style="background:#ffffff;border-radius:18px;padding:34px 32px;border-top:5px solid #3c5a6e">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0">
+<tr><td style="font-family:Arial,Helvetica,sans-serif;font-size:22px;font-weight:bold;color:#2b3a44;padding:0 0 14px">Zwei-Faktor-Authentifizierung deaktiviert</td></tr>
+<tr><td style="font-family:Arial,Helvetica,sans-serif;font-size:15px;line-height:1.6;color:#44525c;padding:0 0 22px">Hallo, für dein Konto <b>${esc(to)}</b> wurde die Zwei-Faktor-Authentifizierung deaktiviert, weil ein <b>Wiederherstellungscode</b> verwendet wurde. Alle übrigen Wiederherstellungscodes sind damit ungültig.</td></tr>
+<tr><td style="font-family:Arial,Helvetica,sans-serif;font-size:13px;line-height:1.6;color:#7a8892;padding:12px 0 0;border-top:1px solid #e3e9ee"><b>Das warst nicht du?</b> Ändere bitte sofort dein Passwort.</td></tr>
+</table></td></tr>
+<tr><td align="center" style="font-family:Arial,Helvetica,sans-serif;font-size:12px;line-height:1.6;color:#8a97a0;padding:18px 10px 0"><a href="https://raetslio.github.io/" style="color:#8a97a0;text-decoration:none">Rätslio?</a></td></tr>
+</table></td></tr></table></body></html>`;
+  const text = `Zwei-Faktor-Authentifizierung deaktiviert\n\nFür dein Konto ${to} wurde die Zwei-Faktor-Authentifizierung deaktiviert, weil ein Wiederherstellungscode verwendet wurde. Alle übrigen Wiederherstellungscodes sind damit ungültig.\n\nDas warst nicht du? Ändere bitte sofort dein Passwort.\nhttps://raetslio.github.io/`;
+  const client = new SMTPClient({ connection: { hostname: 'smtp.gmail.com', port: 465, tls: true, auth: { username: gmail, password: pass } } });
+  try { await client.send({ from: `Raetslio <${gmail}>`, to, subject: 'Zwei-Faktor-Authentifizierung deaktiviert', content: text, html }); } catch (_e) { /* egal */ } finally { try { await client.close(); } catch (_e) { /* egal */ } }
+}
 
 Deno.serve(async (req) => {
   if (req.method === 'OPTIONS') return new Response('ok', { headers: CORS });
@@ -48,6 +75,8 @@ Deno.serve(async (req) => {
       const k = await crypto.subtle.importKey('raw', new TextEncoder().encode(key + (Deno.env.get('MFA_PEPPER') ?? '')), { name: 'HMAC', hash: 'SHA-256' }, false, ['sign']);
       return Array.from(new Uint8Array(await crypto.subtle.sign('HMAC', k, new TextEncoder().encode(m))), (x) => x.toString(16).padStart(2, '0')).join('');
     };
+    // Hat das Konto ein Passwort, ist der E-Mail-Code als Ersatz NICHT erlaubt (nur Passwort).
+    const hasPw = async () => { const { data, error } = await admin.rpc('mfa_has_password', { uid }); return !error && data === true; };
     const authOk = async () => {
       const email = u.user.email;
       if (b.proof) {
@@ -56,11 +85,12 @@ Deno.serve(async (req) => {
       }
       if (!email) return false;
       if (b.emailcode) {
+        if (await hasPw()) return false;
         const r = await fetch(`${url}/auth/v1/verify`, { method: 'POST', headers: { apikey: anon, 'Content-Type': 'application/json' }, body: JSON.stringify({ type: 'email', email, token: String(b.emailcode).replace(/\s/g, '') }) });
         return r.ok;
       }
       const pw = String(b.password ?? ''); if (!pw) return false;
-      const r = await fetch(`${url}/auth/v1/token?grant_type=password`, { method: 'POST', headers: { apikey: anon, 'Content-Type': 'application/json' }, body: JSON.stringify({ email, password: pw }) });
+      const r = await fetch(`${url}/auth/v1/token?grant_type=password`, { method: 'POST', headers: { apikey: anon, 'Content-Type': 'application/json' }, body: JSON.stringify({ email, password: pw, gotrue_meta_security: { captcha_token: String(b.captchaToken ?? '') } }) });
       return r.ok;
     };
     const row = async () => (await admin.from('mfa_recovery').select('*').eq('user_id', uid).maybeSingle()).data;
@@ -72,8 +102,9 @@ Deno.serve(async (req) => {
       return reply({ ok: true, password: error ? null : !!data });
     }
     if (action === 'mailsend') {
+      if (await hasPw()) return reply({ ok: false, error: 'Dieses Konto hat ein Passwort. Bitte bestätige mit dem Passwort.' });
       if (!u.user.email) return reply({ ok: false, error: 'Für dieses Konto ist keine E-Mail-Adresse hinterlegt.' });
-      const r = await fetch(`${url}/auth/v1/otp`, { method: 'POST', headers: { apikey: anon, 'Content-Type': 'application/json' }, body: JSON.stringify({ email: u.user.email, create_user: false }) });
+      const r = await fetch(`${url}/auth/v1/otp`, { method: 'POST', headers: { apikey: anon, 'Content-Type': 'application/json' }, body: JSON.stringify({ email: u.user.email, create_user: false, gotrue_meta_security: { captcha_token: String(b.captchaToken ?? '') } }) });
       return r.ok ? reply({ ok: true }) : reply({ ok: false, error: 'Die E-Mail konnte nicht gesendet werden. Bitte später erneut versuchen.' });
     }
     if (action === 'verify') {
@@ -90,7 +121,11 @@ Deno.serve(async (req) => {
       if (action === 'disable') {
         await admin.from('mfa_recovery').delete().eq('user_id', uid);
         const ur = await (await fetch(`${url}/auth/v1/admin/users/${uid}`, { headers: H })).json();
-        for (const f of (ur.factors ?? [])) await fetch(`${url}/auth/v1/admin/users/${uid}/factors/${f.id}`, { method: 'DELETE', headers: H });
+        for (const f of (ur.factors ?? [])) {
+          // Mit der Sitzung des Nutzers (aal2) entfernen: nur so verschickt Supabase die Sicherheits-Mail "MFA-Methode entfernt".
+          const rr = await fetch(`${url}/auth/v1/factors/${f.id}`, { method: 'DELETE', headers: { apikey: anon, Authorization: `Bearer ${jwt}` } });
+          if (!rr.ok) await fetch(`${url}/auth/v1/admin/users/${uid}/factors/${f.id}`, { method: 'DELETE', headers: H });
+        }
         return reply({ ok: true });
       }
       if (action === 'clear') { await admin.from('mfa_recovery').delete().eq('user_id', uid); return reply({ ok: true }); }
@@ -116,6 +151,7 @@ Deno.serve(async (req) => {
       await admin.from('mfa_recovery').delete().eq('user_id', uid);
       const ur = await (await fetch(`${url}/auth/v1/admin/users/${uid}`, { headers: H })).json();
       for (const f of (ur.factors ?? [])) await fetch(`${url}/auth/v1/admin/users/${uid}/factors/${f.id}`, { method: 'DELETE', headers: H });
+      await mailRecoveryUsed(u.user.email ?? '');
       return reply({ ok: true });
     }
     return reply({ ok: false, error: 'Unbekannte Aktion.' });
