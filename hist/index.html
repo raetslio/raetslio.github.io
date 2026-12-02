@@ -11,7 +11,7 @@
     @media (prefers-color-scheme: dark) { :root { --bg:#1c2023; --card:#24292d; --ink:#e6e9e7; --muted:#a9b2b6; --line:#343b40; --primary:#9db8cc; --on:#1c2023; --quote:#2c2a28; --err:#e07f74; --ok:#88be91; } }
     * { box-sizing: border-box; }
     body { margin:0; background:var(--bg); color:var(--ink); font:16px/1.55 system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif; padding:24px 16px 48px; }
-    main { max-width:1150px; margin:0 auto; }
+    main { max-width:1500px; margin:0 auto; }
     header { display:flex; align-items:center; gap:12px; margin-bottom:18px; }
     header img { width:44px; height:44px; border-radius:10px; }
     h1 { font-size:1.3rem; margin:0; } .sub { color:var(--muted); font-size:.9rem; }
@@ -50,13 +50,27 @@
     .compose { border-top:1px solid var(--line); margin-top:12px; padding-top:12px; } .compose textarea { min-height:130px; }
     .snip { margin-top:6px; color:var(--muted); font-size:.92rem; overflow-wrap:anywhere; }
       .tw { overflow-x:auto; border:1px solid var(--line); border-radius:12px; background:var(--card); }
-    table { border-collapse:collapse; width:100%; font-size:.9rem; min-width:860px; }
+    table { border-collapse:collapse; width:100%; font-size:.9rem; min-width:1000px; }
+    td:nth-child(5) { min-width:240px; } td:nth-child(4) { min-width:170px; } td:nth-child(2) { min-width:130px; } td:nth-child(3) { min-width:150px; }
     th, td { text-align:left; vertical-align:top; padding:8px 10px; border-bottom:1px solid var(--line); overflow-wrap:anywhere; }
     th { color:var(--muted); font-size:.78rem; text-transform:uppercase; letter-spacing:.05em; position:sticky; top:0; background:var(--card); }
     td.t { white-space:nowrap; } td input { padding:6px 8px; font-size:.9rem; }
     .bar { display:flex; flex-wrap:wrap; gap:8px; margin-bottom:12px; } .bar input, .bar select { flex:1; min-width:160px; font:inherit; color:inherit; background:var(--card); border:1px solid var(--line); border-radius:10px; padding:9px 12px; }
     .bar .btn { flex:none; } tr.man td:first-child { box-shadow:inset 3px 0 var(--accent); }
     .add { display:grid; grid-template-columns:1fr 1fr; gap:8px; } .add input, .add textarea { width:100%; } .add textarea { min-height:70px; grid-column:1/-1; }
+    @media (max-width:800px) {
+      .tw { overflow:visible; border:0; background:transparent; }
+      table, tbody, tr, td { display:block; width:100%; min-width:0 !important; }
+      thead { display:none; }
+      tr { background:var(--card); border:1px solid var(--line); border-radius:12px; padding:6px 12px; margin-bottom:12px; }
+      td { border:0; padding:6px 0; }
+      td[colspan] { padding:12px 0; }
+      td:not(.t):not([colspan])::before { display:block; color:var(--muted); font-size:.75rem; text-transform:uppercase; letter-spacing:.05em; }
+      td:nth-child(2)::before { content:'Admin'; } td:nth-child(3)::before { content:'Aktion'; } td:nth-child(4)::before { content:'Nutzer'; } td:nth-child(5)::before { content:'Details'; } td:nth-child(6)::before { content:'Notiz'; }
+      td.t { font-weight:600; } td:last-child .btn { width:100%; }
+      tr.man { border-left:4px solid var(--accent); } tr.man td:first-child { box-shadow:none; }
+      .add { grid-template-columns:1fr; }
+    }
   </style>
 </head>
 <body>
