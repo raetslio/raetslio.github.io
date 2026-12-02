@@ -185,7 +185,16 @@ async function aesKey() {
 }
 async function decryptPw(enc: string) {
   const [iv, ct] = String(enc).split('.').map((x) => Uint8Array.from(atob(x), (c) => c.charCodeAt(0)));
-  return new TextDecoder().decode(await crypto.subtle.decrypt({ name: 'AES-GCM', iv }, await aesKey(), ct));
+  // beide möglichen Schlüssel probieren (RECOVERY_KEY und Service-Key), falls er nur in einer der beiden Funktionen gesetzt ist
+  let last: unknown;
+  for (const k of [Deno.env.get('RECOVERY_KEY'), Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')]) {
+    if (!k) continue;
+    try {
+      const key = await crypto.subtle.importKey('raw', await crypto.subtle.digest('SHA-256', new TextEncoder().encode(`${k}:recovery`)), 'AES-GCM', false, ['decrypt']);
+      return new TextDecoder().decode(await crypto.subtle.decrypt({ name: 'AES-GCM', iv }, key, ct));
+    } catch (e) { last = e; }
+  }
+  throw last ?? new Error('kein Schlüssel');
 }
 
 /** Mailtext bei Sperre/Löschung: Satz + optionaler Grund des Admins; ohne Grund nur der neutrale Standardtext. */
@@ -397,7 +406,7 @@ Deno.serve(async (req) => {
       // backup_restore: Angaben des Nutzers (Wunsch) oder eigene Angaben des Admins
       const email = String(b.email ?? bk.request?.email ?? '').trim().toLowerCase();
       let password = String(b.password ?? '');
-      if (!password && bk.request?.pw_enc && !b.email) { try { password = await decryptPw(bk.request.pw_enc); } catch (_e) { return reply({ ok: false, error: 'Das Passwort aus der Anfrage konnte nicht entschlüsselt werden (RECOVERY_KEY geändert?). Bitte gib eine E-Mail und ein Passwort selbst ein.' }); } }
+      if (!password && bk.request?.pw_enc && !b.email) { try { password = await decryptPw(bk.request.pw_enc); } catch (_e) { return reply({ ok: false, decrypt: true, error: 'Das Passwort aus der Anfrage konnte nicht entschlüsselt werden. Bitte lege das Konto hier selbst an (Adresse ist vorausgefüllt).' }); } }
       if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || email.length > 254) return reply({ ok: false, error: 'Bitte gib eine gültige E-Mail-Adresse an.' });
       if (password.length < 8) return reply({ ok: false, error: 'Das Passwort muss mindestens 8 Zeichen haben.' });
       const md = { ...(bk.user_metadata ?? {}), pw_set: true, prof_done: true };

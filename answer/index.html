@@ -266,11 +266,11 @@
     if (x.request) {
       h += '<div class="compose"><b>Der Nutzer möchte ein neues Konto</b><p class="sub" style="margin:6px 0">Neue Adresse: <b>' + esc(x.request.email) + '</b> · angefragt ' + esc(dday(x.request.at)) + '</p>' +
         (x.request.message ? '<div class="sub" style="white-space:pre-wrap;border-left:3px solid var(--line);padding-left:10px">' + esc(x.request.message) + '</div>' : '') +
-        '<p style="margin:12px 0 0"><button class="btn" data-a="yes" type="button">Ja, Konto erstellen</button> <button class="btn sec danger" data-a="no" type="button">Nein, ablehnen</button></p></div>';
+        '<p style="margin:12px 0 0"><button class="btn" data-a="yes" type="button">Ja, Konto erstellen</button> <button class="btn sec danger" data-a="no" type="button">Nein, ablehnen</button></p><p class="msg" role="status"></p></div>';
     }
     h += '<div class="acts"><button class="btn sec" data-a="own" type="button">Konto selbst daraus erstellen</button><button class="btn sec danger" data-a="rm" type="button">Sicherung löschen</button></div>';
     if (bpanel && bpanel.id === x.id && bpanel.kind === 'own') {
-      h += '<div class="compose"><label for="be-' + i + '">E-Mail-Adresse des neuen Kontos</label><input type="email" id="be-' + i + '" value="' + esc(x.email || '') + '" autocomplete="off">' +
+      h += '<div class="compose"><label for="be-' + i + '">E-Mail-Adresse des neuen Kontos</label><input type="email" id="be-' + i + '" value="' + esc((x.request && x.request.email) || x.email || '') + '" autocomplete="off">' +
         '<label for="bp-' + i + '" style="margin-top:10px">Passwort (mind. 8 Zeichen)</label><input type="text" id="bp-' + i + '" autocomplete="off">' +
         '<p style="margin:12px 0 0"><button class="btn" data-a="doown" type="button">Konto erstellen</button> <button class="btn sec" data-a="cancel" type="button">Abbrechen</button></p><p class="msg" role="status"></p></div>';
     } else if (bpanel && bpanel.id === x.id && bpanel.kind === 'rm') {
@@ -301,7 +301,10 @@
       if (!b.dataset.armed) { b.dataset.armed = '1'; b.textContent = 'Ja, wirklich erstellen'; if (a === 'yes') { var m0 = card.querySelector('.compose .sub'); } return; }
       b.disabled = true;
       r = await call({ action: 'backup_restore', backup_id: id, email: em.trim(), password: pw });
-      if (!r.ok) { b.disabled = false; delete b.dataset.armed; b.textContent = a === 'yes' ? 'Ja, Konto erstellen' : 'Konto erstellen'; say(r.error || 'Das hat nicht geklappt.', 'err'); return; }
+      if (!r.ok) {
+        if (a === 'yes' && r.decrypt) { bpanel = { id: id, kind: 'own' }; bnotes[id] = { t: r.error, cls: 'err' }; renderBackups(); return; }
+        b.disabled = false; delete b.dataset.armed; b.textContent = a === 'yes' ? 'Ja, Konto erstellen' : 'Konto erstellen'; say(r.error || 'Das hat nicht geklappt.', 'err'); return;
+      }
       baks = baks.filter(function (z) { return z.id !== id; }); notesDone(r.email + ' wurde erstellt (' + r.copied + ' Einträge übertragen).' + (r.mailed === false ? ' Die Mail konnte aber nicht gesendet werden.' : ' Mail gesendet.'), r.mailed === false ? 'err' : 'ok'); return;
     }
     if (a === 'no') {
