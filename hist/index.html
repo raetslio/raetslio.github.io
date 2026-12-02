@@ -40,6 +40,8 @@
     .tabs { display:flex; gap:8px; margin:0 0 16px; }
     .tabs a { flex:1; text-align:center; padding:10px 12px; border:1px solid var(--line); border-radius:10px; background:var(--card); color:inherit; text-decoration:none; font-weight:600; }
     .tabs a[aria-current="page"] { background:var(--primary); color:var(--on); border-color:var(--primary); }
+    input[type=date] { font:inherit; color:inherit; background:var(--card); border:1px solid var(--line); border-radius:10px; padding:8px 10px; }
+    [hidden] { display:none !important; }
     input[type=search], input[type=text] { width:100%; font:inherit; color:inherit; background:var(--bg); border:1px solid var(--line); border-radius:10px; padding:10px 12px; }
     input:focus-visible { outline:2px solid var(--primary); outline-offset:2px; }
     .btn.sec { background:transparent; color:var(--primary); border:1px solid var(--primary); padding:8px 14px; font-size:.9rem; }
@@ -99,13 +101,15 @@
     return r.data || { ok: false, error: 'Keine Antwort erhalten.' };
   }
   function tabs() { return '<nav class="tabs" aria-label="Bereich"><a href="/answer/">Nachrichten</a><a href="/answer/#nutzer">Nutzer</a><a href="/hist/" aria-current="page">Protokoll</a></nav>'; }
+  var df = '', dt = '', lim = 100;
   function shown() {
     var n = q.trim().toLowerCase();
-    return rows.filter(function (r) { return (!fa || r.action === fa) && (!n || [r.admin_email, r.admin_aid, r.action, r.target_email, r.target_id, r.details, r.content, r.note].join(' ').toLowerCase().indexOf(n) >= 0); });
+    return rows.filter(function (r) { var d = String(r.at || '').slice(0, 10); try { d = new Date(r.at).toLocaleDateString('sv-SE'); } catch (e) { } return (!fa || r.action === fa) && (!df || d >= df) && (!dt || d <= dt) && (!n || [r.admin_email, r.admin_aid, r.action, r.target_email, r.target_id, r.details, r.content, r.note].join(' ').toLowerCase().indexOf(n) >= 0); });
   }
   function toast(t, cls) { var m = document.getElementById('msg'); if (m) { m.className = 'msg ' + (cls || ''); m.textContent = t; } }
+  function refreshList() { document.getElementById('tb').innerHTML = body(); var t = shown().length, m = document.getElementById('more'); if (m) { m.hidden = t <= lim; m.textContent = 'Mehr anzeigen (' + Math.min(lim, t) + ' von ' + t + ')'; } }
   function body() {
-    var list = shown();
+    var list = shown().slice(0, lim);
     return list.length ? list.map(function (r) {
       return '<tr data-id="' + r.id + '"' + (r.manual ? ' class="man"' : '') + '><td class="t">' + esc(fmt(r.at)) + '</td><td>' + (r.admin_email ? esc(r.admin_email) : '<span class="sub">automatisch</span>') + (r.admin_aid ? '<div class="sub" style="user-select:all">AID ' + esc(r.admin_aid) + '</div>' : '') + '</td><td><b>' + esc(r.action) + '</b></td>' +
         '<td>' + esc(r.target_email || '') + (r.target_id ? '<div class="sub" style="user-select:all">' + esc(r.target_id) + '</div>' : '') + '</td><td>' + esc(r.details || '') + (r.content ? '<details style="margin-top:6px"><summary class="sub" style="cursor:pointer">Volltext anzeigen</summary><div class="quote" style="margin-top:6px;font-size:.88rem">' + esc(r.content) + '</div></details>' : '') + '</td>' +
@@ -117,14 +121,20 @@
     var acts = []; rows.forEach(function (r) { if (acts.indexOf(r.action) < 0) acts.push(r.action); }); acts.sort();
     app.innerHTML = tabs() +
       '<div class="bar"><input type="search" id="q" placeholder="Suchen (Nutzer, Admin, Text …)" value="' + esc(q) + '"><select id="fa" aria-label="Aktion"><option value="">Alle Aktionen</option>' + acts.map(function (a) { return '<option' + (a === fa ? ' selected' : '') + '>' + esc(a) + '</option>'; }).join('') + '</select>' +
+      '<label class="sub" style="margin:0;display:flex;align-items:center;gap:6px;font-weight:400">von <input type="date" id="df" value="' + esc(df) + '" style="width:auto"></label><label class="sub" style="margin:0;display:flex;align-items:center;gap:6px;font-weight:400">bis <input type="date" id="dt" value="' + esc(dt) + '" style="width:auto"></label>' +
       '<button class="btn sec" id="csv" type="button">CSV laden</button><button class="btn sec" id="rl" type="button">Aktualisieren</button></div>' +
       '<div class="tw"><table><thead><tr><th>Zeit</th><th>Admin</th><th>Aktion</th><th>Nutzer</th><th>Details</th><th>Notiz (änderbar)</th><th></th></tr></thead><tbody id="tb">' + body() + '</tbody></table></div>' +
+      '<p style="text-align:center"><button class="btn sec" id="more" type="button" hidden>Mehr anzeigen</button></p>' +
       '<p class="msg" id="msg" role="status"></p>' +
       '<div class="card" style="margin-top:16px"><h2>Eigenen Eintrag hinzufügen</h2><div class="add"><input type="text" id="at" maxlength="80" placeholder="Titel (z. B. Beschwerde erhalten)"><input type="text" id="ae" maxlength="200" placeholder="Nutzer-E-Mail (optional)"><textarea id="an" maxlength="2000" placeholder="Text"></textarea></div><p style="margin:12px 0 0"><button class="btn" id="add" type="button">Eintrag speichern</button></p></div>' +
       '<p class="sub">Zeit, Admin, Aktion, Nutzer und Details werden automatisch geschrieben und bleiben unverändert. Notizen kannst du ändern, Einträge löschen. ' + rows.length + ' Einträge geladen (neueste 1000).</p>';
     var qi = document.getElementById('q');
-    qi.oninput = function () { q = qi.value; var p = qi.selectionStart; document.getElementById('tb').innerHTML = body(); };
-    document.getElementById('fa').onchange = function (e) { fa = e.target.value; document.getElementById('tb').innerHTML = body(); };
+    qi.oninput = function () { q = qi.value; var p = qi.selectionStart; lim = 100; refreshList(); };
+    document.getElementById('fa').onchange = function (e) { fa = e.target.value; lim = 100; refreshList(); };
+    document.getElementById('df').onchange = function (e) { df = e.target.value; lim = 100; refreshList(); };
+    document.getElementById('dt').onchange = function (e) { dt = e.target.value; lim = 100; refreshList(); };
+    document.getElementById('more').onclick = function () { lim += 100; refreshList(); };
+    refreshList();
     document.getElementById('rl').onclick = load;
     document.getElementById('csv').onclick = function () {
       var c = function (v) { return '"' + String(v == null ? '' : v).replace(/"/g, '""') + '"'; };
@@ -149,7 +159,7 @@
       var id = Number(b.closest('tr').getAttribute('data-id')); b.disabled = true;
       var r = await call({ action: 'log_delete', log_id: id });
       if (!r.ok) { b.disabled = false; toast(r.error || 'Das hat nicht geklappt.', 'err'); return; }
-      rows = rows.filter(function (x) { return x.id !== id; }); document.getElementById('tb').innerHTML = body(); toast('Eintrag gelöscht.', 'ok');
+      rows = rows.filter(function (x) { return x.id !== id; }); refreshList(); toast('Eintrag gelöscht.', 'ok');
     };
   }
   async function load() {
