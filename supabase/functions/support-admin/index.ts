@@ -12,6 +12,7 @@
 // Aufgerufen von https://raetslio.github.io/answer/ (Liste) und https://raetslio.github.io/answer/<ID>/ (einzelne Nachricht)
 //
 // Geheimnisse (zusätzlich zu GMAIL_USER, GMAIL_APP_PASSWORD, SUPPORT_TO der Funktion "support"):
+//   supabase secrets set ADMIN_REQUIRE_2FA=off                         (nur im Notfall: schaltet die 2FA-Pflicht für den Admin-Bereich ab; sonst nicht setzen)
 //   supabase secrets set SUPER_ADMIN_EMAILS=deine.adresse@mail.de      (Oberadmin; sieht auf /answer/ den Bereich „Admins“ und kann weitere Admins hinzufügen; Standard: erste Adresse aus ADMIN_EMAILS)
 //   supabase secrets set ADMIN_EMAILS=deine.rätslio-konto@mail.de      (Komma-getrennt; Standard: SUPPORT_TO bzw. GMAIL_USER)
 // Deploy:  supabase functions deploy support-admin
@@ -255,6 +256,19 @@ Deno.serve(async (req) => {
     const admins = [...new Set([...envAdmins, ...supers, ...tableAdmins])];
     const myEmail = u.user.email.toLowerCase();
     if (!admins.includes(myEmail)) return reply(DENIED);
+    // 2FA-Pflicht: Der Admin-Bereich verlangt eine Sitzung mit bestätigtem Zweitfaktor (aal2, Authenticator-App).
+    // Notausgang, falls du dich aussperrst: Geheimnis ADMIN_REQUIRE_2FA=off setzen.
+    if ((Deno.env.get('ADMIN_REQUIRE_2FA') ?? 'on').trim().toLowerCase() !== 'off') {
+      let aal = '';
+      try { aal = JSON.parse(atob((req.headers.get('Authorization') ?? '').replace(/^Bearer\s+/i, '').split('.')[1].replace(/-/g, '+').replace(/_/g, '/'))).aal ?? ''; } catch (_e) { /* unlesbar = nicht bestätigt */ }
+      if (aal !== 'aal2') {
+        let has = false;
+        try { const { data: lf } = await (admin.auth.admin as any).mfa.listFactors({ userId: u.user.id }); has = (lf?.factors ?? []).some((f: any) => f.status === 'verified'); } catch (_e) { /* weiter */ }
+        return reply({ ok: false, mfa: has ? 'verify' : 'enroll', error: has
+          ? 'Für den Admin-Bereich ist die Zwei-Faktor-Anmeldung Pflicht. Bitte melde dich neu an und gib den Code deiner Authenticator-App ein.'
+          : 'Für den Admin-Bereich ist die Zwei-Faktor-Anmeldung Pflicht. Richte zuerst in deinem Konto unter Sicherheit eine Authenticator-App ein und melde dich danach neu an.' });
+      }
+    }
     const isSuper = supers.includes(myEmail);
     const myAid = await ensureAid(admin, myEmail, null);
 
@@ -297,6 +311,7 @@ Deno.serve(async (req) => {
     }
 
     // ---- Protokoll (Seite /hist/) ----
+    if (String(b.action).startsWith('log_') && !isSuper) return reply(DENIED); // Protokoll sehen und bearbeiten: nur Oberadmin
     if (b.action === 'log_list') {
       const { data: rows, error: le } = await admin.from('admin_log').select('*').order('at', { ascending: false }).limit(1000);
       if (le) return reply({ ok: false, error: 'Das Protokoll konnte nicht geladen werden. Wurde supabase/admin_log.sql ausgeführt?' });

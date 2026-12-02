@@ -118,8 +118,9 @@
     };
   }
 
+  var isSup = false;
   function tabs(cur) {
-    return '<nav class="tabs" aria-label="Bereich"><a href="/answer/"' + (cur === 'msg' ? ' aria-current="page"' : '') + '>Nachrichten</a><a href="/answer/#nutzer"' + (cur === 'usr' ? ' aria-current="page"' : '') + '>Nutzer</a><a href="/hist/">Protokoll</a></nav>';
+    return '<nav class="tabs" aria-label="Bereich"><a href="/answer/"' + (cur === 'msg' ? ' aria-current="page"' : '') + '>Nachrichten</a><a href="/answer/#nutzer"' + (cur === 'usr' ? ' aria-current="page"' : '') + '>Nutzer</a>' + (isSup ? '<a href="/hist/">Protokoll</a>' : '') + '</nav>';
   }
 
   var users = [], me = '', q = '', panel = null, notes = {};
@@ -282,6 +283,7 @@
     var box = document.getElementById('adm'); if (!box) return;
     var w = await call({ action: 'whoami' });
     if (!w || !w.ok || !w.super) { box.innerHTML = ''; return; }
+    isSup = true; var tn = document.querySelector('.tabs'); if (tn && !tn.querySelector('a[href="/hist/"]')) tn.insertAdjacentHTML('beforeend', '<a href="/hist/">Protokoll</a>');
     async function load(note, cls) {
       var r = await call({ action: 'admins_list' });
       if (!r.ok) { box.innerHTML = '<div class="card"><h2>Admins</h2><p class="msg err">' + esc(r.error || 'Fehler') + '</p></div>'; return; }

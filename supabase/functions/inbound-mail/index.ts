@@ -81,6 +81,9 @@ Deno.serve(async (req) => {
       return reply({ ok: false, error: 'db' });
     }
 
+    // Protokoll (/hist/): Eingang der Mail mit Absender, Betreff und vollem Text (Zeit setzt die Datenbank). Ein Fehler hier stört nichts.
+    try { await admin.from('admin_log').insert({ action: 'E-Mail an den Support empfangen', target_email: email, details: `Betreff: ${mailSubject || '(ohne)'} · ${id}`, content: text }); } catch (_e) { /* Tabelle admin_log fehlt */ }
+
     const link = `${SITE}/answer/${id}/`;
     const to = Deno.env.get('INBOUND_NOTIFY_TO') || 'Mail.raetslio@icloud.com';
     const plain = [`Neue E-Mail an Mail.raetslio@gmail.com`, ``, `Von: ${email}`, `Betreff: ${mailSubject || '(ohne)'}`, ``, text, ``, `Antworten: ${link}`].join('\n');

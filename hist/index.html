@@ -87,7 +87,7 @@
   function body() {
     var list = shown();
     return list.length ? list.map(function (r) {
-      return '<tr data-id="' + r.id + '"' + (r.manual ? ' class="man"' : '') + '><td class="t">' + esc(fmt(r.at)) + '</td><td>' + esc(r.admin_email || '') + (r.admin_aid ? '<div class="sub" style="user-select:all">AID ' + esc(r.admin_aid) + '</div>' : '') + '</td><td><b>' + esc(r.action) + '</b></td>' +
+      return '<tr data-id="' + r.id + '"' + (r.manual ? ' class="man"' : '') + '><td class="t">' + esc(fmt(r.at)) + '</td><td>' + (r.admin_email ? esc(r.admin_email) : '<span class="sub">automatisch</span>') + (r.admin_aid ? '<div class="sub" style="user-select:all">AID ' + esc(r.admin_aid) + '</div>' : '') + '</td><td><b>' + esc(r.action) + '</b></td>' +
         '<td>' + esc(r.target_email || '') + (r.target_id ? '<div class="sub" style="user-select:all">' + esc(r.target_id) + '</div>' : '') + '</td><td>' + esc(r.details || '') + (r.content ? '<details style="margin-top:6px"><summary class="sub" style="cursor:pointer">Volltext anzeigen</summary><div class="quote" style="margin-top:6px;font-size:.88rem">' + esc(r.content) + '</div></details>' : '') + '</td>' +
         '<td style="min-width:200px"><input type="text" maxlength="2000" data-n="' + r.id + '" value="' + esc(r.note || '') + '" placeholder="Notiz …" aria-label="Notiz"></td>' +
         '<td><button class="btn sec danger" data-a="del" type="button">Löschen</button></td></tr>';

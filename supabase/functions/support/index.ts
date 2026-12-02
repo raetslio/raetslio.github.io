@@ -113,6 +113,8 @@ Deno.serve(async (req) => {
     } finally {
       try { await client.close(); } catch (_e) { /* egal */ }
     }
+    // Protokoll (/hist/): Eingang der Nachricht mit Absender, Betreff und vollem Text (Zeit setzt die Datenbank). Ein Fehler hier stört nichts.
+    try { await admin.from('admin_log').insert({ action: 'E-Mail an den Support empfangen', target_id: authed ? u.user!.id : null, target_email: email, details: `Betreff: ${topic} · ${id}`, content: message }); } catch (_e) { /* Tabelle admin_log fehlt */ }
     if (authed) await admin.auth.admin.updateUserById(u.user!.id, { app_metadata: { ...meta, support_day: today, support_count: count + 1 } });
     return reply({ ok: true });
   } catch (e) {
