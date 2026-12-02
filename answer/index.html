@@ -53,7 +53,7 @@
 </head>
 <body>
 <main>
-  <header><img src="/apple-touch-icon.png" alt=""><div><h1>Admin</h1><div class="sub">Rätslio?</div></div></header>
+  <header><img src="/apple-touch-icon.png" alt=""><div><h1>Admin</h1><div class="sub">Rätslio?</div></div><button type="button" id="rs-logout" class="btn" style="margin-left:auto;padding:8px 14px;background:transparent;color:inherit;border:1px solid currentColor;opacity:.8">Abmelden</button></header>
   <div id="adm"></div>
   <div id="app"><div class="card">Wird geladen …</div></div>
 </main>
@@ -74,6 +74,12 @@
   var sb = window.supabase && window.supabase.createClient(URL_, KEY, { auth: { persistSession: true, autoRefreshToken: true } });
   if (!sb) { card('Der Dienst konnte nicht geladen werden. Bitte lade die Seite neu.'); return; }
 
+  document.getElementById('rs-logout').onclick = async function () {
+    this.disabled = true;
+    try { await sb.auth.signOut(); } catch (e) {}
+    try { Object.keys(localStorage).forEach(function (k) { if (/^sb-.*-auth-token/.test(k)) localStorage.removeItem(k); }); } catch (e) {}
+    location.replace('/login/');
+  };
   async function call(body) {
     var r = await sb.functions.invoke('support-admin', { body: Object.assign(id && !body.user_id ? { id: id } : {}, body) });
     if (r.error) return { ok: false, error: 'Die Anfrage ist fehlgeschlagen. Bitte versuche es erneut.' };

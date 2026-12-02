@@ -255,6 +255,14 @@ Deno.serve(async (req) => {
     try { const { data: ta } = await admin.from('admins').select('email'); tableAdmins = (ta ?? []).map((x: any) => String(x.email).toLowerCase()); } catch (_e) { /* Tabelle fehlt noch */ }
     const admins = [...new Set([...envAdmins, ...supers, ...tableAdmins])];
     const myEmail = u.user.email.toLowerCase();
+    // Nutzer löscht sein Konto selbst: Bestätigungsmail an die eigene Adresse (vor dem Löschen, danach ist die Sitzung ungültig). Kein Admin nötig.
+    const pre = await req.clone().json().catch(() => ({}));
+    if (pre.action === 'self_delete_mail') {
+      const md = u.user.user_metadata ?? {};
+      const nm = String(md.name ?? md.full_name ?? md.display_name ?? '').replace(/[\r\n\t]+/g, ' ').trim().slice(0, 80);
+      const mailed = await sendNote(gmail, u.user.email, nm, 'Dein Konto wurde gelöscht', 'Du hast dein Rätslio?-Konto gelöscht. Dein Konto und alle in der Cloud gespeicherten Daten wurden endgültig entfernt.\n\nDas warst nicht du? Dann melde dich bitte sofort beim Support.\n\nDu kannst jederzeit ein neues Konto anlegen.');
+      return reply({ ok: true, mailed });
+    }
     if (!admins.includes(myEmail)) return reply(DENIED);
     // 2FA-Pflicht: Der Admin-Bereich verlangt eine Sitzung mit bestätigtem Zweitfaktor (aal2, Authenticator-App).
     // Notausgang, falls du dich aussperrst: Geheimnis ADMIN_REQUIRE_2FA=off setzen.

@@ -60,16 +60,25 @@
       function draw() {
         var h = '<h2 class="section-title">Bitte bestätige, dass du es bist</h2><p>' + esc(text) + '</p><div class="feedback-banner rs-ra-msg hidden"></div>';
         if (stage === 'pw') h += field('rs-ra-pw', 'Passwort', 'password', 'current-password');
+        else if (stage === 'mfa') h += field('rs-ra-mfa', 'Code aus der Authenticator-App', 'text', 'one-time-code');
         else if (stage === 'send') h += '<p class="muted-note">Wir senden einen Code an ' + esc(user.email) + '.</p>';
         else h += field('rs-ra-code', 'Code aus der E-Mail', 'text', 'one-time-code');
-        if (capOn() && stage !== 'code') h += '<div id="rs-ra-cap" style="display:flex;justify-content:center;min-height:65px;margin:4px 0"></div>';
+        if (capOn() && stage !== 'code' && stage !== 'mfa') h += '<div id="rs-ra-cap" style="display:flex;justify-content:center;min-height:65px;margin:4px 0"></div>';
         h += '<div class="rs-confirm-actions"><button type="button" class="btn" id="rs-ra-no">Abbrechen</button><button type="button" class="btn btn-primary" id="rs-ra-ok">' + (stage === 'send' ? 'Code senden' : 'Bestätigen') + '</button></div>';
         card.innerHTML = h; capDraw(); $('rs-ra-no').onclick = function () { end(false); }; $('rs-ra-ok').onclick = go;
         var f = card.querySelector('input'); if (f) f.focus();
       }
+      var mfaFid = '';
+      /* Mit Zwei-Faktor: Die Bestätigung per Passwort/Code startet eine neue Sitzung auf Stufe 1 – Passwort ändern verlangt aber Stufe 2. */
+      async function mfaStep() {
+        var a; try { a = await sb.auth.mfa.getAuthenticatorAssuranceLevel(); } catch (x) { return false; }
+        var d = a && a.data; if (!d || d.nextLevel !== 'aal2' || d.currentLevel === 'aal2') return false;
+        var f = await mfaFactors(); if (!f.ver) return false;
+        mfaFid = f.ver.id; stage = 'mfa'; draw(); note('Bitte gib noch den Code aus deiner Authenticator-App ein.', 'info'); return true;
+      }
       async function go() {
         if (busy) return;
-        if (stage !== 'code' && capOn() && !capT) { note('Bitte bestätige zuerst das Captcha.', 'warning'); return; }
+        if (stage !== 'code' && stage !== 'mfa' && capOn() && !capT) { note('Bitte bestätige zuerst das Captcha.', 'warning'); return; }
         var o = capOn() ? { captchaToken: capT } : {}; busy = true;
         try {
           if (stage === 'pw') {
@@ -77,16 +86,23 @@
             note('Wird geprüft …', 'info'); var r; otpGate = true;
             try { r = await sb.auth.signInWithPassword({ email: user.email, password: p, options: o }); } catch (x) { r = { error: x }; } finally { otpGate = false; }
             if (r.error) { note(err(r.error), 'error'); capReset2(); return; }
+            if (await mfaStep()) return;
             end(true);
           } else if (stage === 'send') {
             note('Code wird gesendet …', 'info');
             var s = await sb.auth.signInWithOtp({ email: user.email, options: Object.assign({ shouldCreateUser: false }, o) });
             if (s.error) { note(err(s.error), 'error'); capReset2(); return; }
             stage = 'code'; draw(); note('Wir haben einen Code an ' + user.email + ' geschickt.', 'success');
+          } else if (stage === 'mfa') {
+            var mc = ($('rs-ra-mfa').value || '').replace(/\s/g, ''); if (!mc) { note('Bitte den Code aus deiner Authenticator-App eingeben.', 'warning'); return; }
+            var mv = await sb.auth.mfa.challengeAndVerify({ factorId: mfaFid, code: mc });
+            if (mv.error) { note(mfaErr(mv.error), 'error'); return; }
+            end(true);
           } else {
             var c = $('rs-ra-code').value.replace(/\s/g, ''); if (!c) { note('Bitte den Code aus der E-Mail eingeben.', 'warning'); return; }
             var v = await sb.auth.verifyOtp({ email: user.email, token: c, type: 'email' });
             if (v.error) { note(err(v.error), 'error'); return; }
+            if (await mfaStep()) return;
             end(true);
           }
         } finally { busy = false; }
@@ -263,6 +279,7 @@
       if (val('acct-del').trim().toUpperCase() !== 'LÖSCHEN') { msg('Bitte gib zur Bestätigung LÖSCHEN ein.', 'warning'); return; }
       if (!(await reauth('Zum endgültigen Löschen deines Kontos brauchen wir noch einmal deine Bestätigung.'))) return;
       clearTimeout(pushTimer);
+      try { await sb.functions.invoke('support-admin', { body: { action: 'self_delete_mail' } }); } catch (x) {}
       var r = await sb.rpc('delete_my_account');
       if (r.error) { msg('Konto konnte nicht gelöscht werden: ' + err(r.error), 'error'); return; }
       try { Object.keys(localStorage).forEach(function (k) { if (k.indexOf(HK) === 0) localStorage.removeItem(k); }); } catch (e) {}
