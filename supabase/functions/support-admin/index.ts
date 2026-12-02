@@ -404,7 +404,7 @@ Deno.serve(async (req) => {
         return reply({ ok: true, mailed });
       }
       // backup_restore: Angaben des Nutzers (Wunsch) oder eigene Angaben des Admins
-      const email = String(b.email ?? bk.request?.email ?? '').trim().toLowerCase();
+      const email = String(b.email || bk.request?.email || '').trim().toLowerCase();
       let password = String(b.password ?? '');
       if (!password && bk.request?.pw_enc && !b.email) { try { password = await decryptPw(bk.request.pw_enc); } catch (_e) { return reply({ ok: false, decrypt: true, error: 'Das Passwort aus der Anfrage konnte nicht entschlüsselt werden. Bitte lege das Konto hier selbst an (Adresse ist vorausgefüllt).' }); } }
       if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || email.length > 254) return reply({ ok: false, error: 'Bitte gib eine gültige E-Mail-Adresse an.' });

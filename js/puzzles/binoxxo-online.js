@@ -51,11 +51,11 @@ window.BX = {
   },
   render: function () {
     var n = bx.n, g = $('bx-grid'), cs = n <= 6 ? 56 : n <= 8 ? 48 : n <= 10 ? 42 : n <= 12 ? 36 : 32;
-    g.style.setProperty('--bxn', n); var conf = bxConflicts(bx.revealed ? bx.data.solution : bx.entries, n);
+    g.style.setProperty('--bxn', n);
     var h = '';
     for (var r = 0; r < n; r++) for (var c = 0; c < n; c++) {
       var given = bx.data.givens[r][c] >= 0, v = bx.revealed ? bx.data.solution[r][c] : bx.entries[r][c];
-      var cls = 'bx-cell' + (given ? ' given' : '') + (v === 1 ? ' x' : v === 0 ? ' o' : '') + (bx.wrong[r + ',' + c] ? ' wrong' : '') + (!bx.revealed && conf[r + ',' + c] ? ' conflict' : '') + (bx.revealed && !given ? ' rev' : '');
+      var cls = 'bx-cell' + (given ? ' given' : '') + (v === 1 ? ' x' : v === 0 ? ' o' : '') + (bx.wrong[r + ',' + c] ? ' wrong' : '') + (bx.revealed && !given ? ' rev' : '');
       h += '<button type="button" class="' + cls + '" data-r="' + r + '" data-c="' + c + '" aria-label="Zeile ' + (r + 1) + ' Spalte ' + (c + 1) + ': ' + (v === 1 ? 'X' : v === 0 ? 'O' : 'leer') + '">' + (v === 1 ? 'X' : v === 0 ? 'O' : '') + '</button>';
     }
     g.innerHTML = h;
