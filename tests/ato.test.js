@@ -65,3 +65,14 @@ test('E-Mail-Eingang: Funktion prueft Geheimnis, nutzt Tabelle support_tickets u
   assert.match(gs, /inbound-mail/);
   assert.match(gs, /Raetslio Support/);
 });
+
+test('Konto-Sicherung: Loesch-Mails mit Recovery-Link, Seite, Weiterleitung und Admin-Bereich', () => {
+  const ts = read('supabase/functions/support-admin/index.ts'), rc = read('supabase/functions/recovery/index.ts');
+  assert.ok(ts.includes("makeBackup(admin, u.user, 'user')") && ts.includes("makeBackup(admin, target, 'admin')"));
+  assert.ok(ts.includes('/recovery/${id}') && ts.includes('recoveryBtn(bid)'));
+  assert.ok(ts.includes("'backup_restore'") && ts.includes("'backup_reject'"));
+  assert.ok(rc.includes("action === 'delete'") && rc.includes("action === 'request'") && rc.includes('AES-GCM'));
+  assert.ok(read('404.html').includes('/recovery/?id='));
+  assert.ok(read('answer/index.html').includes('#sicherungen') && read('recovery/index.html').includes("'/functions/v1/recovery'"));
+  assert.ok(read('supabase/recovery.sql').includes('100 days'));
+});

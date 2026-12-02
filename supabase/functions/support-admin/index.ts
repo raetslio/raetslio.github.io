@@ -8,6 +8,8 @@
 // rufen alle paar Minuten diese Funktion mit dem Header x-cron-secret (Geheimnis CRON_SECRET) auf; sie entsperrt fällige Konten und mailt dem Nutzer.
 // Jeder Admin hat eine AID (Tabelle admins); Mails, die ein Admin auslöst, tragen unten winzig „gesendet von Admin AID …“. Aktionen "whoami", "admins_list", "admin_add", "admin_remove" (nur Oberadmin).
 // Protokoll: jede Admin-Aktion landet in der Tabelle admin_log (supabase/admin_log.sql); Aktionen "log_list", "log_note" (Notiz ändern), "log_delete", "log_add" für die Seite /hist/.
+// Konto-Sicherung (supabase/recovery.sql): Beim Löschen (durch den Nutzer oder den Admin) wird alles in account_backups gesichert, 100 Tage lang. Die Lösch-Mail enthält den Link /recovery/ID-… (Funktion recovery).
+//   Aktionen "backups" (Liste), "backup_restore" (neues Konto aus der Sicherung, mit den Wünschen des Nutzers oder eigenen Angaben), "backup_reject" (Wunsch ablehnen), "backup_delete".
 // Deploy mit:  supabase functions deploy support-admin --no-verify-jwt   (Admin-Prüfung läuft weiterhin in der Funktion)
 // Aufgerufen von https://raetslio.github.io/answer/ (Liste) und https://raetslio.github.io/answer/<ID>/ (einzelne Nachricht)
 //
@@ -161,6 +163,31 @@ const userName = (t: any) => String((t.user_metadata ?? {}).name ?? (t.user_meta
 const STD_BLOCK = 'Wir haben dein Konto gesperrt. Bei Fragen melde dich beim Support.';
 const STD_UNBLOCK = 'Wir haben dein Konto wieder entsperrt. Du kannst dich wieder anmelden. Bei Fragen melde dich beim Support.';
 const STD_DELETE = 'Wir haben dein Konto gelöscht. Bei Fragen melde dich beim Support.';
+// ---- Konto-Sicherung (Tabelle account_backups, siehe supabase/recovery.sql) ----
+const RECOVERY_TXT = 'Das warst nicht du, oder du möchtest die gesicherte Kopie entfernen? Wir bewahren eine Sicherung deines Kontos 100 Tage lang auf. Über den Knopf kannst du sie löschen oder uns mitteilen, dass du dein Konto nicht gelöscht hast, und ein neues Konto mit deinen alten Daten anfordern. Danach wird die Sicherung automatisch gelöscht.';
+const RECOVERY_BTN = 'Das war ich nicht / Sicherung löschen';
+const recoveryBtn = (id: string | null) => id ? { label: RECOVERY_BTN, url: `${SITE}/recovery/${id}` } : undefined;
+const newBackupId = () => 'ID-' + Array.from(crypto.getRandomValues(new Uint8Array(20)), (x) => 'abcdefghjkmnpqrstuvwxyz23456789'[x % 31]).join('');
+/** Sichert Konto (Adresse, Name, Einstellungen) und alle Daten; gibt die ID zurück oder null, wenn es nicht geklappt hat. */
+async function makeBackup(admin: any, t: any, by: 'user' | 'admin'): Promise<string | null> {
+  try {
+    const { data: rows, error: se } = await admin.rpc('recovery_snapshot', { p_user: t.id });
+    if (se) { console.error('backup snapshot', se.message); return null; }
+    const id = newBackupId();
+    const { error } = await admin.from('account_backups').insert({ id, user_id: t.id, email: t.email ?? null, name: userName(t) || null, user_metadata: t.user_metadata ?? {}, data: rows ?? [], by_who: by });
+    if (error) { console.error('backup insert', error.message); return null; }
+    return id;
+  } catch (e) { console.error('backup', (e as Error).message); return null; }
+}
+async function aesKey() {
+  const raw = new TextEncoder().encode(`${Deno.env.get('RECOVERY_KEY') || Deno.env.get('SUPABASE_SERVICE_ROLE_KEY') || ''}:recovery`);
+  return crypto.subtle.importKey('raw', await crypto.subtle.digest('SHA-256', raw), 'AES-GCM', false, ['encrypt', 'decrypt']);
+}
+async function decryptPw(enc: string) {
+  const [iv, ct] = String(enc).split('.').map((x) => Uint8Array.from(atob(x), (c) => c.charCodeAt(0)));
+  return new TextDecoder().decode(await crypto.subtle.decrypt({ name: 'AES-GCM', iv }, await aesKey(), ct));
+}
+
 /** Mailtext bei Sperre/Löschung: Satz + optionaler Grund des Admins; ohne Grund nur der neutrale Standardtext. */
 const noticeText = (std: string, reason: string) => reason ? `${std.replace(' Bei Fragen melde dich beim Support.', '')}\n\nGrund:\n${reason}\n\nBei Fragen melde dich beim Support.` : std;
 
@@ -260,8 +287,10 @@ Deno.serve(async (req) => {
     if (pre.action === 'self_delete_mail') {
       const md = u.user.user_metadata ?? {};
       const nm = String(md.name ?? md.full_name ?? md.display_name ?? '').replace(/[\r\n\t]+/g, ' ').trim().slice(0, 80);
-      const mailed = await sendNote(gmail, u.user.email, nm, 'Dein Konto wurde gelöscht', 'Du hast dein Rätslio?-Konto gelöscht. Dein Konto und alle in der Cloud gespeicherten Daten wurden endgültig entfernt.\n\nDas warst nicht du? Dann melde dich bitte sofort beim Support.\n\nDu kannst jederzeit ein neues Konto anlegen.');
-      return reply({ ok: true, mailed });
+      const bid = await makeBackup(admin, u.user, 'user');
+      const txt = 'Du hast dein Rätslio?-Konto gelöscht. Dein Konto und alle in der Cloud gespeicherten Daten werden entfernt.' + (bid ? `\n\n${RECOVERY_TXT}` : '\n\nDas warst nicht du? Dann melde dich bitte sofort beim Support.') + '\n\nDu kannst jederzeit ein neues Konto anlegen.';
+      const mailed = await sendNote(gmail, u.user.email, nm, 'Dein Konto wurde gelöscht', txt, recoveryBtn(bid));
+      return reply({ ok: true, mailed, backup: !!bid });
     }
     if (!admins.includes(myEmail)) return reply(DENIED);
     // 2FA-Pflicht: Der Admin-Bereich verlangt eine Sitzung mit bestätigtem Zweitfaktor (aal2, Authenticator-App).
@@ -340,6 +369,54 @@ Deno.serve(async (req) => {
       return reply(ae ? { ok: false, error: 'Der Eintrag konnte nicht gespeichert werden.' } : { ok: true });
     }
 
+    // ---- Sicherungen gelöschter Konten ----
+    if (['backups', 'backup_restore', 'backup_reject', 'backup_delete'].includes(b.action)) {
+      try { await admin.from('account_backups').delete().lt('expires_at', new Date().toISOString()); } catch (_e) { /* egal */ }
+      if (b.action === 'backups') {
+        const { data: rows, error: le } = await admin.from('account_backups').select('id,user_id,email,name,by_who,created_at,expires_at,request').order('created_at', { ascending: false }).limit(300);
+        if (le) return reply({ ok: false, error: 'Die Sicherungen konnten nicht geladen werden (supabase/recovery.sql ausgeführt?).' });
+        return reply({ ok: true, backups: (rows ?? []).map((r: any) => ({ id: r.id, user_id: r.user_id, email: r.email, name: r.name, by: r.by_who, created_at: r.created_at, expires_at: r.expires_at, request: r.request ? { email: r.request.email, message: r.request.message ?? '', at: r.request.at } : null })) });
+      }
+      const bid = String(b.backup_id ?? '').trim();
+      const { data: bk } = await admin.from('account_backups').select('*').eq('id', bid).maybeSingle();
+      if (!bk) return reply({ ok: false, error: 'Diese Sicherung gibt es nicht mehr.' });
+      if (b.action === 'backup_delete') {
+        await admin.from('account_backups').delete().eq('id', bid);
+        await log('Sicherung gelöscht', bk.user_id ?? null, bk.email ?? null, bid);
+        return reply({ ok: true });
+      }
+      if (b.action === 'backup_reject') {
+        const reason = String(b.reason ?? '').trim().slice(0, MAX_LEN);
+        await admin.from('account_backups').update({ request: null }).eq('id', bid);
+        const to = [...new Set([bk.email, bk.request?.email].filter(Boolean).map((x: string) => x.toLowerCase()))];
+        let mailed = true;
+        for (const a of to) if (!(await sendNote(gmail, a, bk.name ?? '', 'Wiederherstellung nicht möglich', 'Wir können dein Konto leider nicht aus der Sicherung wiederherstellen.' + (reason ? `\n\n${reason}` : '') + '\n\nDie Sicherung bleibt bis zum Ablauf der 100 Tage erhalten und kann bis dahin über den Link aus der Lösch-Mail gelöscht werden.', undefined, myAid))) mailed = false;
+        await log('Wiederherstellung abgelehnt', bk.user_id ?? null, bk.email ?? null, bid, reason);
+        return reply({ ok: true, mailed });
+      }
+      // backup_restore: Angaben des Nutzers (Wunsch) oder eigene Angaben des Admins
+      const email = String(b.email ?? bk.request?.email ?? '').trim().toLowerCase();
+      let password = String(b.password ?? '');
+      if (!password && bk.request?.pw_enc && !b.email) { try { password = await decryptPw(bk.request.pw_enc); } catch (_e) { return reply({ ok: false, error: 'Das Passwort aus der Anfrage konnte nicht entschlüsselt werden (RECOVERY_KEY geändert?). Bitte gib eine E-Mail und ein Passwort selbst ein.' }); } }
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || email.length > 254) return reply({ ok: false, error: 'Bitte gib eine gültige E-Mail-Adresse an.' });
+      if (password.length < 8) return reply({ ok: false, error: 'Das Passwort muss mindestens 8 Zeichen haben.' });
+      const md = { ...(bk.user_metadata ?? {}), pw_set: true, prof_done: true };
+      const { data: nu, error: ce } = await admin.auth.admin.createUser({ email, password, email_confirm: true, user_metadata: md });
+      if (ce || !nu?.user) {
+        console.error('backup_restore createUser', ce);
+        if (ce && /already|registered|exists/i.test(ce.message)) return reply({ ok: false, error: 'Mit dieser E-Mail-Adresse gibt es schon ein Konto.' });
+        return reply({ ok: false, error: ce && /password/i.test(ce.message) ? 'Das Passwort ist nicht sicher genug.' : 'Das neue Konto konnte nicht erstellt werden.' });
+      }
+      const { data: copied, error: cpe } = await admin.rpc('recovery_restore', { p_to: nu.user.id, p_rows: bk.data ?? [] });
+      if (cpe) { console.error('backup_restore copy', cpe.message); await admin.auth.admin.deleteUser(nu.user.id); return reply({ ok: false, error: 'Die Daten konnten nicht übertragen werden. Es wurde nichts angelegt.' }); }
+      await admin.from('account_backups').delete().eq('id', bid);
+      const to = [...new Set([email, (bk.email ?? '').toLowerCase()].filter(Boolean))];
+      let mailed = true;
+      for (const a of to) if (!(await sendNote(gmail, a, bk.name ?? '', 'Dein Konto wurde wiederhergestellt', `Wir haben ein neues Rätslio?-Konto mit deinen alten Daten erstellt.\n\nAnmelden kannst du dich mit der Adresse ${email} und dem Passwort, das du dafür gewählt hast.`, { label: 'Zur Anmeldung', url: `${SITE}/login/` }, myAid))) mailed = false;
+      await log('Konto aus Sicherung erstellt', nu.user.id, email, `${bid} · altes Konto ${bk.email ?? '?'} · ${Number(copied ?? 0)} Einträge · ${bk.request ? 'auf Wunsch des Nutzers' : 'durch Admin'}`);
+      return reply({ ok: true, mailed, email, copied: Number(copied ?? 0) });
+    }
+
     // ---- Nutzerverwaltung ----
     if (b.action === 'users') {
       try { try { await processUnlocks(admin, gmail); } catch (_e) { /* egal */ }
@@ -387,12 +464,15 @@ Deno.serve(async (req) => {
         // Spielstände zuerst entfernen (falls die Tabelle nicht per ON DELETE CASCADE hängt), dann das Konto.
         // Adresse und Name vorher merken, die Mail geht erst nach erfolgreichem Löschen raus.
         const mailTo = target.email ?? '', mailName = userName(target);
+        const bid = await makeBackup(admin, target, 'admin');
+        if (!bid) return reply({ ok: false, error: 'Die Sicherung des Kontos konnte nicht erstellt werden (supabase/recovery.sql ausgeführt?). Es wurde nichts gelöscht.' });
         try { await admin.from('user_data').delete().eq('user_id', uid); } catch (_e) { /* egal */ }
         try { await admin.from('account_unlocks').delete().eq('user_id', uid); } catch (_e) { /* egal */ }
         const { error } = await admin.auth.admin.deleteUser(uid);
-        if (error) return reply({ ok: false, error: 'Das Konto konnte nicht gelöscht werden.' });
-        const mailed = mailTo ? await sendNote(gmail, mailTo, mailName, 'Dein Konto wurde gelöscht', noticeText(STD_DELETE, reason), undefined, myAid) : false;
-        await log('Konto gelöscht', uid, mailTo || null, reason && `Grund: ${reason}`, noticeText(STD_DELETE, reason));
+        if (error) { await admin.from('account_backups').delete().eq('id', bid); return reply({ ok: false, error: 'Das Konto konnte nicht gelöscht werden.' }); }
+        const delTxt = `${noticeText(STD_DELETE, reason)}\n\n${RECOVERY_TXT}`;
+        const mailed = mailTo ? await sendNote(gmail, mailTo, mailName, 'Dein Konto wurde gelöscht', delTxt, recoveryBtn(bid), myAid) : false;
+        await log('Konto gelöscht', uid, mailTo || null, [reason && `Grund: ${reason}`, `Sicherung ${bid}`].filter(Boolean).join(' · '), delTxt);
         return reply({ ok: true, mailed });
       }
       if (b.action === 'reset_pw') {

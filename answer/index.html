@@ -126,7 +126,7 @@
 
   var isSup = false;
   function tabs(cur) {
-    return '<nav class="tabs" aria-label="Bereich"><a href="/answer/"' + (cur === 'msg' ? ' aria-current="page"' : '') + '>Nachrichten</a><a href="/answer/#nutzer"' + (cur === 'usr' ? ' aria-current="page"' : '') + '>Nutzer</a>' + (isSup ? '<a href="/hist/">Protokoll</a>' : '') + '</nav>';
+    return '<nav class="tabs" aria-label="Bereich"><a href="/answer/"' + (cur === 'msg' ? ' aria-current="page"' : '') + '>Nachrichten</a><a href="/answer/#nutzer"' + (cur === 'usr' ? ' aria-current="page"' : '') + '>Nutzer</a><a href="/answer/#sicherungen"' + (cur === 'bak' ? ' aria-current="page"' : '') + '>Sicherungen</a>' + (isSup ? '<a href="/hist/">Protokoll</a>' : '') + '</nav>';
   }
 
   var users = [], me = '', q = '', panel = null, notes = {};
@@ -164,7 +164,7 @@
         '<label for="ur-' + i + '" style="margin-top:10px">Nachricht in der Mail (optional)</label><textarea id="ur-' + i + '" maxlength="5000" placeholder="Leer = „Wir haben dein Konto wieder entsperrt. Du kannst dich wieder anmelden. Bei Fragen melde dich beim Support.“"></textarea>' +
         '<p style="margin:12px 0 0"><button class="btn" data-a="dounblock" type="button">Entsperren</button> <button class="btn sec" data-a="cancel" type="button">Abbrechen</button></p><p class="msg" role="status"></p></div>';
     } else if (k === 'del') {
-      h += '<div class="compose"><b>Konto UNWIDERRUFLICH löschen, samt allen Daten und Spielständen.</b>' +
+      h += '<div class="compose"><b>Konto löschen, samt allen Daten und Spielständen.</b> Eine Sicherung bleibt 100 Tage unter „Sicherungen“ erhalten.' +
         '<label for="dt-' + i + '" style="margin-top:10px">Zur Bestätigung die E-Mail-Adresse eingeben: ' + esc(x.email) + '</label><input type="text" id="dt-' + i + '" autocomplete="off" autocapitalize="off" spellcheck="false">' +
         '<label for="dr-' + i + '" style="margin-top:10px">Grund (optional, steht in der Mail)</label><textarea id="dr-' + i + '" maxlength="5000" placeholder="Leer = „Wir haben dein Konto gelöscht. Bei Fragen melde dich beim Support.“"></textarea>' +
         '<p style="margin:12px 0 0"><button class="btn danger" data-a="dodel" type="button">Endgültig löschen</button> <button class="btn sec" data-a="cancel" type="button">Abbrechen</button></p><p class="msg" role="status"></p></div>';
@@ -256,6 +256,74 @@
     if (!r.ok) { app.innerHTML = tabs('usr') + '<div class="card"><p style="margin:0">' + esc(r.error || 'Die Nutzer konnten nicht geladen werden.') + '</p></div>'; return; }
     users = r.users || []; me = r.me || ''; renderUsers();
   }
+
+  /* Sicherungen gelöschter Konten (100 Tage): Anfragen von Nutzern mit Ja/Nein entscheiden oder selbst ein Konto daraus erstellen */
+  var baks = [], bpanel = null, bnotes = {};
+  function bakRow(x) {
+    var i = esc(x.id), left = Math.max(0, Math.ceil((new Date(x.expires_at) - Date.now()) / 864e5));
+    var h = '<div class="card" data-bid="' + i + '"><div class="row"><b>' + esc(x.name || x.email || '(ohne Adresse)') + '</b><span class="tags">' + (x.request ? '<span class="tag blk">Anfrage</span> ' : '') + '<span class="tag">' + (x.by === 'admin' ? 'vom Admin gelöscht' : 'selbst gelöscht') + '</span></span></div>' +
+      '<div class="sub">' + esc(x.email || '') + '</div><div class="sub">Gelöscht ' + esc(dday(x.created_at)) + ' · noch ' + left + (left === 1 ? ' Tag' : ' Tage') + ' (bis ' + esc(dday(x.expires_at)) + ')</div>';
+    if (x.request) {
+      h += '<div class="compose"><b>Der Nutzer möchte ein neues Konto</b><p class="sub" style="margin:6px 0">Neue Adresse: <b>' + esc(x.request.email) + '</b> · angefragt ' + esc(dday(x.request.at)) + '</p>' +
+        (x.request.message ? '<div class="sub" style="white-space:pre-wrap;border-left:3px solid var(--line);padding-left:10px">' + esc(x.request.message) + '</div>' : '') +
+        '<p style="margin:12px 0 0"><button class="btn" data-a="yes" type="button">Ja, Konto erstellen</button> <button class="btn sec danger" data-a="no" type="button">Nein, ablehnen</button></p></div>';
+    }
+    h += '<div class="acts"><button class="btn sec" data-a="own" type="button">Konto selbst daraus erstellen</button><button class="btn sec danger" data-a="rm" type="button">Sicherung löschen</button></div>';
+    if (bpanel && bpanel.id === x.id && bpanel.kind === 'own') {
+      h += '<div class="compose"><label for="be-' + i + '">E-Mail-Adresse des neuen Kontos</label><input type="email" id="be-' + i + '" value="' + esc(x.email || '') + '" autocomplete="off">' +
+        '<label for="bp-' + i + '" style="margin-top:10px">Passwort (mind. 8 Zeichen)</label><input type="text" id="bp-' + i + '" autocomplete="off">' +
+        '<p style="margin:12px 0 0"><button class="btn" data-a="doown" type="button">Konto erstellen</button> <button class="btn sec" data-a="cancel" type="button">Abbrechen</button></p><p class="msg" role="status"></p></div>';
+    } else if (bpanel && bpanel.id === x.id && bpanel.kind === 'rm') {
+      h += '<div class="compose"><b>Sicherung endgültig löschen? Das Konto kann danach nicht mehr wiederhergestellt werden.</b><p style="margin:12px 0 0"><button class="btn danger" data-a="dorm" type="button">Ja, löschen</button> <button class="btn sec" data-a="cancel" type="button">Abbrechen</button></p><p class="msg" role="status"></p></div>';
+    }
+    if (bnotes[x.id]) h += '<p class="msg ' + bnotes[x.id].cls + '" role="status">' + esc(bnotes[x.id].t) + '</p>';
+    return h + '</div>';
+  }
+  function renderBackups() {
+    var h = tabs('bak') + '<div class="card"><h2>Sicherungen gelöschter Konten (' + baks.length + ')</h2><p class="sub" style="margin:0">Jedes gelöschte Konto wird 100 Tage lang gesichert. Danach verschwindet die Sicherung automatisch.</p></div><div id="blist">';
+    if (!baks.length) h += '<div class="card"><p style="margin:0">Keine Sicherungen vorhanden.</p></div>';
+    baks.sort(function (a, b) { return (b.request ? 1 : 0) - (a.request ? 1 : 0); });
+    baks.forEach(function (x) { h += bakRow(x); });
+    app.innerHTML = h + '</div>';
+    document.getElementById('blist').onclick = onBakClick;
+  }
+  async function onBakClick(e) {
+    var b = e.target.closest && e.target.closest('button[data-a]'); if (!b) return;
+    var card = b.closest('.card'), id = card.getAttribute('data-bid'), a = b.getAttribute('data-a'), x = baks.filter(function (z) { return z.id === id; })[0]; if (!x) return;
+    function say(t, cls) { var m = card.querySelector('.compose .msg') || card.querySelector('.msg'); if (m) { m.className = 'msg ' + (cls || ''); m.textContent = t; } }
+    function fin(t, cls) { bpanel = null; bnotes[id] = { t: t, cls: cls || 'ok' }; renderBackups(); }
+    if (a === 'own' || a === 'rm') { bpanel = { id: id, kind: a }; renderBackups(); return; }
+    if (a === 'cancel') { bpanel = null; renderBackups(); return; }
+    var r;
+    if (a === 'yes' || a === 'doown') {
+      var em = '', pw = '';
+      if (a === 'doown') { em = (document.getElementById('be-' + id) || {}).value || ''; pw = (document.getElementById('bp-' + id) || {}).value || ''; }
+      if (!b.dataset.armed) { b.dataset.armed = '1'; b.textContent = 'Ja, wirklich erstellen'; if (a === 'yes') { var m0 = card.querySelector('.compose .sub'); } return; }
+      b.disabled = true;
+      r = await call({ action: 'backup_restore', backup_id: id, email: em.trim(), password: pw });
+      if (!r.ok) { b.disabled = false; delete b.dataset.armed; b.textContent = a === 'yes' ? 'Ja, Konto erstellen' : 'Konto erstellen'; say(r.error || 'Das hat nicht geklappt.', 'err'); return; }
+      baks = baks.filter(function (z) { return z.id !== id; }); notesDone(r.email + ' wurde erstellt (' + r.copied + ' Einträge übertragen).' + (r.mailed === false ? ' Die Mail konnte aber nicht gesendet werden.' : ' Mail gesendet.'), r.mailed === false ? 'err' : 'ok'); return;
+    }
+    if (a === 'no') {
+      if (!b.dataset.armed) { b.dataset.armed = '1'; b.textContent = 'Ja, ablehnen'; return; }
+      b.disabled = true; r = await call({ action: 'backup_reject', backup_id: id });
+      if (!r.ok) { b.disabled = false; say(r.error || 'Das hat nicht geklappt.', 'err'); return; }
+      x.request = null; fin('Anfrage abgelehnt, Nutzer per Mail informiert.'); return;
+    }
+    if (a === 'dorm') {
+      b.disabled = true; r = await call({ action: 'backup_delete', backup_id: id });
+      if (!r.ok) { b.disabled = false; say(r.error || 'Löschen fehlgeschlagen.', 'err'); return; }
+      baks = baks.filter(function (z) { return z.id !== id; }); notesDone('Sicherung gelöscht.'); return;
+    }
+    function notesDone(t, cls) { bpanel = null; renderBackups(); var top = document.querySelector('#blist'); if (top) top.insertAdjacentHTML('afterbegin', '<p class="msg ' + (cls || 'ok') + '" role="status">' + esc(t) + '</p>'); }
+  }
+  async function showBackups() {
+    card('Wird geladen …');
+    var r = await call({ action: 'backups' });
+    if (r.denied) { toSite(); return; }
+    if (!r.ok) { app.innerHTML = tabs('bak') + '<div class="card"><p style="margin:0">' + esc(r.error || 'Die Sicherungen konnten nicht geladen werden.') + '</p></div>'; return; }
+    baks = r.backups || []; renderBackups();
+  }
   window.addEventListener('hashchange', function () { if (!id) route(); });
 
   function renderList(list) {
@@ -278,6 +346,7 @@
 
   async function route() {
     if (location.hash === '#nutzer') { await showUsers(); return; }
+    if (location.hash === '#sicherungen') { await showBackups(); return; }
     var l = await call({ action: 'list' });
     if (l.denied) { toSite(); return; }
     if (!l.ok) { app.innerHTML = tabs('msg') + '<div class="card"><p style="margin:0">' + esc(l.error || 'Die Nachrichten konnten nicht geladen werden.') + '</p></div>'; return; }

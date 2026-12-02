@@ -8,8 +8,9 @@
     /* Antwortseite: /answer/ID-xxxx/ gibt es nicht als Datei, die ID wandert in den Parameter ?id= von /answer/ */
     var m = /^\/answer\/(ID-[A-Za-z0-9]+)\/?$/.exec(location.pathname);
     var st = /^\/advent-stop-([A-Za-z0-9_.-]+)\/?$/.exec(location.pathname);
+    var rc = /^\/recovery\/(ID-[A-Za-z0-9]+)\/?$/.exec(location.pathname);
     var a = /^\/advent-ID-([A-Za-z0-9]+)\/?$/.exec(location.pathname);
-    window.location.replace(st ? "/advent/abmelden/?t=" + encodeURIComponent(st[1]) : a ? "/advent/?id=" + encodeURIComponent(a[1]) : m ? "/answer/?id=" + encodeURIComponent(m[1]) : "/sudoku/");
+    window.location.replace(rc ? "/recovery/?id=" + encodeURIComponent(rc[1]) : st ? "/advent/abmelden/?t=" + encodeURIComponent(st[1]) : a ? "/advent/?id=" + encodeURIComponent(a[1]) : m ? "/answer/?id=" + encodeURIComponent(m[1]) : "/sudoku/");
   </script>
   <noscript><meta http-equiv="refresh" content="0; url=/sudoku/" /></noscript>
 </head>
