@@ -77,7 +77,7 @@ window.HT = {
     g.style.setProperty('--nxn', n);
     for (var r = 0; r < n; r++) for (var c = 0; c < n; c++) {
       var sv = ht.revealed ? (ht.data.solution[r][c] ? 1 : 0) : (ht.st[r][c] === 1 ? 1 : 0), v = ht.data.grid[r][c];
-      h += '<button type="button" class="nx-cell' + (sv === 1 ? ' sh' : '') + (an && an.conf[r + ',' + c] ? ' conflict' : '') + '" data-r="' + r + '" data-c="' + c + '" aria-label="Zeile ' + (r + 1) + ' Spalte ' + (c + 1) + ': Zahl ' + v + (sv === 1 ? ', geschwärzt' : '') + '">' + v + '</button>';
+      h += '<button type="button" class="nx-cell' + (sv === 1 ? ' sh' : '') + '" data-r="' + r + '" data-c="' + c + '" aria-label="Zeile ' + (r + 1) + ' Spalte ' + (c + 1) + ': Zahl ' + v + (sv === 1 ? ', geschwärzt' : '') + '">' + v + '</button>';
     }
     g.innerHTML = h; $('ht-badge').textContent = n + '×' + n + ' · ' + DIFFS[ht.diff];
     nxChips('ht-sizes', 'data-v', n); nxChips('ht-diffs', 'data-v', ht.diff); nxPersist();
@@ -140,7 +140,7 @@ window.NXMG = {
   },
   refresh: function (announce) {
     var n = mg.n, a = mgAnalyze(mgVals(), n), g = $('mg-grid');
-    for (var r = 0; r < n; r++) for (var c = 0; c < n; c++) mg.els[r][c].classList.toggle('conflict', !mg.revealed && !!a.conf[r + ',' + c]);
+    for (var r = 0; r < n; r++) for (var c = 0; c < n; c++) mg.els[r][c].classList.remove('conflict');
     function put(k, v) { var e = g.querySelector('[data-k="' + k + '"]'); if (!e) return; e.textContent = v === null ? '' : v; e.className = 'nx-sum' + (v === null ? '' : v === a.M ? ' ok' : ' bad'); }
     for (var i = 0; i < n; i++) { put('r' + i, a.rowS[i]); put('c' + i, a.colS[i]); } put('d1', a.d1);
     $('mg-info').innerHTML = 'Magische Zahl: <b>' + a.M + '</b> · Diagonale ↘ ' + (a.d1 === null ? '–' : a.d1) + ' · Diagonale ↗ ' + (a.d2 === null ? '–' : a.d2);
@@ -210,7 +210,7 @@ window.MW = {
   },
   refresh: function (announce) {
     var a = mwAnalyze(mw.op, mwVals());
-    for (var i = 0; i < mw.n; i++) for (var j = 0; j <= i; j++) mw.els[i][j].classList.toggle('conflict', !mw.revealed && !!a.conf[i + ',' + j]);
+    for (var i = 0; i < mw.n; i++) for (var j = 0; j <= i; j++) mw.els[i][j].classList.remove('conflict');
     if (announce) banner($('mw-feedback'), a.solved ? 'Alle Einträge sind korrekt. Das Rätsel ist gelöst!' : '', 'success');
   },
   check: function () {
