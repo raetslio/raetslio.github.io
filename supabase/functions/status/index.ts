@@ -16,12 +16,27 @@ const ADMIN_MAIL = Deno.env.get('STATUS_ADMIN_MAIL') || 'Mail.raetslio@icloud.co
 const COMPS: Record<string, { name: string; major: boolean }> = {
   website: { name: 'Website', major: true },
   login: { name: 'Anmeldung', major: true },
+  konto: { name: 'Konto', major: true },
   support: { name: 'Support', major: false },
   mail: { name: 'E-Mail-Versand', major: false },
   raetsel: { name: 'Rätsel', major: true },
   sync: { name: 'Synchronisierung', major: true },
   ato: { name: 'ATO', major: false },
 };
+// Unterpunkte (Auswahl beim Eintragen im Admin-Bereich), je Bereich
+const LOGIN: Record<string, string> = { passwort: 'Anmeldung mit Passwort', google: 'Anmeldung mit Google', github: 'Anmeldung mit GitHub', passkey: 'Passkey', code: 'E-Mail-Code bei der Anmeldung', mfa: 'Zwei-Faktor-Anmeldung (2FA)', gesperrt: 'Gesperrtes Konto' };
+const PARTS: Record<string, Record<string, string>> = {
+  website: { start: 'Startseite', spiele: 'Spieleübersicht', hefte: 'Hefte und Drucken', verlauf: 'Verlauf', advent: 'Adventskalender', offline: 'Offline-Nutzung (App)', design: 'Darstellung und Design' },
+  login: { ...LOGIN },
+  konto: { registrierung: 'Registrierung', ...LOGIN, mfacodes: '2FA-Wiederherstellungscodes', pwreset: 'Passwort ändern oder zurücksetzen', emailaendern: 'E-Mail-Adresse ändern', profil: 'Profil und Name', einstellungen: 'Einstellungen', mailein: 'Mail-Einstellungen', loeschen: 'Konto löschen', wiederherstellen: 'Konto wiederherstellen' },
+  support: { senden: 'Nachricht senden', antwort: 'Antwort per E-Mail', antwortseite: 'Antwortseite' },
+  mail: { codes: 'Bestätigungscodes', news: 'Neuigkeiten-Mails', advent: 'Adventskalender-Mails', status: 'Status-Mails', supportmail: 'Antworten vom Support' },
+  raetsel: { sudoku: 'Sudoku', binoxxo: 'Binoxxo', suchsel: 'Suchsel', zahlenmauer: 'Zahlenmauer', hitori: 'Hitori', labyrinth: 'Labyrinth', magisches: 'Magisches Quadrat', raetslio: 'Rätslio', erzeugen: 'Rätsel erzeugen', drucken: 'Drucken' },
+  sync: { speichern: 'Speichern', laden: 'Laden auf einem neuen Gerät', abgleich: 'Abgleich zwischen Geräten', verlauf: 'Verlauf', sicherung: 'Sicherung und Wiederherstellung' },
+  ato: { meldung: 'Meldung "Das war ich nicht"', pruefung: 'Prüfung und Bestätigung', mail: 'Benachrichtigung per E-Mail', sperre: 'Konto sperren und zurückholen' },
+};
+const partIds = (i: any): string[] => String(i.part ?? '').split(',').filter(Boolean);
+const partName = (i: any) => partIds(i).map((id) => { const c = (i.comps ?? []).find((c: string) => PARTS[c]?.[id]); return c ? PARTS[c][id] : ''; }).filter(Boolean).filter((v, k, a) => a.indexOf(v) === k).join(', ');
 const STATUS_DE: Record<string, string> = { investigating: 'Wird untersucht', identified: 'Ursache gefunden', monitoring: 'Wird beobachtet', resolved: 'Behoben', scheduled: 'Geplant', in_progress: 'Läuft gerade', completed: 'Abgeschlossen', cancelled: 'Abgesagt' };
 const isOpen = (i: any) => !['resolved', 'completed', 'cancelled'].includes(i.status);
 const dtDe = (v: string) => new Date(v).toLocaleString('de-DE', { timeZone: 'Europe/Berlin', dateStyle: 'medium', timeStyle: 'short' });
@@ -40,7 +55,7 @@ async function send(msgs: { to: string; subject: string; html: string; text: str
   return n;
 }
 function incidentBody(i: any, text: string) {
-  const comps = (i.comps ?? []).map((c: string) => COMPS[c]?.name ?? c).join(', ');
+  const comps = (i.comps ?? []).map((c: string) => COMPS[c]?.name ?? c).join(', ') + (partName(i) ? ' (' + partName(i) + ')' : '');
   let h = `<p style="margin:0 0 10px">${esc(text).replace(/\n/g, '<br>')}</p>`;
   if (i.kind === 'notice') return h;
   h += `<table role="presentation" cellpadding="0" cellspacing="0" style="font-size:14px;color:${muted};margin:6px 0 4px"><tr><td style="padding:2px 14px 2px 0">Status</td><td style="color:${ink};font-weight:700">${esc(STATUS_DE[i.status] ?? i.status)}</td></tr>`;
@@ -102,10 +117,11 @@ async function runChecks(prev: Record<string, any> = {}, now = new Date()) {
   const pre = (r: Response) => r.status < 500;   // Funktion erreichbar (Antwort auf OPTIONS), kein Serverfehler
   const games = ['sudoku', 'binoxxo', 'suchsel', 'zahlenmauer', 'hitori', 'labyrinth', 'magisches-quadrat', 'raetslio'];
   const pm = prev.mail, doMail = !pm || !pm.ok || now.getUTCMinutes() % 15 < 5;
-  const [website, auth, loginPage, support, supportPage, ato, rest, ...g] = await Promise.all([
+  const [website, auth, loginPage, support, supportPage, ato, rest, kontoPage, mfaFn, recFn, ...g] = await Promise.all([
     probe(`${SITE}/`), probe(`${URL_}/auth/v1/health`, { headers: { apikey: anon } }), probe(`${SITE}/login/`),
     probe(fn('support'), { method: 'OPTIONS' }, pre), probe(`${SITE}/support/`),
     probe(fn('ato'), { method: 'OPTIONS' }, pre), probe(`${URL_}/rest/v1/`, { headers: { apikey: anon } }, (r) => r.status < 500),
+    probe(`${SITE}/konto/`), probe(fn('mfa-recovery'), { method: 'OPTIONS' }, pre), probe(fn('recovery'), { method: 'OPTIONS' }, pre),
     ...games.map((x) => probe(`${SITE}/${x}/`)),
   ]);
   const mail = doMail ? await smtpProbe() : { ok: true, ms: pm.ms ?? 0, err: '' };
@@ -117,7 +133,7 @@ async function runChecks(prev: Record<string, any> = {}, now = new Date()) {
     dbr = { ok: !bad, ms: Date.now() - t, err: bad ? `Datenbank-Abfrage: ${bad}` : '' };
   } catch (e) { dbr = { ok: false, ms: Date.now() - t, err: `Datenbank-Abfrage: ${(e as Error).message}` }; }
   const comb = (a: any[]) => ({ ok: a.every((x) => x.ok), ms: Math.round(a.reduce((s, x) => s + x.ms, 0) / a.length), err: a.filter((x) => !x.ok).map((x) => x.err).join('\n') });
-  return { website, login: comb([auth, loginPage]), support: comb([support, supportPage]), mail, raetsel: comb(g), sync: comb([dbr, rest]), ato } as Record<string, { ok: boolean; ms: number; err: string }>;
+  return { website, login: comb([auth, loginPage]), konto: comb([kontoPage, mfaFn, recFn]), support: comb([support, supportPage]), mail, raetsel: comb(g), sync: comb([dbr, rest]), ato } as Record<string, { ok: boolean; ms: number; err: string }>;
 }
 const addUpdate = (i: any, status: string, text: string) => [...(i.updates ?? []), { ts: new Date().toISOString(), status, text }];
 
@@ -197,10 +213,12 @@ async function summary() {
   });
   const buckets: Record<string, number[]> = {}; (ck ?? []).forEach((x: any) => { if (x.ok) (buckets[x.ts.slice(0, 13)] ??= []).push(x.ms); });
   const latency = Object.entries(buckets).map(([h, a]) => ({ h: h + ':00:00Z', ms: Math.round(a.reduce((s, v) => s + v, 0) / a.length) }));
-  const slim = (i: any) => ({ id: i.id, kind: i.kind, title: i.title, impact: i.impact, status: i.status, comps: i.comps, start_at: i.start_at, end_at: i.end_at, resolved_at: i.resolved_at, updates: i.updates });
+  const slim = (i: any) => ({ part: partName(i) || null, id: i.id, kind: i.kind, title: i.title, impact: i.impact, status: i.status, comps: i.comps, start_at: i.start_at, end_at: i.end_at, resolved_at: i.resolved_at, updates: i.updates });
   return { ok: true, now: new Date().toISOString(), comps, active: act.filter((x: any) => x.kind === 'incident' || x.status === 'in_progress').map(slim), upcoming: act.filter((x: any) => x.kind === 'maintenance' && x.status === 'scheduled').reverse().map(slim), past: list.filter((x: any) => !isOpen(x) && x.status !== 'cancelled').slice(0, 20).map(slim), latency };
 }
 
+// Text für das Protokoll (Seite /hist/): was wurde eingetragen
+const logDetail = (i: any, mails: number | null) => [i.title, STATUS_DE[i.status] ?? i.status, (i.comps ?? []).map((c: string) => COMPS[c]?.name ?? c).join(', ') + (partName(i) ? ' / ' + partName(i) : ''), mails === null ? '' : `${mails} Mail(s)`].filter(Boolean).join(' · ');
 // ---------- Handler ----------
 const rnd = (n: number) => Array.from(crypto.getRandomValues(new Uint8Array(n)), (b) => b % 10).join('');
 Deno.serve(async (req) => {
@@ -241,7 +259,7 @@ Deno.serve(async (req) => {
     if (a === 'admin_list') {
       const { data } = await db.from('status_incidents').select('*').order('created_at', { ascending: false }).limit(40);
       const { count } = await db.from('status_subs').select('email', { count: 'exact', head: true }).eq('verified', true);
-      return reply({ ok: true, items: data ?? [], subs: count ?? 0, comps: Object.fromEntries(Object.entries(COMPS).map(([k, v]) => [k, v.name])) });
+      return reply({ ok: true, items: data ?? [], subs: count ?? 0, comps: Object.fromEntries(Object.entries(COMPS).map(([k, v]) => [k, v.name])), parts: PARTS });
     }
     if (a === 'admin_create') {
       const kind = b.kind === 'maintenance' ? 'maintenance' : 'incident', title = String(b.title ?? '').trim().slice(0, 120), msg = String(b.message ?? '').trim().slice(0, 1500);
@@ -249,11 +267,12 @@ Deno.serve(async (req) => {
       const comps = (Array.isArray(b.comps) ? b.comps : []).filter((c: string) => COMPS[c]);
       const start = b.start_at ? new Date(b.start_at) : new Date(); if (isNaN(+start)) return reply({ ok: false, error: 'Ungültiger Beginn.' });
       const end = b.end_at ? new Date(b.end_at) : null; if (end && (isNaN(+end) || end <= start)) return reply({ ok: false, error: 'Das Ende muss nach dem Beginn liegen.' });
+      const part = String(b.part ?? '').split(',').filter((id) => comps.some((c: string) => PARTS[c]?.[id])).filter((v, k, a) => a.indexOf(v) === k).join(','), partOk = !!part;
       const status = kind === 'maintenance' ? 'scheduled' : (String(b.status) in STATUS_DE ? String(b.status) : 'investigating');
-      const i = { kind, title, impact: kind === 'maintenance' ? 'maintenance' : (b.impact === 'major' ? 'major' : 'minor'), status, comps, start_at: start.toISOString(), end_at: end?.toISOString() ?? null, auto: false, comp: null, updates: [{ ts: new Date().toISOString(), status, text: msg }] };
+      const i = { kind, title, impact: kind === 'maintenance' ? 'maintenance' : (b.impact === 'major' ? 'major' : 'minor'), status, comps, start_at: start.toISOString(), end_at: end?.toISOString() ?? null, auto: false, comp: null, updates: [{ ts: new Date().toISOString(), status, text: msg }], ...(partOk ? { part } : {}) };
       const { data, error } = await db.from('status_incidents').insert(i).select().single(); if (error) return reply({ ok: false, error: 'Speichern fehlgeschlagen.' });
       let n = 0; if (b.notify !== false) n = await notifySubs(kind === 'maintenance' ? 'Geplante Wartung' : 'Neuer Ausfall', colorFor(data), data, msg);
-      return reply({ ok: true, mails: n });
+      return reply({ ok: true, mails: n, log: { action: kind === 'maintenance' ? 'Status: Wartung eingetragen' : 'Status: Ausfall eingetragen', id: data.id, detail: logDetail(data, n), content: msg } });
     }
     if (a === 'admin_update') {
       const { data: i } = await db.from('status_incidents').select('*').eq('id', String(b.id)).maybeSingle(); if (!i) return reply({ ok: false, error: 'Nicht gefunden.' });
@@ -270,13 +289,17 @@ Deno.serve(async (req) => {
         const label = i.kind === 'maintenance' ? (status === 'cancelled' ? 'Wartung abgesagt' : status === 'completed' ? 'Wartung abgeschlossen' : moved ? 'Wartung geändert' : 'Update zur Wartung') : (status === 'resolved' ? 'Ausfall behoben' : 'Neue Informationen');
         n = await notifySubs(label, colorFor(m), m, text);
       }
-      return reply({ ok: true, mails: n });
+      return reply({ ok: true, mails: n, log: { action: i.kind === 'maintenance' ? 'Status: Wartung aktualisiert' : 'Status: Ausfall aktualisiert', id: i.id, detail: logDetail(m, n), content: text } });
     }
     if (a === 'admin_notice') {
       const title = String(b.title ?? '').trim().slice(0, 120), msg = String(b.message ?? '').trim().slice(0, 1500); if (!title || !msg) return reply({ ok: false, error: 'Titel und Text fehlen.' });
-      return reply({ ok: true, mails: await notifySubs('Hinweis', slate, { title, status: 'monitoring', kind: 'notice', comps: [] }, msg) });
+      const n = await notifySubs('Hinweis', slate, { title, status: 'monitoring', kind: 'notice', comps: [] }, msg);
+      return reply({ ok: true, mails: n, log: { action: 'Status: Hinweis gesendet', id: null, detail: `${title} · ${n} Mail(s)`, content: msg } });
     }
-    if (a === 'admin_delete') { await db.from('status_incidents').delete().eq('id', String(b.id)); return reply({ ok: true }); }
+    if (a === 'admin_delete') {
+      const { data: d } = await db.from('status_incidents').delete().eq('id', String(b.id)).select();
+      const x = d?.[0]; return reply({ ok: true, log: x ? { action: 'Status: Eintrag gelöscht', id: x.id, detail: logDetail(x, null), content: (x.updates ?? []).map((u: any) => u.text).join('\n') } : null });
+    }
     return reply({ ok: false, error: 'Unbekannte Aktion.' }, 400);
   } catch (e) { return reply({ ok: false, error: 'Fehler: ' + (e as Error).message }, 500); }
 });

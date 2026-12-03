@@ -39,7 +39,7 @@ svg{display:block;width:100%;height:90px}.foot{text-align:center;font-size:.8rem
 </style>
 </head>
 <body><div class="w">
-<header><a class="brand" href="/start/"><img src="/icons/rl-180.png" alt="">Rätslio<small>Status</small></a><a href="/start/" class="sub">Zu Rätslio →</a></header>
+<header><a class="brand" href="/start/"><img src="/icons/rl-180.png" alt="">Rätslio<small>Status</small></a><a href="/start/" class="sub">Zu Rätslio</a></header>
 <div id="app"><div class="banner load"><i class="dot load"></i><div>Status wird geladen …</div></div></div>
 <div class="card" id="sub"><h2>Bei Ausfällen per E-Mail benachrichtigen</h2>
 <p class="sub" style="margin:0 0 12px">Du bekommst eine Mail bei neuen Ausfällen, Neuigkeiten dazu, Behebung und geplanten Wartungen. Dafür brauchst du kein Konto.</p>
@@ -59,7 +59,7 @@ var CS={ok:'Funktioniert',degraded:'Eingeschränkt',down:'Ausfall',maintenance:'
 function bars(days){var m={};days.forEach(function(x){m[x.d]=x.p});var h='',t=new Date();for(var i=89;i>=0;i--){var d=new Date(t-i*864e5).toISOString().slice(0,10),p=m[d];var c=p==null?'n':p>=99.5?'':p>=95?'w':'e';h+='<i class="'+c+'" title="'+d.split('-').reverse().join('.')+': '+(p==null?'keine Daten':p+' %')+'"></i>'}return '<div class="bars" aria-hidden="true">'+h+'</div>'}
 function chart(l){if(l.length<2)return '<p class="sub" style="margin:0">Noch nicht genug Daten.</p>';var mx=Math.max.apply(null,l.map(function(x){return x.ms}))*1.15,pts=l.map(function(x,i){return(i/(l.length-1)*300).toFixed(1)+','+(80-x.ms/mx*70).toFixed(1)}).join(' ');
 return '<svg viewBox="0 0 300 90" preserveAspectRatio="none" role="img" aria-label="Antwortzeit der letzten 24 Stunden"><polyline points="'+pts+'" fill="none" stroke="var(--primary)" stroke-width="2" vector-effect="non-scaling-stroke"/></svg><div class="meta"><span>vor 24 Std.</span><span>Ø '+Math.round(l.reduce(function(s,x){return s+x.ms},0)/l.length)+' ms · Spitze '+Math.max.apply(null,l.map(function(x){return x.ms}))+' ms</span><span>jetzt</span></div>'}
-function inc(i){var cm=window.__c||{};var h='<div class="inc"><h3>'+esc(i.title)+'</h3><div class="sub"><span class="tag '+(i.kind=='maintenance'?'maintenance':i.impact)+'">'+(i.kind=='maintenance'?'Wartung':i.impact=='major'?'Ausfall':'Störung')+'</span>'+esc(SD[i.status]||i.status)+' · '+esc(dt(i.start_at))+(i.kind=='maintenance'&&i.end_at?' bis '+esc(dt(i.end_at)):'')+'</div>';
+function inc(i){var cm=window.__c||{};var h='<div class="inc"><h3>'+esc(i.title)+'</h3><div class="sub"><span class="tag '+(i.kind=='maintenance'?'maintenance':i.impact)+'">'+(i.kind=='maintenance'?'Wartung':i.impact=='major'?'Ausfall':'Störung')+'</span>'+esc(SD[i.status]||i.status)+' · '+esc(dt(i.start_at))+(i.kind=='maintenance'&&i.end_at?' bis '+esc(dt(i.end_at)):'')+(i.part?' · '+esc(i.part):'')+'</div>';
 (i.updates||[]).slice().reverse().forEach(function(u){h+='<div class="upd"><p><b>'+esc(SD[u.status]||u.status)+'.</b> '+esc(u.text)+'</p><small>'+esc(dt(u.ts))+'</small></div>'});return h+'</div>'}
 function render(d){window.__c=d.comps;var w=d.comps.some(function(c){return c.status=='down'})?'down':d.comps.some(function(c){return c.status=='degraded'})?'degraded':d.comps.some(function(c){return c.status=='maintenance'})?'maintenance':'ok';
 var T={ok:['Alle Systeme funktionieren','Rätslio? läuft normal.'],degraded:['Teilweise Störung','Einige Bereiche sind eingeschränkt.'],down:['Ausfall','Mindestens ein Bereich ist nicht erreichbar.'],maintenance:['Wartungsarbeiten','Einzelne Bereiche werden gerade gewartet.']}[w];
@@ -68,7 +68,7 @@ if(d.active.length)h+='<div class="card"><h2>Aktuelle Meldungen</h2>'+d.active.m
 if(d.upcoming.length)h+='<div class="card"><h2>Geplante Wartungen</h2>'+d.upcoming.map(inc).join('')+'</div>';
 h+='<div class="card"><h2>Systeme</h2>';d.comps.forEach(function(c){h+='<div class="comp"><div class="row"><span class="lbl"><i class="dot '+c.status+'"></i><b>'+esc(c.name)+'</b></span><span class="st '+(c.status=='ok'?'ok':c.status)+'">'+CS[c.status]+(c.ms!=null&&c.status=='ok'?' · '+c.ms+' ms':'')+'</span></div>'+bars(c.days)+'<div class="meta"><span>vor 90 Tagen</span><span>'+(c.uptime==null?'noch keine Daten':c.uptime+' % verfügbar')+'</span><span>heute</span></div></div>'});h+='</div>';
 h+='<div class="card"><h2>Antwortzeit (24 Stunden)</h2>'+chart(d.latency)+'</div>';
-h+='<div class="card"><h2>Vergangene Meldungen (45 Tage)</h2>'+(d.past.length?d.past.map(inc).join(''):'<p class="sub" style="margin:0">Keine Ausfälle oder Wartungen. 🎉</p>')+'</div>';app.innerHTML=h}
+h+='<div class="card"><h2>Vergangene Meldungen (45 Tage)</h2>'+(d.past.length?d.past.map(inc).join(''):'<p class="sub" style="margin:0">Keine Ausfälle oder Wartungen.</p>')+'</div>';app.innerHTML=h}
 function load(){api({action:'summary'}).then(function(d){if(!d.ok)throw 0;render(d)}).catch(function(){app.innerHTML='<div class="banner down"><i class="dot"></i><div>Status nicht abrufbar<span>Der Statusdienst antwortet gerade nicht. Das kann selbst ein Hinweis auf eine Störung sein. Bitte versuche es gleich noch einmal.</span></div></div>'})}
 load();setInterval(load,60000);
 var em=document.getElementById('em'),cd=document.getElementById('cd'),sm=document.getElementById('sm'),s1=document.getElementById('s1'),s2=document.getElementById('s2');

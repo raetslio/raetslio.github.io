@@ -327,7 +327,11 @@ Deno.serve(async (req) => {
     // Status-Verwaltung (Abschnitt „Status“ auf /answer/): wird an die Funktion "status" weitergereicht (Admin ist hier bereits geprüft)
     if (String(b.action).startsWith('status_')) {
       const sr = await fetch(`${url}/functions/v1/status`, { method: 'POST', headers: { 'Content-Type': 'application/json', 'x-advent-secret': Deno.env.get('ADVENT_SECRET') ?? '', 'Authorization': `Bearer ${Deno.env.get('SUPABASE_SERVICE_ROLE_KEY') ?? ''}` }, body: JSON.stringify({ ...b, action: 'admin_' + String(b.action).slice(7), by: myEmail }) });
-      return reply(await sr.json().catch(() => ({ ok: false, error: 'Statusdienst nicht erreichbar.' })));
+      const sres: any = await sr.json().catch(() => ({ ok: false, error: 'Statusdienst nicht erreichbar.' }));
+      const L = sres?.ok ? sres.log : null; // jede Status-Änderung ins Protokoll (/hist/)
+      if (L?.action) await log(String(L.action), /^[0-9a-f-]{36}$/.test(String(L.id ?? '')) ? L.id : null, null, String(L.detail ?? ''), String(L.content ?? ''));
+      if (sres && typeof sres === 'object') delete sres.log;
+      return reply(sres);
     }
     if (b.action === 'list') {
       const { data: rows, error: le } = await admin.from('support_tickets').select('id,email,name,topic,message,created_at,replies,ato').order('created_at', { ascending: false }).limit(200);

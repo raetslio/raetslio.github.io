@@ -10,7 +10,7 @@ create table if not exists public.status_incidents (
   status text not null,                                         -- investigating | identified | monitoring | resolved | scheduled | in_progress | completed | cancelled
   comps text[] not null default '{}', start_at timestamptz not null default now(), end_at timestamptz,
   auto boolean not null default false, comp text, updates jsonb not null default '[]'::jsonb,
-  created_at timestamptz not null default now(), resolved_at timestamptz);
+  created_at timestamptz not null default now(), resolved_at timestamptz, part text);
 create table if not exists public.status_subs (email text primary key, verified boolean not null default false, code text, code_exp timestamptz, code_sent timestamptz, tries int not null default 0, token text not null default encode(gen_random_bytes(16),'hex'), created_at timestamptz not null default now());
 alter table public.status_checks enable row level security; alter table public.status_state enable row level security; alter table public.status_daily enable row level security; alter table public.status_incidents enable row level security; alter table public.status_subs enable row level security;
 
