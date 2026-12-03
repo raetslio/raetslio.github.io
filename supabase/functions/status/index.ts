@@ -15,10 +15,12 @@ const ADMIN_MAIL = Deno.env.get('STATUS_ADMIN_MAIL') || 'Mail.raetslio@icloud.co
 
 const COMPS: Record<string, { name: string; major: boolean }> = {
   website: { name: 'Website', major: true },
-  spiele: { name: 'Rätsel & Spiele', major: true },
   login: { name: 'Anmeldung', major: true },
-  db: { name: 'Cloud-Speicher', major: true },
-  mail: { name: 'Support & E-Mail', major: false },
+  support: { name: 'Support', major: false },
+  mail: { name: 'E-Mail-Versand', major: false },
+  raetsel: { name: 'Rätsel', major: true },
+  sync: { name: 'Synchronisierung', major: true },
+  ato: { name: 'ATO', major: false },
 };
 const STATUS_DE: Record<string, string> = { investigating: 'Wird untersucht', identified: 'Ursache gefunden', monitoring: 'Wird beobachtet', resolved: 'Behoben', scheduled: 'Geplant', in_progress: 'Läuft gerade', completed: 'Abgeschlossen', cancelled: 'Abgesagt' };
 const isOpen = (i: any) => !['resolved', 'completed', 'cancelled'].includes(i.status);
@@ -73,24 +75,56 @@ async function probe(url: string, init: RequestInit = {}, okIf: (r: Response) =>
     return okIf(r) ? { ok: true, ms, err: '' } : { ok: false, ms, err: `${init.method ?? 'GET'} ${url} → HTTP ${r.status} ${r.statusText} (${ms} ms)` };
   } catch (e) { return { ok: false, ms: Date.now() - t, err: `${init.method ?? 'GET'} ${url} → ${(e as Error).name}: ${(e as Error).message} (nach ${Date.now() - t} ms)` }; }
 }
-async function runChecks() {
-  const anon = Deno.env.get('SUPABASE_ANON_KEY') ?? '';
-  const games = ['sudoku', 'binoxxo', 'suchsel', 'zahlenmauer', 'raetslio'];
-  const [website, login1, login2, mail, ...g] = await Promise.all([
+// Mail-Prüfung: meldet sich bei Gmail per SMTP an (ohne etwas zu senden). Wird nur alle ~15 Minuten gemacht, damit Google nicht drosselt.
+async function smtpProbe() {
+  const t = Date.now(), user = Deno.env.get('GMAIL_USER') ?? '', pass = (Deno.env.get('GMAIL_APP_PASSWORD') ?? '').replace(/\s+/g, '');
+  if (!user || !pass) return { ok: false, ms: 0, err: 'GMAIL_USER oder GMAIL_APP_PASSWORD fehlt in den Supabase-Geheimnissen.' };
+  let conn: any = null, step = 'Verbindung zu smtp.gmail.com:465';
+  const enc = new TextEncoder(), dec = new TextDecoder();
+  const run = async () => {
+    conn = await Deno.connectTls({ hostname: 'smtp.gmail.com', port: 465 });
+    const read = async () => { let s = ''; for (;;) { const b = new Uint8Array(2048); const n = await conn.read(b); if (n === null) break; s += dec.decode(b.subarray(0, n)); const l = s.trim().split('\r\n'); if (/^\d{3} /.test(l[l.length - 1])) break; } return s.trim(); };
+    const cmd = async (c: string, want: string, label: string) => { step = label; await conn.write(enc.encode(c + '\r\n')); const r = await read(); if (!r.startsWith(want)) throw new Error(`${label}: erwartet ${want}, erhalten "${r.slice(0, 120)}"`); };
+    step = 'Begrüßung'; const g = await read(); if (!g.startsWith('220')) throw new Error(`Begrüßung: "${g.slice(0, 120)}"`);
+    await cmd('EHLO raetslio', '250', 'EHLO'); await cmd('AUTH LOGIN', '334', 'AUTH LOGIN');
+    await cmd(btoa(user), '334', 'Benutzername'); await cmd(btoa(pass), '235', 'Passwort (Anmeldung bei Gmail abgelehnt?)');
+    try { await conn.write(enc.encode('QUIT\r\n')); } catch (_e) { /* egal */ }
+  };
+  try {
+    let to: number | undefined;
+    await Promise.race([run(), new Promise((_, rej) => { to = setTimeout(() => rej(new Error(`Zeitüberschreitung bei: ${step}`)), 12000); })]).finally(() => clearTimeout(to));
+    return { ok: true, ms: Date.now() - t, err: '' };
+  } catch (e) { return { ok: false, ms: Date.now() - t, err: `SMTP ${step} → ${(e as Error).message}` }; }
+  finally { try { conn?.close(); } catch (_e) { /* egal */ } }
+}
+async function runChecks(prev: Record<string, any> = {}, now = new Date()) {
+  const anon = Deno.env.get('SUPABASE_ANON_KEY') ?? '', fn = (n: string) => `${URL_}/functions/v1/${n}`;
+  const pre = (r: Response) => r.status < 500;   // Funktion erreichbar (Antwort auf OPTIONS), kein Serverfehler
+  const games = ['sudoku', 'binoxxo', 'suchsel', 'zahlenmauer', 'hitori', 'labyrinth', 'magisches-quadrat', 'raetslio'];
+  const pm = prev.mail, doMail = !pm || !pm.ok || now.getUTCMinutes() % 15 < 5;
+  const [website, auth, loginPage, support, supportPage, ato, rest, ...g] = await Promise.all([
     probe(`${SITE}/`), probe(`${URL_}/auth/v1/health`, { headers: { apikey: anon } }), probe(`${SITE}/login/`),
-    probe(`${URL_}/functions/v1/support`, { method: 'OPTIONS' }, (r) => r.status < 500),
+    probe(fn('support'), { method: 'OPTIONS' }, pre), probe(`${SITE}/support/`),
+    probe(fn('ato'), { method: 'OPTIONS' }, pre), probe(`${URL_}/rest/v1/`, { headers: { apikey: anon } }, (r) => r.status < 500),
     ...games.map((x) => probe(`${SITE}/${x}/`)),
   ]);
+  const mail = doMail ? await smtpProbe() : { ok: true, ms: pm.ms ?? 0, err: '' };
   const t = Date.now(); let dbr = { ok: true, ms: 0, err: '' };
-  try { const { error } = await db.from('status_state').select('comp').limit(1); dbr = { ok: !error, ms: Date.now() - t, err: error ? `Datenbank-Abfrage: ${error.message}` : '' }; } catch (e) { dbr = { ok: false, ms: Date.now() - t, err: `Datenbank-Abfrage: ${(e as Error).message}` }; }
+  try {
+    const { error } = await db.from('status_state').select('comp').limit(1);
+    const u = await db.from('user_data').select('*', { head: true, count: 'exact' }).limit(1);   // Speicher der Synchronisierung
+    const bad = error ? `status_state: ${error.message}` : (u.error && (u.error as any).code !== '42501' ? `user_data: ${u.error.message}` : '');
+    dbr = { ok: !bad, ms: Date.now() - t, err: bad ? `Datenbank-Abfrage: ${bad}` : '' };
+  } catch (e) { dbr = { ok: false, ms: Date.now() - t, err: `Datenbank-Abfrage: ${(e as Error).message}` }; }
   const comb = (a: any[]) => ({ ok: a.every((x) => x.ok), ms: Math.round(a.reduce((s, x) => s + x.ms, 0) / a.length), err: a.filter((x) => !x.ok).map((x) => x.err).join('\n') });
-  return { website, spiele: comb(g), login: comb([login1, login2]), db: dbr, mail } as Record<string, { ok: boolean; ms: number; err: string }>;
+  return { website, login: comb([auth, loginPage]), support: comb([support, supportPage]), mail, raetsel: comb(g), sync: comb([dbr, rest]), ato } as Record<string, { ok: boolean; ms: number; err: string }>;
 }
 const addUpdate = (i: any, status: string, text: string) => [...(i.updates ?? []), { ts: new Date().toISOString(), status, text }];
 
 async function check() {
-  const res = await runChecks(), now = new Date(), nowIso = now.toISOString(), day = nowIso.slice(0, 10);
+  const now = new Date(), nowIso = now.toISOString(), day = nowIso.slice(0, 10);
   const { data: st } = await db.from('status_state').select('*'); const prev: Record<string, any> = {}; (st ?? []).forEach((r: any) => (prev[r.comp] = r));
+  const res = await runChecks(prev, now);
   const { data: dl } = await db.from('status_daily').select('*').eq('day', day); const dprev: Record<string, any> = {}; (dl ?? []).forEach((r: any) => (dprev[r.comp] = r));
   const { data: inc } = await db.from('status_incidents').select('*').in('status', ['investigating', 'identified', 'monitoring', 'scheduled', 'in_progress']);
   let open = inc ?? []; const admin: string[] = []; let subj = '';

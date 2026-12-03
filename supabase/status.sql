@@ -13,3 +13,8 @@ create table if not exists public.status_incidents (
   created_at timestamptz not null default now(), resolved_at timestamptz);
 create table if not exists public.status_subs (email text primary key, verified boolean not null default false, code text, code_exp timestamptz, code_sent timestamptz, tries int not null default 0, token text not null default encode(gen_random_bytes(16),'hex'), created_at timestamptz not null default now());
 alter table public.status_checks enable row level security; alter table public.status_state enable row level security; alter table public.status_daily enable row level security; alter table public.status_incidents enable row level security; alter table public.status_subs enable row level security;
+
+-- Rechte für die Edge Function (ohne diese: "permission denied for table ...")
+grant usage on schema public to service_role;
+grant all on public.status_checks, public.status_state, public.status_daily, public.status_incidents, public.status_subs to service_role;
+grant usage, select on all sequences in schema public to service_role;
