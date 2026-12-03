@@ -1,0 +1,20 @@
+# Statusprüfung alle 5 Minuten (GitHub kann bei hoher Last ein paar Minuten später starten) + Wochenzusammenfassung montags 7:00 MEZ.
+name: Status-Prüfung
+on:
+  schedule:
+    - cron: '*/5 * * * *'
+    - cron: '0 6 * * 1'
+  workflow_dispatch:
+concurrency: { group: status-check, cancel-in-progress: false }
+jobs:
+  pruefen:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Aufrufen
+        env:
+          S: ${{ secrets.ADVENT_SECRET }}
+          SCHED: ${{ github.event.schedule }}
+        run: |
+          a=check; [ "$SCHED" = "0 6 * * 1" ] && a=weekly
+          curl -sS --max-time 100 -X POST "https://dnhjzlnbuqmyqgjxxygx.supabase.co/functions/v1/status" -H "x-advent-secret: $S" -H 'Content-Type: application/json' -d "{\"action\":\"$a\"}" | tee r.json
+          jq -e '.ok == true' r.json >/dev/null
