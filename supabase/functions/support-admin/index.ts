@@ -326,7 +326,7 @@ Deno.serve(async (req) => {
 
     // Status-Verwaltung (Abschnitt „Status“ auf /answer/): wird an die Funktion "status" weitergereicht (Admin ist hier bereits geprüft)
     if (String(b.action).startsWith('status_')) {
-      const sr = await fetch(`${url}/functions/v1/status`, { method: 'POST', headers: { 'Content-Type': 'application/json', 'x-advent-secret': Deno.env.get('ADVENT_SECRET') ?? '' }, body: JSON.stringify({ ...b, action: 'admin_' + String(b.action).slice(7), by: myEmail }) });
+      const sr = await fetch(`${url}/functions/v1/status`, { method: 'POST', headers: { 'Content-Type': 'application/json', 'x-advent-secret': Deno.env.get('ADVENT_SECRET') ?? '', 'Authorization': `Bearer ${Deno.env.get('SUPABASE_SERVICE_ROLE_KEY') ?? ''}` }, body: JSON.stringify({ ...b, action: 'admin_' + String(b.action).slice(7), by: myEmail }) });
       return reply(await sr.json().catch(() => ({ ok: false, error: 'Statusdienst nicht erreichbar.' })));
     }
     if (b.action === 'list') {
