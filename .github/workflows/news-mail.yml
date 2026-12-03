@@ -1,0 +1,58 @@
+# Verschickt jeden Morgen um 1 Uhr (Winterzeit; im Sommer 2 Uhr) die Neuigkeiten von GESTERN, falls es Neuigkeiten/neu-JJJJ-MM-TT.html gibt.
+# Die Dateien bleiben als Änderungsarchiv im Ordner Neuigkeiten.
+# GitHub rechnet in UTC: 00:00 UTC = 01:00 MEZ.
+# Nutzt das Repo-Geheimnis ADVENT_SECRET (wie der Adventskalender) und die Supabase-Funktion "news".
+name: Neuigkeiten-Mail
+on:
+  schedule:
+    - cron: '0 0 * * *'
+  workflow_dispatch:
+    inputs:
+      datum: { description: 'Datum der Datei (JJJJ-MM-TT, leer = gestern)', required: false }
+      only: { description: 'Nur Testmail an diese Adresse (leer = alle)', required: false }
+concurrency: { group: news-mail, cancel-in-progress: false }
+jobs:
+  senden:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Datei suchen und Mails in Paketen versenden
+        env:
+          S: ${{ secrets.ADVENT_SECRET }}
+          DATUM: ${{ github.event.inputs.datum }}
+          ONLY: ${{ github.event.inputs.only }}
+        run: |
+          d="$DATUM"; [ -n "$d" ] || d=$(TZ=Europe/Berlin date -d yesterday +%F)
+          echo "$d" | grep -qE '^[0-9]{4}-[0-9]{2}-[0-9]{2}$' || { echo "::error::Datum muss JJJJ-MM-TT sein"; exit 1; }
+          f="Neuigkeiten/neu-$d.html"
+          if [ ! -f "$f" ]; then echo "Keine Datei $f – nichts zu senden."; exit 0; fi
+          python3 - "$f" "$d" > payload.json <<'PY'
+          import sys, json, re, html
+          from html.parser import HTMLParser
+          class P(HTMLParser):
+              def __init__(s): super().__init__(); s.t=''; s.items=[]; s.mode=None; s.buf=''
+              def handle_starttag(s,tag,a):
+                  if tag in('h1','li'): s.mode=tag; s.buf=''
+              def handle_endtag(s,tag):
+                  if tag==s.mode:
+                      x=re.sub(r'\s+',' ',s.buf).strip()
+                      if tag=='h1' and not s.t: s.t=x
+                      elif tag=='li' and x: s.items.append(x)
+                      s.mode=None
+              def handle_data(s,d):
+                  if s.mode: s.buf+=d
+          p=P(); p.feed(open(sys.argv[1],encoding='utf-8').read())
+          print(json.dumps({'title':p.t or 'Neues bei Rätslio','items':p.items,'date':sys.argv[2]}))
+          PY
+          n=$(jq '.items|length' payload.json)
+          [ "$n" -gt 0 ] || { echo "::error::$f enthält keine <li>-Einträge"; exit 1; }
+          URL="https://dnhjzlnbuqmyqgjxxygx.supabase.co/functions/v1/news"
+          off=0
+          for i in $(seq 1 60); do
+            body=$(jq -c --argjson o "$off" --arg only "$ONLY" '{action:"send",offset:$o,limit:40} + . + (if $only!="" then {only:$only} else {} end)' payload.json)
+            res=$(curl -sS -X POST "$URL" -H "x-advent-secret: $S" -H 'Content-Type: application/json' -d "$body")
+            echo "$res"
+            echo "$res" | jq -e '.ok == true' >/dev/null || exit 1
+            echo "$res" | jq -e '.done == true' >/dev/null && exit 0
+            off=$(echo "$res" | jq -r '.next')
+          done
