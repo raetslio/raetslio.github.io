@@ -359,6 +359,16 @@
     } catch (e) {}
   }
   function otpOn() { return !!(user && user.user_metadata && user.user_metadata.otp_required); }
+  function mailsOn(k) { return !(user && user.user_metadata && user.user_metadata[k] === true); }
+  function mailsRow(id, k, t, d) {
+    return '<label style="display:flex;gap:8px;align-items:flex-start;margin:10px 0"><input type="checkbox" id="' + id + '" style="margin-top:3px"' + (mailsOn(k) ? ' checked' : '') + ' onchange="RSAUTH.mailsToggle(\'' + k + '\',\'' + id + '\',this.checked)">' +
+      '<span>' + t + '<span class="muted-note" style="display:block">' + d + '</span></span></label>';
+  }
+  function mailsBlock() {
+    return '<div class="panel-subblock"><span class="label">E-Mails von Rätslio</span>' +
+      mailsRow('acct-mail-news', 'news_optout', 'Neuigkeiten per E-Mail erhalten', 'Eine kurze Mail, wenn es etwas Neues in Rätslio gibt.') +
+      mailsRow('acct-mail-advent', 'advent_optout', 'Adventskalender per E-Mail erhalten', 'Jeden Morgen ein neues Türchen. Nach einer Abmeldung über den Link in einer Mail kannst du hier wieder zusagen.') + '</div>';
+  }
   function otpToggleHtml() {
     return '<label style="display:flex;gap:8px;align-items:flex-start;margin:10px 0"><input type="checkbox" id="acct-otp-req" style="margin-top:3px"' + (otpOn() ? ' checked' : '') + ' onchange="RSAUTH.otpToggle(this.checked)">' +
       '<span>Bei Anmeldung mit Passwort zusätzlich einen Code per E-Mail verlangen<span class="muted-note" style="display:block">Schützt dein Konto, falls jemand dein Passwort kennt. Gilt nicht für die Anmeldung mit Passkey, Google oder GitHub.</span></span></label>';
@@ -478,7 +488,7 @@
       var panes = {
         profil: mailNotice + '<div class="panel-subblock">' + profileBlock() + '</div>' + designSection() + '<div class="panel-subblock"><p id="acct-sync" class="muted-note">' + esc(lastMsg || 'Deine Rätselstände, Hefte und Arbeitsblatt-Einstellungen werden auf allen Geräten synchronisiert.') + '</p><button type="button" class="btn btn-primary" onclick="RSAUTH.syncNow()">Jetzt synchronisieren</button></div>',
         ab: abBlock(),
-        sec: mailBlock + pwBlock + methodsBlock() + '<div id="acct-otpbox">' + (hasEmailLogin() ? '<div class="panel-subblock"><span class="label">Zusätzliche Sicherheit</span>' + otpToggleHtml() + '</div>' : '') + '</div><div id="acct-mfabox"></div>' + sessBlock + '<div class="panel-subblock" id="acct-atobox"></div>' + delBlock,
+        sec: mailBlock + pwBlock + methodsBlock() + mailsBlock() + '<div id="acct-otpbox">' + (hasEmailLogin() ? '<div class="panel-subblock"><span class="label">Zusätzliche Sicherheit</span>' + otpToggleHtml() + '</div>' : '') + '</div><div id="acct-mfabox"></div>' + sessBlock + '<div class="panel-subblock" id="acct-atobox"></div>' + delBlock,
         invite: inviteBlock,
         support: supportBlock
       };
@@ -1191,6 +1201,14 @@
       if (r.error) { msg(err(r.error), 'error'); var cb = $('acct-otp-req'); if (cb) cb.checked = !on; return; }
       if (r.data && r.data.user) user = r.data.user;
       msg(on ? 'Bei Anmeldung mit Passwort wird jetzt zusätzlich ein Code per E-Mail verlangt.' : 'Der zusätzliche E-Mail-Code ist ausgeschaltet.', 'success');
+    },
+    mailsToggle: async function (key, id, on) {
+      var d = {}; d[key] = !on;
+      var r = await sb.auth.updateUser({ data: d });
+      if (r.error) { msg(err(r.error), 'error'); var cb = $(id); if (cb) cb.checked = !on; return; }
+      if (r.data && r.data.user) user = r.data.user;
+      var nm = key === 'news_optout' ? 'Neuigkeiten' : 'Adventskalender';
+      msg(on ? nm + ' kommen wieder per E-Mail.' : 'Du bekommst keine ' + nm + '-Mails mehr.', 'success');
     },
     nameDraft: function (v) { profDraft = v; },
     profDone: async function () {

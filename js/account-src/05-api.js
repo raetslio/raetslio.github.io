@@ -350,6 +350,14 @@
       if (r.data && r.data.user) user = r.data.user;
       msg(on ? 'Bei Anmeldung mit Passwort wird jetzt zusätzlich ein Code per E-Mail verlangt.' : 'Der zusätzliche E-Mail-Code ist ausgeschaltet.', 'success');
     },
+    mailsToggle: async function (key, id, on) {
+      var d = {}; d[key] = !on;
+      var r = await sb.auth.updateUser({ data: d });
+      if (r.error) { msg(err(r.error), 'error'); var cb = $(id); if (cb) cb.checked = !on; return; }
+      if (r.data && r.data.user) user = r.data.user;
+      var nm = key === 'news_optout' ? 'Neuigkeiten' : 'Adventskalender';
+      msg(on ? nm + ' kommen wieder per E-Mail.' : 'Du bekommst keine ' + nm + '-Mails mehr.', 'success');
+    },
     nameDraft: function (v) { profDraft = v; },
     profDone: async function () {
       var n = (profDraft || '').trim().replace(/\s+/g, ' ').slice(0, 40);

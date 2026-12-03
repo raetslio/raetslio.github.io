@@ -46,6 +46,9 @@ Das Skript schreibt auch `sitemap.xml` neu. Nach jeder Änderung an `sudoku/inde
 | `supabase/support_tickets.sql` | Tabelle `support_tickets` (einmalig im Supabase-SQL-Editor ausführen) |
 | `manifest.webmanifest` | Angaben für die Installation als Web-App (Start: `/start/`) |
 | `sw.js` | Service Worker für die Offline-Nutzung (muss im Hauptordner liegen) |
+| `Neuigkeiten/` | Änderungsarchiv: pro Tag `neu-JJJJ-MM-TT.html` (`<h1>` + `<li>`-Liste). Muss in jedem ZIP liegen; mehrere Änderungen am Tag werden ergänzt |
+| `.github/workflows/news-mail.yml` | Verschickt um 1 Uhr die Neuigkeiten von gestern (Test: Datum und Adresse eingebbar) |
+| `supabase/functions/news/` | Edge Function: sendet die Neuigkeiten-Mail (Deploy ohne JWT-Prüfung, Geheimnis `ADVENT_SECRET`) |
 | `.github/workflows/entpacken.yml` | Entpackt eine hochgeladene `raetslio.zip` ins Repo (siehe „Aktualisieren“) |
 | `.github/workflows/tests.yml` | Führt bei jedem Push und Pull-Request die Tests aus |
 

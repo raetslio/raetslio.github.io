@@ -1,0 +1,4 @@
+Änderungsarchiv: pro Tag eine Datei neu-JJJJ-MM-TT.html (z. B. neu-2026-12-03.html).
+Aufbau: <h1> = Überschrift der Mail, jedes <li> = eine Neuigkeit (kurz, einfach, für Kinder verständlich, nur Text).
+Mehrere Änderungen am selben Tag: dieselbe Datei, neue <li> unten ergänzen (nichts ersetzen).
+Um 1 Uhr nachts verschickt der Workflow "Neuigkeiten-Mail" die Datei von GESTERN. Alte Dateien bleiben als Archiv.

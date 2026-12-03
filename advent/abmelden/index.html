@@ -35,13 +35,13 @@ h1{font:800 1.6rem/1.25 'Outfit',sans-serif;margin:8px 0 8px}p{margin:0 0 22px;c
 <script>
 (function(){
 'use strict';
-var FN='https://dnhjzlnbuqmyqgjxxygx.supabase.co/functions/v1/advent',app=document.getElementById('app');
+var NEWS=/[?&]k=news/.test(location.search),FN='https://dnhjzlnbuqmyqgjxxygx.supabase.co/functions/v1/'+(NEWS?'news':'advent'),app=document.getElementById('app');
 var m=/[?&]t=([A-Za-z0-9_.\-]+)/.exec(location.search),t=m&&m[1];
 function view(ic,h,p,btn){app.innerHTML='<div class="ic">'+ic+'</div><h1>'+h+'</h1><p>'+p+'</p>'+(btn||'')}
 function call(undo){return fetch(FN,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:'unsub',t:t,undo:!!undo})}).then(function(r){return r.json()})}
-function ask(){view('✉️','Adventsmails abbestellen?','Du bekommst dann keine Türchen-Mails mehr. Dein Rätslio-Konto bleibt unverändert.','<button class="btn" id="go">Abmelden</button><a class="btn ghost" href="/">Abbrechen</a>');
-  document.getElementById('go').onclick=function(){this.disabled=true;call(false).then(function(d){if(!d.ok)return bad();view('✓','Du bist abgemeldet','Du bekommst keine Adventsmails mehr. Frohe Weihnachtszeit!','<button class="btn ghost" id="undo" style="margin:0">Doch wieder anmelden</button>');
-    document.getElementById('undo').onclick=function(){call(true).then(function(r){if(r.ok)view('❄','Wieder angemeldet','Die Türchen-Mails kommen wieder jeden Morgen.','<a class="btn" href="/">Zu Rätslio?</a>');else bad()}).catch(bad)}}).catch(bad)}}
+function ask(){view('✉️',NEWS?'Neuigkeiten abbestellen?':'Adventsmails abbestellen?',NEWS?'Du bekommst dann keine Neuigkeiten-Mails mehr. Dein Rätslio-Konto bleibt unverändert.':'Du bekommst dann keine Türchen-Mails mehr. Dein Rätslio-Konto bleibt unverändert.','<button class="btn" id="go">Abmelden</button><a class="btn ghost" href="/">Abbrechen</a>');
+  document.getElementById('go').onclick=function(){this.disabled=true;call(false).then(function(d){if(!d.ok)return bad();view('✓','Du bist abgemeldet',NEWS?'Du bekommst keine Neuigkeiten-Mails mehr.':'Du bekommst keine Adventsmails mehr. Frohe Weihnachtszeit!','<button class="btn ghost" id="undo" style="margin:0">Doch wieder anmelden</button>');
+    document.getElementById('undo').onclick=function(){call(true).then(function(r){if(r.ok)view('❄','Wieder angemeldet',NEWS?'Die Neuigkeiten-Mails kommen wieder.':'Die Türchen-Mails kommen wieder jeden Morgen.','<a class="btn" href="/">Zu Rätslio?</a>');else bad()}).catch(bad)}}).catch(bad)}}
 function bad(){view('🎄','Das hat nicht geklappt','Der Link ist ungültig oder die Verbindung ist abgebrochen. Bitte öffne den Link aus der Mail noch einmal.','<a class="btn" href="/">Zu Rätslio?</a>')}
 if(!t)bad();else ask();
 })();
