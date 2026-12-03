@@ -126,7 +126,7 @@
 
   var isSup = false;
   function tabs(cur) {
-    return '<nav class="tabs" aria-label="Bereich"><a href="/answer/"' + (cur === 'msg' ? ' aria-current="page"' : '') + '>Nachrichten</a><a href="/answer/#nutzer"' + (cur === 'usr' ? ' aria-current="page"' : '') + '>Nutzer</a><a href="/answer/#sicherungen"' + (cur === 'bak' ? ' aria-current="page"' : '') + '>Sicherungen</a>' + (isSup ? '<a href="/hist/">Protokoll</a>' : '') + '</nav>';
+    return '<nav class="tabs" aria-label="Bereich"><a href="/answer/"' + (cur === 'msg' ? ' aria-current="page"' : '') + '>Nachrichten</a><a href="/answer/#nutzer"' + (cur === 'usr' ? ' aria-current="page"' : '') + '>Nutzer</a><a href="/answer/#sicherungen"' + (cur === 'bak' ? ' aria-current="page"' : '') + '>Sicherungen</a>' + '<a href="/answer/#status"' + (cur === 'sta' ? ' aria-current="page"' : '') + '>Status</a>' + (isSup ? '<a href="/hist/">Protokoll</a>' : '') + '</nav>';
   }
 
   var users = [], me = '', q = '', panel = null, notes = {};
@@ -347,9 +347,49 @@
     };
   }
 
+
+  /* ---- Status (Ausfälle, Wartungen, Hinweise) ---- */
+  async function showStatus(msgT, msgK) {
+    var r = await call({ action: 'status_list' });
+    if (r.denied) { toSite(); return; }
+    if (!r.ok) { app.innerHTML = tabs('sta') + '<div class="card"><p style="margin:0">' + esc(r.error || 'Der Status konnte nicht geladen werden.') + '</p></div>'; return; }
+    var CN = r.comps || {}, SD = { investigating: 'Wird untersucht', identified: 'Ursache gefunden', monitoring: 'Wird beobachtet', resolved: 'Behoben', scheduled: 'Geplant', in_progress: 'Läuft gerade', completed: 'Abgeschlossen', cancelled: 'Abgesagt' };
+    function opts(a) { return a.map(function (k) { return '<option value="' + k + '">' + SD[k] + '</option>'; }).join(''); }
+    var chk = Object.keys(CN).map(function (k) { return '<label style="display:inline-block;margin:4px 12px 4px 0"><input type="checkbox" class="sc" value="' + k + '"> ' + esc(CN[k]) + '</label>'; }).join('');
+    var h = tabs('sta') + '<div class="card"><h2>Status</h2><p class="sub" style="margin:0 0 10px">Die Seite <a href="/status/">/status/</a> prüft alles automatisch. Hier trägst du Dinge ein, die sie nicht erkennt: geplante Wartungen, Ausfälle, Updates. ' + (r.subs || 0) + ' bestätigte Abonnenten.</p>' + (msgT ? '<p class="msg ' + (msgK || 'ok') + '">' + esc(msgT) + '</p>' : '') + '</div>' +
+      '<div class="card" id="stn"><h2>Neuer Eintrag</h2><label>Art</label><select id="sk" style="width:100%;padding:10px;border-radius:10px"><option value="incident">Ausfall / Störung</option><option value="maintenance">Geplante Wartung</option><option value="notice">Nur Hinweis per Mail (nicht auf der Seite)</option></select>' +
+      '<label>Titel</label><input type="text" id="st" maxlength="120"><label>Text (für Nutzer verständlich)</label><textarea id="sx" rows="3" style="width:100%;font:inherit;padding:10px;border-radius:10px"></textarea>' +
+      '<div id="sf"><label>Betrifft</label><div>' + chk + '</div><label>Schwere (nur Ausfall)</label><select id="si" style="width:100%;padding:10px;border-radius:10px"><option value="minor">Teilweise Störung</option><option value="major">Kompletter Ausfall</option></select>' +
+      '<label>Beginn (leer = jetzt)</label><input type="datetime-local" id="sb"><label>Ende (bei Wartung)</label><input type="datetime-local" id="se"></div>' +
+      '<label style="display:block;margin:12px 0"><input type="checkbox" id="sm" checked> E-Mail an Abonnenten senden</label><button class="btn" id="sgo" type="button">Eintragen</button><p class="msg" id="smsg"></p></div>';
+    (r.items || []).forEach(function (i) {
+      var open = ['resolved', 'completed', 'cancelled'].indexOf(i.status) < 0, st = i.kind === 'maintenance' ? ['scheduled', 'in_progress', 'completed', 'cancelled'] : ['investigating', 'identified', 'monitoring', 'resolved'];
+      h += '<div class="card" data-sid="' + esc(i.id) + '"><div class="row"><b>' + esc(i.title) + '</b><span class="tags"><span class="tag">' + (i.kind === 'maintenance' ? 'Wartung' : i.auto ? 'Automatisch' : 'Ausfall') + '</span><span class="tag">' + esc(SD[i.status] || i.status) + '</span></span></div><div class="sub">' + esc(dday(i.start_at)) + (i.end_at ? ' – ' + esc(dday(i.end_at)) : '') + ' · ' + esc((i.comps || []).map(function (c) { return CN[c] || c; }).join(', ')) + '</div>';
+      if (open) h += '<div class="compose"><label>Update / neuer Status</label><select class="us" style="width:100%;padding:10px;border-radius:10px">' + opts(st).replace('value="' + i.status + '"', 'value="' + i.status + '" selected') + '</select><textarea class="ux" rows="2" placeholder="Update-Text" style="width:100%;font:inherit;padding:10px;border-radius:10px;margin-top:6px"></textarea>' + (i.kind === 'maintenance' ? '<label>Neuer Beginn</label><input type="datetime-local" class="ub"><label>Neues Ende</label><input type="datetime-local" class="ue">' : '') + '<label style="display:block;margin:8px 0"><input type="checkbox" class="um" checked> E-Mail an Abonnenten</label><button class="btn sec" data-a="upd" type="button">Update senden</button></div>';
+      h += '<div class="acts"><button class="btn sec danger" data-a="del" type="button">Löschen</button></div></div>';
+    });
+    app.innerHTML = h;
+    var $ = function (x) { return document.getElementById(x); }, iso = function (v) { return v ? new Date(v).toISOString() : undefined; };
+    function vis() { $('sf').style.display = $('sk').value === 'notice' ? 'none' : ''; } $('sk').onchange = vis; vis();
+    $('sgo').onclick = async function () {
+      var k = $('sk').value, b = { action: k === 'notice' ? 'status_notice' : 'status_create', kind: k, title: $('st').value, message: $('sx').value, notify: $('sm').checked, impact: $('si').value, start_at: iso($('sb').value), end_at: iso($('se').value), comps: [].slice.call(document.querySelectorAll('.sc:checked')).map(function (c) { return c.value; }) };
+      this.disabled = true; var a = await call(b); showStatus(a.ok ? 'Eingetragen. ' + (a.mails || 0) + ' E-Mail(s) gesendet.' : (a.error || 'Fehlgeschlagen.'), a.ok ? 'ok' : 'err');
+    };
+    app.onclick = async function (e) {
+      var bt = e.target.closest && e.target.closest('button[data-a]'); if (!bt) return; var c = bt.closest('.card'), sid = c.getAttribute('data-sid');
+      if (bt.dataset.a === 'del') { if (!bt.dataset.armed) { bt.dataset.armed = '1'; bt.textContent = 'Ja, endgültig löschen'; return; } await call({ action: 'status_delete', id: sid }); showStatus('Gelöscht.'); return; }
+      if (bt.dataset.a === 'upd') {
+        var q = function (x) { var el = c.querySelector(x); return el ? el.value : ''; };
+        bt.disabled = true; var a = await call({ action: 'status_update', id: sid, status: q('.us'), message: q('.ux'), start_at: iso(q('.ub')), end_at: iso(q('.ue')), notify: c.querySelector('.um').checked });
+        showStatus(a.ok ? 'Aktualisiert. ' + (a.mails || 0) + ' E-Mail(s) gesendet.' : (a.error || 'Fehlgeschlagen.'), a.ok ? 'ok' : 'err');
+      }
+    };
+  }
+
   async function route() {
     if (location.hash === '#nutzer') { await showUsers(); return; }
     if (location.hash === '#sicherungen') { await showBackups(); return; }
+    if (location.hash === '#status') { await showStatus(); return; }
     var l = await call({ action: 'list' });
     if (l.denied) { toSite(); return; }
     if (!l.ok) { app.innerHTML = tabs('msg') + '<div class="card"><p style="margin:0">' + esc(l.error || 'Die Nachrichten konnten nicht geladen werden.') + '</p></div>'; return; }

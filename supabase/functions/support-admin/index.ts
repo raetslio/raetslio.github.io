@@ -324,6 +324,11 @@ Deno.serve(async (req) => {
       try { await admin.from('admin_log').insert({ admin_email: u.user!.email, admin_aid: myAid || null, action, target_id: tid, target_email: temail, details: details.slice(0, 1000) || null, content: content.slice(0, 20000) || null }); } catch (_e) { /* egal */ }
     };
 
+    // Status-Verwaltung (Abschnitt „Status“ auf /answer/): wird an die Funktion "status" weitergereicht (Admin ist hier bereits geprüft)
+    if (String(b.action).startsWith('status_')) {
+      const sr = await fetch(`${url}/functions/v1/status`, { method: 'POST', headers: { 'Content-Type': 'application/json', 'x-advent-secret': Deno.env.get('ADVENT_SECRET') ?? '' }, body: JSON.stringify({ ...b, action: 'admin_' + String(b.action).slice(7), by: myEmail }) });
+      return reply(await sr.json().catch(() => ({ ok: false, error: 'Statusdienst nicht erreichbar.' })));
+    }
     if (b.action === 'list') {
       const { data: rows, error: le } = await admin.from('support_tickets').select('id,email,name,topic,message,created_at,replies,ato').order('created_at', { ascending: false }).limit(200);
       if (le) return reply({ ok: false, error: 'Die Nachrichten konnten nicht geladen werden.' });
