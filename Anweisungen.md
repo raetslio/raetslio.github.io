@@ -3,7 +3,7 @@
 ## 1. Ausgabe
 - Alle Dateien als ZIP ausgeben, so dass der Workflow `entpacken.yml` sie korrekt entpackt: Dateien direkt auf oberster Ebene im ZIP (`index.html` ganz oben, kein Extra-Ordner), Name `raetslio.zip`.
 - Nicht ins ZIP: `.github/` (Workflow-Dateien kann der Entpack-Workflow nicht schreiben, die lädt der Nutzer von Hand hoch). Wurde eine Workflow- oder Supabase-Datei geändert, gib sie zusätzlich einzeln aus.
-- Alle Dateien, die nicht nur auf GitHub gehören (z. B. Supabase-Funktionen, SQL), gibt die KI zusätzlich separat aus.
+- Alle Dateien, die nicht nur auf GitHub gehören (z. B. Supabase-Funktionen, SQL), gibt die KI zusätzlich separat aus. Zusaetstzlich auch eine Anleitung für die Einrichtung am iPhone.
 
 ## 2. Cache-Nummer erhöhen
 Bei jeder Änderung an der App in `sw.js` die Konstante `VERSION` (z. B. `raetslio-v166`) um 1 erhöhen, sonst bekommen Nutzer die Änderung nicht.
