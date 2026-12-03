@@ -24,12 +24,13 @@ function mailHtml(name: string, title: string, items: string[], date: string, un
   const F = "-apple-system,'Segoe UI',Helvetica,Arial,sans-serif", slate = '#3c5a6e', ink = '#23272a', muted = '#5c6468', gold = '#b0883b';
   const lis = items.map((i) => `<tr><td valign="top" style="width:22px;color:${gold};font-size:18px;line-height:24px">&#9679;</td><td style="padding-bottom:12px;font-size:16px;line-height:24px;color:${ink}">${esc(i)}</td></tr>`).join('');
   return `<!doctype html><html lang="de"><body style="margin:0;background:#f3f5f4;font-family:${F}"><table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr><td align="center" style="padding:24px 12px">
+<table role="presentation" cellpadding="0" cellspacing="0" style="width:100%;max-width:520px"><tr><td align="center" style="padding:0 0 18px"><table role="presentation" cellpadding="0" cellspacing="0" style="margin:0 auto"><tr><td style="font-size:36px;line-height:1;font-weight:800;color:${slate};padding-right:10px;letter-spacing:-1px;font-family:${F}">Rätslio</td><td><img src="${SITE}/icons/rl-180.png" width="44" height="44" alt="?" style="display:block;border-radius:12px"></td></tr></table></td></tr><tr><td>
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:520px;background:#fff;border-radius:18px;overflow:hidden"><tr><td style="height:10px;background:${slate};font-size:0">&nbsp;</td></tr>
 <tr><td style="padding:26px 26px 8px"><div style="font-size:13px;color:${muted}">${esc(deDate(date))}</div><div style="font-size:24px;font-weight:800;color:${slate};padding:4px 0 14px">${esc(title)}</div>
 <div style="font-size:16px;color:${ink};padding-bottom:12px">${name ? `Hallo ${esc(name)},` : 'Hallo,'} das ist neu:</div>
 <table role="presentation" cellpadding="0" cellspacing="0" width="100%">${lis}</table></td></tr>
 <tr><td align="center" style="padding:6px 26px 26px"><a href="${SITE}/start/" style="display:inline-block;background:${slate};color:#fff;text-decoration:none;font-weight:700;padding:13px 26px;border-radius:12px">Zu Rätslio</a></td></tr>
-<tr><td style="padding:16px 26px;background:#f3f5f4;font-size:12px;color:${muted};line-height:18px">Du bekommst diese Mail, weil du ein Konto bei Rätslio? hast. <a href="${unsub}" style="color:${muted}">Keine Mails mehr erhalten</a></td></tr></table></td></tr></table></body></html>`;
+<tr><td style="padding:16px 26px;background:#f3f5f4;font-size:12px;color:${muted};line-height:18px">Du bekommst diese Mail, weil du ein Konto bei Rätslio? hast. <a href="${unsub}" style="color:${muted}">Keine Mails mehr erhalten</a></td></tr></table></td></tr></table></td></tr></table></body></html>`;
 }
 function mailText(name: string, title: string, items: string[], date: string, unsub: string) {
   return `${name ? `Hallo ${name},` : 'Hallo,'}\n\n${title} (${deDate(date)})\n\n${items.map((i) => '- ' + i).join('\n')}\n\n${SITE}/start/\n\nKeine Mails mehr erhalten: ${unsub}\n`;

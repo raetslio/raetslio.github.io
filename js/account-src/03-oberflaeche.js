@@ -67,10 +67,13 @@
     return '<label style="display:flex;gap:8px;align-items:flex-start;margin:10px 0"><input type="checkbox" id="' + id + '" style="margin-top:3px"' + (mailsOn(k) ? ' checked' : '') + ' onchange="RSAUTH.mailsToggle(\'' + k + '\',\'' + id + '\',this.checked)">' +
       '<span>' + t + '<span class="muted-note" style="display:block">' + d + '</span></span></label>';
   }
+  function adventVorbei() {
+    try { return new Date().toLocaleDateString('sv-SE', { timeZone: 'Europe/Berlin' }) > '2026-12-24'; } catch (e) { return false; }
+  }
   function mailsBlock() {
     return '<div class="panel-subblock"><span class="label">E-Mails von Rätslio</span>' +
       mailsRow('acct-mail-news', 'news_optout', 'Neuigkeiten per E-Mail erhalten', 'Eine kurze Mail, wenn es etwas Neues in Rätslio gibt.') +
-      mailsRow('acct-mail-advent', 'advent_optout', 'Adventskalender per E-Mail erhalten', 'Jeden Morgen ein neues Türchen. Nach einer Abmeldung über den Link in einer Mail kannst du hier wieder zusagen.') + '</div>';
+      (adventVorbei() ? '' : mailsRow('acct-mail-advent', 'advent_optout', 'Adventskalender per E-Mail erhalten', 'Jeden Morgen ein neues Türchen. Nach einer Abmeldung über den Link in einer Mail kannst du hier wieder zusagen.') )+ '</div>';
   }
   function otpToggleHtml() {
     return '<label style="display:flex;gap:8px;align-items:flex-start;margin:10px 0"><input type="checkbox" id="acct-otp-req" style="margin-top:3px"' + (otpOn() ? ' checked' : '') + ' onchange="RSAUTH.otpToggle(this.checked)">' +
