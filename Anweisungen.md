@@ -14,6 +14,6 @@ Bei jeder Änderung an der App in `sw.js` die Konstante `VERSION` (z. B. `raetsl
 - Gibt es für heute schon eine Datei: nur neue `<li>` ergänzen, nichts ersetzen oder löschen.
 - Alle älteren Dateien im Ordner `Neuigkeiten` bleiben im ZIP (Änderungsarchiv).
 - Der Workflow `news-mail.yml` schickt die Datei von gestern um 1 Uhr nachts per Mail an die Nutzer.
-- Inhalt: nur, was für Nutzer sichtbar und wichtig ist (neue Funktionen, Rätsel, Verbesserungen). Kurz, einfach, kindgerecht.
+- Inhalt: nur, was für Nutzer sichtbar und wichtig ist (neue Funktionen, Rätsel, Verbesserungen). Kurz, einfach.
 - NICHT hineinschreiben: Technisches und Internes wie Anweisungen-Datei, Workflows, Supabase, Cache-Nummer, Code, Tests, Umbauten ohne sichtbare Wirkung.
 - Gab es heute nur Internes: KEINE Neuigkeiten-Datei für heute anlegen (es geht dann keine Mail raus). Ältere Dateien trotzdem im ZIP lassen.
