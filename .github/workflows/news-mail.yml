@@ -1,14 +1,15 @@
-# Verschickt jeden Morgen um 1 Uhr (Winterzeit; im Sommer 2 Uhr) die Neuigkeiten von GESTERN, falls es Neuigkeiten/neu-JJJJ-MM-TT.html gibt.
+# Verschickt einmal pro Woche (montags um 1 Uhr, Winterzeit; im Sommer 2 Uhr) die Neuigkeiten der LETZTEN Woche (Montag bis Sonntag),
+# falls es Neuigkeiten/neu-ANFANGSDATUM-ENDDATUM.html gibt, z. B. neu-2026-11-30-2026-12-06.html.
 # Die Dateien bleiben als Änderungsarchiv im Ordner Neuigkeiten.
 # GitHub rechnet in UTC: 00:00 UTC = 01:00 MEZ.
 # Nutzt das Repo-Geheimnis ADVENT_SECRET (wie der Adventskalender) und die Supabase-Funktion "news".
 name: Neuigkeiten-Mail
 on:
   schedule:
-    - cron: '0 0 * * *'
+    - cron: '0 0 * * 1'
   workflow_dispatch:
     inputs:
-      datum: { description: 'Datum der Datei (JJJJ-MM-TT, leer = gestern)', required: false }
+      start: { description: 'Anfangsdatum der Woche (JJJJ-MM-TT, ein Montag; leer = letzte Woche)', required: false }
       only: { description: 'Nur Testmail an diese Adresse (leer = alle)', required: false }
 concurrency: { group: news-mail, cancel-in-progress: false }
 jobs:
@@ -19,33 +20,38 @@ jobs:
       - name: Datei suchen und Mails in Paketen versenden
         env:
           S: ${{ secrets.ADVENT_SECRET }}
-          DATUM: ${{ github.event.inputs.datum }}
+          START: ${{ github.event.inputs.start }}
           ONLY: ${{ github.event.inputs.only }}
         run: |
-          d="$DATUM"; [ -n "$d" ] || d=$(TZ=Europe/Berlin date -d yesterday +%F)
-          echo "$d" | grep -qE '^[0-9]{4}-[0-9]{2}-[0-9]{2}$' || { echo "::error::Datum muss JJJJ-MM-TT sein"; exit 1; }
-          f="Neuigkeiten/neu-$d.html"
+          s="$START"
+          if [ -z "$s" ]; then dow=$(TZ=Europe/Berlin date +%u); s=$(TZ=Europe/Berlin date -d "-$((dow - 1 + 7)) days" +%F); fi
+          echo "$s" | grep -qE '^[0-9]{4}-[0-9]{2}-[0-9]{2}$' || { echo "::error::Anfangsdatum muss JJJJ-MM-TT sein"; exit 1; }
+          e=$(date -d "$s +6 days" +%F)
+          f="Neuigkeiten/neu-$s-$e.html"
           if [ ! -f "$f" ]; then echo "Keine Datei $f – nichts zu senden."; exit 0; fi
-          python3 - "$f" "$d" > payload.json <<'PY'
-          import sys, json, re, html
+          python3 - "$f" "$s" "$e" > payload.json <<'PY'
+          import sys, json, re
           from html.parser import HTMLParser
           class P(HTMLParser):
-              def __init__(s): super().__init__(); s.t=''; s.items=[]; s.mode=None; s.buf=''
+              def __init__(s): super().__init__(); s.title=''; s.blocks=[]; s.mode=None; s.buf=''
               def handle_starttag(s,tag,a):
-                  if tag in('h1','li'): s.mode=tag; s.buf=''
+                  if tag in('h1','h2','p'): s.mode=tag; s.buf=''
+                  elif tag=='br' and s.mode: s.buf+='\n'
               def handle_endtag(s,tag):
                   if tag==s.mode:
-                      x=re.sub(r'\s+',' ',s.buf).strip()
-                      if tag=='h1' and not s.t: s.t=x
-                      elif tag=='li' and x: s.items.append(x)
+                      x=re.sub(r'[ \t\r\f\v]*\n[ \t\r\f\v]*','\n',re.sub(r'[ \t\r\f\v]+',' ',s.buf)).strip()
+                      if x:
+                          if tag=='h1' and not s.title: s.title=x
+                          elif tag=='h2': s.blocks.append({'t':'h','x':x})
+                          elif tag=='p': s.blocks.append({'t':'p','x':x})
                       s.mode=None
               def handle_data(s,d):
                   if s.mode: s.buf+=d
           p=P(); p.feed(open(sys.argv[1],encoding='utf-8').read())
-          print(json.dumps({'title':p.t or 'Neues bei Rätslio','items':p.items,'date':sys.argv[2]}))
+          print(json.dumps({'title':p.title or 'Neues bei Rätslio','blocks':p.blocks,'from':sys.argv[2],'to':sys.argv[3]}))
           PY
-          n=$(jq '.items|length' payload.json)
-          [ "$n" -gt 0 ] || { echo "::error::$f enthält keine <li>-Einträge"; exit 1; }
+          n=$(jq '[.blocks[]|select(.t=="p")]|length' payload.json)
+          [ "$n" -gt 0 ] || { echo "::error::$f enthält keine <p>-Absätze"; exit 1; }
           URL="https://dnhjzlnbuqmyqgjxxygx.supabase.co/functions/v1/news"
           off=0
           for i in $(seq 1 60); do
