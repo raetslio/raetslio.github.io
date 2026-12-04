@@ -7,6 +7,12 @@
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.45.4';
 import { SMTPClient } from 'https://deno.land/x/denomailer@1.6.0/mod.ts';
 
+// Push-Nachricht an die Admin-App (Funktion "push"); Fehler und Wartezeit dürfen nie stören.
+async function pushAdmin(title: string, body: string, url: string, tag?: string) {
+  try { await fetch(`${Deno.env.get('SUPABASE_URL')}/functions/v1/push`, { method: 'POST', headers: { 'Content-Type': 'application/json', 'x-advent-secret': Deno.env.get('ADVENT_SECRET') ?? '', Authorization: `Bearer ${Deno.env.get('SUPABASE_SERVICE_ROLE_KEY') ?? ''}` }, body: JSON.stringify({ action: 'notify', title, body, url, tag }), signal: AbortSignal.timeout(6000) }); } catch (_e) { /* egal */ }
+}
+
+
 const CORS = {
   'Access-Control-Allow-Origin': '*',
   'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type',
@@ -61,6 +67,7 @@ Deno.serve(async (req) => {
       const { error } = await admin.from('account_backups').update({ request }).eq('id', id);
       if (error) { console.error('recovery request', error.message); return reply({ ok: false, error: 'Die Anfrage konnte nicht gespeichert werden. Bitte versuche es später erneut.' }); }
       try { await admin.from('admin_log').insert({ admin_email: null, action: 'Wiederherstellung angefordert', target_id: null, target_email: bk.email ?? null, details: `${id} · neue Adresse ${email}`, content: message || null }); } catch (_e) { /* egal */ }
+      await pushAdmin('Wiederherstellung angefragt', `${bk.email ?? '?'} → ${email}`, '/answer/#sicherungen', 'recovery');
       // Mail an den Support (ohne Passwort)
       const gmail = Deno.env.get('GMAIL_USER') ?? '', pass = Deno.env.get('GMAIL_APP_PASSWORD') ?? '';
       if (gmail && pass) {

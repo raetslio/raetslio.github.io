@@ -9,11 +9,12 @@
 Bei jeder Änderung an der App in `sw.js` die Konstante `VERSION` (z. B. `raetslio-v166`) um 1 erhöhen, sonst bekommen Nutzer die Änderung nicht.
 
 ## 3. Neuigkeiten-Datei (in jedem ZIP mit sichtbaren Änderungen Pflicht)
-- Pfad: `Neuigkeiten/neu-JJJJ-MM-TT.html`, Datum = heute (Europe/Berlin).
-- Aufbau: `<h1>` = Überschrift der Mail, jedes `<li>` = eine Neuigkeit. Nur Text, kein HTML in den Einträgen.
-- Gibt es für heute schon eine Datei: nur neue `<li>` ergänzen, nichts ersetzen oder löschen.
-- Alle älteren Dateien im Ordner `Neuigkeiten` bleiben im ZIP (Änderungsarchiv).
-- Der Workflow `news-mail.yml` schickt die Datei von gestern um 1 Uhr nachts per Mail an die Nutzer.
-- Inhalt: nur, was für Nutzer sichtbar und wichtig ist (neue Funktionen, Rätsel, Verbesserungen). Kurz, einfach.
+- Es geht nur noch EINE Neuigkeiten-Mail pro Woche raus (montags 1 Uhr, für die Woche davor Montag bis Sonntag).
+- Pfad: `Neuigkeiten/neu-ANFANGSDATUM-ENDDATUM.html` (JJJJ-MM-TT), Anfang = Montag, Ende = Sonntag der Woche, in der heute (Europe/Berlin) liegt. Beispiel: `neu-2026-11-30-2026-12-06.html`.
+- Aufbau: `<h1>` = Überschrift der Mail, `<h2>` = Zwischenüberschrift je Thema, `<p>` = Absatz. Keine Stichpunkte (`<li>`): ausführlicher Fließtext mit Absätzen, der erklärt, was neu ist, wozu es gut ist und wie man es benutzt. Nur Text, kein HTML in den Absätzen (Zeilenumbruch mit `<br>` ist erlaubt).
+- Gibt es für diese Woche schon eine Datei: nur neue `<h2>`/`<p>` unten ergänzen, nichts ersetzen oder löschen.
+- Alle älteren Dateien im Ordner `Neuigkeiten` bleiben im ZIP (Änderungsarchiv), auch die alten Tages-Dateien `neu-JJJJ-MM-TT.html`.
+- Der Workflow `news-mail.yml` schickt die Datei der letzten Woche montags um 1 Uhr nachts per Mail an die Nutzer. Die Supabase-Funktion `news` baut die Mail daraus.
+- Inhalt: nur, was für Nutzer sichtbar und wichtig ist (neue Funktionen, Rätsel, Verbesserungen).
 - NICHT hineinschreiben: Technisches und Internes wie Anweisungen-Datei, Workflows, Supabase, Cache-Nummer, Code, Tests, Umbauten ohne sichtbare Wirkung.
-- Gab es heute nur Internes: KEINE Neuigkeiten-Datei für heute anlegen (es geht dann keine Mail raus). Ältere Dateien trotzdem im ZIP lassen.
+- Gab es diese Woche nur Internes: KEINE Neuigkeiten-Datei anlegen (es geht dann keine Mail raus). Ältere Dateien trotzdem im ZIP lassen.

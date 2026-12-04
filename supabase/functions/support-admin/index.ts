@@ -333,6 +333,11 @@ Deno.serve(async (req) => {
       if (sres && typeof sres === 'object') delete sres.log;
       return reply(sres);
     }
+    // Push-Benachrichtigungen der Admin-App: an die Funktion "push" weiterreichen (Admin ist hier bereits geprüft)
+    if (['push_key', 'push_subscribe', 'push_unsubscribe', 'push_test'].includes(String(b.action))) {
+      const pr = await fetch(`${url}/functions/v1/push`, { method: 'POST', headers: { 'Content-Type': 'application/json', 'x-advent-secret': Deno.env.get('ADVENT_SECRET') ?? '', Authorization: `Bearer ${Deno.env.get('SUPABASE_SERVICE_ROLE_KEY') ?? ''}` }, body: JSON.stringify({ endpoint: b.endpoint, p256dh: b.p256dh, auth: b.auth, ua: String(req.headers.get('user-agent') ?? ''), action: String(b.action).slice(5), by: myEmail }) });
+      return reply(await pr.json().catch(() => ({ ok: false, error: 'Push-Dienst nicht erreichbar (Funktion push deployt?).' })));
+    }
     if (b.action === 'list') {
       const { data: rows, error: le } = await admin.from('support_tickets').select('id,email,name,topic,message,created_at,replies,ato').order('created_at', { ascending: false }).limit(200);
       if (le) return reply({ ok: false, error: 'Die Nachrichten konnten nicht geladen werden.' });

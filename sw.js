@@ -1,7 +1,7 @@
 /* Rätslio? – Service Worker (Offline-Nutzung)
    Diese Datei muss im Hauptordner neben index.html liegen und "sw.js" heißen.
    Bei Änderungen an der App die Versionsnummer erhöhen, dann wird der Zwischenspeicher erneuert. */
-const VERSION = 'raetslio-v173';
+const VERSION = 'raetslio-v177';
 
 /* Alle Dateien der App: werden bei der Installation geladen, damit sie offline bereitstehen. */
 const APP_FILES = [
@@ -85,4 +85,24 @@ self.addEventListener('fetch', (event) => {
       })
     );
   }
+});
+
+/* Push-Benachrichtigungen (Admin-App): jede Nachricht muss angezeigt werden (iOS verlangt das). Tippen öffnet die passende Admin-Seite. */
+self.addEventListener('push', (event) => {
+  let d = {};
+  try { d = event.data ? event.data.json() : {}; } catch (e) { d = { body: event.data ? event.data.text() : '' }; }
+  event.waitUntil(self.registration.showNotification(d.title || 'Rätslio Admin', {
+    body: d.body || '', tag: d.tag || undefined, renotify: !!d.tag,
+    icon: '/icons/rl-192.png', badge: '/icons/rl-192.png', data: { url: d.url || '/answer/' }
+  }));
+});
+self.addEventListener('notificationclick', (event) => {
+  event.notification.close();
+  const target = new URL((event.notification.data && event.notification.data.url) || '/answer/', self.location.origin).href;
+  event.waitUntil(self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then((list) => {
+    for (const c of list) {
+      if (new URL(c.url).pathname.indexOf('/answer/') === 0 && 'focus' in c) { return c.focus().then(() => ('navigate' in c ? c.navigate(target) : undefined)).catch(() => self.clients.openWindow(target)); }
+    }
+    return self.clients.openWindow(target);
+  }));
 });

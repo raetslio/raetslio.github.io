@@ -1,4 +1,4 @@
-Änderungsarchiv: pro Tag eine Datei neu-JJJJ-MM-TT.html (z. B. neu-2026-12-03.html).
-Aufbau: <h1> = Überschrift der Mail, jedes <li> = eine Neuigkeit (kurz, einfach, nur Text).
-Mehrere Änderungen am selben Tag: dieselbe Datei, neue <li> unten ergänzen (nichts ersetzen).
-Um 1 Uhr nachts verschickt der Workflow "Neuigkeiten-Mail" die Datei von GESTERN. Alte Dateien bleiben als Archiv.
+Änderungsarchiv: pro Woche eine Datei neu-ANFANGSDATUM-ENDDATUM.html (Montag bis Sonntag), z. B. neu-2026-11-30-2026-12-06.html.
+Aufbau: <h1> = Überschrift der Mail, <h2> = Zwischenüberschrift, <p> = Absatz (ausführlich, mit Erklärungen, nur Text).
+Weitere Änderungen in derselben Woche: dieselbe Datei, neue <h2>/<p> unten ergänzen (nichts ersetzen).
+Montags um 1 Uhr nachts verschickt der Workflow "Neuigkeiten-Mail" die Datei der LETZTEN Woche. Alte Dateien (auch die früheren Tages-Dateien neu-JJJJ-MM-TT.html) bleiben als Archiv, werden aber nicht mehr verschickt.

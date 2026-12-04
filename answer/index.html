@@ -6,6 +6,12 @@
   <meta name="robots" content="noindex, nofollow">
   <title>Admin – Rätslio?</title>
   <link rel="icon" href="/favicon.ico">
+  <link rel="manifest" href="/answer/manifest.webmanifest">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Admin">
+  <meta name="theme-color" content="#3c5a6e">
   <style>
     :root { --bg:#f4f6f5; --card:#fff; --ink:#23272a; --muted:#6b7378; --line:#dde2df; --primary:#3c5a6e; --on:#fff; --accent:#d9946e; --quote:#f6f2ee; --err:#a63d32; --ok:#3f6e49; }
     @media (prefers-color-scheme: dark) { :root { --bg:#1c2023; --card:#24292d; --ink:#e6e9e7; --muted:#a9b2b6; --line:#343b40; --primary:#9db8cc; --on:#1c2023; --quote:#2c2a28; --err:#e07f74; --ok:#88be91; } }
@@ -54,6 +60,7 @@
 <body>
 <main>
   <header><img src="/apple-touch-icon.png" alt=""><div><h1>Admin</h1><div class="sub">Rätslio?</div></div><button type="button" id="rs-logout" class="btn" style="margin-left:auto;padding:8px 14px;background:transparent;color:inherit;border:1px solid currentColor;opacity:.8">Abmelden</button></header>
+  <div id="pushbox"></div>
   <div id="adm"></div>
   <div id="app"><div class="card">Wird geladen …</div></div>
 </main>
@@ -357,7 +364,7 @@
     function opts(a) { return a.map(function (k) { return '<option value="' + k + '">' + SD[k] + '</option>'; }).join(''); }
     var chk = Object.keys(CN).map(function (k) { return '<label style="display:inline-block;margin:4px 12px 4px 0"><input type="checkbox" class="sc" value="' + k + '"> ' + esc(CN[k]) + '</label>'; }).join('');
     var PT = r.parts || {}, pts = Object.keys(PT).map(function (k) { return '<div class="spw" data-c="' + k + '" hidden><label>Unterpunkt bei ' + esc(CN[k] || k) + '</label><select class="sp" style="width:100%;padding:10px;border-radius:10px"><option value="">Kein bestimmter Unterpunkt</option>' + Object.keys(PT[k]).map(function (p) { return '<option value="' + p + '">' + esc(PT[k][p]) + '</option>'; }).join('') + '</select></div>'; }).join('');
-    var h = tabs('sta') + '<div class="card"><h2>Status</h2><p class="sub" style="margin:0 0 10px">Die Seite <a href="/status/">/status/</a> prüft alles automatisch. Hier trägst du Dinge ein, die sie nicht erkennt: geplante Wartungen, Ausfälle, Updates. ' + (r.subs || 0) + ' bestätigte Abonnenten.</p>' + (msgT ? '<p class="msg ' + (msgK || 'ok') + '">' + esc(msgT) + '</p>' : '') + '</div>' +
+    var h = tabs('sta') + '<div class="card"><h2>Status</h2><p class="sub" style="margin:0 0 10px">Die öffentliche Statusseite ist aus. Die Prüfung läuft trotzdem automatisch und meldet dir Ausfälle per Mail und Mitteilung. Hier trägst du Dinge ein, die sie nicht erkennt: geplante Wartungen, Ausfälle, Updates.</p>' + (msgT ? '<p class="msg ' + (msgK || 'ok') + '">' + esc(msgT) + '</p>' : '') + '</div>' +
       '<div class="card" id="stn"><h2>Neuer Eintrag</h2><label>Art</label><select id="sk" style="width:100%;padding:10px;border-radius:10px"><option value="incident">Ausfall / Störung</option><option value="maintenance">Geplante Wartung</option><option value="notice">Nur Hinweis per Mail (nicht auf der Seite)</option></select>' +
       '<label>Titel</label><input type="text" id="st" maxlength="120"><label>Text (für Nutzer verständlich)</label><textarea id="sx" rows="3" style="width:100%;font:inherit;padding:10px;border-radius:10px"></textarea>' +
       '<div id="sf"><label>Betrifft</label><div>' + chk + '</div>' + pts + '<label>Schwere (nur Ausfall)</label><select id="si" style="width:100%;padding:10px;border-radius:10px"><option value="minor">Teilweise Störung</option><option value="major">Kompletter Ausfall</option></select>' +
@@ -400,10 +407,48 @@
   }
 
   /* Admin-Bereich: nur für den Oberadmin (Geheimnis SUPER_ADMIN_EMAILS in Supabase). Alle anderen sehen nichts davon. */
+  /* ---- Push-Benachrichtigungen (auch bei geschlossener App) ---- */
+  async function showPush() {
+    var box = document.getElementById('pushbox'); if (!box) return;
+    function u8(k) { var p = '='.repeat((4 - k.length % 4) % 4), s = atob((k + p).replace(/-/g, '+').replace(/_/g, '/')), o = new Uint8Array(s.length); for (var i = 0; i < s.length; i++) o[i] = s.charCodeAt(i); return o; }
+    function draw(txt, btns, cls) { box.innerHTML = '<div class="card"><h2 style="margin:0 0 6px;font-size:1.05rem">Benachrichtigungen</h2><p class="sub" style="margin:0 0 10px">' + txt + '</p>' + (cls ? '' : '') + (btns || '') + '<p class="msg" id="pmsg"></p></div>'; }
+    function pm(t, k) { var e = document.getElementById('pmsg'); if (e) { e.textContent = t; e.className = 'msg ' + (k || ''); } }
+    var standalone = (navigator.standalone === true) || (window.matchMedia && matchMedia('(display-mode: standalone)').matches);
+    if (!('serviceWorker' in navigator) || !('PushManager' in window) || !('Notification' in window)) {
+      draw(/iP(hone|ad)/.test(navigator.userAgent) && !standalone ? 'Auf dem iPhone gehen Benachrichtigungen nur, wenn diese Seite als App auf dem Home-Bildschirm liegt (Teilen, dann „Zum Home-Bildschirm“). Öffne sie danach über das Symbol dort.' : 'Dieser Browser unterstützt keine Push-Benachrichtigungen.'); return;
+    }
+    var reg; try { reg = await navigator.serviceWorker.register('/sw.js'); await navigator.serviceWorker.ready; } catch (e) { draw('Der Hintergrunddienst konnte nicht gestartet werden.'); return; }
+    var sub = await reg.pushManager.getSubscription();
+    if (sub && Notification.permission === 'granted') {
+      var j = sub.toJSON(); call({ action: 'push_subscribe', endpoint: j.endpoint, p256dh: j.keys && j.keys.p256dh, auth: j.keys && j.keys.auth }); /* still auffrischen */
+      draw('An: Du bekommst eine Nachricht bei neuen Support-Nachrichten, Wiederherstellungs-Anfragen, Konto-Notfällen und Statusmeldungen, auch wenn die App geschlossen ist.', '<button class="btn" id="ptest" type="button">Test senden</button> <button class="btn sec" id="poff" type="button">Ausschalten</button>');
+      document.getElementById('ptest').onclick = async function () { this.disabled = true; var t = await call({ action: 'push_test' }); this.disabled = false; pm(t.ok ? (t.sent ? 'Test gesendet. Die Nachricht sollte gleich ankommen.' : 'Gesendet, aber nicht zugestellt: ' + esc((t.errors || []).join('; ') || 'unbekannt')) : (t.error || 'Fehlgeschlagen.'), t.ok && t.sent ? 'ok' : 'err'); };
+      document.getElementById('poff').onclick = async function () { this.disabled = true; try { await call({ action: 'push_unsubscribe', endpoint: sub.endpoint }); await sub.unsubscribe(); } catch (e) { } showPush(); };
+      return;
+    }
+    if (Notification.permission === 'denied') { draw('Benachrichtigungen sind für diese App blockiert. Erlaube sie in den iPhone-Einstellungen unter Mitteilungen, dann hier neu laden.'); return; }
+    draw('Aus. Schalte sie ein, um bei neuen Nachrichten und Statusmeldungen benachrichtigt zu werden, auch wenn die App geschlossen ist.', '<button class="btn" id="pon" type="button">Benachrichtigungen aktivieren</button>');
+    document.getElementById('pon').onclick = async function () {
+      var b = this; b.disabled = true;
+      try {
+        var perm = await Notification.requestPermission(); /* muss direkt beim Tippen passieren */
+        if (perm !== 'granted') { pm('Nicht erlaubt. Ohne Erlaubnis gibt es keine Benachrichtigungen.', 'err'); b.disabled = false; return; }
+        var k = await call({ action: 'push_key' }); if (!k.ok) { pm(k.error || 'Der Schlüssel konnte nicht geladen werden (Funktion push deployt?).', 'err'); b.disabled = false; return; }
+        var old = await reg.pushManager.getSubscription(); if (old) { try { await old.unsubscribe(); } catch (e) { } }
+        var s2 = await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: u8(k.key) }), j2 = s2.toJSON();
+        var sv = await call({ action: 'push_subscribe', endpoint: j2.endpoint, p256dh: j2.keys.p256dh, auth: j2.keys.auth });
+        if (!sv.ok) { pm(sv.error || 'Speichern fehlgeschlagen.', 'err'); b.disabled = false; return; }
+        showPush();
+      } catch (e) { pm('Das hat nicht geklappt: ' + esc(e && e.message || e), 'err'); b.disabled = false; }
+    };
+  }
+
   async function showAdmins() {
     var box = document.getElementById('adm'); if (!box) return;
     var w = await call({ action: 'whoami' });
-    if (!w || !w.ok || !w.super) { box.innerHTML = ''; return; }
+    if (!w || !w.ok) { await new Promise(function (r) { setTimeout(r, 1500); }); w = await call({ action: 'whoami' }); } /* einmal wiederholen */
+    if (!w || !w.ok) { box.innerHTML = '<div class="card"><h2>Admins</h2><p class="msg err">Der Oberadmin-Bereich konnte nicht geladen werden: ' + esc((w && w.error) || 'keine Antwort') + '</p><button class="btn sec" type="button" id="admretry">Erneut versuchen</button></div>'; document.getElementById('admretry').onclick = showAdmins; return; }
+    if (!w.super) { box.innerHTML = ''; return; }
     isSup = true; var tn = document.querySelector('.tabs'); if (tn && !tn.querySelector('a[href="/hist/"]')) tn.insertAdjacentHTML('beforeend', '<a href="/hist/">Protokoll</a>');
     async function load(note, cls) {
       var r = await call({ action: 'admins_list' });
@@ -436,7 +481,7 @@
     var s = await sb.auth.getSession();
     /* Nicht angemeldet: zur Rätslio?-Anmeldung (danach zurück hierher). Kein Admin: zu Rätslio?. */
     if (!s.data || !s.data.session) { location.replace('/login/?next=' + encodeURIComponent(id ? '/answer/' + id + '/' : '/answer/')); return; }
-    if (!id) { showAdmins(); await route(); return; }
+    if (!id) { showPush(); showAdmins(); await route(); return; }
     var r = await call({ action: 'get' });
     if (r.denied) { toSite(); return; }
     if (!r.ok) { card('<p style="margin:0 0 14px">' + esc(r.error || 'Kein Zugriff.') + '</p><a class="btn" href="/answer/">Alle Nachrichten</a>'); return; }

@@ -13,6 +13,12 @@
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.45.4';
 import { SMTPClient } from 'https://deno.land/x/denomailer@1.6.0/mod.ts';
 
+// Push-Nachricht an die Admin-App (Funktion "push"); Fehler und Wartezeit dürfen nie stören.
+async function pushAdmin(title: string, body: string, url: string, tag?: string) {
+  try { await fetch(`${Deno.env.get('SUPABASE_URL')}/functions/v1/push`, { method: 'POST', headers: { 'Content-Type': 'application/json', 'x-advent-secret': Deno.env.get('ADVENT_SECRET') ?? '', Authorization: `Bearer ${Deno.env.get('SUPABASE_SERVICE_ROLE_KEY') ?? ''}` }, body: JSON.stringify({ action: 'notify', title, body, url, tag }), signal: AbortSignal.timeout(6000) }); } catch (_e) { /* egal */ }
+}
+
+
 const CORS = {
   'Access-Control-Allow-Origin': '*',
   'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type, x-inbound-secret',
@@ -84,6 +90,7 @@ Deno.serve(async (req) => {
     // Protokoll (/hist/): Eingang der Mail mit Absender, Betreff und vollem Text (Zeit setzt die Datenbank). Ein Fehler hier stört nichts.
     try { await admin.from('admin_log').insert({ action: 'E-Mail an den Support empfangen', target_email: email, details: `Betreff: ${mailSubject || '(ohne)'} · ${id}`, content: text }); } catch (_e) { /* Tabelle admin_log fehlt */ }
 
+    await pushAdmin('Neue E-Mail an den Support', `${email}: ${mailSubject || '(ohne Betreff)'}`, `/answer/${id}/`, 'support');
     const link = `${SITE}/answer/${id}/`;
     const to = Deno.env.get('INBOUND_NOTIFY_TO') || 'Mail.raetslio@icloud.com';
     const plain = [`Neue E-Mail an Mail.raetslio@gmail.com`, ``, `Von: ${email}`, `Betreff: ${mailSubject || '(ohne)'}`, ``, text, ``, `Antworten: ${link}`].join('\n');

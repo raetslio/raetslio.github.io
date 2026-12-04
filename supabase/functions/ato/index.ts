@@ -12,6 +12,12 @@
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.45.4';
 import { SMTPClient } from 'https://deno.land/x/denomailer@1.6.0/mod.ts';
 
+// Push-Nachricht an die Admin-App (Funktion "push"); Fehler und Wartezeit dürfen nie stören.
+async function pushAdmin(title: string, body: string, url: string, tag?: string) {
+  try { await fetch(`${Deno.env.get('SUPABASE_URL')}/functions/v1/push`, { method: 'POST', headers: { 'Content-Type': 'application/json', 'x-advent-secret': Deno.env.get('ADVENT_SECRET') ?? '', Authorization: `Bearer ${Deno.env.get('SUPABASE_SERVICE_ROLE_KEY') ?? ''}` }, body: JSON.stringify({ action: 'notify', title, body, url, tag }), signal: AbortSignal.timeout(6000) }); } catch (_e) { /* egal */ }
+}
+
+
 const CORS = {
   'Access-Control-Allow-Origin': '*',
   'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type',
@@ -124,6 +130,7 @@ Deno.serve(async (req) => {
       const id = newId();
       const { error: ie } = await admin.from('support_tickets').insert({ id, user_id: uid, email: contact, name: null, topic: TOPIC, message, ato });
       if (ie) { console.error('ato support db', ie.message); return reply({ ok: false, error: 'Die Nachricht konnte nicht gesendet werden. Bitte versuche es später erneut.' }); }
+      await pushAdmin('Konto-Notfall (Code geprüft)', `Kontakt: ${contact}`, `/answer/${id}/`, 'ato');
       const link = `${SITE}/answer/${id}/`, d = (x: unknown) => x ? new Date(String(x)).toISOString().slice(0, 16).replace('T', ' ') + ' UTC' : 'unbegrenzt';
       const sys = [
         `Der Nutzer hat den gueltigen 30-stelligen Sicherheitscode dieses Kontos eingegeben (der Code selbst wird nicht uebertragen).`,

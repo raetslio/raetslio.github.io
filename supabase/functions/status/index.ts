@@ -5,6 +5,12 @@
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.45.4';
 import { SMTPClient } from 'https://deno.land/x/denomailer@1.6.0/mod.ts';
 
+// Push-Nachricht an die Admin-App (Funktion "push"); Fehler und Wartezeit dürfen nie stören.
+async function pushAdmin(title: string, body: string, url: string, tag?: string) {
+  try { await fetch(`${Deno.env.get('SUPABASE_URL')}/functions/v1/push`, { method: 'POST', headers: { 'Content-Type': 'application/json', 'x-advent-secret': Deno.env.get('ADVENT_SECRET') ?? '', Authorization: `Bearer ${Deno.env.get('SUPABASE_SERVICE_ROLE_KEY') ?? ''}` }, body: JSON.stringify({ action: 'notify', title, body, url, tag }), signal: AbortSignal.timeout(6000) }); } catch (_e) { /* egal */ }
+}
+
+
 const CORS = { 'Access-Control-Allow-Origin': '*', 'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type, x-advent-secret' };
 const SITE = 'https://raetslio.github.io';
 const reply = (b: unknown, s = 200) => new Response(JSON.stringify(b), { status: s, headers: { ...CORS, 'Content-Type': 'application/json' } });
@@ -63,7 +69,11 @@ function incidentBody(i: any, text: string) {
   if (i.kind === 'maintenance') h += `<tr><td style="padding:2px 14px 2px 0">Zeitraum</td><td style="color:${ink}">${esc(dtDe(i.start_at))}${i.end_at ? ' bis ' + esc(dtDe(i.end_at)) : ''}</td></tr>`;
   return h + '</table>';
 }
+// Öffentliche Statusseite (Anzeige, Abo, Mails an Abonnenten): AUS. Zum Einschalten das Supabase-Geheimnis STATUS_PUBLIC=1 setzen
+// (und die Datei status/index.html wiederherstellen). Prüfungen, Admin-Verwaltung, Mail und Push an dich laufen immer weiter.
+const PUBLIC = Deno.env.get('STATUS_PUBLIC') === '1';
 async function notifySubs(label: string, color: string, i: any, text: string) {
+  if (!PUBLIC) return 0;
   const { data } = await db.from('status_subs').select('email,token').eq('verified', true);
   const msgs = (data ?? []).map((s: any) => {
     const u = `${SITE}/status/?abmelden=${s.token}`;
@@ -77,6 +87,7 @@ async function notifySubs(label: string, color: string, i: any, text: string) {
 }
 const colorFor = (i: any) => (i.kind === 'maintenance' ? '#5f7c63' : i.status === 'resolved' ? '#3f6e49' : i.impact === 'major' ? '#a63d32' : '#8f6324');
 async function adminMail(subject: string, lines: string[]) {
+  await pushAdmin(`Status: ${subject}`, String(lines[0] ?? '').split('\n')[0], '/answer/#status', 'status');
   const inner = lines.map((l) => `<p style="margin:0 0 8px;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:13px;line-height:19px;white-space:pre-wrap;word-break:break-word">${esc(l)}</p>`).join('');
   return await send([{ to: ADMIN_MAIL, subject: `[Rätslio Status] ${subject}`, html: layout('Admin-Bericht', slate, subject, inner, 'Interne Mail an dich (Admin). Ausführlich mit technischen Details.'), text: subject + '\n\n' + lines.join('\n') + '\n' }]);
 }
@@ -225,6 +236,7 @@ Deno.serve(async (req) => {
   if (req.method === 'OPTIONS') return new Response('ok', { headers: CORS });
   try {
     const b = await req.json().catch(() => ({})); const a = String(b.action ?? '');
+    if (!PUBLIC && ['summary', 'subscribe', 'verify', 'unsub'].includes(a)) return reply({ ok: false, error: 'Die Statusseite ist deaktiviert.' }, 410);
     if (a === 'summary') return reply(await summary());
     if (a === 'subscribe') {
       const email = String(b.email ?? '').trim().toLowerCase();

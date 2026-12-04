@@ -1,5 +1,5 @@
 // Supabase Edge Function: news
-// Verschickt die Neuigkeiten (Datei Neuigkeiten/neu-JJJJ-MM-TT.html) an alle nicht gesperrten Konten, die die Neuigkeiten nicht abbestellt haben (news_optout, getrennt von advent_optout). Aktion unsub: Abmelde-Link.
+// Verschickt die Neuigkeiten der Woche (Datei Neuigkeiten/neu-JJJJ-MM-TT-JJJJ-MM-TT.html, Anfangs- und Enddatum der Woche; Aufbau: <h1> Titel, <h2> Zwischenüberschrift, <p> Absatz) an alle nicht gesperrten Konten, die die Neuigkeiten nicht abbestellt haben (news_optout, getrennt von advent_optout). Aktion unsub: Abmelde-Link.
 // Aufruf nur vom Workflow news-mail.yml mit dem Geheimnis ADVENT_SECRET (gleiches wie bei "advent").
 // Deploy:  supabase functions deploy news --no-verify-jwt   (im Dashboard: "Enforce JWT verification" ausschalten)
 // Benötigte Geheimnisse (existieren schon): ADVENT_SECRET, GMAIL_USER, GMAIL_APP_PASSWORD, ADMIN_EMAILS
@@ -20,20 +20,23 @@ async function unsubSig(email: string) {
 async function unsubLink(email: string) { return `${SITE}/news-stop-${b64u(email)}.${await unsubSig(email)}/`; }
 
 function deDate(d: string) { const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(d); return m ? `${m[3]}.${m[2]}.${m[1]}` : d; }
-function mailHtml(name: string, title: string, items: string[], date: string, unsub: string) {
+type Block = { t: 'h' | 'p'; x: string };
+function mailHtml(name: string, title: string, blocks: Block[], date: string, unsub: string) {
   const F = "-apple-system,'Segoe UI',Helvetica,Arial,sans-serif", slate = '#3c5a6e', ink = '#23272a', muted = '#5c6468', gold = '#b0883b';
-  const lis = items.map((i) => `<tr><td valign="top" style="width:22px;color:${gold};font-size:18px;line-height:24px">&#9679;</td><td style="padding-bottom:12px;font-size:16px;line-height:24px;color:${ink}">${esc(i)}</td></tr>`).join('');
+  const lis = blocks.map((k) => k.t === 'h'
+    ? `<div style="font-size:18px;line-height:24px;font-weight:700;color:${slate};padding:14px 0 4px">${esc(k.x)}</div>`
+    : `<div style="font-size:16px;line-height:25px;color:${ink};padding-bottom:12px">${esc(k.x).replace(/\n/g, '<br>')}</div>`).join('');
   return `<!doctype html><html lang="de"><body style="margin:0;background:#f3f5f4;font-family:${F}"><table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr><td align="center" style="padding:24px 12px">
 <table role="presentation" cellpadding="0" cellspacing="0" style="width:100%;max-width:520px"><tr><td align="center" style="padding:0 0 18px"><table role="presentation" cellpadding="0" cellspacing="0" style="margin:0 auto"><tr><td style="font-size:36px;line-height:1;font-weight:800;color:${slate};padding-right:10px;letter-spacing:-1px;font-family:${F}">Rätslio</td><td><img src="${SITE}/icons/rl-180.png" width="44" height="44" alt="?" style="display:block;border-radius:12px"></td></tr></table></td></tr><tr><td>
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:520px;background:#fff;border-radius:18px;overflow:hidden"><tr><td style="height:10px;background:${slate};font-size:0">&nbsp;</td></tr>
-<tr><td style="padding:26px 26px 8px"><div style="font-size:13px;color:${muted}">${esc(deDate(date))}</div><div style="font-size:24px;font-weight:800;color:${slate};padding:4px 0 14px">${esc(title)}</div>
-<div style="font-size:16px;color:${ink};padding-bottom:12px">${name ? `Hallo ${esc(name)},` : 'Hallo,'} das ist neu:</div>
-<table role="presentation" cellpadding="0" cellspacing="0" width="100%">${lis}</table></td></tr>
+<tr><td style="padding:26px 26px 8px"><div style="font-size:13px;color:${muted}">${esc(date)}</div><div style="font-size:24px;font-weight:800;color:${slate};padding:4px 0 14px">${esc(title)}</div>
+<div style="font-size:16px;color:${ink};padding-bottom:12px">${name ? `Hallo ${esc(name)},` : 'Hallo,'} das war diese Woche bei Rätslio neu:</div>
+${lis}</td></tr>
 <tr><td align="center" style="padding:6px 26px 26px"><a href="${SITE}/start/" style="display:inline-block;background:${slate};color:#fff;text-decoration:none;font-weight:700;padding:13px 26px;border-radius:12px">Zu Rätslio</a></td></tr>
 <tr><td style="padding:16px 26px;background:#f3f5f4;font-size:12px;color:${muted};line-height:18px">Du bekommst diese Mail, weil du ein Konto bei Rätslio? hast. <a href="${unsub}" style="color:${muted}">Keine Mails mehr erhalten</a></td></tr></table></td></tr></table></td></tr></table></body></html>`;
 }
-function mailText(name: string, title: string, items: string[], date: string, unsub: string) {
-  return `${name ? `Hallo ${name},` : 'Hallo,'}\n\n${title} (${deDate(date)})\n\n${items.map((i) => '- ' + i).join('\n')}\n\n${SITE}/start/\n\nKeine Mails mehr erhalten: ${unsub}\n`;
+function mailText(name: string, title: string, blocks: Block[], date: string, unsub: string) {
+  return `${name ? `Hallo ${name},` : 'Hallo,'}\n\n${title} (${date})\n\n${blocks.map((k) => (k.t === 'h' ? '\n' + k.x.toUpperCase() + '\n' : k.x + '\n')).join('\n')}\n\n${SITE}/start/\n\nKeine Mails mehr erhalten: ${unsub}\n`;
 }
 
 async function allUsers(admin: any) {
@@ -82,9 +85,11 @@ Deno.serve(async (req) => {
     }
     if (b.action !== 'send') return reply({ ok: false, error: 'Unbekannte Aktion.' }, 400);
     if (req.headers.get('x-advent-secret') !== secret) return reply({ ok: false, error: 'Kein Zugriff.' }, 403);
-    const items: string[] = (Array.isArray(b.items) ? b.items : []).map((x: unknown) => String(x).slice(0, 500)).slice(0, 30);
-    const title = String(b.title ?? 'Neues bei Rätslio').slice(0, 120), date = String(b.date ?? '');
-    if (!items.length) return reply({ ok: false, error: 'Keine Einträge.' }, 400);
+    let blocks: Block[] = (Array.isArray(b.blocks) ? b.blocks : []).map((k: any) => ({ t: k?.t === 'h' ? 'h' : 'p', x: String(k?.x ?? '').trim().slice(0, 3000) } as Block)).filter((k: Block) => k.x).slice(0, 80);
+    if (!blocks.length && Array.isArray(b.items)) blocks = b.items.map((x: unknown) => ({ t: 'p', x: String(x).slice(0, 500) } as Block));   // alte Tages-Dateien (Liste)
+    if (!blocks.some((k) => k.t === 'p')) return reply({ ok: false, error: 'Keine Absätze.' }, 400);
+    const title = String(b.title ?? 'Neues bei Rätslio').slice(0, 120);
+    const date = b.from && b.to ? `${deDate(String(b.from))} bis ${deDate(String(b.to))}` : deDate(String(b.date ?? ''));
     const admin = createClient(Deno.env.get('SUPABASE_URL')!, Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!, { auth: { persistSession: false, autoRefreshToken: false } });
     let list: { email: string; name: string; id?: string; off?: boolean }[];
     if (b.only) {
@@ -105,13 +110,13 @@ Deno.serve(async (req) => {
     }
     const gmail = Deno.env.get('GMAIL_USER') ?? '';
     const client = new SMTPClient({ connection: { hostname: 'smtp.gmail.com', port: 465, tls: true, auth: { username: gmail, password: (Deno.env.get('GMAIL_APP_PASSWORD') ?? '').replace(/\s+/g, '') } } });
-    const subject = 'Neues bei Raetslio ' + deDate(date);
+    const subject = `Neues bei Raetslio (${date})`;
     let sent = 0, failed = 0;
     try {
       for (const u of part) {
         try {
           const ul = await unsubLink(u.email);
-          await client.send({ from: `Raetslio <${gmail}>`, to: u.email, subject, content: mailText(u.name, title, items, date, ul), html: mailHtml(u.name, title, items, date, ul), headers: { 'List-Unsubscribe': `<${ul}>` } });
+          await client.send({ from: `Raetslio <${gmail}>`, to: u.email, subject, content: mailText(u.name, title, blocks, date, ul), html: mailHtml(u.name, title, blocks, date, ul), headers: { 'List-Unsubscribe': `<${ul}>` } });
           sent++;
         } catch (e) { failed++; console.error('news mail', u.email, (e as Error).message); }
       }
