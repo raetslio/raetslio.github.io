@@ -1,0 +1,23 @@
+# Täglich um 3 Uhr (Winterzeit): Konten, die 30 Tage nicht benutzt wurden, bekommen die Frage "Nutzt du Rätslio noch?"; nach 30 Tagen ohne Antwort
+# wird das Konto mit Sicherung gelöscht (Funktion "inaktiv"). Nutzt das Repo-Geheimnis ADVENT_SECRET.
+# Manuell mit dry=true starten: zählt nur, sendet und löscht nichts.
+name: Inaktive-Konten
+on:
+  schedule:
+    - cron: '0 2 * * *'
+  workflow_dispatch:
+    inputs:
+      dry: { description: 'Nur zählen (true) oder wirklich senden/löschen (false)', required: false, default: 'true' }
+concurrency: { group: inaktiv, cancel-in-progress: false }
+jobs:
+  lauf:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Funktion aufrufen
+        env:
+          S: ${{ secrets.ADVENT_SECRET }}
+          DRY: ${{ github.event.inputs.dry }}
+        run: |
+          d=false; [ "${{ github.event_name }}" = "workflow_dispatch" ] && [ "$DRY" != "false" ] && d=true
+          res=$(curl -sS -X POST "https://dnhjzlnbuqmyqgjxxygx.supabase.co/functions/v1/inaktiv" -H "x-advent-secret: $S" -H 'Content-Type: application/json' -d "{\"action\":\"run\",\"dry\":$d}")
+          echo "$res"; echo "$res" | jq -e '.ok == true' >/dev/null
