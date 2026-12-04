@@ -4,15 +4,19 @@
   var body = document.body, drawer = document.getElementById('rs-drawer'), back = document.getElementById('rs-backdrop');
   var openBtn = document.getElementById('rs-menu-btn'), closeBtn = document.getElementById('rs-menu-close');
   if (!drawer || !openBtn) return;
+  /* Breite Fenster: Menü steht dauerhaft links (siehe css/redesign.css) und muss dann für Screenreader sichtbar sein */
+  var wideMq = window.matchMedia ? window.matchMedia('(min-width: 1100px)') : null;
+  function wide() { return !!(wideMq && wideMq.matches && !document.body.classList.contains('rs-login') && !document.documentElement.classList.contains('rs-anon-support')); }
   function isOpen() { return body.classList.contains('rs-menu-open'); }
   function setOpen(o) {
     body.classList.toggle('rs-menu-open', o);
     openBtn.setAttribute('aria-expanded', o ? 'true' : 'false');
-    drawer.setAttribute('aria-hidden', o ? 'false' : 'true');
+    drawer.setAttribute('aria-hidden', (o || wide()) ? 'false' : 'true');
     drawer.style.transform = ''; back.style.opacity = '';
     if (o) { var sel = drawer.querySelector('.nav-tab[aria-selected="true"]') || closeBtn; try { sel.focus({ preventScroll: true }); } catch (e) {} }
     else if (document.activeElement && drawer.contains(document.activeElement)) { try { openBtn.focus({ preventScroll: true }); } catch (e) {} }
   }
+  if (wideMq) { var syncWide = function () { drawer.setAttribute('aria-hidden', (isOpen() || wide()) ? 'false' : 'true'); }; syncWide(); if (wideMq.addEventListener) wideMq.addEventListener('change', syncWide); }
   openBtn.addEventListener('click', function () { setOpen(true); });
   closeBtn.addEventListener('click', function () { setOpen(false); });
   back.addEventListener('click', function () { setOpen(false); });

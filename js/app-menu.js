@@ -200,3 +200,25 @@
     });
   }
 })();
+
+/* Dauerhaftes Seitenmenü (breite Bildschirme): Darstellung und Abmelden direkt im Menü.
+   Nutzt dieselben Funktionen wie das „Mehr“-Fenster (applyTheme, RSAUTH.logout). */
+(function () {
+  var box = document.querySelector('.rs-dw-tools'); if (!box) return;
+  var themeBtns = box.querySelectorAll('[data-dw-theme]');
+  function refresh() {
+    var t = (window.appState && window.appState.theme) || 'system';
+    Array.prototype.forEach.call(themeBtns, function (b) { b.setAttribute('aria-pressed', b.getAttribute('data-dw-theme') === t ? 'true' : 'false'); });
+  }
+  Array.prototype.forEach.call(themeBtns, function (b) {
+    b.addEventListener('click', function () {
+      if (typeof applyTheme === 'function') applyTheme(b.getAttribute('data-dw-theme'));
+      if (typeof schedulePersist === 'function') schedulePersist();
+      refresh();
+    });
+  });
+  var lo = document.getElementById('rs-dw-logout');
+  if (lo) lo.addEventListener('click', function () { if (window.RSAUTH && RSAUTH.logout) RSAUTH.logout(); });
+  refresh(); setTimeout(refresh, 800); setTimeout(refresh, 2500);
+  document.addEventListener('click', function () { setTimeout(refresh, 50); });
+})();

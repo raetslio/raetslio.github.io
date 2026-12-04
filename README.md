@@ -56,7 +56,7 @@ Das Skript schreibt auch `sitemap.xml` neu. Nach jeder Änderung an `sudoku/inde
 
 Reihenfolge in der Seite:
 
-`fonts.css` (Schriften) → `tokens.css` (Farben, Schriften, Abstände, Dunkelmodus) → `base.css` (Grundlagen, Kopfzeile) → `components.css` (Schaltflächen, Panels, Formulare) → `board.css` (Spielfelder) → `modals.css` (Fenster, Druckansicht) → `extensions.css` (Binoxxo, Labyrinth, neue Rätselarten, Heft, Verläufe, Animationen, Dunkelmodus-Feinschliff) → `heft-polish.css` (Rätselheft: Seitenverwaltung, Vorschau, iPhone, Druck) → `sidebar.css` (Seitenmenü und Kopfzeile)
+`fonts.css` (Schriften) → `tokens.css` (Farben, Schriften, Abstände, Dunkelmodus) → `base.css` (Grundlagen, Kopfzeile) → `components.css` (Schaltflächen, Panels, Formulare) → `board.css` (Spielfelder) → `modals.css` (Fenster, Druckansicht) → `extensions.css` (Binoxxo, Labyrinth, neue Rätselarten, Heft, Verläufe, Animationen, Dunkelmodus-Feinschliff) → `heft-polish.css` (Rätselheft: Seitenverwaltung, Vorschau, iPhone, Druck) → `sidebar.css` (Seitenmenü und Kopfzeile) → `start.css` → `redesign.css` (zuletzt geladene Gestaltungsschicht: Flächen, Schaltflächen, Spielfelder, Fenster; nur `@media screen`, Druck/PDF bleiben unberührt)
 
 ## Programmcode (`js/`)
 

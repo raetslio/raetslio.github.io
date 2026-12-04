@@ -44,3 +44,30 @@
     apply(cur);
   });
 })();
+
+/* Anpassung an schmale Bildschirme (nur Darstellung): Sudoku und Suchsel haben feste Zellgrößen in Pixeln.
+   Ist das Raster bei 100 % oder weniger breiter als der verfügbare Platz, wird es per CSS „zoom“ verkleinert,
+   damit nichts abgeschnitten wird. Zellgröße, Zoom-Regler, Spiellogik und Speicherung bleiben unberührt. */
+(function () {
+  var PAIRS = [['sudoku-viewport', 'sudoku-grid', 'sudoku-zoom-slider'], ['ws-viewport', 'ws-stage', 'ws-zoom-slider']];
+  PAIRS.forEach(function (p) {
+    var vp = document.getElementById(p[0]), el = document.getElementById(p[1]);
+    if (!vp || !el || !('zoom' in document.documentElement.style)) return;
+    var busy = false;
+    function fit() {
+      if (busy) return; busy = true;
+      try {
+        var sl = document.getElementById(p[2]), pct = sl ? +sl.value : 100;
+        el.style.zoom = '';
+        if (!(vp.clientWidth > 0) || pct > 100) return;
+        var cs = getComputedStyle(vp), avail = vp.clientWidth - (parseFloat(cs.paddingLeft) || 0) - (parseFloat(cs.paddingRight) || 0) - 2;
+        var w = el.offsetWidth;
+        if (w > avail && avail > 120) el.style.zoom = String(Math.max(0.4, avail / w));
+      } finally { busy = false; }
+    }
+    if (window.ResizeObserver) new ResizeObserver(fit).observe(vp); else window.addEventListener('resize', fit);
+    if (window.MutationObserver) new MutationObserver(function () { if (!busy) fit(); }).observe(el, { childList: true });
+    var sl0 = document.getElementById(p[2]); if (sl0) sl0.addEventListener('input', function () { setTimeout(fit, 0); });
+    fit();
+  });
+})();
