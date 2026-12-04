@@ -285,6 +285,12 @@
     reveal();
     if (ON_LOGIN) { if (view !== 'recovery' && !(needWelcome() && !inviteShown)) toApp(); return; }
     oauthNote();
-    setTimeout(checkProf, 300); setTimeout(checkPk, 400); setTimeout(checkImport, 1200); setTimeout(mailDonePopup, 500);
+    setTimeout(checkProf, 300); setTimeout(checkPk, 400); setTimeout(checkImport, 1200); setTimeout(mailDonePopup, 500); setTimeout(checkNews, 1800);
+  }
+  function checkNews() { /* bestehende Konten einmalig nach den Neuigkeiten-Mails fragen; bis zur Antwort bleiben sie aktiv */
+    if (!user || switching || ON_LOGIN || view !== 'login') return;
+    var m = $('acct-modal'); if (m && m.getAttribute('data-open') === 'true') return;
+    if ((user.user_metadata || {}).news_asked) return;
+    view = 'newsask'; RSAUTH.open();
   }
 

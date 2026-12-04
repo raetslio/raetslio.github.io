@@ -10,8 +10,10 @@
     var st = /^\/advent-stop-([A-Za-z0-9_.-]+)\/?$/.exec(location.pathname);
     var ns = /^\/news-stop-([A-Za-z0-9_.-]+)\/?$/.exec(location.pathname);
     var rc = /^\/recovery\/(ID-[A-Za-z0-9]+)\/?$/.exec(location.pathname);
+    var ik = /^\/inaktiv-bleiben-([A-Za-z0-9_.-]+)\/?$/.exec(location.pathname);
+    var iz = /^\/inaktiv-zurueck-(ID-[A-Za-z0-9]+)\/?$/.exec(location.pathname);
     var a = /^\/advent-ID-([A-Za-z0-9]+)\/?$/.exec(location.pathname);
-    window.location.replace(ns ? "/advent/abmelden/?k=news&t=" + encodeURIComponent(ns[1]) : rc ? "/recovery/?id=" + encodeURIComponent(rc[1]) : st ? "/advent/abmelden/?t=" + encodeURIComponent(st[1]) : a ? "/advent/?id=" + encodeURIComponent(a[1]) : m ? "/answer/?id=" + encodeURIComponent(m[1]) : "/sudoku/");
+    window.location.replace(ik ? "/inaktiv/?a=keep&t=" + encodeURIComponent(ik[1]) : iz ? "/inaktiv/?id=" + encodeURIComponent(iz[1]) : ns ? "/advent/abmelden/?k=news&t=" + encodeURIComponent(ns[1]) : rc ? "/recovery/?id=" + encodeURIComponent(rc[1]) : st ? "/advent/abmelden/?t=" + encodeURIComponent(st[1]) : a ? "/advent/?id=" + encodeURIComponent(a[1]) : m ? "/answer/?id=" + encodeURIComponent(m[1]) : "/sudoku/");
   </script>
   <noscript><meta http-equiv="refresh" content="0; url=/sudoku/" /></noscript>
 </head>

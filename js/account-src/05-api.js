@@ -145,7 +145,8 @@
       if (capNeed()) return;
       if (await pwBad(p)) return;
       msg('Konto wird erstellt …', 'info');
-      var r = await sb.auth.signUp({ email: e, password: p, options: Object.assign({ emailRedirectTo: location.origin + location.pathname }, capOpt()) });
+      var nOff = !!($('acct-news-off') && $('acct-news-off').checked);
+      var r = await sb.auth.signUp({ email: e, password: p, options: Object.assign({ emailRedirectTo: location.origin + location.pathname, data: { news_optout: nOff, news_asked: true } }, capOpt()) });
       if (r.error) { capReset(); msg(err(r.error), 'error'); return; }
       try { localStorage.setItem('rs_pk_new', e.toLowerCase()); localStorage.setItem('rs_prof_new', e.toLowerCase()); } catch (x) {} /* danach Profil und Passkey vorschlagen */
       if (r.data.session) { markFresh(); loggedIn(r.data.session); sync(); }
@@ -357,6 +358,13 @@
       if (r.data && r.data.user) user = r.data.user;
       var nm = key === 'news_optout' ? 'Neuigkeiten' : 'Adventskalender';
       msg(on ? nm + ' kommen wieder per E-Mail.' : 'Du bekommst keine ' + nm + '-Mails mehr.', 'success');
+    },
+    newsAskDone: async function () {
+      var off = !!($('acct-news-off') && $('acct-news-off').checked);
+      var r = await sb.auth.updateUser({ data: { news_optout: off, news_asked: true } });
+      if (r.error) { msg(err(r.error), 'error'); return; }
+      if (r.data && r.data.user) user = r.data.user;
+      view = 'login'; msg(''); if (!ON_KONTO) RSAUTH.close(); render();
     },
     nameDraft: function (v) { profDraft = v; },
     profDone: async function () {

@@ -435,6 +435,12 @@
         '<button type="button" class="btn btn-primary" onclick="RSAUTH.setNewPassword()">Passwort speichern</button>';
       return;
     }
+    if (user && view === 'newsask') {
+      t.textContent = 'Neuigkeiten per E-Mail';
+      body.innerHTML = '<p class="muted-note">Wir schicken einmal pro Woche eine Mail mit Neuigkeiten von Rätslio. Möchtest du sie weiterhin bekommen? Du kannst das jederzeit unter „Mein Konto“ ändern.</p>' + '<label style="display:flex;gap:8px;align-items:flex-start;margin:10px 0"><input type="checkbox" id="acct-news-off" style="margin-top:3px"><span>Ich möchte keine E-Mails mit Neuigkeiten von Rätslio bekommen</span></label>' +
+        '<button type="button" class="btn btn-primary" onclick="RSAUTH.newsAskDone()">Speichern</button>';
+      return;
+    }
     if (user && view === 'profsetup') {
       t.textContent = 'Profil einrichten';
       body.innerHTML = '<p class="muted-note">Dein Konto ist erstellt. Wie sollen wir dich nennen? Name und Profilbild sind freiwillig. Ohne Namen nehmen wir den Teil deiner E-Mail-Adresse vor dem @.</p>' +
@@ -549,7 +555,7 @@
     }
     var reg = view === 'register';
     t.textContent = reg ? 'Registrieren' : 'Anmelden';
-    body.innerHTML = '<p class="muted-note">' + (GATE ? 'Bitte melde dich an oder registriere dich, um Rätslio? zu nutzen. Deine Rätselstände, Hefte und Arbeitsblätter sind dann auf allen Geräten verfügbar.' : 'Freiwillig: Mit Konto sind deine Rätselstände, Hefte und Arbeitsblätter auf allen Geräten verfügbar.') + '</p>' + field('acct-email', 'E-Mail', 'email', 'email') + field('acct-pw', 'Passwort' + (reg ? ' (min. 8 Zeichen)' : ''), 'password', reg ? 'new-password' : 'current-password') + capHtml() +
+    body.innerHTML = '<p class="muted-note">' + (GATE ? 'Bitte melde dich an oder registriere dich, um Rätslio? zu nutzen. Deine Rätselstände, Hefte und Arbeitsblätter sind dann auf allen Geräten verfügbar.' : 'Freiwillig: Mit Konto sind deine Rätselstände, Hefte und Arbeitsblätter auf allen Geräten verfügbar.') + '</p>' + field('acct-email', 'E-Mail', 'email', 'email') + field('acct-pw', 'Passwort' + (reg ? ' (min. 8 Zeichen)' : ''), 'password', reg ? 'new-password' : 'current-password') + (reg ? '<label style="display:flex;gap:8px;align-items:flex-start;margin:10px 0"><input type="checkbox" id="acct-news-off" style="margin-top:3px"><span>Ich möchte keine E-Mails mit Neuigkeiten von Rätslio bekommen</span></label>' : '') + capHtml() +
       '<button type="button" class="btn btn-primary" onclick="RSAUTH.' + (reg ? 'register' : 'login') + '()">' + (reg ? 'Konto erstellen' : 'Anmelden') + '</button>' +
       '<div class="muted-note" style="display:flex;align-items:center;gap:12px;width:100%;max-width:none;margin:2px 0;font-size:1rem"><span style="flex:1;height:1px;background:currentColor;opacity:.25"></span>oder<span style="flex:1;height:1px;background:currentColor;opacity:.25"></span></div>' +
       (pkOk() ? (reg ? '' : '<button type="button" class="btn" onclick="RSAUTH.passkeyLogin()" style="display:flex;align-items:center;justify-content:center;gap:8px">' + provIcon('key') + 'Mit Passkey anmelden</button>') : '') +
@@ -850,7 +856,13 @@
     reveal();
     if (ON_LOGIN) { if (view !== 'recovery' && !(needWelcome() && !inviteShown)) toApp(); return; }
     oauthNote();
-    setTimeout(checkProf, 300); setTimeout(checkPk, 400); setTimeout(checkImport, 1200); setTimeout(mailDonePopup, 500);
+    setTimeout(checkProf, 300); setTimeout(checkPk, 400); setTimeout(checkImport, 1200); setTimeout(mailDonePopup, 500); setTimeout(checkNews, 1800);
+  }
+  function checkNews() { /* bestehende Konten einmalig nach den Neuigkeiten-Mails fragen; bis zur Antwort bleiben sie aktiv */
+    if (!user || switching || ON_LOGIN || view !== 'login') return;
+    var m = $('acct-modal'); if (m && m.getAttribute('data-open') === 'true') return;
+    if ((user.user_metadata || {}).news_asked) return;
+    view = 'newsask'; RSAUTH.open();
   }
 
   /* ---------- Sicherheit: Datenleck-Prüfung, Sperre nach Fehlversuchen, erneute Bestätigung ---------- */
@@ -1000,7 +1012,8 @@
       if (capNeed()) return;
       if (await pwBad(p)) return;
       msg('Konto wird erstellt …', 'info');
-      var r = await sb.auth.signUp({ email: e, password: p, options: Object.assign({ emailRedirectTo: location.origin + location.pathname }, capOpt()) });
+      var nOff = !!($('acct-news-off') && $('acct-news-off').checked);
+      var r = await sb.auth.signUp({ email: e, password: p, options: Object.assign({ emailRedirectTo: location.origin + location.pathname, data: { news_optout: nOff, news_asked: true } }, capOpt()) });
       if (r.error) { capReset(); msg(err(r.error), 'error'); return; }
       try { localStorage.setItem('rs_pk_new', e.toLowerCase()); localStorage.setItem('rs_prof_new', e.toLowerCase()); } catch (x) {} /* danach Profil und Passkey vorschlagen */
       if (r.data.session) { markFresh(); loggedIn(r.data.session); sync(); }
@@ -1212,6 +1225,13 @@
       if (r.data && r.data.user) user = r.data.user;
       var nm = key === 'news_optout' ? 'Neuigkeiten' : 'Adventskalender';
       msg(on ? nm + ' kommen wieder per E-Mail.' : 'Du bekommst keine ' + nm + '-Mails mehr.', 'success');
+    },
+    newsAskDone: async function () {
+      var off = !!($('acct-news-off') && $('acct-news-off').checked);
+      var r = await sb.auth.updateUser({ data: { news_optout: off, news_asked: true } });
+      if (r.error) { msg(err(r.error), 'error'); return; }
+      if (r.data && r.data.user) user = r.data.user;
+      view = 'login'; msg(''); if (!ON_KONTO) RSAUTH.close(); render();
     },
     nameDraft: function (v) { profDraft = v; },
     profDone: async function () {
