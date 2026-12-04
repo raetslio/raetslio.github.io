@@ -616,3 +616,22 @@ function hideWsFeedback() {
   var box = document.getElementById('ws-feedback');
   if (box) box.classList.add('hidden');
 }
+
+/* Wörter per KI (Funktion suchsel-woerter): Anzahl 1–30, Thema 1–30 Zeichen, danach direkt Suchsel erzeugen. */
+function wsAiWords(btn) {
+  var n = parseInt(document.getElementById('ws-ai-count').value, 10);
+  var t = (document.getElementById('ws-ai-theme').value || '').trim();
+  if (!(n >= 1 && n <= 30)) { showWsFeedback('Bitte eine Anzahl von 1 bis 30 eingeben.', 'error'); return; }
+  if (t.length < 1 || t.length > 30) { showWsFeedback('Das Thema braucht 1 bis 30 Buchstaben.', 'error'); return; }
+  if (!window.RSAUTH || !RSAUTH.invoke) { showWsFeedback('Bitte melde dich an, um die KI zu nutzen.', 'error'); return; }
+  var old = btn.textContent; btn.disabled = true; btn.textContent = 'Wörter werden erzeugt …';
+  RSAUTH.invoke('suchsel-woerter', { anzahl: n, thema: t }).then(function (r) {
+    var d = r && r.data;
+    if (!d || !d.ok) { showWsFeedback((d && d.error) || 'Die Wörter konnten nicht erzeugt werden.', 'error'); return; }
+    var ta = document.getElementById('ws-words-input');
+    ta.value = d.woerter.join('\n'); onWsWordsInput();
+    generateWordSearch();
+    showWsFeedback('Wörter eingetragen: ' + d.woerter.length + ' Wörter zum Thema „' + t + '“.', 'success');
+  }).catch(function () { showWsFeedback('Die Wörter konnten nicht erzeugt werden. Bitte versuche es erneut.', 'error'); })
+    .then(function () { btn.disabled = false; btn.textContent = old; });
+}

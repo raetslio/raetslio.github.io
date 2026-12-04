@@ -221,6 +221,15 @@
             <input id="ws-size-input" type="range" min="10" max="35" value="16" oninput="onWsSizeChange(this.value)" style="accent-color: var(--primary);">
           </div>
 
+          <div class="field-group" id="ws-ai-box">
+            <span class="field-label"><span>Wörter per KI erzeugen</span></span>
+            <div style="display:flex;gap:8px;flex-wrap:wrap">
+              <input id="ws-ai-count" type="number" min="1" max="30" value="10" inputmode="numeric" class="textarea-control" style="width:90px;min-height:0" aria-label="Anzahl der Wörter (1 bis 30)">
+              <input id="ws-ai-theme" type="text" maxlength="30" placeholder="Thema, z. B. Tiere im Wald" class="textarea-control" style="flex:1;min-width:140px;min-height:0" aria-label="Thema (1 bis 30 Buchstaben)">
+            </div>
+            <button type="button" class="btn btn-sage" id="ws-ai-btn" onclick="wsAiWords(this)" style="margin-top:8px">Wörter erzeugen und Suchsel erstellen</button>
+          </div>
+
           <div class="field-group">
             <label class="field-label" for="ws-words-input">
               <span>Wortliste (max. 150 Wörter)</span>

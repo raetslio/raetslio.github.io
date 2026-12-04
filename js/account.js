@@ -980,6 +980,7 @@
 
   /* ---------- Öffentliche API ---------- */
   window.RSAUTH = {
+    invoke: function (name, body) { return sb ? sb.functions.invoke(name, { body: body }) : Promise.reject(new Error('offline')); },
     open: function () {
       var m = $('acct-modal'); if (!m) return;
       if (ON_SUPPORT && !user) { location.href = '/login/?next=' + encodeURIComponent('/support/'); return; }
