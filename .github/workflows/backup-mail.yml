@@ -1,4 +1,6 @@
 # Schickt jeden Sonntag um 4 Uhr (Winterzeit; im Sommer 5 Uhr) ein Backup der Website per E-Mail.
+# Anhänge heißen ...zip.txt, weil Gmail ZIP-Dateien mit Programmcode (.js) blockiert. Zum Verwenden .txt entfernen.
+# Zusätzlich liegt das Backup 30 Tage als Download beim Lauf (Actions → Lauf → Artifacts).
 # Anhang 1: raetslio-backup-DATUM.zip = alle Dateien des Repos (inkl. Ordner supabase und Änderungen), ohne .github.
 #           Kann direkt als raetslio.zip ins Repo hochgeladen werden (wird vom Workflow "ZIP entpacken" ausgepackt).
 # Anhang 2: github-workflows-DATUM.zip = der Ordner .github (Workflow-Dateien). Die lädt man von Hand ins Repo, siehe unten.
@@ -22,6 +24,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - name: Backup bauen und per Mail senden
+        id: mail
         env:
           SMTP_USER: ${{ secrets.BACKUP_SMTP_USER }}
           SMTP_PASS: ${{ secrets.BACKUP_SMTP_PASSWORD }}
@@ -48,16 +51,24 @@ jobs:
           m.set_content(
               f'Wöchentliches Backup vom {d}.\n\n'
               'So rettest du alles, wenn etwas schiefgeht:\n'
-              '1. Anhang raetslio-backup-... .zip herunterladen und in raetslio.zip umbenennen.\n'
+              '1. Anhang raetslio-backup-... .zip.txt herunterladen und in raetslio.zip umbenennen (die Endung .txt und den Datumsteil weglassen; Gmail blockiert ZIP-Dateien mit Programmcode, deshalb heißt der Anhang .txt).\n'
               '2. In GitHub im Hauptordner des Repos hochladen (Add file -> Upload files). Der Workflow "ZIP entpacken" ersetzt die Dateien.\n'
-              '3. Anhang github-workflows-... .zip entpacken und den Ordner .github (Workflow-Dateien) von Hand hochladen.\n'
+              '3. Anhang github-workflows-... .zip.txt zu .zip umbenennen, entpacken und den Ordner .github (Workflow-Dateien) von Hand hochladen.\n'
               '4. Supabase-Funktionen und SQL liegen im Ordner supabase des Backups. Sie werden NICHT automatisch eingespielt: bei Bedarf von Hand in Supabase deployen bzw. im SQL-Editor ausführen.\n\n'
               'Nicht enthalten: Inhalte der Datenbank (Nutzer, Spielstände) und Geheimnisse (Schlüssel, Passwörter).\n')
           for f in files:
               with open(f, 'rb') as fh:
-                  m.add_attachment(fh.read(), maintype='application', subtype='zip', filename=os.path.basename(f))
+                  m.add_attachment(fh.read(), maintype='text', subtype='plain', filename=os.path.basename(f) + '.txt')
           with smtplib.SMTP_SSL('smtp.gmail.com', 465, context=ssl.create_default_context(), timeout=60) as s:
               s.login(os.environ['SMTP_USER'], os.environ['SMTP_PASS'].replace(' ', ''))
               s.send_message(m)
           print('Backup-Mail gesendet an', os.environ['TO'])
           PY
+      - name: Backup zusätzlich als Download bereitstellen (falls die Mail nicht ankommt)
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: raetslio-backup
+          path: /tmp/bk/*.zip
+          retention-days: 30
+          if-no-files-found: ignore
