@@ -80,3 +80,9 @@ html[data-theme="dark"] .rs-appnav { background: #2b3035 !important; }
 html.rs-vivid { --on-surface: #000; --on-surface-variant: #2a3136; --primary: #1d5f8c; --on-primary-container: #0b2f48; --secondary: #2c6e38; --tertiary: #2c6e38; --positive: #1b7a34; --error: #c4241a; --warning: #9a5a00; --focus: #1d5f8c; }
 html.rs-vivid[data-theme="dark"] { --on-surface: #fff; --on-surface-variant: #e8edf0; --primary: #8cc8f2; --on-primary-container: #fff; --positive: #6fdc8c; --error: #ff8a80; --warning: #ffc266; --focus: #8cc8f2; }
 html.rs-vivid body { color: var(--on-surface); }
+
+/* Einheitlicher Fokusring (Tastatur, Headset) und einheitliche Icon-Strichstärke */
+html body :focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+html body :focus:not(:focus-visible) { outline: 0; }
+.icon-svg *[stroke-width] { stroke-width: 1.8; }
+@media (forced-colors: active) { html body :focus-visible { outline-color: Highlight; } }

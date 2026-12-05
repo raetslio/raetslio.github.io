@@ -7,6 +7,8 @@
 var thumbTimer = null;
 var ACCENTS = ['#2f6fed', '#e8590c', '#2b9348', '#8a3ffc', '#d6336c', '#3c5a6e'];
 function refreshUI(keepTexts) {
+  // Nach Klick auf Knöpfe in der Zusatzseiten-Liste (X, hoch, runter) Fokus lösen, sonst wird die Liste nicht neu gezeichnet
+  var ae0 = document.activeElement; if (!keepTexts && ae0 && ae0.tagName === 'BUTTON' && ae0.blur) ae0.blur();
   var items = displayItems(), el = $('bk-list'), o = bk.opts;
   $('bk-count').textContent = String(items.length);
   if (!items.length) el.innerHTML = '<div class="bk-empty">Noch keine Rätsel. Füge oben Rätsel hinzu – das Heft entsteht automatisch.</div>';
@@ -36,7 +38,7 @@ function refreshUI(keepTexts) {
   sv('bk-title', o.title); sv('bk-subtitle', o.subtitle); sv('bk-owner', o.owner);
   [['bk-o-cover', 'cover'], ['bk-o-art', 'coverArt'], ['bk-o-csud', 'coverSudoku'], ['bk-o-cimg', 'coverUseImage'], ['bk-o-intro', 'intro'], ['bk-o-rules', 'rules'], ['bk-o-toc', 'toc'], ['bk-o-pn', 'pageNumbers'], ['bk-o-run', 'runHeader'], ['bk-o-meta', 'showMeta'], ['bk-o-pad', 'pad'], ['bk-o-sol', 'solutions']].forEach(function (p) { sv(p[0], o[p[1]], true); });
   sv('bk-o-pnpos', o.pageNumPos); sv('bk-o-cimgmode', o.coverImgMode); var ig = $('bk-img-grp'); if (ig) ig.classList.toggle('hidden', !bk.coverImage); sv('bk-o-format', o.format); sv('bk-o-covstyle', o.coverStyle); var fh = $('bk-format-hint'); if (fh) fh.classList.toggle('hidden', o.format !== 'a5'); sv('bk-o-notes', o.notes); sv('bk-o-solper', o.solPer);
-  $('bk-accent').innerHTML = ACCENTS.map(function (c) { return '<button type="button" class="bk-swatch" style="background:' + c + '" aria-label="Akzentfarbe ' + c + '" aria-pressed="' + (o.accent === c) + '" onclick="BK.setAccent(\'' + c + '\')"></button>'; }).join('');
+  $('bk-accent').innerHTML = ACCENTS.map(function (c) { return '<button type="button" class="bk-swatch" style="background:' + c + '" aria-label="Akzentfarbe ' + (['Blau', 'Orange', 'Grün', 'Violett', 'Pink', 'Graublau'][ACCENTS.indexOf(c)] || c) + '" aria-pressed="' + (o.accent === c) + '" onclick="BK.setAccent(\'' + c + '\')"></button>'; }).join('');
   document.querySelectorAll('#bk-sort .seg-btn').forEach(function (b) { b.setAttribute('aria-pressed', b.dataset.s === o.sort ? 'true' : 'false'); });
   $('bk-sort-hint').textContent = { type: 'Sortiert nach Rätselart, innerhalb der Art nach Schwierigkeit.', diff: 'Sortiert nach Schwierigkeit, innerhalb der Stufe nach Rätselart.', manual: 'Eigene Reihenfolge – mit den Pfeilen verschieben.' }[o.sort];
   if (!keepTexts) {
@@ -91,7 +93,7 @@ window.BK = {
   },
   exportBooklet: function () {
     bkSave(); var a = document.createElement('a');
-    a.href = URL.createObjectURL(new Blob([JSON.stringify({ format: 'raetselheft', version: 2, booklet: bk })], { type: 'application/json' }));
+    a.href = URL.createObjectURL(new Blob([JSON.stringify({ format: 'raetselheft', version: 2, booklet: bk })], { type: 'application/json' })); setTimeout(function () { URL.revokeObjectURL(a.href); }, 10000);
     a.download = (bk.name || 'heft').replace(/[^\wäöüÄÖÜß-]+/g, '_') + '.raetselheft.json'; document.body.appendChild(a); a.click(); a.remove(); bkStatus('Heft als Datei gespeichert.', 'success');
   },
   importBooklet: function (inp) {
@@ -136,7 +138,7 @@ window.BK = {
     var t = $('bk-gen-type').value, cnt = Math.max(1, Math.min(20, +$('bk-gen-count').value || 1)), size = +$('bk-gen-size').value, diff = +$('bk-gen-diff').value, btn = $('bk-gen-btn');
     btn.disabled = true; bkStatus('Rätsel werden erzeugt …', 'info');
     setTimeout(function () {
-      var added = 0;
+      var added = 0, failed = false;
       try {
         for (var i = 0; i < cnt; i++) {
           if (t === 'sudoku') {
@@ -148,12 +150,14 @@ window.BK = {
           else if (NXT[t]) { var nd = NXT[t].create(size, diff, $('bk-gen-op') ? $('bk-gen-op').value : 'plus'); if (nd) { addItem(t, nd, diff); added++; } }
           else { var w = wsGenerate(size); if (w) { addItem('ws', w, wsDiff(w), ($('bk-ws-name').value || '').trim() || undefined); added++; } }
         }
-      } catch (e) { bkStatus('Fehler beim Erzeugen: ' + e.message, 'error'); }
-      btn.disabled = false; if (added) bkStatus(added + (added === 1 ? ' Rätsel hinzugefügt.' : ' Rätsel hinzugefügt.'), 'success');
+      } catch (e) { failed = true; bkStatus('Fehler beim Erzeugen: ' + e.message + (added ? ' (' + added + ' Rätsel wurden vorher hinzugefügt.)' : ''), 'error'); }
+      btn.disabled = false;
+      if (added && !failed) bkStatus(added === cnt ? added + (added === 1 ? ' Rätsel hinzugefügt.' : ' Rätsel hinzugefügt.') : added + ' von ' + cnt + ' Rätseln hinzugefügt (die anderen konnten nicht erzeugt werden, bitte nochmal versuchen).', added === cnt ? 'success' : 'warning');
+      else if (!added && !failed) bkStatus('Das Rätsel konnte nicht erzeugt werden. Bitte nochmal versuchen oder eine andere Größe wählen.', 'warning');
       refreshUI();
     }, 30);
   },
-  wsFromTab: function () { $('bk-ws-words').value = window.appState.ws.wordsRaw || ''; },
+  wsFromTab: function () { var A = window.appState; $('bk-ws-words').value = (A && A.ws && A.ws.wordsRaw) || ''; },
   addCurrent: function (type) {
     var A = window.appState, ok = false;
     if (type === 'sudoku') { var s = A.sudoku; if (s.solution.length) { addItem('sudoku', { n: s.size, subR: s.subR, subC: s.subC, solution: s.solution.map(function (r) { return r.slice(); }), givens: s.givens.map(function (r) { return r.slice(); }) }, Math.max(0, DIFF_KEYS.indexOf(s.difficulty))); ok = true; } }
@@ -299,7 +303,7 @@ window.BK = {
     var go = function () {
       bkStatus('PDF wird erstellt …', 'info');
       BK.buildPdfBlob(function (i, n) { bkStatus('PDF wird erstellt … Seite ' + i + ' von ' + n, 'info'); }).then(function (blob) {
-        var a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = (bk.opts.title || 'raetselheft').replace(/[^\wäöüÄÖÜß-]+/g, '_') + (a5 ? '_A5-Heft' : '') + '.pdf';
+        var a = document.createElement('a'); a.href = URL.createObjectURL(blob); setTimeout(function () { URL.revokeObjectURL(a.href); }, 60000); a.download = (bk.opts.title || 'raetselheft').replace(/[^\wäöüÄÖÜß-]+/g, '_') + (a5 ? '_A5-Heft' : '') + '.pdf';
         document.body.appendChild(a); a.click(); a.remove();
         bkStatus(a5 ? 'PDF gespeichert (A4 quer). Beim Drucken: beidseitig und „An der kurzen Seite wenden“ aktivieren!' : 'PDF gespeichert.', 'success');
       }).catch(function (e) { bkStatus('PDF konnte nicht erstellt werden: ' + e.message, 'error'); });
