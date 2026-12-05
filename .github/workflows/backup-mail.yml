@@ -5,9 +5,9 @@
 # Gofile löscht Dateien, die lange nicht geladen werden. Das Backup kommt jede Woche neu, nimm immer die neueste Mail.
 # Wird das Passwort bei Gofile nicht gesetzt, geht KEINE Mail raus (nie ungeschützte Dateien verschicken); der Lauf schlägt dann fehl.
 # Zusätzlich liegt das Backup 30 Tage beim Lauf (Actions → Lauf → Artifacts, nur mit GitHub).
-# Anhang 1: raetslio-backup-DATUM.zip = alle Dateien des Repos (inkl. supabase und Änderungen), ohne .github.
+# Datei 1: raetslio-backup-DATUM.zip = alle Dateien des Repos (inkl. supabase und Änderungen), ohne .github.
 #           Kann direkt als raetslio.zip ins Repo hochgeladen werden (wird vom Workflow "ZIP entpacken" ausgepackt).
-# Anhang 2: github-workflows-DATUM.zip = der Ordner .github (Workflow-Dateien), von Hand ins Repo hochladen.
+# Datei 2: github-workflows-DATUM.zip = der Ordner .github (Workflow-Dateien), von Hand ins Repo hochladen.
 # Das Backup liest nur das Repo. Es ändert nichts am Repo und nichts an Supabase. Datenbankinhalte (Nutzer, Spielstände) sind NICHT enthalten.
 # Einmalig einzurichten (Repo → Settings → Secrets and variables → Actions → New repository secret):
 #   BACKUP_SMTP_USER      = Gmail-Adresse, von der gesendet wird (z. B. mail.raetslio@gmail.com)
@@ -35,7 +35,7 @@ jobs:
           zip -qr "/tmp/bk/raetslio-backup-$d.zip" . -x '.git/*' '.github/*'
           zip -qr "/tmp/bk/github-workflows-$d.zip" .github
           ls -l /tmp/bk
-          key=$(openssl rand -hex 16)
+          key=$(openssl rand -hex 32)
           echo "::add-mask::$key"
           echo "d=$d" >> "$GITHUB_OUTPUT"
           echo "key=$key" >> "$GITHUB_OUTPUT"
@@ -84,26 +84,17 @@ jobs:
               f'Link: {os.environ["PAGE"]}\n'
               f'Passwort: {os.environ["KEY"]}\n\n'
               f'Am iPhone: Link antippen, Passwort eingeben, die beiden Dateien raetslio-backup-{d}.zip und github-workflows-{d}.zip laden (Speichern in "Dateien").\n\n'
-              'So rettest du alles, wenn etwas schiefgeht:\n'
-              f'1. raetslio-backup-{d}.zip in raetslio.zip umbenennen und im Hauptordner des Repos hochladen (Add file -> Upload files). Der Workflow "ZIP entpacken" ersetzt die Dateien.\n'
-              f'2. github-workflows-{d}.zip entpacken und den Ordner .github (Workflow-Dateien) von Hand hochladen.\n'
-              '3. Supabase-Funktionen und SQL liegen im Ordner supabase des Backups. Sie werden NICHT automatisch eingespielt: bei Bedarf von Hand in Supabase deployen bzw. im SQL-Editor ausführen.\n\n'
-              'Liste der Geheimnisse (nur Namen und Zweck, die Werte stehen hier NICHT; ohne sie läuft nichts, also separat sicher aufbewahren):\n'
-              'GitHub (Repo -> Settings -> Secrets and variables -> Actions):\n'
-              '  BACKUP_SMTP_USER = Gmail-Adresse, von der das Backup gesendet wird\n'
-              '  BACKUP_SMTP_PASSWORD = App-Passwort (16 Zeichen) dieses Gmail-Kontos\n'
-              '  BACKUP_EMAIL = Empfängeradresse des Backups\n'
-              '  ADVENT_SECRET = gemeinsamer Schlüssel zwischen GitHub-Workflows (Advent-, Neuigkeiten-, Inaktiv-Mail, Status-Check) und den Supabase-Funktionen\n'
-              'Supabase (Edge Functions -> Secrets), Zweck aus dem Namen abgeleitet:\n'
-              '  SUPABASE_URL, SUPABASE_ANON_KEY, SUPABASE_SERVICE_ROLE_KEY = Zugang zum Supabase-Projekt (Project Settings -> API)\n'
-              '  ADVENT_SECRET, CRON_SECRET, INBOUND_SECRET = Schlüssel, damit nur berechtigte Aufrufer (Workflows, Cron, eingehende Mails) die Funktionen starten\n'
-              '  GMAIL_USER, GMAIL_APP_PASSWORD = Gmail-Konto und App-Passwort zum Mailversand\n'
-              '  INBOUND_NOTIFY_TO, SUPPORT_TO, STATUS_ADMIN_MAIL = Empfängeradressen für Support, eingehende Mails und Status-Meldungen\n'
-              '  ADMIN_EMAILS, SUPER_ADMIN_EMAILS, ADMIN_REQUIRE_2FA = Admin-Adressen und ob Admins 2FA brauchen\n'
-              '  MFA_PEPPER, ATO_PEPPER, RECOVERY_KEY = geheime Zusatzwerte für 2FA, Kontoschutz und Kontowiederherstellung (bei Verlust funktionieren bestehende Einträge nicht mehr)\n'
-              '  GEMINI_API_KEY, GEMINI_MODEL = Zugang und Modell der Such-KI (Suchsel-Wörter)\n'
-              '  PUSH_SUBJECT = Absenderkennung für Push-Nachrichten\n'
-              '  STATUS_PUBLIC = Einstellung für die öffentliche Statusseite\n\n'
+              'So rettest du alles, wenn etwas schiefgeht (Reihenfolge einhalten):\n'
+              f'1. ZUERST die Workflow-Dateien: github-workflows-{d}.zip entpacken und den Ordner .github von Hand ins Repo hochladen (Add file -> Upload files). Ohne den Workflow "ZIP entpacken" (entpacken.yml) wird das ZIP aus Schritt 2 nicht entpackt.\n'
+              f'2. DANN raetslio-backup-{d}.zip in raetslio.zip umbenennen und im Hauptordner des Repos hochladen. Der Workflow "ZIP entpacken" ersetzt die Dateien.\n'
+              '\n'
+              'GitHub-Geheimnisse (Repo -> Settings -> Secrets and variables -> Actions). Die Werte stehen hier NICHT, ohne sie läuft nichts, also separat sicher aufbewahren:\n\n'
+              '| Name | Wert muss sein |\n'
+              '|---|---|\n'
+              '| BACKUP_SMTP_USER | E-Mail-Adresse (Gmail), von der das Backup gesendet wird |\n'
+              '| BACKUP_SMTP_PASSWORD | App-Passwort (16 Zeichen) dieses Gmail-Kontos |\n'
+              '| BACKUP_EMAIL | E-Mail-Adresse, die das Backup bekommt |\n'
+              '| ADVENT_SECRET | Geheimer Schlüssel (langer Zufallstext), muss mit dem gleichen Wert auf der Serverseite der Website übereinstimmen |\n\n'
               'Nicht enthalten: Inhalte der Datenbank (Nutzer, Spielstände) und Geheimnisse (Schlüssel, Passwörter).\n')
           with smtplib.SMTP_SSL('smtp.gmail.com', 465, context=ssl.create_default_context(), timeout=60) as s:
               s.login(os.environ['SMTP_USER'], os.environ['SMTP_PASS'].replace(' ', ''))
