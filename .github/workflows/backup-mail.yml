@@ -1,9 +1,13 @@
-# Schickt jeden Sonntag um 4 Uhr (Winterzeit; im Sommer 5 Uhr) ein Backup der Website per E-Mail.
-# Anhänge heißen ...zip.txt, weil Gmail ZIP-Dateien mit Programmcode (.js) blockiert. Zum Verwenden .txt entfernen.
-# Zusätzlich liegt das Backup 30 Tage als Download beim Lauf (Actions → Lauf → Artifacts).
-# Anhang 1: raetslio-backup-DATUM.zip = alle Dateien des Repos (inkl. Ordner supabase und Änderungen), ohne .github.
+# Schickt jeden Sonntag um 4 Uhr (Winterzeit; im Sommer 5 Uhr) EINE Mail mit EINEM Link zum Backup.
+# Gmail blockiert ZIP-Dateien mit Programmcode (.js), deshalb gibt es keine Anhänge.
+# Die Dateien liegen bei Gofile (Seite eines Dritten), geschützt mit einem langen Zufalls-Passwort, das nur in der Mail steht.
+# Komplett am iPhone nutzbar: Link antippen, Passwort eingeben, Dateien laden. Unabhängig von GitHub und der Raetslio-Website.
+# Gofile löscht Dateien, die lange nicht geladen werden. Das Backup kommt jede Woche neu, nimm immer die neueste Mail.
+# Wird das Passwort bei Gofile nicht gesetzt, geht KEINE Mail raus (nie ungeschützte Dateien verschicken); der Lauf schlägt dann fehl.
+# Zusätzlich liegt das Backup 30 Tage beim Lauf (Actions → Lauf → Artifacts, nur mit GitHub).
+# Anhang 1: raetslio-backup-DATUM.zip = alle Dateien des Repos (inkl. supabase und Änderungen), ohne .github.
 #           Kann direkt als raetslio.zip ins Repo hochgeladen werden (wird vom Workflow "ZIP entpacken" ausgepackt).
-# Anhang 2: github-workflows-DATUM.zip = der Ordner .github (Workflow-Dateien). Die lädt man von Hand ins Repo, siehe unten.
+# Anhang 2: github-workflows-DATUM.zip = der Ordner .github (Workflow-Dateien), von Hand ins Repo hochladen.
 # Das Backup liest nur das Repo. Es ändert nichts am Repo und nichts an Supabase. Datenbankinhalte (Nutzer, Spielstände) sind NICHT enthalten.
 # Einmalig einzurichten (Repo → Settings → Secrets and variables → Actions → New repository secret):
 #   BACKUP_SMTP_USER      = Gmail-Adresse, von der gesendet wird (z. B. mail.raetslio@gmail.com)
@@ -23,52 +27,86 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Backup bauen und per Mail senden
-        id: mail
-        env:
-          SMTP_USER: ${{ secrets.BACKUP_SMTP_USER }}
-          SMTP_PASS: ${{ secrets.BACKUP_SMTP_PASSWORD }}
-          TO: ${{ secrets.BACKUP_EMAIL }}
+      - name: Backup bauen
+        id: build
         run: |
-          for v in SMTP_USER SMTP_PASS TO; do [ -n "${!v}" ] || { echo "::error::Geheimnis fehlt (siehe Kommentar oben in backup-mail.yml)"; exit 1; }; done
           d=$(TZ=Europe/Berlin date +%F)
           mkdir -p /tmp/bk
           zip -qr "/tmp/bk/raetslio-backup-$d.zip" . -x '.git/*' '.github/*'
           zip -qr "/tmp/bk/github-workflows-$d.zip" .github
           ls -l /tmp/bk
-          python3 - "$d" <<'PY'
-          import os, sys, glob, smtplib, ssl
+          key=$(openssl rand -hex 16)
+          echo "::add-mask::$key"
+          echo "d=$d" >> "$GITHUB_OUTPUT"
+          echo "key=$key" >> "$GITHUB_OUTPUT"
+      - name: Backup als Download bereitstellen
+        uses: actions/upload-artifact@v4
+        with:
+          name: raetslio-backup
+          path: /tmp/bk/*.zip
+          retention-days: 30
+      - name: Bei Gofile hochladen und mit Passwort schützen
+        id: host
+        env:
+          KEY: ${{ steps.build.outputs.key }}
+        run: |
+          folder=; token=; page=
+          for f in /tmp/bk/*.zip; do
+            if [ -z "$token" ]; then r=$(curl -sS --max-time 300 -F "file=@$f" https://upload.gofile.io/uploadfile || true)
+            else r=$(curl -sS --max-time 300 -H "Authorization: Bearer $token" -F "folderId=$folder" -F "file=@$f" https://upload.gofile.io/uploadfile || true); fi
+            [ "$(echo "$r" | jq -r .status 2>/dev/null)" = ok ] || { echo "::error::Gofile-Upload fehlgeschlagen: $r"; exit 1; }
+            folder=$(echo "$r" | jq -r .data.parentFolder); page=$(echo "$r" | jq -r .data.downloadPage)
+            [ -n "$token" ] || token=$(echo "$r" | jq -r .data.guestToken)
+          done
+          p=$(curl -sS --max-time 60 -X PUT -H "Authorization: Bearer $token" -H "Content-Type: application/json" -d "{\"attribute\":\"password\",\"attributeValue\":\"$KEY\"}" "https://api.gofile.io/contents/$folder/update" || true)
+          [ "$(echo "$p" | jq -r .status 2>/dev/null)" = ok ] || { echo "::error::Passwort bei Gofile konnte nicht gesetzt werden, es wird keine Mail gesendet: $p"; exit 1; }
+          echo "page=$page" >> "$GITHUB_OUTPUT"
+      - name: Mail mit Link senden
+        env:
+          SMTP_USER: ${{ secrets.BACKUP_SMTP_USER }}
+          SMTP_PASS: ${{ secrets.BACKUP_SMTP_PASSWORD }}
+          TO: ${{ secrets.BACKUP_EMAIL }}
+          D: ${{ steps.build.outputs.d }}
+          KEY: ${{ steps.build.outputs.key }}
+          PAGE: ${{ steps.host.outputs.page }}
+        run: |
+          for v in SMTP_USER SMTP_PASS TO; do [ -n "${!v}" ] || { echo "::error::Geheimnis fehlt (siehe Kommentar oben in backup-mail.yml)"; exit 1; }; done
+          python3 - <<'PY'
+          import os, smtplib, ssl
           from email.message import EmailMessage
-          d = sys.argv[1]
-          files = sorted(glob.glob('/tmp/bk/*.zip'))
-          total = sum(os.path.getsize(f) for f in files)
-          if total > 22 * 1024 * 1024:
-              sys.exit('::error::Backup ist größer als 22 MB, das nimmt Gmail nicht an.')
+          d = os.environ['D']
           m = EmailMessage()
           m['Subject'] = f'Raetslio Backup {d}'
           m['From'] = f'Raetslio Backup <{os.environ["SMTP_USER"]}>'
           m['To'] = os.environ['TO']
           m.set_content(
               f'Wöchentliches Backup vom {d}.\n\n'
+              f'Link: {os.environ["PAGE"]}\n'
+              f'Passwort: {os.environ["KEY"]}\n\n'
+              f'Am iPhone: Link antippen, Passwort eingeben, die beiden Dateien raetslio-backup-{d}.zip und github-workflows-{d}.zip laden (Speichern in "Dateien").\n\n'
               'So rettest du alles, wenn etwas schiefgeht:\n'
-              '1. Anhang raetslio-backup-... .zip.txt herunterladen und in raetslio.zip umbenennen (die Endung .txt und den Datumsteil weglassen; Gmail blockiert ZIP-Dateien mit Programmcode, deshalb heißt der Anhang .txt).\n'
-              '2. In GitHub im Hauptordner des Repos hochladen (Add file -> Upload files). Der Workflow "ZIP entpacken" ersetzt die Dateien.\n'
-              '3. Anhang github-workflows-... .zip.txt zu .zip umbenennen, entpacken und den Ordner .github (Workflow-Dateien) von Hand hochladen.\n'
-              '4. Supabase-Funktionen und SQL liegen im Ordner supabase des Backups. Sie werden NICHT automatisch eingespielt: bei Bedarf von Hand in Supabase deployen bzw. im SQL-Editor ausführen.\n\n'
+              f'1. raetslio-backup-{d}.zip in raetslio.zip umbenennen und im Hauptordner des Repos hochladen (Add file -> Upload files). Der Workflow "ZIP entpacken" ersetzt die Dateien.\n'
+              f'2. github-workflows-{d}.zip entpacken und den Ordner .github (Workflow-Dateien) von Hand hochladen.\n'
+              '3. Supabase-Funktionen und SQL liegen im Ordner supabase des Backups. Sie werden NICHT automatisch eingespielt: bei Bedarf von Hand in Supabase deployen bzw. im SQL-Editor ausführen.\n\n'
+              'Liste der Geheimnisse (nur Namen und Zweck, die Werte stehen hier NICHT; ohne sie läuft nichts, also separat sicher aufbewahren):\n'
+              'GitHub (Repo -> Settings -> Secrets and variables -> Actions):\n'
+              '  BACKUP_SMTP_USER = Gmail-Adresse, von der das Backup gesendet wird\n'
+              '  BACKUP_SMTP_PASSWORD = App-Passwort (16 Zeichen) dieses Gmail-Kontos\n'
+              '  BACKUP_EMAIL = Empfängeradresse des Backups\n'
+              '  ADVENT_SECRET = gemeinsamer Schlüssel zwischen GitHub-Workflows (Advent-, Neuigkeiten-, Inaktiv-Mail, Status-Check) und den Supabase-Funktionen\n'
+              'Supabase (Edge Functions -> Secrets), Zweck aus dem Namen abgeleitet:\n'
+              '  SUPABASE_URL, SUPABASE_ANON_KEY, SUPABASE_SERVICE_ROLE_KEY = Zugang zum Supabase-Projekt (Project Settings -> API)\n'
+              '  ADVENT_SECRET, CRON_SECRET, INBOUND_SECRET = Schlüssel, damit nur berechtigte Aufrufer (Workflows, Cron, eingehende Mails) die Funktionen starten\n'
+              '  GMAIL_USER, GMAIL_APP_PASSWORD = Gmail-Konto und App-Passwort zum Mailversand\n'
+              '  INBOUND_NOTIFY_TO, SUPPORT_TO, STATUS_ADMIN_MAIL = Empfängeradressen für Support, eingehende Mails und Status-Meldungen\n'
+              '  ADMIN_EMAILS, SUPER_ADMIN_EMAILS, ADMIN_REQUIRE_2FA = Admin-Adressen und ob Admins 2FA brauchen\n'
+              '  MFA_PEPPER, ATO_PEPPER, RECOVERY_KEY = geheime Zusatzwerte für 2FA, Kontoschutz und Kontowiederherstellung (bei Verlust funktionieren bestehende Einträge nicht mehr)\n'
+              '  GEMINI_API_KEY, GEMINI_MODEL = Zugang und Modell der Such-KI (Suchsel-Wörter)\n'
+              '  PUSH_SUBJECT = Absenderkennung für Push-Nachrichten\n'
+              '  STATUS_PUBLIC = Einstellung für die öffentliche Statusseite\n\n'
               'Nicht enthalten: Inhalte der Datenbank (Nutzer, Spielstände) und Geheimnisse (Schlüssel, Passwörter).\n')
-          for f in files:
-              with open(f, 'rb') as fh:
-                  m.add_attachment(fh.read(), maintype='text', subtype='plain', filename=os.path.basename(f) + '.txt')
           with smtplib.SMTP_SSL('smtp.gmail.com', 465, context=ssl.create_default_context(), timeout=60) as s:
               s.login(os.environ['SMTP_USER'], os.environ['SMTP_PASS'].replace(' ', ''))
               s.send_message(m)
           print('Backup-Mail gesendet an', os.environ['TO'])
           PY
-      - name: Backup zusätzlich als Download bereitstellen (falls die Mail nicht ankommt)
-        if: always()
-        uses: actions/upload-artifact@v4
-        with:
-          name: raetslio-backup
-          path: /tmp/bk/*.zip
-          retention-days: 30
-          if-no-files-found: ignore
