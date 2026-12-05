@@ -68,8 +68,8 @@ jobs:
           for f in $LISTE; do
             # verify_jwt: aus config.toml, Standard = true
             v=$(awk -v s="[functions.$f]" '$0==s{a=1;next} /^\[/{a=0} a&&/verify_jwt/{print $3}' supabase/config.toml)
-            if [ "$v" = "false" ]; then flag="--no-verify-jwt"; else flag="--verify-jwt"; fi
+            if [ "$v" = "false" ]; then flag="--no-verify-jwt"; else flag=""; fi
             echo "== $f ($flag)"
-            supabase functions deploy "$f" --project-ref "$PROJECT_REF" "$flag" --use-api || fehler=1
+            supabase functions deploy "$f" --project-ref "$PROJECT_REF" $flag --use-api || fehler=1
           done
           exit $fehler
