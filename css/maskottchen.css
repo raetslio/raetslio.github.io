@@ -61,3 +61,4 @@ body.rs-login .rs-mascot-top{display:none}
 @keyframes rsm-sw{0%,100%{transform:rotate(-6deg)}50%{transform:rotate(6deg)}}
 .rs-mascot-konto{display:none;margin:var(--space-sm,8px) 0}
 body.rs-konto .rs-mascot-konto{display:flex}
+@media (max-width:759px){body.rs-konto .rs-mascot-konto{margin-top:calc(56px + var(--space-sm,8px))}body.rs-konto .acct-layout::before{display:none}}

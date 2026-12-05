@@ -56,11 +56,8 @@
     function btn(l, cls, fn) { var b = document.createElement('button'); b.type = 'button'; b.className = 'btn btn-sm ' + cls; b.textContent = l; b.addEventListener('click', fn); act.appendChild(b); }
     btn('Link kopieren', 'btn-primary', function () { copy(o.url); });
     if (navigator.share) btn('Teilen …', '', function () {
-      /* Mit Maskottchen als Vorschaubild; wenn das Gerät keine Dateien kann, nur der Link */
-      fetch('icons/maskottchen-teilen.png').then(function (r) { return r.blob(); }).then(function (b) {
-        var f = new File([b], 'Raetslio.png', { type: 'image/png' }), d = { files: [f], url: o.url, title: 'Rätslio?' };
-        return (navigator.canShare && navigator.canShare(d)) ? d : { url: o.url };
-      }).catch(function () { return { url: o.url }; }).then(function (d) { return navigator.share(d); }).catch(function () {});
+      /* Nur Link und Titel, nie ein Bild als Anhang (die Vorschau kommt aus den Seiten-Metadaten) */
+      navigator.share({ url: o.url, title: 'Rätslio?' }).catch(function () {});
     });
     btn('Schließen', '', close);
     function close() { m.remove(); document.removeEventListener('keydown', key); }
