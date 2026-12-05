@@ -72,8 +72,9 @@ input:focus, select:focus, textarea:focus {
 @media (max-width: 700px) { #print-modal .modal-card { border-bottom-left-radius: 0 !important; border-bottom-right-radius: 0 !important; } }
 
 /* Untere Leiste: kein Schatten (Safari-Leiste darunter schneidet ihn hart ab) */
-.rs-appnav, html[data-theme="dark"] .rs-appnav { box-shadow: none !important; border: 1.5px solid color-mix(in srgb, var(--on-surface, #23272a) 22%, transparent) !important; }
-html[data-theme="dark"] .rs-appnav { border-color: rgba(255, 255, 255, .28) !important; }
+.rs-appnav, html[data-theme="dark"] .rs-appnav { box-shadow: none !important; border-color: transparent !important; }
+.rs-appnav { background: #e4e6e8 !important; }
+html[data-theme="dark"] .rs-appnav { background: #2b3035 !important; }
 
 /* Kräftigere Farben (Konto → Design → Bedienung): nur Farben, keine Rahmen oder Größen */
 html.rs-vivid { --on-surface: #000; --on-surface-variant: #2a3136; --primary: #1d5f8c; --on-primary-container: #0b2f48; --secondary: #2c6e38; --tertiary: #2c6e38; --positive: #1b7a34; --error: #c4241a; --warning: #9a5a00; --focus: #1d5f8c; }
