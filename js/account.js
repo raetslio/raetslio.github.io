@@ -698,12 +698,8 @@
     }
     return '<div class="panel-subblock"><span class="label">Bedienung</span>' +
       row('zoom', 'Zoomen erlauben', 'Mit zwei Fingern oder Doppeltippen vergrößern. Aus: die Seite lässt sich nicht versehentlich vergrößern.') +
+      row('vivid', 'Kräftigere Farben', 'Schrift wird richtig schwarz (im dunklen Modus weiß), Farben leuchten stärker. Ohne zusätzliche Rahmen.') +
       row('calm', 'Bewegung reduzieren', 'Schaltet Animationen und Übergänge weitgehend ab. Hilft bei Schwindel oder wenn es ruhiger sein soll.') +
-      '<p class="muted-note">Gilt nur auf diesem Gerät.</p></div>' +
-      '<div class="panel-subblock"><span class="label">Barrierefreiheit</span>' +
-      row('bigtext', 'Größere Schrift', 'Vergrößert Texte und Bedienelemente auf allen Seiten.') +
-      row('contrast', 'Mehr Kontrast', 'Kräftigere Farben, dunklere Schrift und deutliche Rahmen für bessere Lesbarkeit.') +
-      row('keys', 'Bedienung per Tastatur', 'Zeigt immer einen deutlichen Rahmen am aktiven Element (Tab, Pfeiltasten, Eingabetaste) und blendet einen Sprung zum Inhalt ein.') +
       '<p class="muted-note">Gilt nur auf diesem Gerät.</p></div>';
   }
   function designSection() { return details('des', IC_DS, 'Design', themeBlock() + accentBlock() + viewBlock()); }
