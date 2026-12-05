@@ -4,6 +4,8 @@ Neueste Änderung oben. Format je Eintrag: Datum, Titel, Erklärung.
 
 | Datum | Titel | Erklärung |
 |---|---|---|
+| 2026-12-05 | Heft: Reihenfolge-Knöpfe untereinander am Desktop | `css/heft-polish.css`: Ab 900 px Breite stehen die drei Knöpfe bei „Reihenfolge“ untereinander, auf dem Handy weiter in einer Zeile. Cache-Nummer v224. |
+| 2026-12-05 | Heft: Layout Zusatzseiten und Reihenfolge | `css/heft-polish.css`: Die Zusatzseiten-Karten waren in der schmalen Spalte zusammengepresst (Eingabefelder sehr schmal, Text in vielen Zeilen); Inhalt nutzt jetzt die volle Breite, Position und Pfeile/X stehen darunter. Die Knöpfe bei „Reihenfolge“ überlappten sich und brechen jetzt um. Gefunden durch Rendern der Seite im Browser (Desktop und Handy, Dunkelmodus). Cache-Nummer v223. |
 | 2026-12-05 | Heft: gewählte Akzentfarbe sichtbar | `css/heft-polish.css`: Im Dunkelmodus überschrieb eine stärkere Regel den Auswahl-Ring der Akzentfarben, die Auswahl war nicht zu erkennen. Jetzt Ring in Schriftfarbe plus weißer Haken, in beiden Modi; etwas mehr Abstand. Cache-Nummer v222. |
 | 2026-12-05 | Marken in Überschriften nicht mehr gequetscht | `css/polish.css`: Die Marke „70 Seiten · A4“ (Klasse `.tag` in `.section-title`) erbte den engen Buchstabenabstand der Überschrift und wirkte zusammengequetscht. Jetzt normaler Abstand, kein Zeilenumbruch. Betrifft alle Zählmarken in Überschriften. Cache-Nummer v221. |
 | 2026-12-05 | Heft: Rekordblatt ohne Sterne | `js/heft/heft-build.js`, `js/heft/heft-ui.js`: Spalte „Sterne“ (Kopf und Sternchen je Zeile) entfernt, die Linien für Datum und Zeit sind breiter; Beschreibung angepasst. Cache-Nummer v220. |

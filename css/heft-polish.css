@@ -66,3 +66,18 @@
 .bk-swatch { position: relative; }
 :root .bk-swatch[aria-pressed="true"], :root[data-theme="dark"] .bk-swatch[aria-pressed="true"] { box-shadow: 0 0 0 2px var(--surface-container-low), 0 0 0 5px var(--on-surface); }
 .bk-swatch[aria-pressed="true"]::after { content: ""; position: absolute; left: 50%; top: 46%; width: 8px; height: 14px; border: solid #fff; border-width: 0 3px 3px 0; transform: translate(-50%, -50%) rotate(45deg); filter: drop-shadow(0 0 1px rgba(0,0,0,.7)); }
+
+/* Reihenfolge: Knöpfe dürfen umbrechen statt sich zu überlappen */
+#bk-sort { display: flex; flex-wrap: wrap; height: auto; }
+#bk-sort .seg-btn { flex: 1 1 auto; white-space: nowrap; }
+
+/* Zusatzseiten: Inhalt über die volle Breite, Steuerung darunter in einer Zeile */
+#bk-ex-list .bk-item { grid-template-columns: minmax(0, 1fr) !important; gap: 10px; }
+#bk-ex-list .bk-item > div:nth-child(2) { flex-direction: row !important; flex-wrap: wrap; align-items: center; gap: 8px !important; }
+#bk-ex-list .bk-item > span:last-child:empty { display: none; }
+#bk-ex-list .input-control, #bk-ex-list .textarea-control, #bk-ex-list .bk-item > div:first-child .select-control { width: 100%; box-sizing: border-box; }
+#bk-sort { border-radius: 22px; }
+@media (min-width: 900px) {
+  #bk-sort { flex-direction: column; flex-wrap: nowrap; border-radius: 22px; }
+  #bk-sort .seg-btn { width: 100%; }
+}
