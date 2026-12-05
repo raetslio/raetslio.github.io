@@ -51,7 +51,7 @@ jobs:
             if echo "$geaendert" | grep -qE '^supabase/config.toml$|^supabase/functions/_'; then
               liste="$alle"   # Konfig oder gemeinsamer Code geändert -> alle
             else
-              liste=$(echo "$geaendert" | sed -n 's#^supabase/functions/\([^/]*\)/.*#\1#p' | sort -u | while read -r f; do [ -f "supabase/functions/$f/index.ts" ] && echo "$f"; done)
+              liste=$(echo "$geaendert" | sed -n 's#^supabase/functions/\([^/]*\)/.*#\1#p' | sort -u | while read -r f; do [ -f "supabase/functions/$f/index.ts" ] && echo "$f"; done || true)
             fi
           fi
           echo "Zu deployen: $(echo $liste | tr '\n' ' ')"
