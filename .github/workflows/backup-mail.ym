@@ -1,0 +1,63 @@
+# Schickt jeden Sonntag um 4 Uhr (Winterzeit; im Sommer 5 Uhr) ein Backup der Website per E-Mail.
+# Anhang 1: raetslio-backup-DATUM.zip = alle Dateien des Repos (inkl. Ordner supabase und Änderungen), ohne .github.
+#           Kann direkt als raetslio.zip ins Repo hochgeladen werden (wird vom Workflow "ZIP entpacken" ausgepackt).
+# Anhang 2: github-workflows-DATUM.zip = der Ordner .github (Workflow-Dateien). Die lädt man von Hand ins Repo, siehe unten.
+# Das Backup liest nur das Repo. Es ändert nichts am Repo und nichts an Supabase. Datenbankinhalte (Nutzer, Spielstände) sind NICHT enthalten.
+# Einmalig einzurichten (Repo → Settings → Secrets and variables → Actions → New repository secret):
+#   BACKUP_SMTP_USER      = Gmail-Adresse, von der gesendet wird (z. B. mail.raetslio@gmail.com)
+#   BACKUP_SMTP_PASSWORD  = App-Passwort dieses Gmail-Kontos (16 Zeichen, ohne Leerzeichen)
+#   BACKUP_EMAIL          = Adresse, die das Backup bekommen soll
+# Manuell testen: Actions → Backup-Mail → Run workflow.
+name: Backup-Mail
+on:
+  schedule:
+    - cron: '0 3 * * 0'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency: { group: backup-mail, cancel-in-progress: false }
+jobs:
+  backup:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Backup bauen und per Mail senden
+        env:
+          SMTP_USER: ${{ secrets.BACKUP_SMTP_USER }}
+          SMTP_PASS: ${{ secrets.BACKUP_SMTP_PASSWORD }}
+          TO: ${{ secrets.BACKUP_EMAIL }}
+        run: |
+          for v in SMTP_USER SMTP_PASS TO; do [ -n "${!v}" ] || { echo "::error::Geheimnis fehlt (siehe Kommentar oben in backup-mail.yml)"; exit 1; }; done
+          d=$(TZ=Europe/Berlin date +%F)
+          mkdir -p /tmp/bk
+          zip -qr "/tmp/bk/raetslio-backup-$d.zip" . -x '.git/*' '.github/*'
+          zip -qr "/tmp/bk/github-workflows-$d.zip" .github
+          ls -l /tmp/bk
+          python3 - "$d" <<'PY'
+          import os, sys, glob, smtplib, ssl
+          from email.message import EmailMessage
+          d = sys.argv[1]
+          files = sorted(glob.glob('/tmp/bk/*.zip'))
+          total = sum(os.path.getsize(f) for f in files)
+          if total > 22 * 1024 * 1024:
+              sys.exit('::error::Backup ist größer als 22 MB, das nimmt Gmail nicht an.')
+          m = EmailMessage()
+          m['Subject'] = f'Raetslio Backup {d}'
+          m['From'] = f'Raetslio Backup <{os.environ["SMTP_USER"]}>'
+          m['To'] = os.environ['TO']
+          m.set_content(
+              f'Wöchentliches Backup vom {d}.\n\n'
+              'So rettest du alles, wenn etwas schiefgeht:\n'
+              '1. Anhang raetslio-backup-... .zip herunterladen und in raetslio.zip umbenennen.\n'
+              '2. In GitHub im Hauptordner des Repos hochladen (Add file -> Upload files). Der Workflow "ZIP entpacken" ersetzt die Dateien.\n'
+              '3. Anhang github-workflows-... .zip entpacken und den Ordner .github (Workflow-Dateien) von Hand hochladen.\n'
+              '4. Supabase-Funktionen und SQL liegen im Ordner supabase des Backups. Sie werden NICHT automatisch eingespielt: bei Bedarf von Hand in Supabase deployen bzw. im SQL-Editor ausführen.\n\n'
+              'Nicht enthalten: Inhalte der Datenbank (Nutzer, Spielstände) und Geheimnisse (Schlüssel, Passwörter).\n')
+          for f in files:
+              with open(f, 'rb') as fh:
+                  m.add_attachment(fh.read(), maintype='application', subtype='zip', filename=os.path.basename(f))
+          with smtplib.SMTP_SSL('smtp.gmail.com', 465, context=ssl.create_default_context(), timeout=60) as s:
+              s.login(os.environ['SMTP_USER'], os.environ['SMTP_PASS'].replace(' ', ''))
+              s.send_message(m)
+          print('Backup-Mail gesendet an', os.environ['TO'])
+          PY
