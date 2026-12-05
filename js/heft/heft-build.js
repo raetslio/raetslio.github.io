@@ -247,12 +247,11 @@ function renderPage(pg, pages) {
       else if (st === 'dots') for (var dx2 = 15; dx2 <= 195; dx2 += 5) for (var dy2 = 40; dy2 <= 280; dy2 += 5) o += '<circle cx="' + dx2 + '" cy="' + dy2 + '" r="0.35" fill="#a9b2ae"/>';
     } else if (ex.kind === 'record') {
       var rows = pages.items.slice(pg.part * 22, pg.part * 22 + 22), ty = 42;
-      o += '<rect x="15" y="' + ty + '" width="180" height="9" fill="' + ACC + '"/>' + T(18, ty + 6, 'Nr.', 3.6, { w: 700, fill: '#fff' }) + T(32, ty + 6, 'Rätsel', 3.6, { w: 700, fill: '#fff' }) + T(100, ty + 6, 'Datum', 3.6, { w: 700, fill: '#fff' }) + T(135, ty + 6, 'Zeit', 3.6, { w: 700, fill: '#fff' }) + T(163, ty + 6, 'Sterne', 3.6, { w: 700, fill: '#fff' });
+      o += '<rect x="15" y="' + ty + '" width="180" height="9" fill="' + ACC + '"/>' + T(18, ty + 6, 'Nr.', 3.6, { w: 700, fill: '#fff' }) + T(32, ty + 6, 'Rätsel', 3.6, { w: 700, fill: '#fff' }) + T(100, ty + 6, 'Datum', 3.6, { w: 700, fill: '#fff' }) + T(150, ty + 6, 'Zeit', 3.6, { w: 700, fill: '#fff' });
       rows.forEach(function (it, i) {
         var ry = ty + 9 + i * 10.5;
         o += '<rect x="15" y="' + ry + '" width="180" height="10.5" fill="' + (i % 2 ? '#f6f8f7' : '#fff') + '" stroke="#dde2df" stroke-width="0.2"/>' + T(18, ry + 6.8, String(it.no), 3.8, { w: 700, fill: ACC }) + T(32, ry + 6.8, it.name, 3.8, { w: 600 });
-        for (var s5 = 0; s5 < 5; s5++) { var sx = 166 + s5 * 5.6, pts = []; for (var q5 = 0; q5 < 10; q5++) { var rr5 = q5 % 2 ? 1.1 : 2.5, an5 = Math.PI * q5 / 5 - Math.PI / 2; pts.push((sx + rr5 * Math.cos(an5)).toFixed(2) + ',' + (ry + 5.3 + rr5 * Math.sin(an5)).toFixed(2)); } o += '<polygon points="' + pts.join(' ') + '" fill="none" stroke="#9aa3a8" stroke-width="0.3"/>'; }
-        o += '<line x1="98" y1="' + (ry + 8) + '" x2="128" y2="' + (ry + 8) + '" stroke="#c9d0cc" stroke-width="0.25"/><line x1="133" y1="' + (ry + 8) + '" x2="158" y2="' + (ry + 8) + '" stroke="#c9d0cc" stroke-width="0.25"/>';
+        o += '<line x1="98" y1="' + (ry + 8) + '" x2="140" y2="' + (ry + 8) + '" stroke="#c9d0cc" stroke-width="0.25"/><line x1="148" y1="' + (ry + 8) + '" x2="192" y2="' + (ry + 8) + '" stroke="#c9d0cc" stroke-width="0.25"/>';
       });
     }
   } else if (pg.kind === 'notes') {
