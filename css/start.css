@@ -98,7 +98,7 @@
   .rs-appnav .rs-bn-av { background: #fff; color: #222; }
   .rs-appnav button[aria-current="page"] .rs-bn-av { box-shadow: 0 0 0 2px #d9946e; }
   /* Platz für die untere Leiste liegt IN der Seitenhülle (nicht am body), damit die feste Kopfzeile bis ganz unten stehen bleibt */
-  body:not(.rs-konto) .app-shell { padding-bottom: calc(60px + var(--space-2xl) + env(safe-area-inset-bottom, 0px)); }
+  body:not(.rs-konto) .app-shell { padding-bottom: calc(60px + var(--space-sm) + env(safe-area-inset-bottom, 0px)); }
   body.rs-konto { padding-bottom: calc(60px + env(safe-area-inset-bottom, 0px)); }
   body.rs-menu-open .rs-appnav, body.rs-menu-open .rs-appmore { display: none; }
 
@@ -150,7 +150,7 @@ body.rs-login .rs-appnav, body.rs-login .rs-appmore { display: none !important; 
   .rs-appnav button:focus-visible { outline-offset: -2px; }
   .rs-appnav .rs-bn-av { background: var(--primary-container); color: var(--on-primary-container); }
   /* Platz für die untere Leiste liegt IN der Seitenhülle (nicht am body), damit die feste Kopfzeile bis ganz unten stehen bleibt */
-  body:not(.rs-konto) .app-shell { padding-bottom: calc(88px + var(--space-2xl) + env(safe-area-inset-bottom, 0px)); }
+  body:not(.rs-konto) .app-shell { padding-bottom: calc(88px + var(--space-sm) + env(safe-area-inset-bottom, 0px)); }
   body.rs-konto { padding-bottom: calc(88px + env(safe-area-inset-bottom, 0px)); }
   .rs-appmore {
     right: 12px; bottom: calc(86px + env(safe-area-inset-bottom, 0px)); border-radius: 26px;
@@ -566,3 +566,4 @@ input[type="checkbox"]:checked, input[type="radio"]:checked { animation: rs-chec
 /* Links: Unterstreichung wächst */
 .panel a:not(.btn) { text-decoration: none; background: linear-gradient(currentColor, currentColor) 0 100% / 0 1.5px no-repeat; transition: background-size .3s var(--rs-ease); }
 .panel a:not(.btn):hover { background-size: 100% 1.5px; }
+.segmented.rs-lq { touch-action: none; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
