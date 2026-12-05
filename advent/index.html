@@ -14,6 +14,7 @@
 <link rel="preload" href="fonts/hanken-grotesk-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="css/fonts.css">
 <link rel="stylesheet" href="css/tokens.css">
+<link rel="stylesheet" href="/css/maskottchen.css">
 <style>
 :root{--xr:#a63d32;--xg:#3f6e49;--xgold:#b0883b;--xgold-soft:#f4eedf;--page:#f5f6f5;--card:#fff;--ink:#23272a;--ink2:#5c6468;--line:#dde2df;--pr:#3c5a6e;--prc:#e2e9ee;--door1:#4d6e84;--door2:#2f4757;--sage:#4f6b53;--glow:rgba(176,136,59,.30)}
 [data-theme=dark]{--page:#1c2023;--card:#24292d;--ink:#e6e9e7;--ink2:#a9b2b6;--line:#343b40;--pr:#9db8cc;--prc:#2e3d48;--xr:#e07f74;--xg:#88be91;--xgold:#deb16d;--xgold-soft:#393022;--door1:#3d5668;--door2:#26394a;--sage:#84a489}
@@ -143,6 +144,7 @@ body::before{content:"";position:fixed;inset:0;z-index:0;pointer-events:none;bac
 <canvas id="snow" aria-hidden="true"></canvas>
 <div class="wrap">
   <a class="top" href="/" aria-label="Zu Rätslio?"><b>Rätslio</b><img src="/icons/rl-180.png" alt="?"></a>
+  <div class="rs-mascot-top" aria-hidden="true"><svg viewBox="0 -10 140 190" aria-hidden="true"><defs><radialGradient id="rsmgv" cx="35%" cy="30%" r="80%"><stop offset="0" stop-color="#f0b690"/><stop offset="1" stop-color="#d9946e"/></radialGradient></defs><ellipse class="rsm-gs" cx="70" cy="172" rx="30" ry="5"/><g class="rsm-sway"><path class="rsm-hook" d="M38 38C38 16 54 6 70 6C86 6 100 17 100 33C100 52 82 58 74 68C70 74 70 80 70 88"/><circle cx="70" cy="128" r="38" fill="url(#rsmgv)"/><ellipse cx="54" cy="108" rx="10" ry="5" fill="#fff" opacity=".35"/><circle class="rsm-sh" cx="58" cy="124" r="9.5"/><circle class="rsm-sh" cx="82" cy="124" r="9.5"/><circle class="rsm-eye rsm-blink" cx="59" cy="125" r="4.6"/><circle class="rsm-eye rsm-blink" cx="83" cy="125" r="4.6"/><circle cx="46" cy="138" r="5" fill="#f0a58a" opacity=".7"/><circle cx="94" cy="138" r="5" fill="#f0a58a" opacity=".7"/><path class="rsm-mouth" d="M60 141Q70 151 80 141"/></g></svg></div>
   <div class="lights" aria-hidden="true"><svg id="gar" viewBox="0 0 640 46" preserveAspectRatio="none"></svg></div>
   <main id="app"><div class="card"><div class="band"></div><div class="err"><span class="dots"></span></div></div></main>
   <p class="foot">Der Link gehört nur dir. <a href="/">Zu Rätslio?</a></p>

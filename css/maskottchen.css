@@ -1,0 +1,68 @@
+/* Maskottchen "Pünktchen": Karten unter dem Logo (Anmeldung, Seitenkopf, Advent), Ladeanzeige, Animationen */
+.rs-mascot-card{margin:0 auto var(--space-md);width:100%;max-width:17rem;height:10.5rem;border-radius:24px;background:#3c5a6e;display:flex;align-items:center;justify-content:center;overflow:hidden}.rs-mascot-card svg{width:100%;height:100%}
+.rsm-hook{fill:none;stroke:#fff;stroke-width:15;stroke-linecap:round;stroke-linejoin:round}
+.rsm-eye{fill:#27404f}
+.rsm-sh{fill:#fff}
+.rsm-mouth{fill:none;stroke:#27404f;stroke-width:3;stroke-linecap:round}
+.rsm-gs{fill:#0004}
+svg{overflow:visible}
+.rsm-blink{animation:rsm-bl 4s infinite;transform-origin:center;transform-box:fill-box}
+
+@keyframes rsm-bl{0%,94%,100%{transform:scaleY(1)}
+97%{transform:scaleY(.1)}
+}
+.rsm-bounce{animation:rsm-b 1s ease-in-out infinite;transform-origin:50% 100%;transform-box:fill-box}
+
+@keyframes rsm-b{0%,100%{transform:translateY(0) scale(1,1)}
+15%{transform:scale(1.1,.88)}
+50%{transform:translateY(-26px) scale(.95,1.06)}
+85%{transform:scale(1.1,.88)}
+}
+.rsm-shbounce{animation:rsm-sb 1s ease-in-out infinite;transform-box:fill-box;transform-origin:center}
+
+@keyframes rsm-sb{15%,85%{transform:scale(1.1)}
+50%{transform:scale(.65);opacity:.5}
+}
+.rsm-tilt{animation:rsm-t 2.4s ease-in-out infinite;transform-origin:50% 100%}
+
+@keyframes rsm-t{0%,100%{transform:rotate(-9deg)}
+50%{transform:rotate(9deg)}
+}
+.rsm-look{animation:rsm-l 3s ease-in-out infinite}
+
+@keyframes rsm-l{0%,100%{transform:translateX(-3px)}
+50%{transform:translateX(3px)}
+}
+.rsm-orb{animation:rsm-ob 2s ease-in-out infinite;transform-box:fill-box;transform-origin:center}
+
+@keyframes rsm-ob{0%{transform:translate(-30px,0)}
+25%{transform:translate(0,-14px)}
+50%{transform:translate(30px,0)}
+75%{transform:translate(0,8px)}
+100%{transform:translate(-30px,0)}
+}
+.rsm-hi{animation:rsm-hi 2.4s ease-in-out infinite;transform-origin:50% 100%;transform-box:fill-box}
+
+@keyframes rsm-hi{0%,100%{transform:translateY(0)}
+10%{transform:translateY(-10px)}
+20%{transform:translateY(0)}
+}
+.rsm-arm{animation:rsm-aw .5s ease-in-out infinite alternate;transform-origin:0 0;transform-box:view-box}
+
+@keyframes rsm-aw{from{transform:rotate(-28deg)}
+to{transform:rotate(22deg)}
+}
+.rsm-bub{animation:rsm-bu 2.4s ease-in-out infinite;transform-origin:40px 145px;transform-box:view-box}
+
+@keyframes rsm-bu{0%,10%{opacity:0;transform:scale(.4)}
+25%,80%{opacity:1;transform:scale(1)}
+95%,100%{opacity:0;transform:scale(.9)}
+}
+@media(prefers-reduced-motion:reduce){[class*=rsm-]{animation:none!important}
+}
+
+.rs-mascot-top{height:7rem;border-radius:24px;background:#3c5a6e;display:flex;align-items:center;justify-content:center;overflow:hidden;margin:0 0 var(--space-md,16px)}
+.rs-mascot-top svg{height:6.4rem;width:auto;overflow:visible}
+body.rs-login .rs-mascot-top{display:none}
+.rsm-sway{animation:rsm-sw 3.2s ease-in-out infinite;transform-origin:70px 170px}
+@keyframes rsm-sw{0%,100%{transform:rotate(-6deg)}50%{transform:rotate(6deg)}}
