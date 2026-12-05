@@ -200,6 +200,11 @@ body.rs-konto #acct-modal .modal-card, body.rs-login #acct-modal .modal-card { a
   body.rs-konto #acct-modal .modal-card { padding-top: 0 !important; }
 }
 
+/* Anmeldeseite: kein innerer Scrollbereich, die ganze Seite scrollt (sonst bleiben Knöpfe unten abgeschnitten) */
+body.rs-login #acct-modal .modal-card { max-height: none !important; overflow: visible !important; }
+body.rs-login #acct-modal { padding-bottom: calc(var(--space-xl) + env(safe-area-inset-bottom, 0px)); overflow: visible; }
+body.rs-login { overflow-y: auto; }
+
 /* Kein weißes Aufblitzen beim Antippen von Menü, Leisten und Knöpfen (iOS/Android) */
 a, button, summary, label, [role="button"], .nav-tab, .acct-nav-btn, .st-tile, .rs-appnav *, .rs-drawer * { -webkit-tap-highlight-color: transparent; }
 .nav-tab, .rs-appnav *, .rs-appmore *, .rs-drawer .nav-tab, .acct-nav-btn, .acct-round { -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; }
