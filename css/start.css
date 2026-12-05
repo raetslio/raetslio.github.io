@@ -567,3 +567,4 @@ input[type="checkbox"]:checked, input[type="radio"]:checked { animation: rs-chec
 .panel a:not(.btn) { text-decoration: none; background: linear-gradient(currentColor, currentColor) 0 100% / 0 1.5px no-repeat; transition: background-size .3s var(--rs-ease); }
 .panel a:not(.btn):hover { background-size: 100% 1.5px; }
 .segmented.rs-lq { touch-action: none; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+.segmented.rs-lq .seg-btn, .segmented.rs-lq .seg-btn[aria-pressed="true"] { box-shadow: none; }
