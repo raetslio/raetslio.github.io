@@ -66,6 +66,9 @@
     window.__rsZoomOn = zoom;
     root.classList.toggle('rs-zoom', zoom);
     root.classList.toggle('rs-calm', get('calm'));
+    root.classList.toggle('rs-bigtext', get('bigtext'));
+    root.classList.toggle('rs-contrast', get('contrast'));
+    root.classList.toggle('rs-keys', get('keys'));
     var m = document.querySelector('meta[name="viewport"]');
     if (m) { var c = m.getAttribute('content') || '', fit = /viewport-fit=cover/.test(c) ? ', viewport-fit=cover' : ''; m.setAttribute('content', 'width=device-width, initial-scale=1.0' + (zoom ? '' : ', maximum-scale=1.0, user-scalable=no') + fit); }
   }

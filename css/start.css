@@ -568,3 +568,6 @@ input[type="checkbox"]:checked, input[type="radio"]:checked { animation: rs-chec
 .panel a:not(.btn):hover { background-size: 100% 1.5px; }
 .segmented.rs-lq { touch-action: none; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
 .segmented.rs-lq .seg-btn, .segmented.rs-lq .seg-btn[aria-pressed="true"] { box-shadow: none; }
+/* Beim Drüberfahren (ohne Loslassen) deutlich sichtbar: Eintrag unter dem Finger wird getönt, fett und größer */
+.segmented.rs-lq .seg-btn.rs-am-hover { background: color-mix(in srgb, var(--primary) 20%, transparent); color: var(--primary); font-weight: 700; transform: scale(1.14); box-shadow: 0 0 0 2px color-mix(in srgb, var(--primary) 55%, transparent), 0 6px 16px rgba(0, 0, 0, .22); }
+html[data-theme="dark"] .segmented.rs-lq .seg-btn.rs-am-hover { background: color-mix(in srgb, #fff 22%, transparent); color: #fff; box-shadow: 0 0 0 2px rgba(255, 255, 255, .6), 0 6px 16px rgba(0, 0, 0, .5); }

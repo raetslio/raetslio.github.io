@@ -67,3 +67,16 @@ input:focus, select:focus, textarea:focus {
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: .001ms !important; animation-delay: 0s !important; animation-iteration-count: 1 !important; transition-duration: .001ms !important; scroll-behavior: auto !important; }
 }
+
+/* Barrierefreiheit (Konto → Design): Größere Schrift, Mehr Kontrast, Tastatur */
+html.rs-bigtext { font-size: 118.75%; }
+html.rs-bigtext .nav-tab, html.rs-bigtext .btn, html.rs-bigtext .seg-btn, html.rs-bigtext .rs-appnav button { min-height: 52px; }
+html.rs-contrast { --on-surface: #000; --on-surface-variant: #1a1a1a; --outline: #4a4a4a; --outline-variant: #5a5a5a; --primary: #12303f; --on-primary-container: #0a1d27; --focus: #0b3d91; }
+html.rs-contrast[data-theme="dark"] { --on-surface: #fff; --on-surface-variant: #f0f0f0; --outline: #c8c8c8; --outline-variant: #b0b0b0; --primary: #cfe4f5; --focus: #ffd54a; }
+html.rs-contrast .panel, html.rs-contrast .card, html.rs-contrast .modal-card, html.rs-contrast .btn, html.rs-contrast input, html.rs-contrast select, html.rs-contrast textarea, html.rs-contrast .seg-btn { border: 2px solid var(--outline) !important; }
+html.rs-contrast .muted-note, html.rs-contrast .label { opacity: 1; color: var(--on-surface-variant); }
+html.rs-keys :focus-visible, html.rs-keys :focus { outline: 3px solid var(--focus, #0b3d91) !important; outline-offset: 3px !important; border-radius: 6px; }
+html.rs-keys .rs-skip { position: fixed; left: 8px; top: 8px; z-index: 3000; }
+
+/* Druckvorschau auf dem Handy: Fenster unten bündig, ohne abgerundete untere Ecken */
+@media (max-width: 700px) { #print-modal .modal-card { border-bottom-left-radius: 0 !important; border-bottom-right-radius: 0 !important; } }
