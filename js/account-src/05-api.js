@@ -221,6 +221,7 @@
     tabReset: function () { acctTab = ''; },
     leave: function () { if (typeof window.rsKontoLeave === 'function') window.rsKontoLeave(); else if (typeof window.switchMode === 'function') window.switchMode('start'); },
     setAccent: function (k) { if (typeof applyAccent !== 'function') return; applyAccent(k); if (typeof schedulePersist === 'function') schedulePersist(); render(); },
+    setFont: function (v) { if (window.rsViewPrefs && rsViewPrefs.setFont) rsViewPrefs.setFont(v); },
     setView: function (k, on) { if (window.rsViewPrefs) window.rsViewPrefs.set(k, !!on); },
     setAccentCustom: function (hex, done) {
       if (typeof applyAccent !== 'function' || !/^#[0-9a-fA-F]{6}$/.test(hex)) return;

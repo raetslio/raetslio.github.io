@@ -68,9 +68,9 @@
   --ws-hl-9: #966a50;
 
   /* Fonts */
-  --font-headline: 'Outfit', system-ui, sans-serif;
-  --font-body: 'Hanken Grotesk', system-ui, sans-serif;
-  --font-label: 'Outfit', system-ui, sans-serif;
+  --font-headline: 'Rätslio Sans', system-ui, sans-serif;
+  --font-body: 'Rätslio Sans', system-ui, sans-serif;
+  --font-label: 'Rätslio Sans', system-ui, sans-serif;
 
   /* Type scale (Focused Tool) */
   --display-size: clamp(1.75rem, 1.35rem + 1.6vw, 2.75rem);
