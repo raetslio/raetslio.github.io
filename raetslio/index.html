@@ -34,8 +34,10 @@
       + 'html[data-theme="dark"].rs-gating::after{border-color:rgba(157,184,204,.2);border-top-color:#9db8cc}'
       + '@keyframes rs-gate-spin{to{transform:rotate(360deg)}}'
       + '@media (prefers-reduced-motion:reduce){html.rs-gating::after{animation-duration:3s}}';
+    st.textContent += '#rs-gate-mascot{position:fixed;left:50%;bottom:calc(50% + 64px);transform:translateX(-50%);width:150px;height:190px;border-radius:28px;background:#3c5a6e;display:flex;align-items:center;justify-content:center;overflow:hidden;z-index:2147483647;visibility:visible}#rs-gate-mascot svg{width:100px;height:157px}';
+    var mk = document.createElement('div'); mk.id = 'rs-gate-mascot'; mk.innerHTML = '<svg aria-hidden="true" width="100" height="157" viewBox="0 -45 140 225"><defs><radialGradient id="rsmgb" cx="35%" cy="30%" r="80%"><stop offset="0" stop-color="#f0b690"/><stop offset="1" stop-color="#d9946e"/></radialGradient></defs><ellipse class="rsm-gs rsm-shbounce" cx="70" cy="172" rx="30" ry="5"/><g class="rsm-bounce"><path class="rsm-hook" d="M38 38C38 16 54 6 70 6C86 6 100 17 100 33C100 52 82 58 74 68C70 74 70 80 70 88"/><circle cx="70" cy="128" r="38" fill="url(#rsmgb)"/><ellipse cx="54" cy="108" rx="10" ry="5" fill="#fff" opacity=".35"/><circle class="rsm-sh" cx="58" cy="124" r="9.5"/><circle class="rsm-sh" cx="82" cy="124" r="9.5"/><circle class="rsm-eye rsm-blink" cx="59" cy="125" r="4.6"/><circle class="rsm-eye rsm-blink" cx="83" cy="125" r="4.6"/><circle cx="46" cy="138" r="5" fill="#f0a58a" opacity=".7"/><circle cx="94" cy="138" r="5" fill="#f0a58a" opacity=".7"/><path class="rsm-mouth" d="M60 141Q70 151 80 141"/></g></svg>'; document.documentElement.appendChild(mk);
     document.head.appendChild(st); document.documentElement.classList.add('rs-gating');
-    window.__rsReveal = function () { var s = document.getElementById('rs-gate-css'); if (s) s.remove(); document.documentElement.classList.remove('rs-gating'); };
+    window.__rsReveal = function () { var s = document.getElementById('rs-gate-css'); if (s) s.remove(); var m = document.getElementById('rs-gate-mascot'); if (m) m.remove(); document.documentElement.classList.remove('rs-gating'); };
     setTimeout(window.__rsReveal, 5000); /* Notausgang: gespeicherte Anmeldung vorhanden, aber Dienst nicht erreichbar */
   })();
   </script>
