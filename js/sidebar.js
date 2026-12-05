@@ -61,7 +61,7 @@
    Zoom aus: viewport-Angabe + Gesten-Sperre (iOS ignoriert user-scalable=no). Text markieren ist generell gesperrt (css/base.css). */
 (function () {
   function get(k) { try { return localStorage.getItem('rs_' + k) === '1'; } catch (e) { return false; } }
-  function fontGet() { try { var v = localStorage.getItem('rs_font'); return v === 'serif' || v === 'classic' ? v : 'sans'; } catch (e) { return 'sans'; } }
+  function fontGet() { try { var v = localStorage.getItem('rs_font'); return v === 'classic' ? v : 'sans'; } catch (e) { return 'sans'; } }
   function apply() {
     var zoom = get('zoom'), root = document.documentElement;
     window.__rsZoomOn = zoom;
@@ -69,12 +69,11 @@
     root.classList.toggle('rs-calm', get('calm'));
     root.classList.toggle('rs-vivid', get('vivid'));
     var fnt = fontGet();
-    root.classList.toggle('rs-serif', fnt === 'serif');
     root.classList.toggle('rs-classic', fnt === 'classic');
     var m = document.querySelector('meta[name="viewport"]');
     if (m) { var c = m.getAttribute('content') || '', fit = /viewport-fit=cover/.test(c) ? ', viewport-fit=cover' : ''; m.setAttribute('content', 'width=device-width, initial-scale=1.0' + (zoom ? '' : ', maximum-scale=1.0, user-scalable=no') + fit); }
   }
-  window.rsViewPrefs = { get: get, apply: apply, getFont: fontGet, setFont: function (v) { try { localStorage.setItem('rs_font', v === 'serif' || v === 'classic' ? v : 'sans'); } catch (e) {} apply(); }, set: function (k, on) { try { localStorage.setItem('rs_' + k, on ? '1' : '0'); } catch (e) {} apply(); } };
+  window.rsViewPrefs = { get: get, apply: apply, getFont: fontGet, setFont: function (v) { try { localStorage.setItem('rs_font', v === 'classic' ? v : 'sans'); } catch (e) {} apply(); }, set: function (k, on) { try { localStorage.setItem('rs_' + k, on ? '1' : '0'); } catch (e) {} apply(); } };
   apply();
   ['gesturestart', 'gesturechange', 'gestureend'].forEach(function (ev) { document.addEventListener(ev, function (e) { if (!window.__rsZoomOn) e.preventDefault(); }, { passive: false }); });
   var last = 0;
