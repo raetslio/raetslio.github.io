@@ -157,6 +157,20 @@ window.BK = {
       refreshUI();
     }, 30);
   },
+  aiWords: function (btn) {
+    var n = parseInt($('bk-ai-count').value, 10), t = ($('bk-ai-theme').value || '').trim();
+    if (!(n >= 1 && n <= 30)) { bkStatus('Bitte eine Anzahl von 1 bis 30 eingeben.', 'error'); return; }
+    if (t.length < 1 || t.length > 30) { bkStatus('Das Thema braucht 1 bis 30 Buchstaben.', 'error'); return; }
+    if (!window.RSAUTH || !RSAUTH.invoke) { bkStatus('Bitte melde dich an, um die KI zu nutzen.', 'error'); return; }
+    var old = btn.textContent; btn.disabled = true; btn.textContent = 'Wörter werden erzeugt …';
+    RSAUTH.invoke('suchsel-woerter', { anzahl: n, thema: t }).then(function (r) {
+      var d = r && r.data;
+      if (!d || !d.ok) { bkStatus((d && d.error) || 'Die Wörter konnten nicht erzeugt werden.', 'error'); return; }
+      $('bk-ws-words').value = d.woerter.join('\n');
+      bkStatus('Wörter eingetragen: ' + d.woerter.length + ' Wörter zum Thema „' + t + '“.', 'success');
+    }).catch(function () { bkStatus('Die Wörter konnten nicht erzeugt werden. Bitte versuche es erneut.', 'error'); })
+      .then(function () { btn.disabled = false; btn.textContent = old; });
+  },
   wsFromTab: function () { var A = window.appState; $('bk-ws-words').value = (A && A.ws && A.ws.wordsRaw) || ''; },
   addCurrent: function (type) {
     var A = window.appState, ok = false;

@@ -818,6 +818,7 @@
             <span id="bk-gen-note" class="label"></span>
           </div>
           <div id="bk-ws-box" class="hidden" style="display:flex;flex-direction:column;gap:10px">
+            <div class="field-group" id="bk-ai-box"><label class="field-label">Wörter per KI erzeugen</label><div style="display:flex;gap:8px;flex-wrap:wrap"><input id="bk-ai-count" type="number" min="1" max="30" value="10" inputmode="numeric" class="textarea-control" style="width:90px;min-height:0" aria-label="Anzahl der Wörter (1 bis 30)"><input id="bk-ai-theme" type="text" maxlength="30" placeholder="Thema, z. B. Tiere im Wald" class="textarea-control" style="flex:1;min-width:140px;min-height:0" aria-label="Thema (1 bis 30 Buchstaben)"></div><button type="button" class="btn btn-sage" onclick="BK.aiWords(this)" style="margin-top:8px">Wörter erzeugen</button></div>
             <div class="field-group"><label class="field-label" for="bk-ws-words">Wortliste (ein Wort pro Zeile)</label><textarea id="bk-ws-words" class="textarea-control" rows="6"></textarea></div>
             <div style="display:flex;flex-wrap:wrap;gap:12px">
               <label class="check-item"><input type="checkbox" id="bk-ws-h" checked><span>waagerecht</span></label>

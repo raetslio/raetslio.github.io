@@ -82,8 +82,8 @@ function slotRect(per, i) {
   if (per === 2) return { x: 15, y: i === 0 ? 20 : 155, w: 180, h: 127 };
   return { x: i % 2 === 0 ? 15 : 108, y: i < 2 ? 20 : 155, w: 87, h: 127 };
 }
-function puzzleSlot(it, per, i) {
-  var r = slotRect(per, i), fs = per === 4 ? 4.2 : 5, o = '';
+function puzzleSlot(it, per, i, rect) {
+  var r = rect || slotRect(per, i), fs = per === 4 ? 4.2 : 5, o = '';
   o += '<rect x="' + r.x + '" y="' + r.y + '" width="9.5" height="7.2" rx="1.5" fill="' + ACC + '"/>' + T(r.x + 4.75, r.y + 5.3, String(it.no), 4.4, { w: 700, fill: '#fff', a: 'middle' });
   o += T(r.x + 12, r.y + 5.2, it.name, fs, { w: 700 });
   if (bk.opts.showMeta) o += T(r.x + 12, r.y + 10, TYPE_LABEL[it.type] + ' · ' + sizeLabel(it) + ' · ' + DIFFS[it.diff], 2.9, { fill: MUTED });

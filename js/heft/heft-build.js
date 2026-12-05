@@ -37,11 +37,18 @@ function buildPages(single) {
   }
   var addEx = function (pos) { o.extras = null; bk.extras.filter(function (e) { return e.pos === pos; }).forEach(function (e) { var cnt = e.kind === 'record' ? Math.max(1, Math.ceil(items.length / 22)) : 1; for (var q = 0; q < cnt; q++) pages.push({ kind: 'x', ex: e, part: q, running: e.title || 'Extra' }); }); };
   addEx('front');
-  var pp = null;
+  /* Seite = zwei Hälften; 1/Seite füllt beide, 2/Seite eine Hälfte, 4/Seite ein Viertel (zwei pro Hälfte). So lassen sich 2er und 4er mischen. */
+  var pp = null, halfIdx = 0, qCount = 0;
   items.forEach(function (it) {
-    var per = perOf(it);
-    if (!pp || pp.per !== per || pp.items.length >= per) { pp = { kind: 'puz', per: per, items: [], running: 'Rätsel' }; pages.push(pp); }
-    pp.items.push(it);
+    var per = perOf(it), rect, ip = per;
+    if (per === 1) { pp = { kind: 'puz', per: 1, items: [], rects: [], pers: [], running: 'Rätsel', full: true }; pages.push(pp); rect = slotRect(1, 0); }
+    else {
+      var fits = pp && !pp.full && (per === 2 ? (qCount === 0 && halfIdx < 2) : (halfIdx < 2));
+      if (!fits) { pp = { kind: 'puz', per: 2, items: [], rects: [], pers: [], running: 'Rätsel', halves: [0, 0] }; pages.push(pp); halfIdx = 0; qCount = 0; }
+      if (per === 2) { rect = slotRect(2, halfIdx); pp.halves[halfIdx] = 2; halfIdx++; }
+      else { var j = qCount; rect = slotRect(4, halfIdx * 2 + j); pp.halves[halfIdx] = 4; qCount++; if (qCount === 2) { qCount = 0; halfIdx++; } }
+    }
+    pp.items.push(it); pp.rects.push(rect); pp.pers.push(ip);
   });
   addEx('end');
   for (var k = 0; k < Math.max(0, Math.min(10, +o.notes || 0)); k++) pages.push({ kind: 'notes', running: 'Notizen' });
@@ -223,8 +230,8 @@ function renderPage(pg, pages) {
       var b = textBlock(rulesFor(t), 15, yy, 180, 3.6, 1.6); o += b.svg; yy = b.y + 6;
     });
   } else if (pg.kind === 'puz') {
-    pg.items.forEach(function (it, i) { o += puzzleSlot(it, pg.per, i); });
-    if (pg.per >= 2) o += DASH; if (pg.per === 4) o += DASHV;
+    pg.items.forEach(function (it, i) { o += puzzleSlot(it, pg.pers[i], i, pg.rects[i]); });
+    if (!pg.full) { if (pg.halves[0] || pg.halves[1]) o += DASH; [0, 1].forEach(function (h) { if (pg.halves[h] === 4) o += '<line x1="105" y1="' + (h ? 155 : 20) + '" x2="105" y2="' + (h ? 282 : 147) + '" stroke="#c9d0cc" stroke-width="0.2" stroke-dasharray="1.5 1.5"/>'; }); }
   } else if (pg.kind === 'sol') {
     pg.items.forEach(function (it, i) { o += solSlot(it, pg.per, i); });
     if (pg.per >= 2) o += DASH; if (pg.per === 4) o += DASHV;
