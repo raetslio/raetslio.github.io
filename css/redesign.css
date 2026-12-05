@@ -20,7 +20,7 @@ body { font-feature-settings: "kern", "liga", "calt"; letter-spacing: -0.006em; 
 h1, h2, h3, .section-title, .headline { text-wrap: balance; }
 .section-title { font-size: var(--headline-size); font-weight: 600; letter-spacing: -0.032em; line-height: 1.12; margin-bottom: var(--space-md); }
 .label, .field-label { letter-spacing: 0; font-weight: 500; color: var(--on-surface-variant); }
-.muted-note { line-height: 1.5; }
+.muted-note { font-size: 0.9375rem; line-height: 1.55; max-width: 62ch; }
 :focus-visible { outline: 2px solid var(--focus); outline-offset: 3px; border-radius: 6px; }
 
 /* ---------- Kopfzeile ---------- */
@@ -40,7 +40,8 @@ header.site-header { border-bottom: 0 !important; box-shadow: 0 1px 0 var(--rd-l
 .panel-subblock { border-top: 1px solid var(--rd-line); padding-top: var(--space-md); }
 .board-actions, .ws-wordlist { border-top: 1px solid var(--rd-line); }
 .page-grid { gap: var(--space-xl); }
-.main-column, .side-column, .panel-stack { gap: var(--space-lg); }
+.main-column, .side-column { gap: var(--space-lg); }
+.panel-stack { gap: var(--space-md); }
 .rs-single > .main-column { gap: var(--space-lg); }
 
 /* Rätsel-Einstellungen (aufklappbar): leise, ohne eigenen Rahmen */
@@ -70,6 +71,10 @@ html[data-theme="dark"] .btn-primary:hover:not(:disabled) { filter: brightness(1
 .btn-sage:hover:not(:disabled) { background: color-mix(in srgb, var(--secondary) 22%, transparent); }
 .chip-btn[aria-pressed="true"] { background: var(--primary); color: var(--on-primary); border: 0; }
 .tag { background: color-mix(in srgb, var(--secondary) 13%, transparent); }
+
+/* Abmelden: überall gleich (getönt in Fehlerfarbe, mit Symbol) */
+.btn.btn-logout { background: color-mix(in srgb, var(--error) 10%, transparent); color: var(--error); border: 0; }
+.btn.btn-logout:hover:not(:disabled) { background: color-mix(in srgb, var(--error) 18%, transparent); }
 
 /* Auswahlleisten */
 .segmented { border: 0; border-radius: 999px; background: var(--rd-soft); padding: 3px; }
@@ -151,7 +156,6 @@ input[type="range"] { accent-color: var(--primary); }
 input[type="file"] { width: 100%; font-size: .9rem; color: var(--on-surface-variant); }
 input[type="file"]::file-selector-button { font: inherit; font-weight: 500; border: 0; border-radius: 999px; padding: .55rem 1.1rem; margin-right: var(--space-sm); background: var(--primary-container); color: var(--on-primary-container); cursor: pointer; transition: filter .2s var(--rd-ease); }
 input[type="file"]::file-selector-button:hover { filter: brightness(.96); }
-input[type="checkbox"], input[type="radio"] { accent-color: var(--primary); }
 
 /* ---------- Fenster: schwebend, mit weichem Hintergrund ---------- */
 .modal-backdrop { background: var(--overlay-scrim); -webkit-backdrop-filter: blur(10px) saturate(1.2); backdrop-filter: blur(10px) saturate(1.2); }
@@ -166,13 +170,48 @@ input[type="checkbox"], input[type="radio"] { accent-color: var(--primary); }
 .feedback-banner { border-radius: var(--rounded); }
 
 /* ---------- Seitenmenü und untere Leiste ---------- */
-.rs-drawer { border-right: 0; box-shadow: var(--shadow-2); }
+.rs-drawer { border-right: 0; box-shadow: var(--shadow-2); background: var(--surface-container-low) !important; -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
 .rs-drawer .nav-tab { border-radius: 14px; }
 .rs-backdrop { -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); }
 
+/* Seiten ohne Titel in der Kopfzeile: erster Panel-Titel dient als Seitentitel */
+@media (min-width: 1100px) {
+  #view-support :not(aside) > .panel > .section-title:first-child, #view-spiele :not(aside) > .panel > .section-title:first-child, #view-verlauf :not(aside) > .panel > .section-title:first-child, #view-heft :not(aside) > .panel > .section-title:first-child { font-size: var(--display-size); letter-spacing: -0.04em; }
+}
+
+@media (min-width: 1100px) {
+  body:has(#view-support:not(.hidden), #view-spiele:not(.hidden), #view-verlauf:not(.hidden), #view-heft:not(.hidden)) header.site-header { box-shadow: none; }
+}
+/* Panel-Titel etwas ruhiger als Seitentitel */
+.panel .section-title { font-size: clamp(1.2rem, 1.1rem + 0.45vw, 1.45rem); }
+
+/* Zoom-Leisten: Wert nie umbrechen */
+.rs-zoombar label, .rs-zoombar span, [id$="zoom-label"], [id$="zoom-val"] { white-space: nowrap; }
+
+/* Untere Leiste: fast deckend statt Glas */
+.rs-appnav, .rs-appmore { background: color-mix(in srgb, var(--surface-container-low) 97%, transparent) !important; }
+
 /* ---------- Konto, Anmeldung und eigenständige Seiten ---------- */
 .acct-sec { border-radius: var(--rounded-lg); }
-.acct-nav-btn { border-radius: 14px; }
+.acct-nav-btn { border-radius: 14px; transition: background-color .2s var(--rd-ease); }
+.acct-nav-btn[aria-current="true"] { background: var(--primary-container); color: var(--on-primary-container); }
+@media (min-width: 1100px) {
+  /* Abmelden steht dauerhaft im Menü links */
+  html:not(.rs-anon-support) body.rs-konto .acct-nav-out { display: none; }
+  html:not(.rs-anon-support) body.rs-konto header.site-header { box-shadow: none; }
+}
+
+/* Kontrollkästchen und Optionsfelder: ruhig, rund, mit Markenfarbe */
+input[type="checkbox"], input[type="radio"] { -webkit-appearance: none; appearance: none; width: 22px; height: 22px; flex: none; margin: 0; border: 1.5px solid color-mix(in srgb, var(--on-surface) 35%, transparent); background: var(--surface-container-low); display: inline-grid; place-content: center; vertical-align: middle; cursor: pointer; transition: background-color .2s var(--rd-ease), border-color .2s var(--rd-ease), box-shadow .2s var(--rd-ease); }
+input[type="checkbox"] { border-radius: 7px; }
+input[type="radio"] { border-radius: 50%; }
+input[type="checkbox"]::after { content: ""; width: 6px; height: 11px; border: solid var(--on-primary); border-width: 0 2.2px 2.2px 0; transform: rotate(45deg) scale(0); margin-top: -2px; transition: transform .2s var(--rd-ease); }
+input[type="radio"]::after { content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--on-primary); transform: scale(0); transition: transform .2s var(--rd-ease); }
+input[type="checkbox"]:checked, input[type="radio"]:checked { background: var(--primary); border-color: var(--primary); }
+input[type="checkbox"]:checked::after { transform: rotate(45deg) scale(1); }
+input[type="radio"]:checked::after { transform: scale(1); }
+input[type="checkbox"]:focus-visible, input[type="radio"]:focus-visible { outline: 0; box-shadow: 0 0 0 4px color-mix(in srgb, var(--primary) 25%, transparent); }
+input[type="checkbox"]:disabled, input[type="radio"]:disabled { opacity: .45; cursor: not-allowed; }
 .acct-pane-title { letter-spacing: -0.035em; }
 body.rs-login #acct-modal .modal-card { box-shadow: none; background: transparent; }
 
@@ -195,23 +234,29 @@ body.rs-login #acct-modal .modal-card { box-shadow: none; background: transparen
   html:not(.rs-anon-support) body:not(.rs-login) .rs-drawer .nav-tab { min-height: 44px; }
   html:not(.rs-anon-support) body:not(.rs-login) header.site-header .brand-block { display: none; }
   html:not(.rs-anon-support) body:not(.rs-login) header.site-header { justify-content: flex-end; }
+  /* Seitentitel in der Kopfzeile (Logo steht schon im Menü) */
+  html:not(.rs-anon-support) body:not(.rs-login):not(.rs-konto):has(#view-sudoku:not(.hidden)) header.site-header::before { content: "Sudoku"; }
+  html:not(.rs-anon-support) body:not(.rs-login):not(.rs-konto):has(#view-wortsuche:not(.hidden)) header.site-header::before { content: "Suchsel"; }
+  html:not(.rs-anon-support) body:not(.rs-login):not(.rs-konto):has(#view-binoxxo:not(.hidden)) header.site-header::before { content: "Binoxxo"; }
+  html:not(.rs-anon-support) body:not(.rs-login):not(.rs-konto):has(#view-raetslio:not(.hidden)) header.site-header::before { content: "Rätslio"; }
+  html:not(.rs-anon-support) body:not(.rs-login):not(.rs-konto):has(#view-hitori:not(.hidden)) header.site-header::before { content: "Hitori"; }
+  html:not(.rs-anon-support) body:not(.rs-login):not(.rs-konto):has(#view-magic:not(.hidden)) header.site-header::before { content: "Magisches Quadrat"; }
+  html:not(.rs-anon-support) body:not(.rs-login):not(.rs-konto):has(#view-mauer:not(.hidden)) header.site-header::before { content: "Zahlenmauer"; }
+  html:not(.rs-anon-support) body:not(.rs-login):not(.rs-konto):has(#view-labyrinth:not(.hidden)) header.site-header::before { content: "Labyrinth"; }
+  html:not(.rs-anon-support) body:not(.rs-login):not(.rs-konto) header.site-header::before { font-family: var(--font-headline); font-size: var(--display-size); font-weight: 600; letter-spacing: -0.04em; line-height: 1.1; margin-right: auto; padding-left: var(--space-xs); }
+
   html:not(.rs-anon-support) body:not(.rs-login) .rs-appnav,
   html:not(.rs-anon-support) body:not(.rs-login) .rs-appmore { left: 264px !important; }
 }
 
-/* Menü-Fuß: Darstellung und Abmelden (nur bei dauerhaftem Menü sichtbar) */
+/* Menü-Fuß: Abmelden (nur bei dauerhaftem Menü sichtbar) */
 .rs-dw-tools { display: none; }
 @media (min-width: 1100px) {
   html:not(.rs-anon-support) body:not(.rs-login) .rs-appnav,
   html:not(.rs-anon-support) body:not(.rs-login) .rs-appmore { display: none !important; }
   html:not(.rs-anon-support) body:not(.rs-login) { --rs-nav-space: var(--space-md); }
-  html:not(.rs-anon-support) body:not(.rs-login) .rs-dw-tools { display: flex; flex-direction: column; gap: var(--space-sm); padding: var(--space-xs) var(--space-sm) var(--space-sm); }
-  .rs-dw-theme { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 2px; padding: 3px; border-radius: 999px; background: var(--rd-soft); }
-  .rs-dw-theme button { min-height: 34px; border: 0; border-radius: 999px; background: transparent; color: var(--on-surface-variant); font: 500 .85rem var(--font-label); cursor: pointer; transition: background-color .25s var(--rd-ease), color .25s var(--rd-ease); }
-  .rs-dw-theme button[aria-pressed="true"] { background: var(--surface-container-low); color: var(--on-surface); box-shadow: 0 1px 3px rgba(0, 0, 0, .18); }
-  .rs-dw-logout { min-height: 40px; border: 0; border-radius: 999px; background: color-mix(in srgb, var(--error) 10%, transparent); color: var(--error); font: 500 .92rem var(--font-label); cursor: pointer; transition: background-color .2s var(--rd-ease), transform .2s var(--rd-ease); }
-  .rs-dw-logout:hover { background: color-mix(in srgb, var(--error) 18%, transparent); }
-  .rs-dw-logout:active { transform: scale(.97); }
+  html:not(.rs-anon-support) body:not(.rs-login) .rs-dw-tools { display: block; padding: var(--space-xs) var(--space-sm) var(--space-sm); }
+  .rs-dw-logout { width: 100%; }
   .rs-drawer .rs-account { min-height: 64px; font-size: 1.05rem; }
   .rs-drawer .rs-account .icon-svg, .rs-drawer .rs-account img { width: 44px !important; height: 44px !important; }
 }
