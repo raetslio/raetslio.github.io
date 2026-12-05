@@ -392,3 +392,8 @@ html[data-theme="dark"] .rs-sw-hi { background: rgba(255, 255, 255, .15); box-sh
 
 /* Meldungen im Konto: beim Hinscrollen unter der festen Kopfzeile und dem Titel anhalten */
 #acct-msg { scroll-margin-top: calc(var(--rs-hdr, 64px) + 80px); }
+
+/* Slogan unter dem Logo (Menükopf, Kopfzeile von Login und Support) */
+.rs-drawer-brand { display: flex; flex-direction: column; min-width: 0; }
+.rs-slogan { margin: 0; font-family: var(--font-body, inherit); font-size: .8rem; font-weight: 400; line-height: 1.25; letter-spacing: 0; color: var(--on-surface-variant, var(--on-surface)); opacity: .75; }
+.brand-block .rs-slogan { font-size: .95rem; }
