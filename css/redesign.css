@@ -191,6 +191,19 @@ input[type="file"]::file-selector-button:hover { filter: brightness(.96); }
 /* Untere Leiste: fast deckend statt Glas */
 .rs-appnav, .rs-appmore { background: color-mix(in srgb, var(--surface-container-low) 97%, transparent) !important; }
 
+/* Konto- und Anmeldeseite: kein Filter/keine Animation auf dem Hintergrund, sonst wandern feste Leisten (Titel, X) nach unten */
+body.rs-konto .modal-backdrop, body.rs-login .modal-backdrop { -webkit-backdrop-filter: none !important; backdrop-filter: none !important; animation: none !important; }
+body.rs-konto #acct-modal .modal-card, body.rs-login #acct-modal .modal-card { animation: none !important; }
+
+@media (max-width: 759px) {
+  body.rs-konto { padding-top: var(--rs-hdr, 64px); }
+  body.rs-konto #acct-modal .modal-card { padding-top: 0 !important; }
+}
+
+/* Kein weißes Aufblitzen beim Antippen von Menü, Leisten und Knöpfen (iOS/Android) */
+a, button, summary, label, [role="button"], .nav-tab, .acct-nav-btn, .st-tile, .rs-appnav *, .rs-drawer * { -webkit-tap-highlight-color: transparent; }
+.nav-tab, .rs-appnav *, .rs-appmore *, .rs-drawer .nav-tab, .acct-nav-btn, .acct-round { -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; }
+
 /* ---------- Konto, Anmeldung und eigenständige Seiten ---------- */
 .acct-sec { border-radius: var(--rounded-lg); }
 .acct-nav-btn { border-radius: 14px; transition: background-color .2s var(--rd-ease); }
@@ -270,6 +283,17 @@ body.rs-login #acct-modal .modal-card { box-shadow: none; background: transparen
   header.site-header { left: max(var(--space-sm), env(safe-area-inset-left)); right: max(var(--space-sm), env(safe-area-inset-right)); }
   .app-shell { padding-left: max(var(--space-md), env(safe-area-inset-left)); padding-right: max(var(--space-md), env(safe-area-inset-right)); }
 }
+
+/* Wähler beim Wischen über Leiste und Menü: ruhige, getönte Fläche ohne weißen Rand oder Glaslinse */
+.rs-am-pill:not(.rs-seg-pill), .rs-am-pill.rs-lift:not(.rs-seg-pill), html[data-theme="dark"] .rs-am-pill:not(.rs-seg-pill), html[data-theme="dark"] .rs-am-pill.rs-lift:not(.rs-seg-pill), .rs-sw-hi, html[data-theme="dark"] .rs-sw-hi, .rs-sw-live > .rs-sw-hi {
+  background: color-mix(in srgb, var(--on-surface) 11%, transparent) !important;
+  box-shadow: none !important; border: 0 !important; outline: 0 !important;
+  -webkit-backdrop-filter: none !important; backdrop-filter: none !important;
+}
+.rs-am-pill.rs-seg-pill, .rs-am-pill.rs-seg-pill.rs-lift, html[data-theme="dark"] .rs-am-pill.rs-seg-pill, html[data-theme="dark"] .rs-am-pill.rs-seg-pill.rs-lift { box-shadow: 0 1px 3px rgba(0, 0, 0, .2) !important; -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
+.rs-appnav button.rs-am-hover span { transform: none; }
+.rs-appnav button.rs-am-hover .icon-svg { transform: scale(1.08); }
+.rs-sw-live .nav-tab.rs-sw-on, .rs-sw-live .rs-am-item.rs-sw-on { transform: none; }
 
 /* ---------- Bewegung ---------- */
 @keyframes rd-fade { from { opacity: 0; } to { opacity: 1; } }
