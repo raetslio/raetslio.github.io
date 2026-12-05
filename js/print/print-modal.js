@@ -232,11 +232,11 @@ function buildA4SvgString(sheetType, includeGhostGuides) {
     var hStroke = drawGhost ? PRINT_PALETTE.ghostBold : PRINT_PALETTE.ink;
     var hSub = drawGhost ? PRINT_PALETTE.ghostGrid : PRINT_PALETTE.muted;
     var hOpacity = drawGhost ? ' opacity="0.65"' : '';
-    var ruleW = drawGhost ? '0.55' : '0.35';
+    var ruleW = drawGhost ? '0.55' : '0.25';
 
     svgParts.push(`<g${hOpacity} font-family="Outfit, Hanken Grotesk, sans-serif">`);
-    svgParts.push(`<text x="${margin}" y="${curY}" font-size="6.2" font-weight="600" fill="${hStroke}">${escapeXml(titleText)}</text>`);
-    svgParts.push(`<text x="${pageW - margin}" y="${curY}" font-size="3.6" font-weight="500" fill="${hSub}" text-anchor="end">${escapeXml(metaTag)}</text>`);
+    svgParts.push(`<text x="${margin}" y="${curY}" font-size="6.2" font-weight="600" letter-spacing="-0.06" fill="${hStroke}">${escapeXml(titleText)}</text>`);
+    svgParts.push(`<text x="${pageW - margin}" y="${curY}" font-size="3.4" font-weight="500" letter-spacing="0.08" fill="${hSub}" text-anchor="end">${escapeXml(metaTag)}</text>`);
 
     if (subStr) { svgParts.push(`<text x="${margin}" y="${(curY + 5).toFixed(2)}" font-size="3.8" font-weight="500" fill="${hSub}">${escapeXml(subStr)}</text>`); curY += subExtra; }
     curY += 6.5;
@@ -380,7 +380,7 @@ function buildA4SvgString(sheetType, includeGhostGuides) {
   /* Footer line */
   if (drawBaseElements) {
     var footLabel = sheetType === 'sheet2' ? 'Lösungsblatt' : 'Arbeitsblatt';
-    svgParts.push(`<text x="${pageW / 2}" y="${(pageH - margin + 2).toFixed(2)}" font-family="Outfit, sans-serif" font-size="2.7" fill="${PRINT_PALETTE.muted}" text-anchor="middle">${escapeXml(rsSheetFooter(footLabel))}</text>`);
+    svgParts.push(`<text x="${pageW / 2}" y="${(pageH - margin + 2).toFixed(2)}" font-family="Outfit, sans-serif" font-size="2.6" letter-spacing="0.12" fill="${PRINT_PALETTE.muted}" text-anchor="middle">${escapeXml(rsSheetFooter(footLabel))}</text>`);
   }
 
   svgParts.push(`</svg>`);
