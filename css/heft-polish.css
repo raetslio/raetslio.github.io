@@ -60,3 +60,9 @@
   .bk-item, .bk-thumb, .bk-zoom, .bk-zoom > div { animation: none !important; transition: none !important; }
   .bk-thumbs.bk-loading::after { animation-duration: 2.4s; }
 }
+
+/* Akzentfarbe: gewählte Farbe deutlich sichtbar (Ring + Haken), auch im Dunkelmodus */
+.bk-swatches { gap: 14px; }
+.bk-swatch { position: relative; }
+:root .bk-swatch[aria-pressed="true"], :root[data-theme="dark"] .bk-swatch[aria-pressed="true"] { box-shadow: 0 0 0 2px var(--surface-container-low), 0 0 0 5px var(--on-surface); }
+.bk-swatch[aria-pressed="true"]::after { content: ""; position: absolute; left: 50%; top: 46%; width: 8px; height: 14px; border: solid #fff; border-width: 0 3px 3px 0; transform: translate(-50%, -50%) rotate(45deg); filter: drop-shadow(0 0 1px rgba(0,0,0,.7)); }

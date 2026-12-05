@@ -4,6 +4,7 @@ Neueste Änderung oben. Format je Eintrag: Datum, Titel, Erklärung.
 
 | Datum | Titel | Erklärung |
 |---|---|---|
+| 2026-12-05 | Heft: gewählte Akzentfarbe sichtbar | `css/heft-polish.css`: Im Dunkelmodus überschrieb eine stärkere Regel den Auswahl-Ring der Akzentfarben, die Auswahl war nicht zu erkennen. Jetzt Ring in Schriftfarbe plus weißer Haken, in beiden Modi; etwas mehr Abstand. Cache-Nummer v222. |
 | 2026-12-05 | Marken in Überschriften nicht mehr gequetscht | `css/polish.css`: Die Marke „70 Seiten · A4“ (Klasse `.tag` in `.section-title`) erbte den engen Buchstabenabstand der Überschrift und wirkte zusammengequetscht. Jetzt normaler Abstand, kein Zeilenumbruch. Betrifft alle Zählmarken in Überschriften. Cache-Nummer v221. |
 | 2026-12-05 | Heft: Rekordblatt ohne Sterne | `js/heft/heft-build.js`, `js/heft/heft-ui.js`: Spalte „Sterne“ (Kopf und Sternchen je Zeile) entfernt, die Linien für Datum und Zeit sind breiter; Beschreibung angepasst. Cache-Nummer v220. |
 | 2026-12-05 | Heft: Prüfung und kleine Korrekturen | `js/heft/heft-ui.js`: (1) Wortsuchrätsel-Wörter vom Tab übernehmen stürzt nicht mehr ab, wenn der Tab nie geöffnet wurde. (2) Beim Erzeugen mehrerer Rätsel wird klar gemeldet, wenn nur ein Teil oder keines erzeugt werden konnte bzw. ein Fehler mitten drin auftrat (Erfolgsmeldung überschrieb vorher die Fehlermeldung). (3) Download-Links für PDF und Heft-Datei werden wieder freigegeben (Speicher). (4) Akzentfarben haben lesbare Namen statt Farbcode für Screenreader. Cache-Nummer v219. |
