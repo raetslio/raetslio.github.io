@@ -53,5 +53,11 @@ svg{overflow:visible}
 to{transform:rotate(22deg)}
 }
 
+@media(prefers-reduced-motion:reduce){[class*=rsm-]{animation:none!important}}
+.rs-mascot-top{height:7rem;border-radius:24px;background:#3c5a6e;display:flex;align-items:center;justify-content:center;overflow:hidden;margin:0 0 var(--space-md,16px)}
+.rs-mascot-top svg{height:6.4rem;width:auto;overflow:visible}
+body.rs-login .rs-mascot-top{display:none}
+.rsm-sway{animation:rsm-sw 3.2s ease-in-out infinite;transform-origin:70px 170px}
+@keyframes rsm-sw{0%,100%{transform:rotate(-6deg)}50%{transform:rotate(6deg)}}
 .rs-mascot-konto{display:none;margin:var(--space-sm,8px) 0}
 body.rs-konto .rs-mascot-konto{display:flex}
