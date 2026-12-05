@@ -2,8 +2,9 @@
 
 ## 1. Ausgabe
 - Alle Dateien als ZIP ausgeben, so dass der Workflow `entpacken.yml` sie korrekt entpackt: Dateien direkt auf oberster Ebene im ZIP (`index.html` ganz oben, kein Extra-Ordner), Name `raetslio.zip`.
-- Nicht ins ZIP: `.github/` (Workflow-Dateien kann der Entpack-Workflow nicht schreiben, die lädt der Nutzer von Hand hoch). Wurde eine Workflow- oder Supabase-Datei geändert, gib sie zusätzlich einzeln aus.
-- Alle Dateien, die nicht nur auf GitHub gehören (z. B. Supabase-Funktionen, SQL), gibt die KI zusätzlich separat aus. Zusaetstzlich auch eine Anleitung für die Einrichtung am iPhone.
+- Nicht ins ZIP: `.github/` (Workflow-Dateien kann der Entpack-Workflow nicht schreiben, die lädt der Nutzer von Hand hoch). Wurde eine Workflow-Datei oder eine Supabase-Datei außer den Edge-Funktionen (z. B. SQL) geändert, gib sie zusätzlich einzeln aus.
+- Supabase-Edge-Funktionen (`supabase/functions/...`) werden NICHT mehr separat ausgegeben: Sie liegen im ZIP und der Workflow `deploy-functions.yml` deployt neue/geänderte Funktionen automatisch. Ob sie mit oder ohne JWT-Prüfung laufen, steht in `supabase/config.toml` (`[functions.NAME]` mit `verify_jwt = true/false`; ohne Eintrag = true). Bei jeder neuen Funktion dort den Eintrag ergänzen.
+- Alle anderen Dateien, die nicht nur auf GitHub gehören (z. B. SQL, `gmail-inbound.gs`), gibt die KI weiterhin zusätzlich separat aus. Zusätzlich auch eine Anleitung für die Einrichtung am iPhone.
 
 ## 2. Cache-Nummer erhöhen
 Bei jeder Änderung an der App in `sw.js` die Konstante `VERSION` (z. B. `raetslio-v166`) um 1 erhöhen, sonst bekommen Nutzer die Änderung nicht.

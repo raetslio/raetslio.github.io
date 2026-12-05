@@ -1,2 +1,30 @@
+# Einzige Quelle für "verify JWT" je Edge-Funktion. Der Workflow deploy-functions.yml liest diese Datei.
+# Neue Funktion ohne Eintrag hier = verify_jwt = true (mit Anmeldung).
+[functions.advent]
+verify_jwt = false
+[functions.ato]
+verify_jwt = false
+[functions.inaktiv]
+verify_jwt = false
+[functions.inbound-mail]
+verify_jwt = false
+[functions.invite-user]
+verify_jwt = true
+[functions.mfa-recovery]
+verify_jwt = true
+[functions.news]
+verify_jwt = false
+[functions.push]
+verify_jwt = false
+[functions.recovery]
+verify_jwt = false
 [functions.status]
 verify_jwt = false
+[functions.suchsel-woerter]
+verify_jwt = true
+[functions.support]
+verify_jwt = true
+[functions.support-admin]
+verify_jwt = false
+[functions.user-push]
+verify_jwt = true
