@@ -25,5 +25,5 @@
 /* Eigene Schrift: Rätslio Sans (Standard, abgeleitet von DM Sans, SIL OFL, umbenannt).
    Ein Browser lädt eine Schriftdatei erst, wenn Text sie wirklich benutzt: Outfit/Hanken Grotesk
    werden also nur geladen, wenn sie unter Konto → Design gewählt sind (Klasse rs-classic, js/sidebar.js). */
-@font-face { font-family: 'Rätslio Sans'; font-style: normal; font-weight: 100 1000; font-display: swap; src: url('../fonts/raetslio-sans-latin-wght-normal.woff') format('woff'); }
+@font-face { font-family: 'Rätslio Sans'; font-style: normal; font-weight: 100 1000; font-display: swap; src: url('../fonts/raetslio-sans-latin-wght-normal.woff2') format('woff2'); }
 html.rs-classic { --font-headline: 'Outfit', system-ui, sans-serif; --font-body: 'Hanken Grotesk', system-ui, sans-serif; --font-label: 'Outfit', system-ui, sans-serif; }

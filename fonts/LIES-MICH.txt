@@ -9,4 +9,4 @@ Bezug (npm, ohne Installation ins Projekt): https://cdn.jsdelivr.net/npm/@fontso
                                           https://cdn.jsdelivr.net/npm/@fontsource-variable/hanken-grotesk/files/hanken-grotesk-latin-wght-italic.woff2
 Die Dateien herunterladen und unverändert in diesen Ordner legen. Der Workflow entpackt /fonts/ mit (bleibt beim Update erhalten).
 
-Rätslio Sans (Standard): raetslio-sans-latin-wght-normal.woff (abgeleitet von DM Sans, SIL OFL, umbenannt).
+Rätslio Sans (Standard): raetslio-sans-latin-wght-normal.woff2 (abgeleitet von DM Sans, SIL OFL, umbenannt).
