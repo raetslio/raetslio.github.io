@@ -28,3 +28,5 @@ verify_jwt = true
 verify_jwt = false
 [functions.user-push]
 verify_jwt = true
+[functions.test-hallo]
+verify_jwt = false
