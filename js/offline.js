@@ -3,7 +3,16 @@
    nach dem Runterscrollen schmal (Klasse rs-ob-compact) ohne Maskottchen, und bleibt dabei sichtbar. */
 (function () {
   var root = document.documentElement, compact = false;
-  function sync() { root.classList.toggle('rs-offline', navigator.onLine === false); }
+  var LOCKSEL = '.btn-logout,#rs-dw-logout,#rs-am-logout,#rs-am-support,#tab-support,#acct-support button,#view-support button,a[href="/support/"],[onclick*="switchMode(\'support\')"]';
+  /* Gesperrte Elemente zusätzlich markieren (Stil sicher, auch wenn andere Regeln die Deckkraft setzen) */
+  function mark() {
+    var off = navigator.onLine === false, list = document.querySelectorAll(LOCKSEL);
+    for (var i = 0; i < list.length; i++) {
+      if (off) { list[i].setAttribute('data-rs-lock', ''); list[i].setAttribute('aria-disabled', 'true'); list[i].style.setProperty('opacity', '.4', 'important'); list[i].style.setProperty('filter', 'grayscale(1)', 'important'); }
+      else { list[i].removeAttribute('data-rs-lock'); list[i].removeAttribute('aria-disabled'); list[i].style.removeProperty('opacity'); list[i].style.removeProperty('filter'); }
+    }
+  }
+  function sync() { root.classList.toggle('rs-offline', navigator.onLine === false); mark(); }
   function onScroll() {
     var y = window.pageYOffset || root.scrollTop || 0;
     if (!compact && y > 40) compact = true; else if (compact && y <= 4) compact = false; else return;
@@ -28,5 +37,6 @@
   window.addEventListener('online', sync);
   window.addEventListener('offline', sync);
   window.addEventListener('scroll', onScroll, { passive: true });
+  try { var t = 0; new MutationObserver(function () { if (navigator.onLine === false && !t) t = setTimeout(function () { t = 0; mark(); }, 200); }).observe(document.documentElement, { childList: true, subtree: true }); } catch (e) {}
   sync(); onScroll();
 })();
