@@ -401,11 +401,9 @@ html[data-theme="dark"] .rs-sw-hi { background: rgba(255, 255, 255, .15); box-sh
 .rs-drawer .rs-account #account-label { font-size: 1.5rem !important; font-weight: 600 !important; line-height: 1.2; }
 
 /* Menü schließen: Knopf steht an derselben Stelle wie der Öffnen-Knopf (oben links), Logo daneben */
-.rs-drawer-head { justify-content: flex-start; gap: var(--space-sm); padding: calc(var(--space-sm) + env(safe-area-inset-top, 0px)) var(--space-lg) var(--space-sm); }
+.rs-drawer-head { justify-content: flex-start; gap: var(--space-sm); padding: calc(var(--space-sm) + env(safe-area-inset-top, 0px)) var(--space-sm) var(--space-sm) var(--space-lg); }
+/* Schließen-Knopf exakt über dem Öffnen-Knopf: gleicher linker Abstand wie die Kopfzeile (Handy: space-sm, sonst space-lg) */
+@media (max-width: 640px) { .rs-drawer-head { padding-left: var(--space-sm); } }
 
-/* Menü: Unschärfe blendet weich ein/aus statt abrupt (beim Wischen folgt sie dem Finger, siehe js/sidebar.js) */
-html .rs-backdrop {
-  -webkit-backdrop-filter: blur(0px); backdrop-filter: blur(0px);
-  transition: opacity var(--dur-short) var(--ease-out), -webkit-backdrop-filter var(--dur-short) var(--ease-out), backdrop-filter var(--dur-short) var(--ease-out), visibility 0s linear var(--dur-short);
-}
-html body.rs-menu-open .rs-backdrop { -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); }
+/* Menü: Hintergrund-Schleier ohne Unschärfe, nur weiches Ein-/Ausblenden (Safari animiert backdrop-filter nicht zuverlässig, das wirkte abrupt) */
+html .rs-backdrop, html body.rs-menu-open .rs-backdrop { -webkit-backdrop-filter: none; backdrop-filter: none; }
