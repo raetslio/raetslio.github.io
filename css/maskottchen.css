@@ -62,3 +62,19 @@ body.rs-login .rs-mascot-top{display:none}
 .rs-mascot-konto{display:none;margin:var(--space-sm,8px) 0}
 body.rs-konto .rs-mascot-konto{display:flex}
 @media (max-width:759px){body.rs-konto .rs-mascot-konto{margin-top:calc(56px + var(--space-sm,8px))}body.rs-konto .acct-layout::before{display:none}}
+/* Offline-Leiste: ganz oben groß mit Maskottchen, beim Runterscrollen schmal ohne Maskottchen; bleibt unter der Kopfzeile stehen und ersetzt die Karte oben */
+.rs-offline-bar{display:none;position:sticky;top:var(--rs-hdr,64px);z-index:20;height:9rem;border-radius:24px;background:#3c5a6e;align-items:center;justify-content:center;gap:14px;color:#fff;margin:0 0 var(--space-sm,8px);overflow:hidden;transition:height .25s ease,border-radius .25s ease}
+html.rs-offline .rs-offline-bar{display:flex}
+html.rs-offline .rs-mascot-top{display:none}
+body.rs-login .rs-offline-bar:not(.rs-ob-login){display:none!important}
+.rs-ob-login{top:var(--space-sm,8px)}
+html.rs-offline body.rs-login .rs-mascot-card{display:none}
+/* Anmeldeseite offline: Knöpfe zum Anmelden sperren (Umschalten der Ansicht und Passwort anzeigen bleiben) */
+html.rs-offline body.rs-login #acct-modal button:not([onclick*="RSAUTH.show("]):not([onclick*="toggle"]){opacity:.45;pointer-events:none}
+.rs-ob-m{height:8rem;width:auto;overflow:visible;flex:none}
+.rs-ob-t{display:flex;flex-direction:column;align-items:flex-start;gap:4px;font-weight:600;font-size:1.05rem}
+.rs-ob-t svg{height:2.2rem;width:auto;flex:none}
+html.rs-ob-compact .rs-offline-bar{height:2.6rem;border-radius:16px;box-shadow:0 2px 8px rgba(0,0,0,.18)}
+html.rs-ob-compact .rs-ob-m{display:none}
+html.rs-ob-compact .rs-ob-t{flex-direction:row;align-items:center;gap:8px;font-size:.95rem}
+html.rs-ob-compact .rs-ob-t svg{height:1.4rem}
