@@ -392,3 +392,6 @@ html[data-theme="dark"] .rs-sw-hi { background: rgba(255, 255, 255, .15); box-sh
 
 /* Meldungen im Konto: beim Hinscrollen unter der festen Kopfzeile und dem Titel anhalten */
 #acct-msg { scroll-margin-top: calc(var(--rs-hdr, 64px) + 80px); }
+
+/* Name im Menü größer, passt besser zum Profilbild */
+.rs-drawer .rs-account #account-label { font-size: 1.5rem !important; font-weight: 600 !important; line-height: 1.2; }

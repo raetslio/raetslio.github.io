@@ -376,6 +376,6 @@ function printSvgs(svgs, a5) {
 }
 function toast(msg) {
   var t = document.createElement('div'); t.className = 'feedback-banner success'; t.textContent = msg;
-  t.style.cssText = 'position:fixed;left:50%;bottom:24px;transform:translateX(-50%);z-index:300;box-shadow:var(--sheet-shadow)';
+  t.style.cssText = 'position:fixed;left:50%;top:calc(env(safe-area-inset-top,0px) + 12px);transform:translateX(-50%);z-index:1200;max-width:min(440px,calc(100vw - 24px));box-shadow:var(--sheet-shadow)';
   document.body.appendChild(t); setTimeout(function () { t.remove(); }, 2200);
 }
