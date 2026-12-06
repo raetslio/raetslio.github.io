@@ -78,3 +78,10 @@ html.rs-ob-compact .rs-offline-bar{height:2.6rem;border-radius:16px;box-shadow:0
 html.rs-ob-compact .rs-ob-m{display:none}
 html.rs-ob-compact .rs-ob-t{flex-direction:row;align-items:center;gap:8px;font-size:.95rem}
 html.rs-ob-compact .rs-ob-t svg{height:1.4rem}
+/* Konto-Seite: Offline-Leiste im Konto-Fenster (die Leiste der Seite ist dort ausgeblendet) */
+.rs-ob-konto{display:none!important}
+html.rs-offline body.rs-konto .rs-ob-konto{display:flex!important;top:calc(var(--rs-hdr,64px) + var(--space-sm,8px))}
+html.rs-offline body.rs-konto .rs-mascot-konto{display:none}
+@media (max-width:759px){html.rs-offline body.rs-konto .rs-ob-konto{margin-top:calc(56px + var(--space-sm,8px));top:calc(var(--rs-hdr,64px) + 56px + var(--space-sm,8px))}}
+/* Offline gesperrt: Abmelden und Support (überall) */
+html.rs-offline .btn-logout,html.rs-offline #rs-dw-logout,html.rs-offline #rs-am-logout,html.rs-offline #rs-am-support,html.rs-offline #tab-support,html.rs-offline #acct-support button,html.rs-offline #view-support button,html.rs-offline a[href="/support/"],html.rs-offline [onclick*="switchMode('support')"]{opacity:.45;cursor:not-allowed}
