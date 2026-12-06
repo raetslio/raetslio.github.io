@@ -35,6 +35,8 @@ function applyAccent(name) {
   var root = document.documentElement, dark = root.getAttribute('data-theme') === 'dark';
   var vars = ['--primary', '--primary-container', '--on-primary-container', '--focus', '--data-1', '--ws-hl-0'];
   var a = custom ? rsCustomAccent(key.slice(7)) : RS_ACCENTS[key];
+  /* Maskottchen-Kärtchen: immer die dunkle (Hell-)Variante der Akzentfarbe, damit weiße Teile sichtbar bleiben */
+  if (a.l) root.style.setProperty('--rs-card-bg', a.l[0]); else root.style.removeProperty('--rs-card-bg');
   if (!a.l) { vars.forEach(function (v) { root.style.removeProperty(v); }); }
   else {
     var c = dark ? a.d : a.l;

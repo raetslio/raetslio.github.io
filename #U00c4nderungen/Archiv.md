@@ -4,6 +4,9 @@ Neueste Änderung oben. Format je Eintrag: Datum, Titel, Erklärung.
 
 | Datum | Titel | Erklärung |
 |---|---|---|
+| 2026-12-06 | Neuigkeiten-Mail 30.11.–06.12. überarbeitet | Text gekürzt und verbessert, Abschnitt „Pünktchen freut sich mit dir“ entfernt, Icons: fünf Stück. Datei: Neuigkeiten/neu-2026-11-30-2026-12-06.html. |
+| 2026-12-06 | Maskottchen-Kärtchen in Akzentfarbe | Kärtchen (Karte, oben, Offline-Leiste) nutzen --rs-card-bg: immer die dunkle Hell-Variante der gewählten Akzentfarbe, auch im Dunkelmodus; Standard bleibt #3c5a6e, Kontrastmodus #1d5f8c. Dateien: js/core/theme-mode.js, css/maskottchen.css, sw.js (v286). |
+| 2026-12-06 | Konto: Darstellungs-Wähler wie in der Leiste | Beim Ziehen im Wähler (Hell/Dunkel/Gerät) im Konto erschien ein Ring mit Farbwechsel und Vergrößerung; das ist jetzt wie im Mehr-Fenster der Leiste unten entfernt. Datei: css/maskottchen.css, sw.js (v285). |
 | 2026-12-06 | Login-Maskottchen kleiner, höherer Sprung | Maskottchen in der Karte (Login, Seitenkopf, Advent) von 100 % auf 78 % der Kartenhöhe, Sprung beim Antippen von 4 auf 14 Einheiten. Dateien: css/maskottchen.css, sw.js (v284). |
 | 2026-12-06 | Gelöst-Meldung: echtes Element statt Kopie | Die Erfolgsmeldung wird jetzt selbst unter den Maskottchen-Kasten verschoben (Platzhalter-Kommentar merkt die alte Stelle) statt kopiert, damit Knöpfe in der Meldung funktionieren. Wird die Meldung ausgeblendet oder ersetzt, geht sie zurück. Dateien: js/account-src/07-maskottchen.js, js/account.js, css/maskottchen.css, sw.js (v283). |
 | 2026-12-06 | Gelöst: Meldung unter dem Maskottchen, Maskottchen kleiner | Nach dem Lösen scrollt die Seite hoch zum Maskottchen-Kasten, die Erfolgsmeldung erscheint darunter (Kopie, Original ausgeblendet). Obere Maskottchen 6,4rem auf 4,8rem, Sprünge höher. Dateien: js/account-src/07-maskottchen.js, js/account.js, css/maskottchen.css, sw.js (v282). |
