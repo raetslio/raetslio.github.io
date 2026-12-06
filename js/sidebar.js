@@ -12,7 +12,7 @@
     body.classList.toggle('rs-menu-open', o);
     openBtn.setAttribute('aria-expanded', o ? 'true' : 'false');
     drawer.setAttribute('aria-hidden', (o || wide()) ? 'false' : 'true');
-    drawer.style.transform = ''; back.style.opacity = '';
+    drawer.style.transform = ''; back.style.opacity = ''; back.style.transition = '';
     if (o) { var sel = drawer.querySelector('.nav-tab[aria-selected="true"]') || closeBtn; try { sel.focus({ preventScroll: true }); } catch (e) {} }
     else if (document.activeElement && drawer.contains(document.activeElement)) { try { openBtn.focus({ preventScroll: true }); } catch (e) {} }
   }
@@ -23,14 +23,27 @@
   document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && isOpen()) setOpen(false); });
   /* Nach Auswahl einer Rätselart bzw. nach Konto-Klick Menü schließen */
   drawer.addEventListener('click', function (e) { if (e.target.closest('.nav-tab, #btn-account')) setOpen(false); });
+  var noClickUntil = 0;
+  /* Nach einer Wischgeste kein versehentliches Antippen eines Menüeintrags */
+  drawer.addEventListener('click', function (e) { if (Date.now() < noClickUntil) { e.stopPropagation(); e.preventDefault(); } }, true);
   var cur = null; /* Wischen: nur im geöffneten Menü nach links schließen */
   var W = function () { return drawer.offsetWidth || 300; };
+  /* Nicht öffnen, wenn die Geste auf Eingabefeldern oder waagerecht scrollbaren Flächen beginnt */
+  function blocked(el) {
+    for (var n = el; n && n.nodeType === 1 && n !== document.body; n = n.parentNode) {
+      if (/^(INPUT|TEXTAREA|SELECT)$/.test(n.tagName) || n.isContentEditable) return true;
+      var ox = getComputedStyle(n).overflowX;
+      if ((ox === 'auto' || ox === 'scroll') && n.scrollWidth > n.clientWidth + 2) return true;
+    }
+    return false;
+  }
   document.addEventListener('touchstart', function (e) {
     if (e.touches.length !== 1) return; var t = e.touches[0];
     /* Randzonen frei lassen: links = Browser-Zurück, rechts = Browser-Vor (sonst laufen zwei Animationen gleichzeitig) */
-    var EDGE = 28, OPEN_ZONE = 110, x0 = t.clientX, vw = window.innerWidth || document.documentElement.clientWidth;
+    var EDGE = 28, x0 = t.clientX, vw = window.innerWidth || document.documentElement.clientWidth;
     if (isOpen()) cur = (x0 > vw - EDGE) ? null : { x: t.clientX, y: t.clientY, mode: 'close', lock: false };
-    else if (!wide() && x0 >= EDGE && x0 <= OPEN_ZONE) cur = { x: t.clientX, y: t.clientY, mode: 'open', lock: false };
+    if (cur) { cur.t0 = Date.now(); cur.dx = 0; }
+    else if (!wide() && x0 >= EDGE && x0 <= vw - EDGE && !blocked(e.target)) cur = { x: t.clientX, y: t.clientY, mode: 'open', lock: false };
     else cur = null;
   }, { passive: true });
   document.addEventListener('touchmove', function (e) {
@@ -41,12 +54,14 @@
       if ((cur.mode === 'open' && dx > 10) || (cur.mode === 'close' && dx < -10)) { cur.lock = true; drawer.classList.add('rs-dragging'); } else return;
     }
     var p = cur.mode === 'open' ? Math.min(Math.max(dx / W(), 0), 1) : 1 - Math.min(Math.max(-dx / W(), 0), 1);
-    cur.p = p; drawer.style.transform = 'translateX(' + ((p - 1) * 100) + '%)'; back.style.visibility = 'visible'; back.style.opacity = p;
+    cur.dx = dx; cur.p = p; back.style.transition = 'none'; drawer.style.transform = 'translateX(' + ((p - 1) * 100) + '%)'; back.style.visibility = 'visible'; back.style.opacity = p;
   }, { passive: true });
   document.addEventListener('touchend', function () {
     if (!cur) return; var c = cur; cur = null; if (window.__rsSel || !c.lock) return;
     drawer.classList.remove('rs-dragging'); back.style.visibility = '';
-    setOpen(c.p > 0.4);
+    var v = Math.abs(c.dx) / Math.max(Date.now() - c.t0, 1), flick = v > 0.3 && Math.abs(c.dx) > 25;
+    noClickUntil = Date.now() + 400;
+    setOpen(flick ? c.dx > 0 : (c.mode === 'open' ? c.p > 0.25 : c.p >= 0.75));
   }, { passive: true });
   document.addEventListener('touchcancel', function () { if (window.__rsSel) { cur = null; return; } if (cur && cur.lock) { drawer.classList.remove('rs-dragging'); back.style.visibility = ''; setOpen(isOpen()); } cur = null; }, { passive: true });
 })();
@@ -142,7 +157,7 @@
       if (!S.live) {
         var d = Math.hypot(S.x - S.sx, S.y - S.sy);
         if (hold > 0) { if (d > 9) { clearTimeout(timer); timer = 0; S = null; } return; }
-        if (d > 7) enter(); else return;
+        if (d > 7) { if (o.abort && o.abort(S.x - S.sx, S.y - S.sy)) { S = null; return; } enter(); } else return;
       }
       if (e.cancelable) e.preventDefault();
       S.out = outside(S.x, S.y); update();
@@ -162,7 +177,7 @@
   var drawer = document.getElementById('rs-drawer'), nav = drawer && drawer.querySelector('.nav-tabs');
   if (drawer && nav) {
     window.rsSwipeSelect({
-      host: nav, area: drawer, scroller: drawer.querySelector('.rs-drawer-scroll'), hold: 0,
+      host: nav, area: drawer, abort: function (dx, dy) { return dx < 0 && Math.abs(dx) > Math.abs(dy); }, scroller: drawer.querySelector('.rs-drawer-scroll'), hold: 0,
       items: function () { return Array.prototype.slice.call(nav.querySelectorAll('.nav-tab')); }
     });
   }

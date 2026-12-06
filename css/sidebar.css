@@ -407,3 +407,6 @@ html[data-theme="dark"] .rs-sw-hi { background: rgba(255, 255, 255, .15); box-sh
 
 /* Menü: Hintergrund-Schleier ohne Unschärfe, nur weiches Ein-/Ausblenden (Safari animiert backdrop-filter nicht zuverlässig, das wirkte abrupt) */
 html .rs-backdrop, html body.rs-menu-open .rs-backdrop { -webkit-backdrop-filter: none; backdrop-filter: none; }
+
+/* Der Einblend-Effekt von css/polish.css überschrieb beim Wischen die Deckkraft: Schleier sprang sofort auf voll abgedunkelt */
+html .rs-backdrop { animation: none !important; }
