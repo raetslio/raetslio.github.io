@@ -27,8 +27,11 @@
   var W = function () { return drawer.offsetWidth || 300; };
   document.addEventListener('touchstart', function (e) {
     if (e.touches.length !== 1) return; var t = e.touches[0];
-    if (isOpen()) cur = { x: t.clientX, y: t.clientY, mode: 'close', lock: false };
-    else cur = null; /* Öffnen per Wischen vom Rand ist bewusst aus (kollidiert mit der Zurück-Geste des Browsers) */
+    /* Randzonen frei lassen: links = Browser-Zurück, rechts = Browser-Vor (sonst laufen zwei Animationen gleichzeitig) */
+    var EDGE = 28, OPEN_ZONE = 110, x0 = t.clientX, vw = window.innerWidth || document.documentElement.clientWidth;
+    if (isOpen()) cur = (x0 > vw - EDGE) ? null : { x: t.clientX, y: t.clientY, mode: 'close', lock: false };
+    else if (!wide() && x0 >= EDGE && x0 <= OPEN_ZONE) cur = { x: t.clientX, y: t.clientY, mode: 'open', lock: false };
+    else cur = null;
   }, { passive: true });
   document.addEventListener('touchmove', function (e) {
     if (window.__rsSel) { cur = null; return; }

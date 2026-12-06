@@ -399,3 +399,6 @@ html[data-theme="dark"] .rs-sw-hi { background: rgba(255, 255, 255, .15); box-sh
 
 /* Name im Menü größer, passt besser zum Profilbild */
 .rs-drawer .rs-account #account-label { font-size: 1.5rem !important; font-weight: 600 !important; line-height: 1.2; }
+
+/* Menü schließen: Knopf steht an derselben Stelle wie der Öffnen-Knopf (oben links), Logo daneben */
+.rs-drawer-head { justify-content: flex-start; gap: var(--space-sm); padding: calc(var(--space-sm) + env(safe-area-inset-top, 0px)) var(--space-lg) var(--space-sm); }
