@@ -4,6 +4,7 @@ Neueste Änderung oben. Format je Eintrag: Datum, Titel, Erklärung.
 
 | Datum | Titel | Erklärung |
 |---|---|---|
+| 2026-12-06 | Startbildschirm-Icon „Logo dunkel“: Linien nicht mehr weiß | Die Gitterlinien waren zu hell (fast weiß). Jetzt wie das echte Logo: `#e2e9ee` mit 28 % Deckkraft. `startbildschirm/icons/logo-dunkel-180/192/512.png` ersetzt. Gleiche Linienfarbe auch im Admin-Icon (`icons/admin-icon.svg`, `admin-*.png`). `sw.js`: Cache-Nummer v267. |
 | 2026-12-06 | Fix: Konto hieß beim Teilen wie die Seite davor (z. B. Sudoku) | Beim Öffnen von Konto in der App wurde nur `document.title` gesetzt, `og:title`, `og:description`, `og:url`, `canonical` und `description` blieben von der vorherigen Seite. Neu: `kontoMeta()` in `js/modes-init.js` setzt sie auf die Konto-Werte (beim Verlassen setzt `updateMeta` sie zurück). `sw.js`: Cache-Nummer v266. |
 | 2026-12-06 | Ordner `sticker/` entfernt | Der Sticker-Ordner (ca. 17 MB, inkl. `raetslio-sticker-paket.zip` und `dateien/`) wurde nicht mehr gebraucht und wird nicht mehr verlinkt. Aus dem Paket gelöscht, um es klein zu halten; auf GitHub von Hand löschen. |
 | 2026-12-06 | Eigenes Admin-Logo für den Startbildschirm | Admin-Seite `/answer/` hat ein eigenes Icon (dunkelblau, Fragezeichen mit Schloss statt Punkt, goldenes Schild mit Haken). Neu: `icons/admin-icon.svg`, `icons/admin-180.png`, `-192.png`, `-512.png`. Geändert: `answer/index.html` (apple-touch-icon), `answer/manifest.webmanifest` (Icons). `sw.js`: Cache-Nummer v265. |
