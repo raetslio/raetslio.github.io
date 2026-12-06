@@ -543,7 +543,25 @@ function onSudokuCellClick(e) {
   digitBuffer = '';
   appState.sudoku.selected = { r: r, c: c };
   renderSudokuGrid();
+  sudokuFocusNative();
 }
+
+/* Tastatur des Geräts (Standard auf Touch-Geräten): unsichtbares Zahlenfeld, das beim Antippen eines Feldes den Fokus bekommt */
+function sudokuNativeOn() { return !!(window.rsNumInput && window.rsNumInput() === 'device' && window.rsCoarse && window.rsCoarse()); }
+function sudokuFocusNative() {
+  if (!sudokuNativeOn()) return;
+  var i = document.getElementById('sudoku-native');
+  if (!i) {
+    i = document.createElement('input'); i.id = 'sudoku-native'; i.type = 'text'; i.inputMode = 'numeric'; i.autocomplete = 'off'; i.setAttribute('aria-label', 'Zahl eingeben');
+    i.style.cssText = 'display:block!important;visibility:visible!important;position:fixed;left:-100px;top:50%;width:1px;height:1px;opacity:0;font-size:16px;border:0;padding:0';
+    function fire(k) { document.dispatchEvent(new KeyboardEvent('keydown', { key: k, bubbles: true })); }
+    i.addEventListener('input', function () { var v = i.value.replace(/\D/g, ''); i.value = ''; if (v) fire(v.charAt(v.length - 1)); });
+    i.addEventListener('beforeinput', function (e) { if (e.inputType === 'deleteContentBackward') { e.preventDefault(); fire('Backspace'); } });
+    document.body.appendChild(i);
+  }
+  i.value = ''; try { i.focus({ preventScroll: true }); } catch (e) { i.focus(); }
+}
+
 
 function renderSudokuKeypad() {
   var pad = document.getElementById('sudoku-keypad');
@@ -791,7 +809,7 @@ document.addEventListener('keydown', function (e) {
   }
   if (appState.mode !== 'sudoku') return;
   var activeTag = document.activeElement ? document.activeElement.tagName : '';
-  if (activeTag === 'INPUT' || activeTag === 'TEXTAREA') return;
+  if ((activeTag === 'INPUT' || activeTag === 'TEXTAREA') && document.activeElement.id !== 'sudoku-native') return;
 
   var s = appState.sudoku;
   var n = s.size;

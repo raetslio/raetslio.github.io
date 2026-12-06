@@ -707,3 +707,6 @@ main:focus { outline: none; }
 .rs-toast.error { background: var(--error-container); color: var(--error); border-color: var(--error); }
 @keyframes rsToastIn { from { opacity: 0; transform: translateY(-20px); } to { opacity: 1; transform: none; } }
 @media (prefers-reduced-motion: reduce) { .rs-toast { animation: none; } }
+
+/* Zahleneingabe: Gerätetastatur (Standard auf Touch-Geräten) blendet die Zahlenfelder der Website aus */
+body.rs-numdev #sudoku-keypad,body.rs-numdev #sudoku-keypad-hint,body.rs-numdev .nx-pad{display:none}

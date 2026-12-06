@@ -9,7 +9,7 @@ var ht = { n: 8, diff: 1, data: null, st: [], revealed: false, extras: [] };
 var mg = { n: 4, diff: 1, data: null, entries: [], revealed: false, extras: [], els: [] };
 var mw = { n: 4, op: 'plus', diff: 1, data: null, entries: [], revealed: false, extras: [], els: [] };
 var HT_SIZES = [5, 6, 7, 8, 9, 10, 12], MG_SIZES = [3, 4, 5, 6, 7];
-var NX_IM = (window.matchMedia && window.matchMedia('(pointer: coarse)').matches) ? 'none' : 'numeric';
+function nxIM() { return (window.rsCoarse && window.rsCoarse() && window.rsNumInput && window.rsNumInput() === 'site') ? 'none' : 'numeric'; }
 var nxLast = { mg: null, mw: null };
 function nxPad(key, gridId, maxFn) {
   var pad = $(key + '-pad'), root = $(gridId); if (!pad || !root) return;
@@ -121,7 +121,7 @@ window.NXMG = {
         var d = document.createElement('div'), given = mg.data.givens[r][c] > 0; d.className = 'nx-cell' + (given ? ' given' : ''); d.dataset.r = r; d.dataset.c = c;
         if (given || mg.revealed) { d.textContent = vals[r][c]; if (mg.revealed && !given) d.classList.add('rev'); }
         else {
-          var inp = document.createElement('input'); inp.type = 'text'; inp.inputMode = NX_IM; inp.maxLength = 2; inp.autocomplete = 'off'; inp.setAttribute('aria-label', 'Zeile ' + (r + 1) + ' Spalte ' + (c + 1));
+          var inp = document.createElement('input'); inp.type = 'text'; inp.inputMode = nxIM(); inp.maxLength = 2; inp.autocomplete = 'off'; inp.setAttribute('aria-label', 'Zeile ' + (r + 1) + ' Spalte ' + (c + 1));
           if (mg.entries[r][c]) inp.value = mg.entries[r][c];
           (function (rr, cc, el) {
             el.addEventListener('input', function () { var t = el.value.replace(/\D/g, '').slice(0, 2); el.value = t; mg.entries[rr][cc] = t ? +t : 0; NXMG.refresh(true); nxPersist(); });
@@ -188,7 +188,7 @@ window.MW = {
         var d = document.createElement('div'), given = mw.data.given[i][j]; d.className = 'nw-cell' + (given ? ' given' : '');
         if (given || mw.revealed) { d.textContent = mw.data.cells[i][j]; mwFit(d, String(mw.data.cells[i][j]).length); if (mw.revealed && !given) d.classList.add('rev'); }
         else {
-          var inp = document.createElement('input'); inp.type = 'text'; inp.inputMode = NX_IM; inp.maxLength = 8; inp.autocomplete = 'off'; inp.setAttribute('aria-label', 'Stein Zeile ' + (i + 1) + ', Position ' + (j + 1));
+          var inp = document.createElement('input'); inp.type = 'text'; inp.inputMode = nxIM(); inp.maxLength = 8; inp.autocomplete = 'off'; inp.setAttribute('aria-label', 'Stein Zeile ' + (i + 1) + ', Position ' + (j + 1));
           if (mw.entries[i][j] !== null) { inp.value = mw.entries[i][j]; mwFit(d, String(inp.value).length); }
           (function (ii, jj, el, cell) {
             el.addEventListener('input', function () { var t = el.value.replace(/\D/g, '').slice(0, 8); el.value = t; mw.entries[ii][jj] = t === '' ? null : +t; mwFit(cell, t.length); MW.refresh(true); nxPersist(); });

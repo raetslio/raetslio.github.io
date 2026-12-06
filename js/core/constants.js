@@ -106,3 +106,11 @@ var sudokuTimerId = null;
 var digitBuffer = '';
 var digitBufferTimer = null;
 var persistTimer = null;
+
+
+/* Zahleneingabe auf Touch-Geräten: Standard = Tastatur des Geräts, wählbar: Zahlenfeld der Website (wie früher). Einstellung unter Konto > Profil & Design. */
+window.rsNumInput = function () { try { return localStorage.getItem('rs_numinput') === 'site' ? 'site' : 'device'; } catch (e) { return 'device'; } };
+window.rsCoarse = function () { return !!(window.matchMedia && window.matchMedia('(pointer: coarse)').matches); };
+window.rsNumApply = function () { if (document.body) document.body.classList.toggle('rs-numdev', window.rsNumInput() === 'device' && window.rsCoarse()); };
+window.rsNumSet = function (v) { try { localStorage.setItem('rs_numinput', v === 'site' ? 'site' : 'device'); } catch (e) {} window.rsNumApply(); };
+window.rsNumApply(); document.addEventListener('DOMContentLoaded', window.rsNumApply);
