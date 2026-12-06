@@ -1,5 +1,5 @@
 /* Maskottchen "Pünktchen": Karten unter dem Logo (Anmeldung, Seitenkopf, Advent), Ladeanzeige, Animationen */
-.rs-mascot-card{margin:0 auto var(--space-md);width:100%;height:10.5rem;border-radius:24px;background:#3c5a6e;display:flex;align-items:center;justify-content:center;overflow:hidden}.rs-mascot-card svg{width:100%;height:100%}
+.rs-mascot-card{margin:0 auto var(--space-md);width:100%;height:10.5rem;border-radius:24px;background:#3c5a6e;display:flex;align-items:center;justify-content:center;overflow:hidden}.rs-mascot-card svg{width:100%;height:78%}
 .rsm-hook{fill:none;stroke:#fff;stroke-width:15;stroke-linecap:round;stroke-linejoin:round}
 .rsm-eye{fill:#27404f}
 .rsm-sh{fill:#fff}
@@ -55,7 +55,7 @@ to{transform:rotate(22deg)}
 
 @media(prefers-reduced-motion:reduce){[class*=rsm-]{animation:none!important}}
 .rs-mascot-top{height:7rem;border-radius:24px;background:#3c5a6e;display:flex;align-items:center;justify-content:center;overflow:hidden;margin:0 0 var(--space-md,16px)}
-.rs-mascot-top svg{height:6.4rem;width:auto;overflow:visible}
+.rs-mascot-top svg{height:4.8rem;width:auto;overflow:visible}
 body.rs-login .rs-mascot-top{display:none}
 .rsm-sway{animation:rsm-sw 3.2s ease-in-out infinite;transform-origin:70px 170px}
 @keyframes rsm-sw{0%,100%{transform:rotate(-6deg)}50%{transform:rotate(6deg)}}
@@ -89,14 +89,14 @@ html.rs-offline body .btn-logout,html.rs-offline body #rs-dw-logout,html.rs-offl
 .rsm-hi-g{transform-origin:50% 100%;transform-box:fill-box}
 .rsm-hi-once{animation:rsm-hop .6s ease-in-out 1}
 .rs-mascot-card,.rs-mascot-top{cursor:pointer;-webkit-tap-highlight-color:transparent}
-@keyframes rsm-hop{0%,100%{transform:translateY(0) scale(1,1)}20%{transform:translateY(0) scale(1.04,.94)}55%{transform:translateY(-4px) scale(.98,1.03)}85%{transform:translateY(0) scale(1.04,.94)}}
+@keyframes rsm-hop{0%,100%{transform:translateY(0) scale(1,1)}20%{transform:translateY(0) scale(1.04,.94)}55%{transform:translateY(-14px) scale(.98,1.03)}85%{transform:translateY(0) scale(1.04,.94)}}
 /* Hüpfen: nur das Maskottchen springt, der Schatten bleibt am Boden und wird beim Sprung kleiner und blasser */
 .rs-mascot-top{position:relative;overflow:hidden}
 .rsm-jg{transform-box:fill-box;transform-origin:50% 100%}
 .rsm-hopg{animation:rsm-hop2 .6s ease-in-out 1}
-@keyframes rsm-hop2{0%,100%{transform:translateY(0) scale(1,1)}20%{transform:scale(1.05,.95)}55%{transform:translateY(-8px) scale(.97,1.04)}85%{transform:scale(1.05,.95)}}
+@keyframes rsm-hop2{0%,100%{transform:translateY(0) scale(1,1)}20%{transform:scale(1.05,.95)}55%{transform:translateY(-26px) scale(.97,1.04)}85%{transform:scale(1.05,.95)}}
 .rsm-cele{animation:rsm-j2 1.4s ease-in-out 3}
-@keyframes rsm-j2{0%,100%{transform:translateY(0) scale(1.06,.94)}35%{transform:translateY(-8px) rotate(-5deg)}65%{transform:translateY(-8px) rotate(5deg)}}
+@keyframes rsm-j2{0%,100%{transform:translateY(0) scale(1.06,.94)}35%{transform:translateY(-24px) rotate(-5deg)}65%{transform:translateY(-24px) rotate(5deg)}}
 .rsm-sd-hop .rsm-gs,.rsm-sd-cele .rsm-gs,.rs-mascot-card.rsm-card-hop .rsm-gs{transform-box:fill-box;transform-origin:center}
 .rsm-sd-hop .rsm-gs,.rs-mascot-card.rsm-card-hop .rsm-gs{animation:rsm-sdh .6s ease-in-out 1}
 .rsm-sd-cele .rsm-gs{animation:rsm-sdj 1.4s ease-in-out 3}
@@ -105,3 +105,5 @@ html.rs-offline body .btn-logout,html.rs-offline body #rs-dw-logout,html.rs-offl
 .rsm-conf{position:absolute;inset:0;pointer-events:none;overflow:hidden}
 .rsm-conf i{position:absolute;top:-12px;width:7px;height:11px;border-radius:2px;animation:rsm-cf 1.4s linear 3}
 @keyframes rsm-cf{0%{transform:translateY(0) rotate(0);opacity:1}100%{transform:translateY(125px) rotate(540deg);opacity:0}}
+
+.rsm-msg{margin-top:0}

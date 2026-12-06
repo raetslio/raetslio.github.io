@@ -1717,12 +1717,20 @@
     });
     setTimeout(function () { undo.forEach(function (u) { u(); }); busy = false; }, 4800);
   }
+  function vis() { var a = document.querySelectorAll('.rs-mascot-top'); for (var i = 0; i < a.length; i++) if (a[i].offsetParent) return a[i]; return null; }
+  function moveMsg(b) {
+    var top = vis(); if (!top || b._rsMark) return;
+    var m = document.createComment('rsm'); b.parentNode.insertBefore(m, b); b._rsMark = m;
+    top.parentNode.insertBefore(b, top.nextSibling);
+    try { window.scrollTo({ top: 0, behavior: 'smooth' }); top.scrollIntoView({ behavior: 'smooth', block: 'center' }); } catch (e) {}
+  }
+  function unmoveMsg(b) { var m = b._rsMark; if (!m) return; b._rsMark = null; if (m.parentNode) { m.parentNode.insertBefore(b, m); m.remove(); } }
   function scan(el) {
     var b = el && el.closest && el.closest('.feedback-banner'); if (!b) return;
     var ok = b.classList.contains('success') && !b.classList.contains('hidden') && RE.test(b.textContent || '');
-    if (!ok) { b._rsSolved = false; return; }
+    if (!ok) { b._rsSolved = false; unmoveMsg(b); return; }
     if (b._rsSolved) return; b._rsSolved = true;
-    if (Date.now() - lastIn < 2500) celebrate();
+    if (Date.now() - lastIn < 2500) { celebrate(); moveMsg(b); }
   }
   new MutationObserver(function (ms) { ms.forEach(function (m) { scan(m.target.nodeType === 3 ? m.target.parentNode : m.target); }); })
     .observe(document.documentElement, { subtree: true, childList: true, characterData: true, attributes: true, attributeFilter: ['class'] });
