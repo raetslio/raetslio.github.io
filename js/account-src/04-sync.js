@@ -126,26 +126,26 @@
     function o(v, t) { return '<option value="' + v + '"' + (f === v ? ' selected' : '') + '>' + t + '</option>'; }
     return '<div class="panel-subblock"><span class="label">Schrift</span><select class="select-control" aria-label="Schrift" onchange="RSAUTH.setFont(this.value)">' + o('sans', 'Rätslio Sans (Standard)') + o('classic', 'Outfit und Hanken Grotesk') + '</select><p class="muted-note">Nur die gewählte Schrift wird geladen. Gilt nur auf diesem Gerät.</p></div>';
   }
-  var HI = { punktchen: 'Pünktchen', logo: 'Logo' };
-  function hiDark() { return document.documentElement.getAttribute('data-theme') === 'dark'; }
-  function hiKey(n) { return n === 'punktchen' && hiDark() ? 'punktchen-dark' : n; }
+  var HI = { 'punktchen-hell': 'Hell', 'punktchen-dunkel': 'Dunkel', 'punktchen-blau': 'Blau', 'logo-dunkel': 'Dunkelblau', 'logo-hell': 'Hell' };
+  var HIG = [['Pünktchen', ['punktchen-hell', 'punktchen-dunkel', 'punktchen-blau']], ['Logo', ['logo-dunkel', 'logo-hell']]];
+  var HILEG = { punktchen: 'punktchen-blau', logo: 'logo-dunkel' };
   function hiApply(n) {
     try {
       if (!HI[n]) return;
-      var key = hiKey(n);
       Array.prototype.slice.call(document.querySelectorAll('link[rel="apple-touch-icon"],link[rel="apple-touch-icon-precomposed"]')).forEach(function (l) { l.parentNode.removeChild(l); });
-      var a = document.createElement('link'); a.rel = 'apple-touch-icon'; a.setAttribute('sizes', '180x180'); a.href = '/startbildschirm/icons/' + key + '-180.png'; document.head.appendChild(a);
+      var a = document.createElement('link'); a.rel = 'apple-touch-icon'; a.setAttribute('sizes', '180x180'); a.href = '/startbildschirm/icons/' + n + '-180.png'; document.head.appendChild(a);
       var m = document.querySelector('link[rel="manifest"]');
       if (!m) { m = document.createElement('link'); m.rel = 'manifest'; document.head.appendChild(m); }
-      m.href = '/startbildschirm/' + key + '/manifest.webmanifest';
+      m.href = '/startbildschirm/' + n + '/manifest.webmanifest';
     } catch (e) {}
   }
   function hiSt(on) { return 'display:flex;flex-direction:column;align-items:center;gap:6px;background:none;border:0;padding:5px;border-radius:20px;cursor:pointer;color:inherit;font:inherit;box-shadow:' + (on ? '0 0 0 3px var(--accent,#3c5a6e)' : 'none'); }
   function hiGet() {
     try {
-      var q = /[?&]hi=(punktchen|logo)/.exec(location.search);
-      if (q) localStorage.setItem('rs_homeicon', q[1]);
-      var v = localStorage.getItem('rs_homeicon'); return HI[v] ? v : '';
+      var q = /[?&]hi=([a-z-]+)/.exec(location.search);
+      if (q) { var w = HI[q[1]] ? q[1] : HILEG[q[1]]; if (w) localStorage.setItem('rs_homeicon', w); }
+      var v = localStorage.getItem('rs_homeicon'); if (HILEG[v]) v = HILEG[v];
+      return HI[v] ? v : '';
     } catch (e) { return ''; }
   }
   function hiStandalone() { try { return (window.matchMedia && matchMedia('(display-mode: standalone)').matches) || navigator.standalone === true; } catch (e) { return false; } }
@@ -179,18 +179,15 @@
       try { navigator.clipboard.writeText(u).then(function () { b.textContent = 'Kopiert'; }); } catch (e) { b.textContent = u; }
     }
   };
-  function hiRefresh() {
-    var n = hiGet(); if (n) hiApply(n);
-    Array.prototype.forEach.call(document.querySelectorAll('img[data-hi-img]'), function (im) { im.src = '/startbildschirm/icons/' + hiKey(im.getAttribute('data-hi-img')) + '-192.png'; });
-  }
   hiApply(hiGet());
-  try { new MutationObserver(hiRefresh).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] }); } catch (e) {}
   function iconBlock() {
     var cur = hiGet();
-    var btns = Object.keys(HI).map(function (k) {
-      return '<button type="button" data-hi="' + k + '" aria-pressed="' + (cur === k) + '" style="' + hiSt(cur === k) + '" onclick="rsHomeIcon.set(\'' + k + '\')"><img data-hi-img="' + k + '" src="/startbildschirm/icons/' + hiKey(k) + '-192.png" alt="" width="64" height="64" style="border-radius:15px;display:block">' + HI[k] + '</button>';
+    var grp = HIG.map(function (g) {
+      return '<div style="margin:8px 0 2px"><span class="muted-note">' + g[0] + '</span><div style="display:flex;flex-wrap:wrap;gap:10px">' + g[1].map(function (k) {
+        return '<button type="button" data-hi="' + k + '" aria-pressed="' + (cur === k) + '" style="' + hiSt(cur === k) + '" onclick="rsHomeIcon.set(\'' + k + '\')"><img src="/startbildschirm/icons/' + k + '-192.png" alt="" width="64" height="64" style="border-radius:15px;display:block">' + HI[k] + '</button>';
+      }).join('') + '</div></div>';
     }).join('');
-    return '<div class="panel-subblock" id="acct-homeicon"><span class="label">Startbildschirm-Icon</span><div style="display:flex;flex-wrap:wrap;gap:10px">' + btns + '</div><div id="acct-homeicon-help"' + (cur ? '' : ' hidden') + '>' + (cur ? hiHelp(cur) : '') + '</div></div>';
+    return '<div class="panel-subblock" id="acct-homeicon"><span class="label">Startbildschirm-Icon</span>' + grp + '<div id="acct-homeicon-help"' + (cur ? '' : ' hidden') + '>' + (cur ? hiHelp(cur) : '') + '</div></div>';
   }
   function viewBlock() {
     var P = window.rsViewPrefs; if (!P) return '';
