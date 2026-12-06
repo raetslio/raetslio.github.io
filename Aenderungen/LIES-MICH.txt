@@ -1,0 +1,14 @@
+Ordner „Aenderungen“ (ohne Umlaut, damit der Name nicht kaputtgeht)
+
+Hier liegt das Änderungsarchiv der Website: die Datei Archiv.md.
+Darin steht jede Änderung an der Website mit Datum, Titel und Erklärung, die neueste Änderung oben.
+
+Unterschied zum Ordner „Neuigkeiten“:
+- Neuigkeiten sind Texte für die Nutzer (Wochenmail), nur mit sichtbaren Neuerungen.
+- Das Archiv hier ist für uns. Es enthält ALLE Änderungen, auch Technisches und Internes (Cache-Nummer, Supabase, Workflows, Umbauten ohne sichtbare Wirkung).
+
+Pflege (steht auch in Anweisungen.md):
+- Bei jeder Änderung einen Eintrag oben in Archiv.md ergänzen, nichts löschen oder umschreiben.
+- Eintrag = Datum (JJJJ-MM-TT, Europe/Berlin), Titel, Erklärung (was, warum, welche Dateien).
+- Mehrere Änderungen am selben Tag: je ein eigener Eintrag.
+- Der Ordner gehört ins ZIP und bleibt dort immer vollständig erhalten.

@@ -12,7 +12,7 @@
     body.classList.toggle('rs-menu-open', o);
     openBtn.setAttribute('aria-expanded', o ? 'true' : 'false');
     drawer.setAttribute('aria-hidden', (o || wide()) ? 'false' : 'true');
-    drawer.style.transform = ''; back.style.opacity = '';
+    drawer.style.transform = ''; back.style.opacity = ''; back.style.transition = ''; back.style.webkitBackdropFilter = ''; back.style.backdropFilter = '';
     if (o) { var sel = drawer.querySelector('.nav-tab[aria-selected="true"]') || closeBtn; try { sel.focus({ preventScroll: true }); } catch (e) {} }
     else if (document.activeElement && drawer.contains(document.activeElement)) { try { openBtn.focus({ preventScroll: true }); } catch (e) {} }
   }
@@ -41,7 +41,7 @@
       if ((cur.mode === 'open' && dx > 10) || (cur.mode === 'close' && dx < -10)) { cur.lock = true; drawer.classList.add('rs-dragging'); } else return;
     }
     var p = cur.mode === 'open' ? Math.min(Math.max(dx / W(), 0), 1) : 1 - Math.min(Math.max(-dx / W(), 0), 1);
-    cur.p = p; drawer.style.transform = 'translateX(' + ((p - 1) * 100) + '%)'; back.style.visibility = 'visible'; back.style.opacity = p;
+    cur.p = p; drawer.style.transform = 'translateX(' + ((p - 1) * 100) + '%)'; back.style.visibility = 'visible'; back.style.opacity = p; back.style.transition = 'none'; var bl = 'blur(' + (6 * p).toFixed(2) + 'px)'; back.style.webkitBackdropFilter = bl; back.style.backdropFilter = bl;
   }, { passive: true });
   document.addEventListener('touchend', function () {
     if (!cur) return; var c = cur; cur = null; if (window.__rsSel || !c.lock) return;
