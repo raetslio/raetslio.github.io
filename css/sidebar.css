@@ -367,10 +367,11 @@ html[data-theme="dark"] .rs-sw-hi { background: rgba(255, 255, 255, .15); box-sh
   }
   /* Kein Grauton und keine Rundung mehr: der Farbton läuft nach unten aus, nur die Unschärfe stuft ab */
   body.rs-konto::before { z-index: 24; height: calc(var(--rs-hdr, 64px) + 56px - 6px); background: linear-gradient(to bottom, color-mix(in srgb, var(--background) 50%, transparent), color-mix(in srgb, var(--background) 6%, transparent)); }
-  body.rs-konto::after { z-index: 23; height: calc(var(--rs-hdr, 64px) + 56px + 14px); background: linear-gradient(to bottom, color-mix(in srgb, var(--background) 12%, transparent), transparent); }
+  body.rs-konto::after { z-index: 23; height: calc(var(--rs-hdr, 64px) + 56px + 8px); background: linear-gradient(to bottom, color-mix(in srgb, var(--background) 12%, transparent), transparent); }
   @supports ((-webkit-backdrop-filter: blur(1px)) or (backdrop-filter: blur(1px))) {
     body.rs-konto::before { -webkit-backdrop-filter: blur(22px) saturate(1.7); backdrop-filter: blur(22px) saturate(1.7); }
-    body.rs-konto::after { -webkit-backdrop-filter: blur(7px); backdrop-filter: blur(7px); }
+    body.rs-konto::after { -webkit-backdrop-filter: blur(11px); backdrop-filter: blur(11px); }
+    body.rs-konto .acct-topbar::after { content: ""; position: absolute; left: 0; right: 0; top: 100%; height: 22px; pointer-events: none; -webkit-backdrop-filter: blur(4px); backdrop-filter: blur(4px); }
   }
   body.rs-konto header.site-header, body.rs-konto .acct-topbar {
     background: none !important; -webkit-backdrop-filter: none !important; backdrop-filter: none !important; border-bottom: 0 !important;
