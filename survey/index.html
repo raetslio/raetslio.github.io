@@ -46,13 +46,9 @@ textarea{width:100%;min-height:90px;border-radius:12px;border:1px solid var(--ln
     { id: 'start_gruppen', type: 'rank', title: 'Startseite: Bereiche', sub: 'Welcher Bereich soll weiter oben stehen?',
       items: { raetselarten: 'Rätselarten', sammlung: 'Verlauf und Heft', profil: 'Profil und Konto' } },
     { id: 'seite_aufbau', type: 'rank', title: 'Auf einer Rätselseite: Aufbau', sub: 'In welcher Reihenfolge sollen die Teile von oben nach unten stehen?',
-      items: { anleitung: 'Anleitung', raetsel: 'Rätsel (Spielfeld)', knoepfe: 'Knöpfe (zum Beispiel Neu, Hinweis, Prüfen)', drucken: 'Drucken und Teilen' } },
-    { id: 'anleitung_pos', type: 'choice', title: 'Anleitung', sub: 'Wo soll die Anleitung eines Rätsels stehen?',
-      options: { oben: 'Oben, vor dem Rätsel', unten: 'Unten, nach dem Rätsel', zu: 'Eingeklappt, ich öffne sie bei Bedarf', aus: 'Gar nicht anzeigen' } },
-    { id: 'knoepfe_pos', type: 'choice', title: 'Knöpfe', sub: 'Wo sollen die Knöpfe (Neu, Hinweis, Prüfen …) stehen?',
-      options: { oben: 'Über dem Rätsel', unten: 'Unter dem Rätsel', fest: 'Fest am unteren Bildschirmrand' } },
-    { id: 'menue_art', type: 'choice', title: 'Menü', sub: 'Wie willst du zwischen den Rätselarten wechseln?',
-      options: { seite: 'Seitenmenü (von links)', unten: 'Leiste unten am Bildschirm', start: 'Nur über die Startseite' } },
+      items: { einstellungen: 'Rätsel-Einstellungen', raetsel: 'Rätsel selbst', anleitung: 'Anleitung', knoepfe: 'Knöpfe' } },
+    { id: 'zahleneingabe', type: 'choice', title: 'Zahlen eingeben', sub: 'Wie willst du Zahlen in ein Rätsel eintragen?',
+      options: { website: 'Mit dem Zahlenfeld der Website', handy: 'Mit der Zahlentastatur meines Handys', beide: 'Beides soll möglich sein' } },
     { id: 'text', type: 'text', title: 'Noch etwas?', sub: 'Was würdest du ändern? (freiwillig, höchstens 500 Zeichen)' }
   ];
   var app = document.getElementById('app'), ans = {}, sb = window.supabase && window.supabase.createClient(URL_, KEY, { auth: { persistSession: true, autoRefreshToken: true } });
