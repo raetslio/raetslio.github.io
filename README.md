@@ -27,6 +27,7 @@ Das Skript schreibt auch `sitemap.xml` neu. Nach jeder Änderung an `sudoku/inde
 | `sudoku/index.html` | Kopf-Vorlage für alle Unterseiten (nur Meta-Daten unterscheiden sich) |
 | `start/index.html` | Startseite, von Hand gepflegte Kopie der Kopf-Vorlage (siehe oben) |
 | `answer/index.html` | Admin-Seite zum Beantworten von Support-Nachrichten |
+| `survey/index.html` | Umfrage zur Reihenfolge der Karten und Vorlieben (Admin kann Ergebnisse herunterladen) |
 | `hist/index.html` | Admin-Protokoll (nur Admin, wie `/answer/`): Tabelle aller Admin-Aktionen mit Suche, Filter, CSV, änderbaren Notizen und eigenen Einträgen |
 | `supabase/admin_log.sql` | Tabellen `admin_log` (Protokoll, mit Volltext und AID) und `admins` (Admins mit AID; Oberadmin = Geheimnis `SUPER_ADMIN_EMAILS`, sieht auf `/answer/` den Bereich „Admins“) (einmalig im Supabase-SQL-Editor ausführen) |
 | `css/` | Aussehen, nach Themen aufgeteilt (siehe unten) |
