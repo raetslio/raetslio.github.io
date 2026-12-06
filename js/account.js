@@ -708,28 +708,51 @@
       m.href = '/startbildschirm/' + n + '/manifest.webmanifest';
     } catch (e) {}
   }
-  function hiGet() { try { var v = localStorage.getItem('rs_homeicon'); return HI[v] ? v : ''; } catch (e) { return ''; } }
+  function hiGet() {
+    try {
+      var q = /[?&]hi=(punktchen|logo)/.exec(location.search);
+      if (q) localStorage.setItem('rs_homeicon', q[1]);
+      var v = localStorage.getItem('rs_homeicon'); return HI[v] ? v : '';
+    } catch (e) { return ''; }
+  }
+  function hiStandalone() { try { return (window.matchMedia && matchMedia('(display-mode: standalone)').matches) || navigator.standalone === true; } catch (e) { return false; } }
+  function hiDev() { var u = navigator.userAgent || ''; return (/iPhone|iPad|iPod/.test(u) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1)) ? 'ios' : /Android/.test(u) ? 'and' : 'pc'; }
+  function hiHelp(n) {
+    var d = hiDev(), st = hiStandalone(), path = '/konto/?hi=' + n, btn = '', steps;
+    var warn = '<p class="muted-note">Ein Icon, das schon auf dem Startbildschirm liegt, ändert sich nicht von selbst. Dein Konto bleibt beim Löschen des Symbols bestehen, eventuell musst du dich danach neu anmelden.</p>';
+    if (d === 'and') {
+      if (st) btn = '<p><a class="btn btn-primary" href="intent://' + location.host + path + '#Intent;scheme=https;package=com.android.chrome;end" target="_blank" rel="noopener">In Chrome öffnen</a></p>';
+      steps = (st ? '<li>Tippe auf „In Chrome öffnen“. Die Konto-Seite öffnet sich in einem neuen Chrome-Tab.</li><li>Lösche Rätslio vom Startbildschirm (lange drücken, dann „Deinstallieren“ oder „Entfernen“).</li><li>Tippe in Chrome oben rechts auf die drei Punkte und wähle „App installieren“ oder „Zum Startbildschirm hinzufügen“.</li>'
+        : '<li>Lösche Rätslio vom Startbildschirm, falls es dort liegt (lange drücken, dann „Deinstallieren“ oder „Entfernen“).</li><li>Tippe in Chrome oben rechts auf die drei Punkte und wähle „App installieren“ oder „Zum Startbildschirm hinzufügen“.</li>');
+    } else if (d === 'ios') {
+      if (st) btn = '<p><a class="btn btn-primary" href="x-safari-https://' + location.host + path + '">In Safari öffnen</a> <button type="button" class="btn btn-sm" onclick="rsHomeIcon.copy(\'' + n + '\',this)">Link kopieren</button></p>';
+      steps = (st ? '<li>Tippe auf „In Safari öffnen“. Die Konto-Seite öffnet sich in Safari. Klappt das nicht, tippe auf „Link kopieren“ und füge ihn in Safari ein.</li><li>Lösche Rätslio vom Startbildschirm (lange drücken, „App entfernen“).</li>' : '<li>Lösche Rätslio vom Startbildschirm, falls es dort liegt (lange drücken, „App entfernen“).</li>') + '<li>Tippe in Safari unten auf Teilen (Quadrat mit Pfeil), wähle „Zum Home-Bildschirm“ und tippe auf „Hinzufügen“.</li>';
+    } else {
+      steps = '<li>Entferne die alte Rätslio-App, falls vorhanden.</li><li>Klicke in Chrome oder Edge rechts in der Adresszeile auf das Installieren-Symbol und bestätige.</li>';
+    }
+    return '<p class="muted-note"><b>So siehst du das neue Icon:</b></p>' + btn + '<ol class="muted-note" style="padding-left:1.2em">' + steps + '</ol>' + warn;
+  }
+  window.rsHomeIcon = {
+    set: function (n) {
+      if (!HI[n]) return;
+      try { localStorage.setItem('rs_homeicon', n); } catch (e) {}
+      hiApply(n);
+      var box = document.getElementById('acct-homeicon'); if (!box) return;
+      Array.prototype.forEach.call(box.querySelectorAll('button[data-hi]'), function (b) { b.setAttribute('aria-pressed', String(b.getAttribute('data-hi') === n)); });
+      var h = document.getElementById('acct-homeicon-help'); if (h) { h.innerHTML = hiHelp(n); h.hidden = false; }
+    },
+    copy: function (n, b) {
+      var u = location.origin + '/konto/?hi=' + n;
+      try { navigator.clipboard.writeText(u).then(function () { b.textContent = 'Kopiert'; }); } catch (e) { b.textContent = u; }
+    }
+  };
   hiApply(hiGet());
-  window.rsHomeIcon = { set: function (n) {
-    if (!HI[n]) return;
-    try { localStorage.setItem('rs_homeicon', n); } catch (e) {}
-    hiApply(n);
-    var box = document.getElementById('acct-homeicon'); if (!box) return;
-    Array.prototype.forEach.call(box.querySelectorAll('button[data-hi]'), function (b) { b.setAttribute('aria-pressed', String(b.getAttribute('data-hi') === n)); });
-    var h = document.getElementById('acct-homeicon-help'); if (h) { h.hidden = false; }
-  } };
   function iconBlock() {
-    var cur = hiGet(), u = navigator.userAgent || '';
-    var ios = /iPhone|iPad|iPod/.test(u) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1), and = /Android/.test(u);
-    var how = ios ? 'Öffne Rätslio in Safari, tippe unten auf Teilen (Quadrat mit Pfeil nach oben), wähle „Zum Home-Bildschirm“ und tippe auf „Hinzufügen“. Das geht nur in Safari.'
-      : and ? 'Tippe in Chrome oben rechts auf die drei Punkte, wähle „App installieren“ oder „Zum Startbildschirm hinzufügen“ und bestätige.'
-      : 'Klicke in Chrome oder Edge rechts in der Adresszeile auf das Installieren-Symbol und bestätige.';
+    var cur = hiGet();
     var btns = Object.keys(HI).map(function (k) {
       return '<button type="button" class="btn" data-hi="' + k + '" aria-pressed="' + (cur === k) + '" style="display:flex;flex-direction:column;align-items:center;gap:6px;padding:10px 14px" onclick="rsHomeIcon.set(\'' + k + '\')"><img src="/startbildschirm/icons/' + k + '-192.png" alt="" width="64" height="64" style="border-radius:15px">' + HI[k] + '</button>';
     }).join('');
-    return '<div class="panel-subblock" id="acct-homeicon"><span class="label">Startbildschirm-Icon</span><div style="display:flex;flex-wrap:wrap;gap:10px">' + btns + '</div>' +
-      '<div id="acct-homeicon-help"' + (cur ? '' : ' hidden') + '><p class="muted-note"><b>So siehst du das neue Icon:</b> Ein Icon, das schon auf dem Startbildschirm liegt, ändert sich nicht von selbst. Lösche Rätslio zuerst vom Startbildschirm (nur das Symbol, dein Konto bleibt bestehen) und füge es dann neu hinzu. Eventuell musst du dich danach neu anmelden.</p><p class="muted-note">' + how + '</p><p class="muted-note">Klappt es nicht? Öffne die Seite direkt: <a href="/startbildschirm/punktchen/">Pünktchen</a> oder <a href="/startbildschirm/logo/">Logo</a>.</p></div>' +
-      '<p class="muted-note">Wähle das Icon, bevor du Rätslio hinzufügst.</p></div>';
+    return '<div class="panel-subblock" id="acct-homeicon"><span class="label">Startbildschirm-Icon</span><div style="display:flex;flex-wrap:wrap;gap:10px">' + btns + '</div><div id="acct-homeicon-help"' + (cur ? '' : ' hidden') + '>' + (cur ? hiHelp(cur) : '') + '</div></div>';
   }
   function viewBlock() {
     var P = window.rsViewPrefs; if (!P) return '';
