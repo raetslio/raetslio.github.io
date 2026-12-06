@@ -1,5 +1,7 @@
 /* Maskottchen antippen: Login-Maskottchen hüpft 1x, die oberen Maskottchen hüpfen 1x (pro Tippen) */
 (function () {
+  function jg(svg) { var s = svg.querySelector('.rsm-sway'); if (!s) return null; if (s.parentNode.classList && s.parentNode.classList.contains('rsm-jg')) return s.parentNode; var w = document.createElementNS('http://www.w3.org/2000/svg', 'g'); w.setAttribute('class', 'rsm-jg'); s.parentNode.insertBefore(w, s); w.appendChild(s); return w; }
+  window.rsmJg = jg;
   function restart(el, cls) { el.classList.remove(cls); void el.getBoundingClientRect(); el.classList.add(cls); }
   document.addEventListener('click', function (e) {
     var t = e.target; if (!t || !t.closest) return;
@@ -12,8 +14,9 @@
     }
     var top = t.closest('.rs-mascot-top'); if (!top) return;
     var svg = top.querySelector('svg'); if (!svg) return;
-    restart(svg, 'rsm-top-jump');
-    svg.addEventListener('animationend', function f(ev) { if (ev.target !== svg) return; svg.classList.remove('rsm-top-jump'); svg.removeEventListener('animationend', f); });
+    var w = jg(svg); if (!w) return;
+    restart(w, 'rsm-hopg'); svg.classList.remove('rsm-sd-hop'); void svg.getBoundingClientRect(); svg.classList.add('rsm-sd-hop');
+    w.addEventListener('animationend', function f() { w.classList.remove('rsm-hopg'); svg.classList.remove('rsm-sd-hop'); w.removeEventListener('animationend', f); });
   });
 })();
 
@@ -32,9 +35,9 @@
       if (mouth) { mouth.setAttribute('d', 'M56 138Q70 156 84 138Z'); mouth.style.fill = '#27404f'; }
       eyes.forEach(function (e) { e.style.animation = 'none'; e.style.transform = 'translateY(-3px)'; });
       var conf = document.createElement('div'); conf.className = 'rsm-conf'; var C = ['#fff', '#d9946e', '#fff', '#d9946e', '#fff', '#d9946e', '#fff'];
-      for (var i = 0; i < 42; i++) { var p = document.createElement('i'); p.style.left = (2 + (i * 97 % 96)) + '%'; p.style.background = C[i % 7]; p.style.animationDelay = ((i % 7) * 0.17) + 's'; p.style.animationDuration = (1.1 + (i % 5) * 0.15) + 's'; if (i % 3 === 0) { p.style.width = '5px'; p.style.height = '8px'; } conf.appendChild(p); }
-      top.appendChild(conf); svg.classList.add('rsm-solved');
-      undo.push(function () { svg.classList.remove('rsm-solved'); conf.remove(); if (mouth) { mouth.setAttribute('d', d); mouth.style.fill = ''; } eyes.forEach(function (e) { e.style.animation = ''; e.style.transform = ''; }); });
+      for (var i = 0; i < 48; i++) { var p = document.createElement('i'); p.style.left = (2 + ((i * 37) % 96)) + '%'; p.style.background = C[i % 7]; p.style.animationDelay = ((i % 7) * 0.17) + 's'; p.style.animationDuration = (1.1 + (i % 5) * 0.15) + 's'; if (i % 3 === 0) { p.style.width = '5px'; p.style.height = '8px'; } conf.appendChild(p); }
+      top.appendChild(conf); var w = window.rsmJg(svg); if (w) w.classList.add('rsm-cele'); svg.classList.add('rsm-sd-cele');
+      undo.push(function () { if (w) w.classList.remove('rsm-cele'); svg.classList.remove('rsm-sd-cele'); conf.remove(); if (mouth) { mouth.setAttribute('d', d); mouth.style.fill = ''; } eyes.forEach(function (e) { e.style.animation = ''; e.style.transform = ''; }); });
     });
     setTimeout(function () { undo.forEach(function (u) { u(); }); busy = false; }, 4800);
   }

@@ -90,17 +90,18 @@ html.rs-offline body .btn-logout,html.rs-offline body #rs-dw-logout,html.rs-offl
 .rsm-hi-once{animation:rsm-hop .6s ease-in-out 1}
 .rs-mascot-card,.rs-mascot-top{cursor:pointer;-webkit-tap-highlight-color:transparent}
 @keyframes rsm-hop{0%,100%{transform:translateY(0) scale(1,1)}20%{transform:translateY(0) scale(1.04,.94)}55%{transform:translateY(-4px) scale(.98,1.03)}85%{transform:translateY(0) scale(1.04,.94)}}
-.rsm-top-jump{transform-origin:50% 100%;animation:rsm-hop .6s ease-in-out 1}
-/* Rätsel gelöst: sanfter Hüpfer, Konfetti fällt, alles bleibt im Rahmen */
+/* Hüpfen: nur das Maskottchen springt, der Schatten bleibt am Boden und wird beim Sprung kleiner und blasser */
 .rs-mascot-top{position:relative;overflow:hidden}
-.rsm-solved{animation:rsm-j2 1.4s ease-in-out 3;transform-origin:50% 100%}
-@keyframes rsm-j2{0%,100%{transform:translateY(0) scale(1.04,.96)}35%{transform:translateY(-4px) rotate(-5deg)}65%{transform:translateY(-4px) rotate(5deg)}}
+.rsm-jg{transform-box:fill-box;transform-origin:50% 100%}
+.rsm-hopg{animation:rsm-hop2 .6s ease-in-out 1}
+@keyframes rsm-hop2{0%,100%{transform:translateY(0) scale(1,1)}20%{transform:scale(1.05,.95)}55%{transform:translateY(-8px) scale(.97,1.04)}85%{transform:scale(1.05,.95)}}
+.rsm-cele{animation:rsm-j2 1.4s ease-in-out 3}
+@keyframes rsm-j2{0%,100%{transform:translateY(0) scale(1.06,.94)}35%{transform:translateY(-8px) rotate(-5deg)}65%{transform:translateY(-8px) rotate(5deg)}}
+.rsm-sd-hop .rsm-gs,.rsm-sd-cele .rsm-gs,.rs-mascot-card.rsm-card-hop .rsm-gs{transform-box:fill-box;transform-origin:center}
+.rsm-sd-hop .rsm-gs,.rs-mascot-card.rsm-card-hop .rsm-gs{animation:rsm-sdh .6s ease-in-out 1}
+.rsm-sd-cele .rsm-gs{animation:rsm-sdj 1.4s ease-in-out 3}
+@keyframes rsm-sdh{0%,100%{transform:scale(1.05);opacity:1}55%{transform:scale(.7);opacity:.6}}
+@keyframes rsm-sdj{0%,100%{transform:scale(1.05);opacity:1}35%,65%{transform:scale(.7);opacity:.6}}
 .rsm-conf{position:absolute;inset:0;pointer-events:none;overflow:hidden}
-.rsm-conf i{position:absolute;top:-10px;width:7px;height:11px;border-radius:2px;animation:rsm-cf 1.4s linear 3}
+.rsm-conf i{position:absolute;top:-12px;width:7px;height:11px;border-radius:2px;animation:rsm-cf 1.4s linear 3}
 @keyframes rsm-cf{0%{transform:translateY(0) rotate(0);opacity:1}100%{transform:translateY(125px) rotate(540deg);opacity:0}}
-/* Schatten wird beim Springen kleiner (Maskottchen oben) und danach wieder größer */
-.rsm-top-jump .rsm-gs,.rs-mascot-card.rsm-card-hop .rsm-gs{transform-box:fill-box;transform-origin:center;animation:rsm-sdh .6s ease-in-out 1}
-.rsm-solved .rsm-gs{transform-box:fill-box;transform-origin:center;animation:rsm-sdj 1.4s ease-in-out 3}
-@keyframes rsm-sdh{0%,100%{transform:scale(1);opacity:.18}20%,85%{transform:scale(1.12,1.1)}55%{transform:scale(.6);opacity:.08}}
-@keyframes rsm-sdj{0%,100%{transform:scale(1.12);opacity:.18}35%,65%{transform:scale(.6);opacity:.08}}
-.rsm-conf i{animation-iteration-count:3}
