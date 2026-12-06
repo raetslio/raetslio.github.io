@@ -85,3 +85,9 @@ html.rs-offline body.rs-konto .rs-mascot-konto{display:none}
 @media (max-width:759px){html.rs-offline body.rs-konto .rs-ob-konto{margin-top:calc(56px + var(--space-sm,8px));top:calc(var(--rs-hdr,64px) + 56px + var(--space-sm,8px))}}
 /* Offline gesperrt: Abmelden und Support (überall) */
 html.rs-offline body .btn-logout,html.rs-offline body #rs-dw-logout,html.rs-offline body #rs-am-logout,html.rs-offline body #rs-am-support,html.rs-offline body #tab-support,html.rs-offline body #acct-support button,html.rs-offline body #view-support button,html.rs-offline body a[href="/support/"],html.rs-offline body [onclick*="switchMode('support')"],html.rs-offline body [data-rs-lock]{opacity:.4!important;filter:grayscale(1)!important;cursor:not-allowed!important}
+/* Antippen: einmal hüpfen (Login) bzw. einmal winken (oben) */
+.rsm-hi-g{transform-origin:50% 100%;transform-box:fill-box}
+.rsm-hi-once{animation:rsm-b .8s ease-in-out 1}
+.rs-mascot-card,.rs-mascot-top{cursor:pointer;-webkit-tap-highlight-color:transparent}
+.rsm-arm-once{visibility:hidden;transform-origin:0 0;transform-box:view-box}
+.rsm-arm-once.rsm-waving{visibility:visible;animation:rsm-aw .22s ease-in-out 6 alternate}
