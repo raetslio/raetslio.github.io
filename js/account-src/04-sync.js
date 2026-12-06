@@ -127,16 +127,20 @@
     return '<div class="panel-subblock"><span class="label">Schrift</span><select class="select-control" aria-label="Schrift" onchange="RSAUTH.setFont(this.value)">' + o('sans', 'Rätslio Sans (Standard)') + o('classic', 'Outfit und Hanken Grotesk') + '</select><p class="muted-note">Nur die gewählte Schrift wird geladen. Gilt nur auf diesem Gerät.</p></div>';
   }
   var HI = { punktchen: 'Pünktchen', logo: 'Logo' };
+  function hiDark() { return document.documentElement.getAttribute('data-theme') === 'dark'; }
+  function hiKey(n) { return n === 'punktchen' && hiDark() ? 'punktchen-dark' : n; }
   function hiApply(n) {
     try {
       if (!HI[n]) return;
+      var key = hiKey(n);
       Array.prototype.slice.call(document.querySelectorAll('link[rel="apple-touch-icon"],link[rel="apple-touch-icon-precomposed"]')).forEach(function (l) { l.parentNode.removeChild(l); });
-      var a = document.createElement('link'); a.rel = 'apple-touch-icon'; a.setAttribute('sizes', '180x180'); a.href = '/startbildschirm/icons/' + n + '-180.png'; document.head.appendChild(a);
+      var a = document.createElement('link'); a.rel = 'apple-touch-icon'; a.setAttribute('sizes', '180x180'); a.href = '/startbildschirm/icons/' + key + '-180.png'; document.head.appendChild(a);
       var m = document.querySelector('link[rel="manifest"]');
       if (!m) { m = document.createElement('link'); m.rel = 'manifest'; document.head.appendChild(m); }
-      m.href = '/startbildschirm/' + n + '/manifest.webmanifest';
+      m.href = '/startbildschirm/' + key + '/manifest.webmanifest';
     } catch (e) {}
   }
+  function hiSt(on) { return 'display:flex;flex-direction:column;align-items:center;gap:6px;background:none;border:0;padding:5px;border-radius:20px;cursor:pointer;color:inherit;font:inherit;box-shadow:' + (on ? '0 0 0 3px var(--accent,#3c5a6e)' : 'none'); }
   function hiGet() {
     try {
       var q = /[?&]hi=(punktchen|logo)/.exec(location.search);
@@ -167,7 +171,7 @@
       try { localStorage.setItem('rs_homeicon', n); } catch (e) {}
       hiApply(n);
       var box = document.getElementById('acct-homeicon'); if (!box) return;
-      Array.prototype.forEach.call(box.querySelectorAll('button[data-hi]'), function (b) { b.setAttribute('aria-pressed', String(b.getAttribute('data-hi') === n)); });
+      Array.prototype.forEach.call(box.querySelectorAll('button[data-hi]'), function (b) { var on = b.getAttribute('data-hi') === n; b.setAttribute('aria-pressed', String(on)); b.style.cssText = hiSt(on); });
       var h = document.getElementById('acct-homeicon-help'); if (h) { h.innerHTML = hiHelp(n); h.hidden = false; }
     },
     copy: function (n, b) {
@@ -175,11 +179,16 @@
       try { navigator.clipboard.writeText(u).then(function () { b.textContent = 'Kopiert'; }); } catch (e) { b.textContent = u; }
     }
   };
+  function hiRefresh() {
+    var n = hiGet(); if (n) hiApply(n);
+    Array.prototype.forEach.call(document.querySelectorAll('img[data-hi-img]'), function (im) { im.src = '/startbildschirm/icons/' + hiKey(im.getAttribute('data-hi-img')) + '-192.png'; });
+  }
   hiApply(hiGet());
+  try { new MutationObserver(hiRefresh).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] }); } catch (e) {}
   function iconBlock() {
     var cur = hiGet();
     var btns = Object.keys(HI).map(function (k) {
-      return '<button type="button" class="btn" data-hi="' + k + '" aria-pressed="' + (cur === k) + '" style="display:flex;flex-direction:column;align-items:center;gap:6px;padding:10px 14px" onclick="rsHomeIcon.set(\'' + k + '\')"><img src="/startbildschirm/icons/' + k + '-192.png" alt="" width="64" height="64" style="border-radius:15px">' + HI[k] + '</button>';
+      return '<button type="button" data-hi="' + k + '" aria-pressed="' + (cur === k) + '" style="' + hiSt(cur === k) + '" onclick="rsHomeIcon.set(\'' + k + '\')"><img data-hi-img="' + k + '" src="/startbildschirm/icons/' + hiKey(k) + '-192.png" alt="" width="64" height="64" style="border-radius:15px;display:block">' + HI[k] + '</button>';
     }).join('');
     return '<div class="panel-subblock" id="acct-homeicon"><span class="label">Startbildschirm-Icon</span><div style="display:flex;flex-wrap:wrap;gap:10px">' + btns + '</div><div id="acct-homeicon-help"' + (cur ? '' : ' hidden') + '>' + (cur ? hiHelp(cur) : '') + '</div></div>';
   }
