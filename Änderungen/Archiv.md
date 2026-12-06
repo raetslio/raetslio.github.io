@@ -4,6 +4,7 @@ Neueste Änderung oben. Format je Eintrag: Datum, Titel, Erklärung.
 
 | Datum | Titel | Erklärung |
 |---|---|---|
+| 2026-12-06 | Konto: Glasstreifen oben dezenter | Die zwei Streifen waren als graue Platten mit runden Ecken und harter Kante sichtbar. Jetzt ohne Rundung, der Farbton läuft nach unten aus (Verlauf statt einheitlicher Tönung), nur die Unschärfe stuft ab. Dateien: css/sidebar.css, sw.js (v291). |
 | 2026-12-06 | Konto: Glasstreifen oben ohne Maske | Die Unschärfe oben im Konto (Handy) bestand aus einer Fläche mit Verlaufsmaske; Safari lässt Maske + Unschärfe beim Überziehen aussetzen. Jetzt zwei Streifen (::before stark, ::after schwach) ohne Maske für einen weichen Übergang. Ungetestet auf dem Gerät. Dateien: css/sidebar.css, sw.js (v290). |
 | 2026-12-06 | Überziehen im Konto wieder wie vorher | Die Sperre des Gummiband-Überziehens (overscroll-behavior-y: none) ist wieder entfernt, weil sie schlechter aussah als der kleine Fehler mit der Unschärfe. Das Überziehen federt wieder. Die Unschärfe setzt beim Überziehen von unten nach oben weiterhin kurz aus (offen). Dateien: css/sidebar.css, sw.js (v289). |
 | 2026-12-06 | sw.js wiederhergestellt, Überziehen im Konto | sw.js war durch einen Fehler beim Bearbeiten leer (Test „Sitemap/Cache-Dateien“ rot); aus dem Original wiederhergestellt, Cache-Nummer v288. Zusätzlich: im Konto auf dem Handy kein Gummiband-Überziehen mehr (overscroll-behavior-y: none), weil die Unschärfe oben dabei aussetzte und der Layer-Trick (v287) nicht reichte. Dateien: sw.js, css/sidebar.css. |
