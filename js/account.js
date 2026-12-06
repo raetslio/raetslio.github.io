@@ -697,6 +697,40 @@
     function o(v, t) { return '<option value="' + v + '"' + (f === v ? ' selected' : '') + '>' + t + '</option>'; }
     return '<div class="panel-subblock"><span class="label">Schrift</span><select class="select-control" aria-label="Schrift" onchange="RSAUTH.setFont(this.value)">' + o('sans', 'Rätslio Sans (Standard)') + o('classic', 'Outfit und Hanken Grotesk') + '</select><p class="muted-note">Nur die gewählte Schrift wird geladen. Gilt nur auf diesem Gerät.</p></div>';
   }
+  var HI = { punktchen: 'Pünktchen', logo: 'Logo' };
+  function hiApply(n) {
+    try {
+      if (!HI[n]) return;
+      Array.prototype.slice.call(document.querySelectorAll('link[rel="apple-touch-icon"],link[rel="apple-touch-icon-precomposed"]')).forEach(function (l) { l.parentNode.removeChild(l); });
+      var a = document.createElement('link'); a.rel = 'apple-touch-icon'; a.setAttribute('sizes', '180x180'); a.href = '/startbildschirm/icons/' + n + '-180.png'; document.head.appendChild(a);
+      var m = document.querySelector('link[rel="manifest"]');
+      if (!m) { m = document.createElement('link'); m.rel = 'manifest'; document.head.appendChild(m); }
+      m.href = '/startbildschirm/' + n + '/manifest.webmanifest';
+    } catch (e) {}
+  }
+  function hiGet() { try { var v = localStorage.getItem('rs_homeicon'); return HI[v] ? v : ''; } catch (e) { return ''; } }
+  hiApply(hiGet());
+  window.rsHomeIcon = { set: function (n) {
+    if (!HI[n]) return;
+    try { localStorage.setItem('rs_homeicon', n); } catch (e) {}
+    hiApply(n);
+    var box = document.getElementById('acct-homeicon'); if (!box) return;
+    Array.prototype.forEach.call(box.querySelectorAll('button[data-hi]'), function (b) { b.setAttribute('aria-pressed', String(b.getAttribute('data-hi') === n)); });
+    var h = document.getElementById('acct-homeicon-help'); if (h) { h.hidden = false; }
+  } };
+  function iconBlock() {
+    var cur = hiGet(), u = navigator.userAgent || '';
+    var ios = /iPhone|iPad|iPod/.test(u) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1), and = /Android/.test(u);
+    var how = ios ? 'Öffne Rätslio in Safari, tippe unten auf Teilen (Quadrat mit Pfeil nach oben), wähle „Zum Home-Bildschirm“ und tippe auf „Hinzufügen“. Das geht nur in Safari.'
+      : and ? 'Tippe in Chrome oben rechts auf die drei Punkte, wähle „App installieren“ oder „Zum Startbildschirm hinzufügen“ und bestätige.'
+      : 'Klicke in Chrome oder Edge rechts in der Adresszeile auf das Installieren-Symbol und bestätige.';
+    var btns = Object.keys(HI).map(function (k) {
+      return '<button type="button" class="btn" data-hi="' + k + '" aria-pressed="' + (cur === k) + '" style="display:flex;flex-direction:column;align-items:center;gap:6px;padding:10px 14px" onclick="rsHomeIcon.set(\'' + k + '\')"><img src="/startbildschirm/icons/' + k + '-192.png" alt="" width="64" height="64" style="border-radius:15px">' + HI[k] + '</button>';
+    }).join('');
+    return '<div class="panel-subblock" id="acct-homeicon"><span class="label">Startbildschirm-Icon</span><div style="display:flex;flex-wrap:wrap;gap:10px">' + btns + '</div>' +
+      '<div id="acct-homeicon-help"' + (cur ? '' : ' hidden') + '><p class="muted-note"><b>So siehst du das neue Icon:</b> Ein Icon, das schon auf dem Startbildschirm liegt, ändert sich nicht von selbst. Lösche Rätslio zuerst vom Startbildschirm (nur das Symbol, dein Konto bleibt bestehen) und füge es dann neu hinzu. Eventuell musst du dich danach neu anmelden.</p><p class="muted-note">' + how + '</p><p class="muted-note">Klappt es nicht? Öffne die Seite direkt: <a href="/startbildschirm/punktchen/">Pünktchen</a> oder <a href="/startbildschirm/logo/">Logo</a>.</p></div>' +
+      '<p class="muted-note">Wähle das Icon, bevor du Rätslio hinzufügst.</p></div>';
+  }
   function viewBlock() {
     var P = window.rsViewPrefs; if (!P) return '';
     function row(k, label, hint) {
@@ -708,7 +742,7 @@
       row('calm', 'Bewegung reduzieren', 'Schaltet Animationen und Übergänge weitgehend ab. Hilft bei Schwindel oder wenn es ruhiger sein soll.') +
       '<p class="muted-note">Gilt nur auf diesem Gerät.</p></div>';
   }
-  function designSection() { return details('des', IC_DS, 'Design', themeBlock() + accentBlock() + fontBlock() + viewBlock()); }
+  function designSection() { return details('des', IC_DS, 'Design', themeBlock() + accentBlock() + fontBlock() + iconBlock() + viewBlock()); }
   function abBlock() {
     var p = (window.appState && appState.print) || {}, nm = p.nameMode === 'account' ? 'account' : 'line', dm = p.dateMode === 'line' ? 'line' : 'today', sl = p.showLink !== false;
     function row(key, label, cur, opts) {
