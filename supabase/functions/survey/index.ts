@@ -35,6 +35,9 @@ Deno.serve(async (req) => {
     if (b.action === 'submit') {
       const a = b.answers;
       if (!a || typeof a !== 'object' || Array.isArray(a)) return reply({ ok: false, error: 'Ungültige Antworten.' });
+      for (const k of ['start_raetsel', 'start_sonst', 'start_gruppen', 'seite_aufbau']) if (!Array.isArray(a[k]) || !a[k].length) return reply({ ok: false, error: 'Bitte beantworte alle Fragen.' });
+      if (typeof a.zahleneingabe !== 'string' || !a.zahleneingabe) return reply({ ok: false, error: 'Bitte beantworte alle Fragen.' });
+      if (a.start_raetsel[0] !== 'raetslio') return reply({ ok: false, error: 'Ungültige Reihenfolge.' });
       const txt = JSON.stringify(a);
       if (txt.length > 8000) return reply({ ok: false, error: 'Die Antworten sind zu lang.' });
       const { error } = await db.from('survey_responses').upsert({ user_id: u.user.id, answers: JSON.parse(txt), updated_at: new Date().toISOString() });

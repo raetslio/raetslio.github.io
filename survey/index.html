@@ -10,7 +10,7 @@
 :root{--bg:#f4f6f5;--card:#fff;--tx:#1f2a30;--mut:#5b6b74;--ac:#3c5a6e;--ln:#d5dde2;--ok:#2e7d5b}
 @media(prefers-color-scheme:dark){:root{--bg:#161d21;--card:#202a30;--tx:#eef2f4;--mut:#9fb0ba;--ac:#7fa6bf;--ln:#34434c;--ok:#5fcf9c}}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.5 system-ui,-apple-system,Segoe UI,sans-serif}
-main{max-width:640px;margin:0 auto;padding:16px 16px 90px}
+main{max-width:640px;margin:0 auto;padding:16px 16px 60px}
 h1{font-size:1.5rem;margin:12px 0 4px}h2{font-size:1.1rem;margin:0 0 4px}
 .sub{color:var(--mut);margin:0 0 12px;font-size:.92rem}
 .card{background:var(--card);border:1px solid var(--ln);border-radius:18px;padding:16px;margin:14px 0}
@@ -28,7 +28,7 @@ textarea{width:100%;min-height:90px;border-radius:12px;border:1px solid var(--ln
 .btn.sec{background:transparent;color:var(--ac);border:1px solid var(--ac)}
 .bar{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:1px solid var(--ln);padding:12px 16px;display:flex;gap:12px;align-items:center;justify-content:center}
 .msg{font-weight:600}.msg.ok{color:var(--ok)}.msg.err{color:#c0392b}
-.adm{border:2px dashed var(--ac)}
+.fx{background:var(--ac)!important;color:#fff!important;border-color:var(--ac)!important}.fx .t{font-weight:600}.okl{display:flex;gap:10px;align-items:center;margin-top:10px;font-weight:600;cursor:pointer}.okl input{accent-color:var(--ac);width:20px;height:20px}.endbox{text-align:center;margin:22px 0}.endbox .btn:disabled{opacity:.4;cursor:not-allowed}.adm{border:2px dashed var(--ac)}
 </style>
 </head>
 <body>
@@ -39,7 +39,7 @@ textarea{width:100%;min-height:90px;border-radius:12px;border:1px solid var(--ln
   var URL_ = 'https://dnhjzlnbuqmyqgjxxygx.supabase.co', KEY = 'sb_publishable_BrUErzbAbLbrL2LXEPBiuQ_1ijwQtWQ';
   /* ===== Fragen: hier ändern/ergänzen. type 'rank' = Reihenfolge, 'choice' = eine Auswahl. id nicht nachträglich umbenennen (Auswertung). ===== */
   var Q = [
-    { id: 'start_raetsel', type: 'rank', title: 'Startseite und Menü: Rätselarten', sub: 'Was nutzt du am häufigsten oder findest du am praktischsten? Ganz oben = zuerst. Die Reihenfolge gilt später für Startseite und Menü.',
+    { id: 'start_raetsel', type: 'rank', first: 'raetslio', title: 'Startseite und Menü: Rätselarten', sub: 'Was nutzt du am häufigsten oder findest du am praktischsten? Ganz oben = zuerst. Rätslio? ist immer zuerst, den Rest ordnest du. Die Reihenfolge gilt später für Startseite und Menü.',
       items: { raetslio: 'Rätslio?', sudoku: 'Sudoku', wortsuche: 'Suchsel', binoxxo: 'Binoxxo', hitori: 'Hitori', magic: 'Magisches Quadrat', mauer: 'Zahlenmauer', labyrinth: 'Labyrinth' } },
     { id: 'start_sonst', type: 'rank', title: 'Startseite und Menü: Verlauf und Heft', sub: 'Wie sollen diese Karten angeordnet sein?',
       items: { spiele: 'Spielverlauf', verlauf: 'Druckverlauf', heft: 'Rätselheft' } },
@@ -56,22 +56,23 @@ textarea{width:100%;min-height:90px;border-radius:12px;border:1px solid var(--ln
   function call(body) { return sb.functions.invoke('survey', { body: body }).then(function (r) { return r.error ? { ok: false, error: 'Die Anfrage ist fehlgeschlagen.' } : (r.data || { ok: false }); }); }
   if (!sb) { app.innerHTML = '<p>Der Dienst konnte nicht geladen werden. Bitte lade die Seite neu.</p>'; return; }
 
-  function order(q) { var cur = ans[q.id], keys = Object.keys(q.items); if (Array.isArray(cur)) { cur = cur.filter(function (k) { return q.items[k]; }); keys.forEach(function (k) { if (cur.indexOf(k) < 0) cur.push(k); }); return cur; } return keys; }
+  function order(q) { var cur = ans[q.id], keys = Object.keys(q.items); if (Array.isArray(cur)) { cur = cur.filter(function (k) { return q.items[k]; }); keys.forEach(function (k) { if (cur.indexOf(k) < 0) cur.push(k); }); return fixFirst(q, cur); } return fixFirst(q, keys); }
+  function fixFirst(q, o) { if (q.first) { o = o.filter(function (k) { return k !== q.first; }); o.unshift(q.first); } return o; }
   function drawRank(q) {
     var o = order(q); ans[q.id] = o; var ul = document.getElementById('r-' + q.id);
-    ul.innerHTML = o.map(function (k, i) { return '<li data-k="' + k + '"><span class="n">' + (i + 1) + '</span><span class="t">' + esc(q.items[k]) + '</span><button class="mv" data-d="-1" aria-label="nach oben"' + (i ? '' : ' disabled') + '>↑</button><button class="mv" data-d="1" aria-label="nach unten"' + (i < o.length - 1 ? '' : ' disabled') + '>↓</button></li>'; }).join('');
+    ul.innerHTML = o.map(function (k, i) { if (q.first && i === 0) return '<li data-k="' + k + '" class="fx"><span class="n" style="background:#fff;color:#3c5a6e">1</span><span class="t">' + esc(q.items[k]) + ' (immer zuerst)</span></li>'; return '<li data-k="' + k + '"><span class="n">' + (i + 1) + '</span><span class="t">' + esc(q.items[k]) + '</span><button class="mv" data-d="-1" aria-label="nach oben"' + ((i && !(q.first && i === 1)) ? '' : ' disabled') + '>↑</button><button class="mv" data-d="1" aria-label="nach unten"' + (i < o.length - 1 ? '' : ' disabled') + '>↓</button></li>'; }).join('');
   }
   function html(admin) {
     var h = '<h1>Umfrage</h1><p class="sub">Hilf uns, Rätslio? so einzurichten, wie es die meisten mögen. Es gibt keine falschen Antworten. Mit den Pfeilen schiebst du Einträge nach oben oder unten. Deine Antworten sind anonym, du kannst sie später jederzeit ändern.</p>';
     Q.forEach(function (q) {
       h += '<section class="card"><h2>' + esc(q.title) + '</h2><p class="sub">' + esc(q.sub) + '</p>';
-      if (q.type === 'rank') h += '<ol class="rank" id="r-' + q.id + '"></ol>';
+      if (q.type === 'rank') h += '<ol class="rank" id="r-' + q.id + '"></ol><label class="okl"><input type="checkbox" id="ok-' + q.id + '"' + (ans[q.id] ? ' checked' : '') + '>Das ist meine Reihenfolge</label>';
       else if (q.type === 'choice') { h += '<div class="opts">'; Object.keys(q.options).forEach(function (k) { h += '<label><input type="radio" name="c-' + q.id + '" value="' + k + '"' + (ans[q.id] === k ? ' checked' : '') + '>' + esc(q.options[k]) + '</label>'; }); h += '</div>'; }
-      else h += '<textarea id="t-' + q.id + '" maxlength="500">' + esc(ans[q.id] || '') + '</textarea>';
+      else if (q.type === 'text') h += '<textarea id="t-' + q.id + '" maxlength="500">' + esc(ans[q.id] || '') + '</textarea>';
       h += '</section>';
     });
     if (admin) h += '<section class="card adm"><h2>Admin: Ergebnisse</h2><p class="sub">Lädt alle Antworten anonym herunter (Auswertung und Rohdaten). Die Datei kannst du mir hochladen, damit ich die Seite anpasse.</p><button class="btn sec" id="dl">Ergebnisse herunterladen</button> <span class="msg" id="dm"></span></section>';
-    h += '<div class="bar"><span class="msg" id="msg"></span><button class="btn" id="save">Antworten senden</button></div>';
+    h += '<div class="endbox"><p class="sub" id="prog"></p><button class="btn" id="save" disabled>Antworten senden</button><p class="msg" id="msg"></p></div>';
     app.innerHTML = h;
     Q.forEach(function (q) { if (q.type === 'rank') drawRank(q); });
   }
@@ -82,6 +83,12 @@ textarea{width:100%;min-height:90px;border-radius:12px;border:1px solid var(--ln
       var li = b.parentNode, ul = li.parentNode, q = Q.filter(function (x) { return 'r-' + x.id === ul.id; })[0], o = ans[q.id], i = o.indexOf(li.getAttribute('data-k')), j = i + (+b.getAttribute('data-d'));
       var t = o[i]; o[i] = o[j]; o[j] = t; drawRank(q);
     });
+  }
+  function done() { var n = 0, tot = 0; Q.forEach(function (q) { if (q.type === 'text') return; tot++; var ok = q.type === 'rank' ? (document.getElementById('ok-' + q.id) || {}).checked : !!document.querySelector('input[name="c-' + q.id + '"]:checked'); if (ok) n++; }); return [n, tot]; }
+  function refresh(reset) {
+    var d = done(), b = document.getElementById('save'), p = document.getElementById('prog'); if (!b) return;
+    b.disabled = d[0] < d[1]; if (reset) b.textContent = 'Antworten senden';
+    p.textContent = d[0] < d[1] ? d[0] + ' von ' + d[1] + ' Fragen beantwortet. Bei den Reihenfolgen bitte unten „Das ist meine Reihenfolge“ ankreuzen.' : 'Alle Fragen beantwortet.';
   }
   function collect() {
     var out = { v: 1 };
@@ -124,10 +131,10 @@ textarea{width:100%;min-height:90px;border-radius:12px;border:1px solid var(--ln
     if (!s) { app.innerHTML = '<h1>Umfrage</h1><p>Bitte melde dich zuerst an, damit jede Person nur einmal abstimmt. Deine Antworten bleiben anonym.</p><a class="btn" href="/login/">Zur Anmeldung</a>'; return; }
     var w = await call({ action: 'whoami' }), m = await call({ action: 'mine' });
     if (m.ok && m.answers) ans = m.answers;
-    html(!!(w && w.admin)); enableDrag();
+    html(!!(w && w.admin)); enableDrag(); refresh(); app.addEventListener('change', function () { refresh(true); }); app.addEventListener('click', function (e) { if (e.target.closest && e.target.closest('.mv')) refresh(true); });
     document.getElementById('save').onclick = async function () {
-      var msg = document.getElementById('msg'); this.disabled = true; msg.className = 'msg'; msg.textContent = '';
-      var r = await call({ action: 'submit', answers: collect() }); this.disabled = false;
+      var msg = document.getElementById('msg'); if (this.disabled || done()[0] < done()[1]) return; this.disabled = true; msg.className = 'msg'; msg.textContent = '';
+      var r = await call({ action: 'submit', answers: collect() }); this.disabled = !!r.ok; if (r.ok) this.textContent = 'Gesendet ✓';
       msg.className = 'msg ' + (r.ok ? 'ok' : 'err'); msg.textContent = r.ok ? 'Danke! Gespeichert.' : (r.error || 'Fehlgeschlagen.');
     };
     var dl = document.getElementById('dl'); if (dl) dl.onclick = adminDl;
