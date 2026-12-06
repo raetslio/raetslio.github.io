@@ -103,6 +103,14 @@ else if (window.appState.mode && NEW_MODES[window.appState.mode]) window.switchM
   var onKonto = /^\/konto\/?(index\.html)?$/.test(location.pathname), started = false;
   /* Konto als Ansicht in der Seite (kein Neuladen): gleiche Technik wie der Wechsel zwischen Start und Sudoku */
   var KONTO_TITLE = 'Mein Konto - Rätslio?';
+  function kontoMeta() { /* Teilen/Link-Vorschau: Konto-Angaben statt der der Seite davor */
+    var d = 'Dein Konto bei Rätslio?: Profil, Anmeldung, Einladungen und Datensicherung.', u = 'https://raetslio.github.io/konto/';
+    setMeta('meta[name="description"]', 'content', d);
+    setMeta('meta[property="og:title"]', 'content', KONTO_TITLE);
+    setMeta('meta[property="og:description"]', 'content', d);
+    setMeta('meta[property="og:url"]', 'content', u);
+    setMeta('link[rel="canonical"]', 'href', u);
+  }
   function bodyKonto() { return document.body.classList.contains('rs-konto'); }
   function showKonto(fromPop) {
     if (!window.RSAUTH || !RSAUTH.show) return false;
@@ -116,7 +124,7 @@ else if (window.appState.mode && NEW_MODES[window.appState.mode]) window.switchM
     if (RSAUTH.tabReset) RSAUTH.tabReset();
     RSAUTH.show('login');
     var m = document.getElementById('acct-modal'); if (m) m.setAttribute('data-open', 'true');
-    document.title = KONTO_TITLE;
+    document.title = KONTO_TITLE; kontoMeta();
     if (!fromPop && web && !/^\/konto\/?/.test(location.pathname)) { try { history.pushState({ m: 'konto' }, '', '/konto/' + location.search); } catch (e) {} }
     window.scrollTo(0, 0);
     if (window.RSSTART && RSSTART.render) RSSTART.render();
@@ -141,7 +149,7 @@ else if (window.appState.mode && NEW_MODES[window.appState.mode]) window.switchM
     if (!window.__rsInit && routeMode) m = routeMode;
     inner(m);
     updateMeta(m);
-    if (bodyKonto()) { document.title = KONTO_TITLE; return; }
+    if (bodyKonto()) { document.title = KONTO_TITLE; kontoMeta(); return; }
     if (!web || !ROUTES[m] || fromPop) return;
     var url = '/' + ROUTES[m] + '/';
     if (location.pathname === url) return;
