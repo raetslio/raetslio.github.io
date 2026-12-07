@@ -422,3 +422,17 @@ button.acct-profilecard .acct-chev { margin-left: auto; width: 20px; height: 20p
 
 /* Menü: Schließen-Knopf ohne dicken Fokusrahmen (blieb nach dem Öffnen manchmal hängen) */
 #rs-menu-close, #rs-menu-close:focus, #rs-menu-close:focus-visible { outline: none !important; box-shadow: none !important; border: 0 !important; }
+
+/* Einstellungen: Höhe berücksichtigt die untere Leiste (Tablet/Handy), sonst wird unten abgeschnitten */
+@media (min-width: 760px) and (max-width: 1099px) {
+  html body.rs-konto .acct-layout {
+    height: calc(100vh - var(--rs-hdr, 64px) - 76px - var(--space-sm, 8px) - var(--space-md) - env(safe-area-inset-bottom, 0px));
+    height: calc(100dvh - var(--rs-hdr, 64px) - 76px - var(--space-sm, 8px) - var(--space-md) - env(safe-area-inset-bottom, 0px));
+  }
+}
+@media (min-width: 1100px) {
+  html body.rs-konto .acct-layout {
+    height: calc(100vh - var(--rs-hdr, 64px) - var(--space-lg, 24px));
+    height: calc(100dvh - var(--rs-hdr, 64px) - var(--space-lg, 24px));
+  }
+}
