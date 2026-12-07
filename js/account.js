@@ -501,7 +501,6 @@
         login: mailNotice + mailBlock + pwBlock + methodsBlock(),
         sec: '<div id="acct-otpbox">' + (hasEmailLogin() ? '<div class="panel-subblock"><span class="label">Zusätzliche Sicherheit</span>' + otpToggleHtml() + '</div>' : '') + '</div><div id="acct-mfabox"></div><div class="panel-subblock" id="acct-atobox"></div>' + sessBlock + delBlock,
         misc: inviteBlock + mailsBlock(),
-        adv: (window.rsNav ? rsNav.editorHtml() : '<p class="muted-note">Nicht verfügbar.</p>'),
         support: supportBlock
       };
       flatMode = false;

@@ -3,6 +3,7 @@
 Neueste Änderung oben. Format je Eintrag: Datum, Titel, Erklärung.
 
 | Datum | Titel | Erklärung |
+| 2026-12-07 | Einstellungen: Erweitert-Inhalt ebenfalls entfernt, Cache erhöht | `js/account.js`, `js/account-src/03-oberflaeche.js`: Zeile `adv` (Editor-Inhalt) aus den Einstellungs-Bereichen gelöscht. Cache v337, damit Geräte die neue `account.js` laden. |
 | 2026-12-07 | Einstellungen: Bereich „Erweitert“ entfernt | `js/account.js`, `js/account-src/03-oberflaeche.js`: Eintrag „Erweitert“ (Sonstiges) und das Einhängen von `rsNav` entfernt; `js/nav-config.js` bleibt unverändert, wird aber nicht mehr angezeigt. `Neuigkeiten/neu-2026-12-07-2026-12-13.html`: alle Abschnitte zu „Erweitert“ gestrichen. Cache v336. |
 | 2026-12-07 | Fix: Erweitert leer, „Mehr“-Menü schließt sich von selbst | `js/nav-config.js`: Fehler behoben, der die Seite „Erweitert“ leer ließ (`cfg.startBtn` bei nicht vorhandener Konfiguration); Scroll-Ereignisse schlossen das Menü sofort nach dem Öffnen (jetzt 400 ms Schonfrist, Scrollen im Menü zählt nicht). Cache v335. |
 | 2026-12-07 | Erweitert: Texte und Gliederung überarbeitet | `js/nav-config.js`: Einleitungen je Gruppe (Rätsel, Seitenmenü & Startseite, Untere Leiste), verständlichere Titel und Erklärtexte, „Mehr“-Menü statt „…“-Menü, „Auf Standard zurücksetzen“, Hinweis bei voller Leiste, Hinweis bei leeren Listen. Keine Funktion entfernt. `css/sidebar.css`: Gruppenüberschriften. Cache v334. |
