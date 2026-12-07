@@ -373,3 +373,5 @@ body.rs-konto .acct-pane > :last-child, body.rs-konto .acct-layout > :last-child
 .rs-drawer .rs-account { position: relative; z-index: 1; color: var(--on-surface); }
 body.rs-konto .rs-drawer .rs-account { color: var(--on-primary-container); }
 .rs-drawer .rs-account #account-label { position: relative; z-index: 2; }
+
+@media (max-width: 1099.98px) { html:not(.rs-anon-support) body:not(.rs-login) .rs-dw-tools.rsnav-show { display: block; padding: var(--space-xs) var(--space-sm) var(--space-sm); } }

@@ -480,3 +480,5 @@ button.acct-profilecard .acct-chev { margin-left: auto; width: 20px; height: 20p
 .rsnav-hrow { flex-wrap: wrap; }
 .rsnav-chips { display: flex; flex-wrap: wrap; gap: 6px; width: 100%; margin-top: 6px; }
 .rsnav-chips .btn[aria-pressed="true"] { font-weight: 700; }
+
+.rsnav-add:disabled, .rsnav-list .btn:disabled, .panel-subblock > .btn:disabled { opacity: .4; cursor: default; pointer-events: none; }

@@ -118,22 +118,30 @@
     }
   }
   /* ---- Seitenmenü-Fuß und Startseite: Einstellungen, Abmelden, Darstellung ---- */
+  var TH_IC = {
+    light: '<svg class="icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>',
+    dark: '<svg class="icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/></svg>',
+    system: '<svg class="icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="7" y="2.5" width="10" height="19" rx="2.5"/><path d="M11 18.5h2"/></svg>'
+  };
+  var TH_N = { light: 'Hell', dark: 'Dunkel', system: 'Gerät' };
   function themeRowEl(cls) {
     var d = document.createElement('div'); d.className = 'rs-am-row ' + cls; d.setAttribute('role', 'group'); d.setAttribute('aria-label', 'Darstellung');
-    var cur = ''; try { cur = localStorage.getItem('rs_theme') || ''; } catch (e) {}
-    d.innerHTML = '<span class="rs-am-label">Darstellung</span><div class="rs-am-seg">' + [['light', 'Hell'], ['dark', 'Dunkel'], ['system', 'Wie das Gerät']].map(function (t) {
-      var src = themeRow && themeRow.querySelector('[data-theme-set="' + t[0] + '"]');
-      return '<button type="button" data-theme-set="' + t[0] + '" aria-pressed="false" aria-label="' + t[1] + '" title="' + t[1] + '">' + (src ? src.innerHTML : t[1]) + '</button>';
-    }).join('') + '</div>';
-    Array.prototype.forEach.call(d.querySelectorAll('[data-theme-set]'), function (b) {
-      b.addEventListener('click', function () { if (typeof applyTheme === 'function') applyTheme(b.getAttribute('data-theme-set')); syncThemeRows(); });
-    });
+    var apple = /iPhone|iPad|iPod|Macintosh/.test(navigator.userAgent || '') || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+    var cur = (window.appState && appState.theme) || 'system', keys = ['light', 'dark', 'system'];
+    function done(v) { if (typeof applyTheme === 'function') applyTheme(v); if (typeof schedulePersist === 'function') schedulePersist(); syncThemeRows(); }
+    if (apple) {
+      d.innerHTML = '<span class="rs-am-label">Darstellung</span><div class="rs-native-row"><select data-theme-select class="select-control rs-native-select" aria-label="Darstellung">' + keys.map(function (k) { return '<option value="' + k + '"' + (cur === k ? ' selected' : '') + '>' + TH_N[k] + '</option>'; }).join('') + '</select></div>';
+      d.querySelector('select').addEventListener('change', function () { done(this.value); });
+    } else {
+      d.innerHTML = '<span class="rs-am-label">Darstellung</span><div class="rs-am-seg">' + keys.map(function (k) { return '<button type="button" data-theme-set="' + k + '" aria-pressed="false" aria-label="' + TH_N[k] + '" title="' + TH_N[k] + '">' + TH_IC[k] + '</button>'; }).join('') + '</div>';
+      Array.prototype.forEach.call(d.querySelectorAll('[data-theme-set]'), function (b) { b.addEventListener('click', function () { done(b.getAttribute('data-theme-set')); }); });
+    }
     return d;
   }
   function syncThemeRows() {
-    var cur = ''; try { cur = document.documentElement.getAttribute('data-theme-mode') || localStorage.getItem('rs_theme') || ''; } catch (e) {}
-    var on = themeRow && themeRow.querySelector('[aria-pressed="true"]'); if (on) cur = on.getAttribute('data-theme-set');
+    var cur = (window.appState && appState.theme) || 'system';
     Array.prototype.forEach.call(document.querySelectorAll('.rsnav-theme [data-theme-set]'), function (b) { b.setAttribute('aria-pressed', b.getAttribute('data-theme-set') === cur ? 'true' : 'false'); });
+    Array.prototype.forEach.call(document.querySelectorAll('.rsnav-theme select'), function (x) { x.value = cur; });
   }
   function applySide() {
     var foot = document.querySelector('#rs-drawer .rs-drawer-foot'); if (!foot) return;
@@ -141,7 +149,7 @@
     var th = $('rs-side-theme');
     if (l.indexOf('theme') >= 0) { if (!th) { th = themeRowEl('rsnav-theme'); th.id = 'rs-side-theme'; foot.appendChild(th); } } else if (th) th.remove();
     if (acc) acc.classList.toggle('rsnav-hid', l.indexOf('konto') < 0);
-    if (tools) tools.classList.toggle('rsnav-hid', l.indexOf('logout') < 0);
+    if (tools) { tools.classList.toggle('rsnav-hid', l.indexOf('logout') < 0); tools.classList.toggle('rsnav-show', l.indexOf('logout') >= 0); }
     var ord = { konto: acc, logout: tools, theme: th };
     l.forEach(function (k) { if (ord[k]) foot.appendChild(ord[k]); });
     syncThemeRows();
@@ -309,7 +317,7 @@
   function hasBarUi() { try { return !!nav && getComputedStyle(nav).display !== 'none'; } catch (e) { return true; } }
   function html() {
     var o = curOrder().filter(function (k) { return !(isHid(k, 'side') && isHid(k, 'start')); }), bar = curBar(), ms = curMenus(), h = '', hl = hiddenList();
-    function sec(id, title, body) { return '<details class="panel-subblock rsnav-det"' + (SECS[id] ? ' open' : '') + ' ontoggle="rsNav.sec(\'' + id + '\',this.open)"><summary class="label">' + title + '</summary>' + body + '</details>'; }
+    function sec(id, title, body) { return '<div class="panel-subblock"><span class="label">' + title + '</span>' + body + '</div>'; }
     var PLN = [['side', 'Seitenmenü'], ['start', 'Startseite']]; if (hasBarUi()) PLN.push(['bar', 'Leiste & Menüs']);
     function hideRow(k) { return '<li class="rsnav-hrow"><span class="rsnav-ico">' + ic(k) + '</span><span class="rsnav-t">' + esc(LBL[k]) + '</span><span class="rsnav-chips">' + PLN.map(function (x) { var on = isHid(k, x[0]); return '<button type="button" class="btn btn-sm" aria-pressed="' + on + '" onclick="rsNav.hideAt(\'' + k + '\',\'' + x[0] + '\')">' + (on ? '✓ ' : '') + x[1] + '</button>'; }).join('') + '</span></li>'; }
     h += sec('order', 'Reihenfolge der Rätsel', '<p class="muted-note">Gilt für das Seitenmenü und die Startseite. Ausgeblendete Rätsel stehen hier nicht.</p><ol class="rsnav-list">' +
@@ -325,7 +333,7 @@
       var it = curList(d[0]);
       h += sec(d[0], d[1], '<p class="muted-note">' + d[3] + '</p><ul class="rsnav-list">' + (it.length ? '' : '<li class="muted-note">Keine Einträge.</li>') +
         it.map(function (k, i) { return '<li><span class="rsnav-ico">' + ic(k) + '</span><span class="rsnav-t">' + esc(LBL[k]) + '</span><button type="button" class="btn btn-sm" aria-label="Nach oben" ' + (i === 0 ? 'disabled' : '') + ' onclick="rsNav.listMove(\'' + d[0] + '\',\'' + k + '\',-1)">↑</button><button type="button" class="btn btn-sm" aria-label="Nach unten" ' + (i === it.length - 1 ? 'disabled' : '') + ' onclick="rsNav.listMove(\'' + d[0] + '\',\'' + k + '\',1)">↓</button>' + rm("rsNav.listRemove('" + d[0] + "','" + k + "')") + '</li>'; }).join('') +
-        '</ul><button type="button" class="btn btn-sm" onclick="rsNav.pick(\'' + d[0] + '\')">+ Eintrag hinzufügen</button>' +
+        '</ul><button type="button" class="btn btn-sm" ' + (d[2].length - it.length ? '' : 'disabled ') + 'onclick="rsNav.pick(\'' + d[0] + '\')">+ Eintrag hinzufügen</button>' +
         (openPick === d[0] ? picker('rsnav-pk-' + d[0], d[2].filter(function (k) { return it.indexOf(k) < 0; }).map(function (k) { return { k: k, t: LBL[k], icon: ic(k) }; }), function (k) { return "rsNav.listAdd('" + d[0] + "','" + k + "')"; }) : '') +
         (cfg && cfg[d[0]] ? ' <button type="button" class="btn btn-sm" onclick="rsNav.listReset(\'' + d[0] + '\')">Zurücksetzen</button>' : '') + (kontoPlaces() <= 1 && it.indexOf('konto') >= 0 ? '<p class="muted-note">Einstellungen bleiben hier, damit du sie immer erreichst.</p>' : ''));
     });
@@ -333,7 +341,7 @@
     /* Leiste */
     var barH = '<p class="muted-note">Höchstens ' + MAXBAR + ' Einträge.</p><div class="rsnav-bar">' +
       bar.map(function (k, i) { var m = MENUIDS.indexOf(k) >= 0; return '<div class="rsnav-slot"><span class="rsnav-ico">' + (m ? DOTS : ic(k)) + '</span><span class="rsnav-t">' + (m ? 'Mehr' : esc(SHORT[k] || LBL[k])) + '</span>' + rm("rsNav.barRemove('" + k + "')") + '<span class="rsnav-mv"><button type="button" aria-label="Nach links" ' + (i === 0 ? 'disabled' : '') + ' onclick="rsNav.barMove(\'' + k + '\',-1)">←</button><button type="button" aria-label="Nach rechts" ' + (i === bar.length - 1 ? 'disabled' : '') + ' onclick="rsNav.barMove(\'' + k + '\',1)">→</button></span></div>'; }).join('') +
-      (bar.length < MAXBAR ? '<button type="button" class="rsnav-slot rsnav-add" aria-label="Eintrag hinzufügen" onclick="rsNav.pick(\'bar\')"><span class="rsnav-ico">+</span></button>' : '') + '</div>';
+      '<button type="button" class="rsnav-slot rsnav-add" aria-label="Eintrag hinzufügen" ' + (bar.length < MAXBAR && (PAGES.some(function (k) { return bar.indexOf(k) < 0 && (k !== 'hidden' || hiddenList().length) && !isHid(k, 'bar'); }) || MENUIDS.some(function (m) { return bar.indexOf(m) < 0; })) ? '' : 'disabled ') + 'onclick="rsNav.pick(\'bar\')"><span class="rsnav-ico">+</span></button>' + '</div>';
     if (openPick === 'bar') {
       var av = PAGES.filter(function (k) { return bar.indexOf(k) < 0 && (k !== 'hidden' || hiddenList().length) && !isHid(k, 'bar'); }).map(function (k) { return { k: k, t: LBL[k], icon: ic(k) }; });
       var free = MENUIDS.filter(function (m) { return bar.indexOf(m) < 0; });
@@ -348,15 +356,16 @@
       var it = ms[id] || [];
       var mh = '<ul class="rsnav-list">' +
         it.map(function (k, i) { return '<li><span class="rsnav-ico">' + ic(k) + (k === 'theme' ? '' : '') + '</span><span class="rsnav-t">' + esc(LBL[k]) + '</span>' + '<button type="button" class="btn btn-sm" aria-label="Nach oben" ' + (i === 0 ? 'disabled' : '') + ' onclick="rsNav.menuMove(\'' + id + '\',\'' + k + '\',-1)">↑</button><button type="button" class="btn btn-sm" aria-label="Nach unten" ' + (i === it.length - 1 ? 'disabled' : '') + ' onclick="rsNav.menuMove(\'' + id + '\',\'' + k + '\',1)">↓</button>' + rm("rsNav.menuRemove('" + id + "','" + k + "')") + '</li>'; }).join('') +
-        '</ul><button type="button" class="btn btn-sm" onclick="rsNav.pick(\'' + id + '\')">+ Eintrag hinzufügen</button>';
+        '</ul><button type="button" class="btn btn-sm" ' + (menuPool(id).filter(function (k) { return it.indexOf(k) < 0; }).length ? '' : 'disabled ') + 'onclick="rsNav.pick(\'' + id + '\')">+ Eintrag hinzufügen</button>';
       if (openPick === id) {
-        var pool = PAGES.filter(function (k) { return (k !== 'hidden' || hiddenList().length) && !isHid(k, 'bar'); }).concat(['logout']); if (id === 'm0') pool.push('theme');
+        var pool = menuPool(id);
         mh += picker('rsnav-pk-' + id, pool.filter(function (k) { return it.indexOf(k) < 0; }).map(function (k) { return { k: k, t: LBL[k], icon: ic(k) }; }), function (k) { return "rsNav.menuAdd('" + id + "','" + k + "')"; });
       }
       h += sec('menu' + id, '„…“-Menü' + (mids.length > 1 ? ' ' + (n + 1) : ''), mh);
     });
     return h;
   }
+  function menuPool(id) { var pool = PAGES.filter(function (k) { return (k !== 'hidden' || hiddenList().length) && !isHid(k, 'bar'); }).concat(['logout']); if (id === 'm0') pool.push('theme'); return pool; }
   function paint() { var e = $('rsnav-ed'); if (e) e.innerHTML = html(); }
   function changed(rebuild) { store(); if (rebuild) buildBar(); paint(); }
   function toDefaultsIfNeeded() { ensure(); if (!cfg.bar) { cfg.bar = DEF_BAR.slice(); cfg.menus = { m0: DEF_M0.slice() }; } }
