@@ -33,8 +33,8 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  border-right: 1px solid var(--outline-variant);
-  border-bottom: 1px solid var(--outline-variant);
+  border-right: 1px solid var(--grid-line);
+  border-bottom: 1px solid var(--grid-line);
   font-family: var(--font-headline);
   font-variant-numeric: tabular-nums;
   cursor: pointer;
@@ -166,8 +166,8 @@
   justify-content: center;
   font-family: var(--font-headline);
   font-weight: 600;
-  border-right: 1px solid var(--outline-variant);
-  border-bottom: 1px solid var(--outline-variant);
+  border-right: 1px solid var(--grid-line);
+  border-bottom: 1px solid var(--grid-line);
   cursor: pointer;
   position: relative;
   z-index: 2;

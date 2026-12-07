@@ -27,3 +27,8 @@
    werden also nur geladen, wenn sie unter Konto → Design gewählt sind (Klasse rs-classic, js/sidebar.js). */
 @font-face { font-family: 'Rätslio Sans'; font-style: normal; font-weight: 100 1000; font-display: swap; src: url('../fonts/raetslio-sans-latin-wght-normal.woff2') format('woff2'); }
 html.rs-classic { --font-headline: 'Outfit', system-ui, sans-serif; --font-body: 'Hanken Grotesk', system-ui, sans-serif; --font-label: 'Outfit', system-ui, sans-serif; }
+
+/* Rätslio Sans: Überschriften etwas enger und kräftiger (ohne neue Schriftdatei, die Schrift ist variabel).
+   Ziffern sind in der Schriftdatei selbst gleich breit (tabellarisch): Zahlen im Spielfeld springen nicht. */
+html:not(.rs-classic) h1, html:not(.rs-classic) h2, html:not(.rs-classic) .headline { font-weight: 700; letter-spacing: -0.02em; }
+html { font-feature-settings: 'kern' 1, 'liga' 1; }

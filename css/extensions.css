@@ -715,3 +715,27 @@ body.rs-numdev #sudoku-keypad,body.rs-numdev #sudoku-keypad-hint,body.rs-numdev 
 #rs-confirm.modal-backdrop, #rs-confirm { align-items: center !important; justify-content: center; padding: var(--space-lg) !important; }
 #rs-confirm .modal-card, .rs-confirm .modal-card { border-radius: 20px !important; max-width: min(420px, 100%) !important; padding-bottom: var(--space-md) !important; }
 #rs-confirm .modal-card::before, .rs-confirm .modal-card::before { display: none !important; content: none !important; }
+
+/* ---------- Vollbildmodus für Rätsel (js/fullscreen.js) ---------- */
+.board-topbar .rs-fs-open { margin-left: auto; padding: 6px 10px; font-size: 0.82rem; gap: 6px; display: inline-flex; align-items: center; }
+.board-topbar .rs-fs-open .icon-svg { width: 16px; height: 16px; }
+body.rs-fs-on { overflow: hidden; }
+.rs-fs { position: fixed; inset: 0; z-index: 3000; background: var(--background); display: flex; flex-direction: column; overflow: hidden; }
+.rs-fs-bar { display: flex; align-items: center; padding: max(8px, env(safe-area-inset-top)) max(10px, env(safe-area-inset-right)) 4px max(10px, env(safe-area-inset-left)); }
+.rs-fs-sp { flex: 1; }
+.rs-fs-icon { width: 40px; height: 40px; padding: 0; display: inline-flex; align-items: center; justify-content: center; border-radius: 999px; }
+.rs-fs-icon .icon-svg { width: 20px; height: 20px; }
+.rs-fs-stage { flex: 1; min-height: 0; overflow: auto; display: flex; align-items: center; justify-content: center; padding: 0 12px max(12px, env(safe-area-inset-bottom)); }
+.rs-fs-panel { border: 0 !important; box-shadow: none !important; background: transparent !important; padding: 0 !important; margin: 0 !important; width: 100%; max-width: none; display: flex; flex-direction: column; align-items: center; }
+.rs-fs-panel .board-viewport, .rs-fs-panel .bx-wrap { overflow: visible; max-width: none; }
+.rs-fs-panel .zoom-bar, .rs-fs-panel .rs-fs-open, .rs-fs-panel .rs-fs-off { display: none !important; }
+.rs-fs-panel .board-topbar { justify-content: center; }
+.rs-fs-panel .btn-row, .rs-fs-panel .board-actions, .rs-fs-panel .rs-fs-new { justify-content: center; }
+.rs-fs-panel .btn-row, .rs-fs-panel .board-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.rs-fs-panel .btn { font-size: 0.85rem; padding: 6px 12px; min-height: 0; }
+.rs-fs-panel .keypad-grid .btn, .rs-fs-panel .nx-pad .btn, .rs-fs-panel .dpad .btn { font-size: inherit; }
+.rs-fs-modal { display: flex !important; z-index: 3100; }
+.rs-fs-setcard { max-height: 88vh; overflow: auto; width: min(560px, 100%); }
+.rs-fs-wincard { text-align: center; width: min(420px, 100%); }
+.rs-fs-wincard .rs-mascot-top { margin-bottom: var(--space-md, 16px); position: relative; }
+.rs-fs-wintext { margin: 0 0 var(--space-md, 16px); font-size: 1.05rem; }
