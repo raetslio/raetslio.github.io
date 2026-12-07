@@ -81,7 +81,7 @@
     }
     if (view === 'mfarec') {
       t.textContent = 'Wiederherstellungscode';
-      body.innerHTML = '<p class="muted-note">Gib einen deiner Wiederherstellungscodes ein. Er wird danach ungültig und der Authenticator wird entfernt; richte ihn anschließend unter „Mein Konto“ neu ein.</p>' + field('acct-mfarec', 'Wiederherstellungscode', 'text', 'off', 'XXXXX-XXXXX') +
+      body.innerHTML = '<p class="muted-note">Gib einen deiner Wiederherstellungscodes ein. Er wird danach ungültig und der Authenticator wird entfernt; richte ihn anschließend unter „Einstellungen“ neu ein.</p>' + field('acct-mfarec', 'Wiederherstellungscode', 'text', 'off', 'XXXXX-XXXXX') +
         '<button type="button" class="btn btn-primary" onclick="RSAUTH.mfaRecUse()">Code einlösen</button><button type="button" class="btn btn-sm" onclick="RSAUTH.mfaBack()">Zurück</button><button type="button" class="btn btn-sm" onclick="RSAUTH.mfaAbort()">Abbrechen</button>';
       return true;
     }
@@ -106,7 +106,7 @@
       try { await sb.auth.refreshSession(); } catch (x) {}
       var s = (await sb.auth.getSession()).data.session; mfaSess = null; view = 'login';
       if (!s) { mfaDone = false; loggedIn(null); return; }
-      mfaDone = true; loggedIn(s); sync(); msg('Angemeldet. Der Zweitfaktor wurde entfernt. Richte ihn unter „Mein Konto“ neu ein.', 'success');
+      mfaDone = true; loggedIn(s); sync(); msg('Angemeldet. Der Zweitfaktor wurde entfernt. Richte ihn unter „Einstellungen“ neu ein.', 'success');
     },
     mfaMailSend: async function () {
       if (capOn() && !mfaCapT) { msg('Bitte bestätige zuerst das Captcha.', 'warning'); return; }

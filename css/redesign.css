@@ -367,3 +367,9 @@ body.rs-konto .acct-pane > :last-child, body.rs-konto .acct-layout > :last-child
 /* Darstellungs-Auswahl im Mehr-Fenster: deutlich kompakter als ein Menüpunkt */
 .rs-am-row .rs-native-row { flex: none !important; margin-left: auto; }
 .rs-am-row .rs-native-select { width: auto !important; max-width: 108px !important; min-height: 30px !important; height: 30px !important; padding: 0 26px 0 12px !important; font-size: .82rem !important; border-radius: 999px !important; }
+
+/* Menü: Name immer lesbar (auch bei „Bewegung reduzieren“) */
+.rs-drawer .rs-account, .rs-drawer .rs-account #account-label { opacity: 1 !important; animation: none !important; -webkit-text-fill-color: currentColor; }
+.rs-drawer .rs-account { position: relative; z-index: 1; color: var(--on-surface); }
+body.rs-konto .rs-drawer .rs-account { color: var(--on-primary-container); }
+.rs-drawer .rs-account #account-label { position: relative; z-index: 2; }

@@ -118,7 +118,7 @@
       var m = $('acct-modal'); if (!m) return;
       if (ON_SUPPORT && !user) { location.href = '/login/?next=' + encodeURIComponent('/support/'); return; }
       if (GATE && !ON_LOGIN && !user) { toLogin(); return; }
-      /* Eingeloggt: „Mein Konto“ ist eine eigene Seite. Einrichtungs-Schritte (Passkey, Passwort) bleiben Fenster. */
+      /* Eingeloggt: „Einstellungen“ ist eine eigene Seite. Einrichtungs-Schritte (Passkey, Passwort) bleiben Fenster. */
       if (user && !ON_LOGIN && view === 'login' && typeof window.rsShowKonto === 'function' && window.rsShowKonto()) return; /* Konto ohne Neuladen */
       if (user && !ON_KONTO && !ON_LOGIN && view === 'login') { try { sessionStorage.setItem('rs_konto_back', location.pathname + location.search); } catch (e) {} location.href = '/konto/'; return; }
        m.setAttribute('data-open', 'true'); msg(''); render(); var f = m.querySelector('input'); if (f) f.focus(); },
@@ -259,6 +259,7 @@
       } catch (x) { msg('Keine Verbindung zum Server.', 'error'); }
     },
     logout: async function () {
+      if (!(await rsConfirm('Möchtest du dich wirklich abmelden?', { title: 'Abmelden?', ok: 'Abmelden', danger: true }))) return;
       clearTimeout(pushTimer); if (user) await sync();
       try { if (user) localStorage.removeItem(HK + '_' + user.id); } catch (e) {}
       noAutoPk(); await sb.auth.signOut(); loggedIn(null); view = 'login'; render(); msg('Abgemeldet.', 'info');
@@ -381,7 +382,7 @@
       var willPk = false; try { willPk = !!pkNewMail() && pkNewMail() === String((user && user.email) || '').toLowerCase() && pkOk(); } catch (e) {}
       if (willPk) { render(); setTimeout(checkPk, 200); } else if (!ON_KONTO) { RSAUTH.close(); render(); } else render();
     },
-    passkeySkip: function () { try { localStorage.removeItem('rs_pk_new'); } catch (e) {} view = 'login'; render(); msg('Du kannst den Passkey jederzeit unter „Mein Konto“ einrichten.', 'info'); setTimeout(checkImport, 600); },
+    passkeySkip: function () { try { localStorage.removeItem('rs_pk_new'); } catch (e) {} view = 'login'; render(); msg('Du kannst den Passkey jederzeit unter „Einstellungen“ einrichten.', 'info'); setTimeout(checkImport, 600); },
     passkeyAdd: async function () {
       msg('Passkey wird eingerichtet …', 'info');
       var r; try { r = await sb.auth.registerPasskey(); } catch (x) { r = { error: x }; }

@@ -3,6 +3,7 @@
 Neueste Änderung oben. Format je Eintrag: Datum, Titel, Erklärung.
 
 | Datum | Titel | Erklärung |
+| 2026-12-07 | „Konto“ heißt jetzt „Einstellungen“ (Zahnrad), Name im Menü lesbar, Abmelden-Rückfrage in Quelldatei | Untere Leiste, Titel, Seitentitel und Hinweistexte sagen „Einstellungen“; Leiste zeigt ein Zahnrad statt Profilbild. Menü-Name bekommt feste Farbe/Deckkraft (Bewegung reduzieren). Abmelden-Rückfrage auch in js/account-src (Quelle von account.js). Cache v307. Dateien: app-body.html, konto/index.html, tools/build-routes.py, js/start.js, js/modes-init.js, js/account-src/*, js/account.js, css/redesign.css, sw.js |
 | 2026-12-07 | Abmelden mit Rückfrage, Konto-Länge, kleinerer Wähler | Abmelden fragt jetzt „Abmelden?“ (Abbrechen / Abmelden) über die vorhandene Rückfrage rsConfirm; gilt für Menü, Mehr-Fenster und Konto. Konto: Reserve unten und Kartenabstand verringert. Darstellungs-Wähler im Mehr-Fenster kompakt (feste kleine Breite/Höhe). Cache v306. Dateien: js/account.js, css/redesign.css, sw.js |
 | 2026-12-07 | Hover grau statt grünlich, Konto-Länge, Konto-Leiste, Darstellungs-Wähler | Flächenfarben --surface-container/-high in hell und dunkel neutral grau (Hover). Konto: überschüssiger Platz unten entfernt (Leisten-Reserve passend zu anderen Seiten, am Computer ab 1100px kaum Platz unten). Glasleiste oben im Konto (Handy) volle Breite, weiter abgerundet. Darstellungs-Auswahl im Mehr-Fenster kleiner. Cache v305. Dateien: css/tokens.css, css/redesign.css, sw.js |
 |---|---|---|

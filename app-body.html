@@ -29,7 +29,7 @@
         </nav>
     </div>
     <div class="rs-drawer-foot">
-        <button type="button" id="btn-account" class="btn rs-account" onclick="RSAUTH.open()" title="Mein Konto: Rätselstände, Hefte und Einstellungen auf allen Geräten">
+        <button type="button" id="btn-account" class="btn rs-account" onclick="RSAUTH.open()" title="Einstellungen: Rätselstände, Hefte und Einstellungen auf allen Geräten">
           <svg class="icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-8 8-8s8 3.6 8 8"/></svg>
           <span id="account-label">Anmelden</span>
         </button>
@@ -1109,7 +1109,7 @@
   <div id="acct-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="acct-title" data-open="false" onclick="if(event.target===this)RSAUTH.close()">
     <div class="modal-card" style="max-width:440px">
       <div class="modal-header">
-        <h2 id="acct-title" class="section-title" style="margin:0">Konto</h2>
+        <h2 id="acct-title" class="section-title" style="margin:0">Einstellungen</h2>
         <button type="button" id="acct-close" class="btn btn-sm" onclick="RSAUTH.close()" aria-label="Schließen">Schließen</button>
       </div>
       <div class="rs-mascot-top rs-mascot-konto" aria-hidden="true"><svg width="100" height="102" viewBox="0 -10 140 190" aria-hidden="true"><defs><radialGradient id="rsmgk" cx="35%" cy="30%" r="80%"><stop offset="0" stop-color="#f0b690"/><stop offset="1" stop-color="#d9946e"/></radialGradient></defs><ellipse class="rsm-gs" cx="70" cy="172" rx="30" ry="5"/><g class="rsm-sway"><path class="rsm-hook" d="M38 38C38 16 54 6 70 6C86 6 100 17 100 33C100 52 82 58 74 68C70 74 70 80 70 88"/><circle cx="70" cy="128" r="38" fill="url(#rsmgk)"/><ellipse cx="54" cy="108" rx="10" ry="5" fill="#fff" opacity=".35"/><circle class="rsm-sh" cx="58" cy="124" r="9.5"/><circle class="rsm-sh" cx="82" cy="124" r="9.5"/><circle class="rsm-eye rsm-blink" cx="59" cy="125" r="4.6"/><circle class="rsm-eye rsm-blink" cx="83" cy="125" r="4.6"/><circle cx="46" cy="138" r="5" fill="#f0a58a" opacity=".7"/><circle cx="94" cy="138" r="5" fill="#f0a58a" opacity=".7"/><path class="rsm-mouth" d="M60 141Q70 151 80 141"/></g></svg></div>
@@ -1121,7 +1121,7 @@
   <nav id="rs-appnav" class="rs-appnav" aria-label="Schnellzugriff (App)">
     <button type="button" data-tab="start" onclick="switchMode('start')"><svg class="icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 11l8-7 8 7v9h-5v-6H9v6H4z"/></svg><span>Start</span></button>
     <button type="button" data-tab="raetslio" onclick="switchMode('raetslio')"><svg class="icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v18" stroke-dasharray="2 2.4"/><path d="M4 19v-7h5V5"/><path d="M20 19v-7h-5V5"/></svg><span>Rätslio</span></button>
-    <button type="button" data-tab="konto" onclick="RSAUTH.open()"><svg class="icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-8 8-8s8 3.6 8 8"/></svg><span>Konto</span></button>
+    <button type="button" data-tab="konto" onclick="RSAUTH.open()"><svg class="icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/></svg><span>Einstellungen</span></button>
     <button type="button" id="rs-am-btn" data-tab="more" aria-haspopup="true" aria-expanded="false" aria-controls="rs-appmore" aria-label="Mehr"><svg class="icon-svg" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="1.9"/><circle cx="12" cy="12" r="1.9"/><circle cx="19" cy="12" r="1.9"/></svg><span>Mehr</span></button>
   </nav>
   <div id="rs-appmore" class="rs-appmore" role="menu" aria-label="Mehr" aria-hidden="true">

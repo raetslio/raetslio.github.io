@@ -127,7 +127,7 @@
       if (lc && !lc.querySelector('.rs-login-logo')) { var hl = document.querySelector('.site-header .headline'); if (hl) { var lg = hl.cloneNode(true); lg.className = 'headline rs-login-logo'; lg.removeAttribute('id'); lc.insertBefore(lg, lc.firstChild); var mk = document.createElement('div'); mk.className = 'rs-mascot-card'; mk.innerHTML = '<svg aria-hidden="true" width="100%" height="165" viewBox="-60 -20 260 200"><defs><radialGradient id="rsmga" cx="35%" cy="30%" r="80%"><stop offset="0" stop-color="#f0b690"/><stop offset="1" stop-color="#d9946e"/></radialGradient></defs><g class="rsm-hi-g" transform="translate(0 0)"><g transform="translate(10 0)"><ellipse cx="70" cy="172" rx="30" ry="5" fill="#0003"/><path class="rsm-hook" d="M38 38C38 16 54 6 70 6C86 6 100 17 100 33C100 52 82 58 74 68C70 74 70 80 70 88"/><circle cx="70" cy="128" r="38" fill="url(#rsmga)"/><ellipse cx="54" cy="108" rx="10" ry="5" fill="#fff" opacity=".35"/><circle class="rsm-sh" cx="58" cy="124" r="9"/><circle class="rsm-sh" cx="82" cy="124" r="9"/><circle class="rsm-eye rsm-blink" cx="60" cy="123" r="4.5"/><circle class="rsm-eye rsm-blink" cx="84" cy="123" r="4.5"/><circle cx="46" cy="138" r="5" fill="#f0a58a" opacity=".7"/><circle cx="94" cy="138" r="5" fill="#f0a58a" opacity=".7"/><path class="rsm-mouth" d="M58 140Q70 154 82 140"/><g transform="translate(104 118)"><g class="rsm-arm"><path d="M0 0L26 -8" stroke="#d9946e" stroke-width="11" stroke-linecap="round"/><circle cx="30" cy="-9" r="9" fill="#d9946e"/></g></g></g></g><g class="rsm-bub"><rect x="-52" y="126" width="80" height="34" rx="14" fill="#fff"/><path d="M20 133L37 141L20 147Z" fill="#fff"/><text x="-12" y="149" text-anchor="middle" font-size="17" font-weight="700" fill="#3c5a6e" font-family="system-ui,sans-serif">Hallo!</text></g></svg>'; lc.insertBefore(mk, lg.nextSibling); var ob0 = document.querySelector('.rs-offline-bar'); if (ob0) { var ob = ob0.cloneNode(true); ob.classList.add('rs-ob-login'); ob.innerHTML = ob.innerHTML.replace(/rsmgf/g, 'rsmgl'); lc.insertBefore(ob, mk.nextSibling); } } }
     }
     if (!configured) {
-      t.textContent = 'Konto';
+      t.textContent = 'Einstellungen';
       body.innerHTML = '<p class="muted-note">Die Anmeldung ist noch nicht eingerichtet. Trage in der Datei bei <b>SUPABASE_URL</b> und <b>SUPABASE_ANON_KEY</b> deine Projektdaten ein.</p>';
       return;
     }
@@ -140,7 +140,7 @@
     }
     if (user && view === 'newsask') {
       t.textContent = 'Neuigkeiten per E-Mail';
-      body.innerHTML = '<p class="muted-note">Wir schicken einmal pro Woche eine Mail mit Neuigkeiten von Rätslio. Möchtest du sie weiterhin bekommen? Du kannst das jederzeit unter „Mein Konto“ ändern.</p>' + '<label style="display:flex;gap:8px;align-items:flex-start;margin:10px 0"><input type="checkbox" id="acct-news-off" style="margin-top:3px"><span>Ich möchte keine E-Mails mit Neuigkeiten von Rätslio bekommen</span></label>' +
+      body.innerHTML = '<p class="muted-note">Wir schicken einmal pro Woche eine Mail mit Neuigkeiten von Rätslio. Möchtest du sie weiterhin bekommen? Du kannst das jederzeit unter „Einstellungen“ ändern.</p>' + '<label style="display:flex;gap:8px;align-items:flex-start;margin:10px 0"><input type="checkbox" id="acct-news-off" style="margin-top:3px"><span>Ich möchte keine E-Mails mit Neuigkeiten von Rätslio bekommen</span></label>' +
         '<button type="button" class="btn btn-primary" onclick="RSAUTH.newsAskDone()">Speichern</button>';
       return;
     }
@@ -159,11 +159,11 @@
         '<p style="margin:0;text-align:center">Dein Konto ist erstellt. Möchtest du jetzt einen <b>Passkey</b> einrichten? Dann meldest du dich auf diesem Gerät mit Face ID, Fingerabdruck oder Geräte-PIN an – ohne Passwort.</p>' +
         '<button type="button" class="btn btn-primary" onclick="RSAUTH.passkeyAdd()" style="display:flex;align-items:center;justify-content:center;gap:8px">' + provIcon('key') + 'Passkey jetzt einrichten</button>' +
         '<button type="button" class="btn btn-sm" onclick="RSAUTH.passkeySkip()">Später</button>' +
-        '<p class="muted-note">Du kannst das auch später unter „Mein Konto“ tun. Dein Passwort funktioniert weiterhin.</p>';
+        '<p class="muted-note">Du kannst das auch später unter „Einstellungen“ tun. Dein Passwort funktioniert weiterhin.</p>';
       return;
     }
     if (user) {
-      t.textContent = 'Mein Konto';
+      t.textContent = 'Einstellungen';
       var pwBlock = hasEmailLogin() ? '<div class="panel-subblock"><span class="label">Passwort ändern</span>' + field('acct-pw1', 'Neues Passwort (min. 8 Zeichen)', 'password', 'new-password') + '<button type="button" class="btn" onclick="RSAUTH.changePassword()">Passwort ändern</button></div>' : '';
       var sessBlock = '<div class="panel-subblock"><span class="label">Geräte</span><p class="muted-note">Meldet dich überall ab, auch auf diesem Gerät, zum Beispiel wenn ein Gerät verloren ging.</p><button type="button" class="btn btn-logout" onclick="RSAUTH.logoutAll()">' + provIcon('logout') + '<span>Auf allen Geräten abmelden</span></button></div>';
       var delBlock = '<div class="panel-subblock"><span class="label">Konto löschen</span><p class="muted-note">Löscht dein Konto und alle in der Cloud gespeicherten Daten. Zur Sicherheit bewahren wir eine Kopie 100 Tage lang auf, falls du dein Konto nicht selbst gelöscht hast; den Link zum Löschen dieser Kopie bekommst du per Mail.</p>' + field('acct-del', 'Zur Bestätigung LÖSCHEN eingeben', 'text', 'off') + '<button type="button" class="btn" style="color:var(--error);border-color:var(--error)" onclick="RSAUTH.deleteAccount()">Konto endgültig löschen</button></div>';

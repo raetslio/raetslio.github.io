@@ -42,8 +42,8 @@ def build_login():
 pathlib.Path('login').mkdir(exist_ok=True); pathlib.Path('login/index.html').write_text(build_login(), encoding='utf-8')
 # Konto-Seite /konto/: gleiche Seite, nur das Konto-Fenster sichtbar (Klasse rs-konto), nicht indexierbar
 def build_konto():
-    s = build('sudoku', 'Mein Konto', 'Dein Konto bei Rätslio?: Profil, Anmeldung, Einladungen und Datensicherung.')
-    s = s.replace('<title>Rätslio? — Rätslio, Sudoku, Suchsel, Binoxxo, Labyrinth, Hitori, Zahlenmauer, Magisches Quadrat &amp; Rätselheft</title>', '<title>Mein Konto — Rätslio?</title>')
+    s = build('sudoku', 'Einstellungen', 'Dein Konto bei Rätslio?: Profil, Anmeldung, Einladungen und Datensicherung.')
+    s = s.replace('<title>Rätslio? — Rätslio, Sudoku, Suchsel, Binoxxo, Labyrinth, Hitori, Zahlenmauer, Magisches Quadrat &amp; Rätselheft</title>', '<title>Einstellungen — Rätslio?</title>')
     s = re.sub(r'\s*<link rel="canonical"[^>]*>', '', s)
     s = re.sub(r'\s*<meta property="og:url"[^>]*>', '', s)
     s = s.replace('<meta charset="UTF-8">', '<meta charset="UTF-8">\n  <meta name="robots" content="noindex, nofollow">', 1)

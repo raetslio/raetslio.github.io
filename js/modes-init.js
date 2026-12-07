@@ -102,7 +102,7 @@ else if (window.appState.mode && NEW_MODES[window.appState.mode]) window.switchM
   var routeMode = pathMode(), inner = window.switchMode, fromPop = false;
   var onKonto = /^\/konto\/?(index\.html)?$/.test(location.pathname), started = false;
   /* Konto als Ansicht in der Seite (kein Neuladen): gleiche Technik wie der Wechsel zwischen Start und Sudoku */
-  var KONTO_TITLE = 'Mein Konto - Rätslio?';
+  var KONTO_TITLE = 'Einstellungen - Rätslio?';
   function kontoMeta() { /* Teilen/Link-Vorschau: Konto-Angaben statt der der Seite davor */
     var d = 'Dein Konto bei Rätslio?: Profil, Anmeldung, Einladungen und Datensicherung.', u = 'https://raetslio.github.io/konto/';
     setMeta('meta[name="description"]', 'content', d);
