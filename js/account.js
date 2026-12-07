@@ -794,7 +794,13 @@
     function o(k, x) { return '<option value="' + k + '"' + (v === k ? ' selected' : '') + '>' + x + '</option>'; }
     return '<div class="panel-subblock"><span class="label">Zahlen eingeben (Handy und Tablet)</span><select class="select-control" aria-label="Zahlen eingeben" onchange="RSAUTH.setNum(this.value)">' + o('device', 'Tastatur meines Geräts (Standard)') + o('site', 'Zahlenfeld der Website') + '</select><p class="sub" style="margin:6px 0 0;font-size:.85rem">Bei Zahlenmauer, Magischem Quadrat und Hitori gilt die Änderung nach dem nächsten Öffnen des Rätsels.</p></div>';
   }
-  function designSection() { return details('des', IC_DS, 'Design', themeBlock() + accentBlock() + fontBlock() + numBlock() + iconBlock() + viewBlock()); }
+  function favBlock() {
+    var F = window.rsFav; if (!F) return '';
+    var c = F.get();
+    var o = '<option value=""' + (c ? '' : ' selected') + '>Keine</option>' + Object.keys(F.names).map(function (k) { return '<option value="' + k + '"' + (c === k ? ' selected' : '') + '>' + F.names[k] + '</option>'; }).join('');
+    return '<div class="panel-subblock"><span class="label">Lieblingsrätsel</span><select class="select-control" aria-label="Lieblingsrätsel" onchange="RSAUTH.setFav(this.value)">' + o + '</select><p class="muted-note">Deine Lieblingsrätselart steht am Handy unten in der Leiste statt „Rätslio“ und ist im Menü und auf der Startseite die erste. Gilt nur auf diesem Gerät.</p></div>';
+  }
+  function designSection() { return details('des', IC_DS, 'Design', themeBlock() + favBlock() + accentBlock() + fontBlock() + numBlock() + iconBlock() + viewBlock()); }
   function abBlock() {
     var p = (window.appState && appState.print) || {}, nm = p.nameMode === 'account' ? 'account' : 'line', dm = p.dateMode === 'line' ? 'line' : 'today', sl = p.showLink !== false;
     function row(key, label, cur, opts) {
@@ -1181,6 +1187,7 @@
     tabReset: function () { acctTab = ''; },
     leave: function () { if (typeof window.rsKontoLeave === 'function') window.rsKontoLeave(); else if (typeof window.switchMode === 'function') window.switchMode('start'); },
     setAccent: function (k) { if (typeof applyAccent !== 'function') return; applyAccent(k); if (typeof schedulePersist === 'function') schedulePersist(); render(); },
+    setFav: function (v) { if (window.rsFav) rsFav.set(v); },
     setFont: function (v) { if (window.rsViewPrefs && rsViewPrefs.setFont) rsViewPrefs.setFont(v); },
     setNum: function (v) { if (window.rsNumSet) rsNumSet(v); },
     setView: function (k, on) { if (window.rsViewPrefs) window.rsViewPrefs.set(k, !!on); },
