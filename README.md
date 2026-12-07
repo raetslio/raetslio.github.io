@@ -10,7 +10,7 @@ Die App besteht aus **einer gemeinsamen Oberfläche `app-body.html`** (Markup un
 - Rätselarten: `/sudoku/`, `/suchsel/`, `/binoxxo/`, `/labyrinth/`, `/hitori/`, `/zahlenmauer/`, `/magisches-quadrat/`
 - Rätselheft und Verläufe: `/heft/`, `/spiele/` (Spielverlauf), `/verlauf/` (Druckverlauf)
 - Support: `/support/` (Formular, auch ohne Anmeldung nutzbar; dort mit E-Mail-Feld; nicht in der Sitemap, per `robots.txt` gesperrt)
-- Konto: `/login/`, `/konto/` (beide nicht indexierbar)
+- Konto: `/login/`, `/einstellungen/` (beide nicht indexierbar)
 - Notfall: `/ato/` (Account Takeover, eigenständige Seite ohne `app-body.html`, ohne Anmeldung, nicht indexierbar; siehe „Notfall-Code“)
 - Admin-Protokoll: `/hist/` (nur Admin, nicht indexierbar, eigenständige Seite ohne `app-body.html`)
 - Support-Antworten: `/answer/` (Liste aller Nachrichten) und `/answer/<ID>/` (nur für den Admin, alle anderen werden zu Rätslio? weitergeleitet, eigenständige Seite ohne `app-body.html`, nicht indexierbar; siehe „Support“)
@@ -80,7 +80,7 @@ Jede Datei beginnt mit einem Kopf, der erklärt, wofür sie da ist.
 
 Alle Rätselseiten sind nur mit Konto nutzbar. Ohne Anmeldung leitet ein kleines Skript im Kopf jeder Seite (und `js/account.js`) auf `/login/` um; nach der Anmeldung geht es zur ursprünglichen Seite zurück (`?next=`). Abschalten: in `js/account.js` `GATE = false` setzen (und den Block „Anmeldepflicht (Teil 1)“ im Kopf von `sudoku/index.html` entfernen, danach `build-routes.py` ausführen). In Supabase muss `https://raetslio.github.io/login/` unter *Authentication → URL Configuration → Redirect URLs* erlaubt sein.
 
-„Mein Konto“ ist die eigene Seite `/konto/`; Passkey- und Passwort-Einrichtung erscheinen als Fenster. Die Datenbank-Tabellen und Berechtigungen (Row Level Security) müssen in Supabase eingerichtet sein; die Einladungsfunktion wird mit `supabase functions deploy invite-user` bereitgestellt.
+„Mein Konto“ ist die eigene Seite `/einstellungen/`; Passkey- und Passwort-Einrichtung erscheinen als Fenster. Die Datenbank-Tabellen und Berechtigungen (Row Level Security) müssen in Supabase eingerichtet sein; die Einladungsfunktion wird mit `supabase functions deploy invite-user` bereitgestellt.
 
 ## Support
 

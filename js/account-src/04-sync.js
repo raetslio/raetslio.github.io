@@ -160,7 +160,7 @@
   function hiStandalone() { try { return (window.matchMedia && matchMedia('(display-mode: standalone)').matches) || navigator.standalone === true; } catch (e) { return false; } }
   function hiDev() { var u = navigator.userAgent || ''; return (/iPhone|iPad|iPod/.test(u) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1)) ? 'ios' : /Android/.test(u) ? 'and' : 'pc'; }
   function hiHelp(n) {
-    var d = hiDev(), st = hiStandalone(), path = '/konto/?hi=' + n, btn = '', steps;
+    var d = hiDev(), st = hiStandalone(), path = '/einstellungen/?hi=' + n, btn = '', steps;
     var warn = '<p class="muted-note">Ein Icon, das schon auf dem Startbildschirm liegt, ändert sich nicht von selbst. Dein Konto bleibt beim Löschen des Symbols bestehen, eventuell musst du dich danach neu anmelden.</p>';
     if (d === 'and') {
       if (st) btn = '<p><a class="btn btn-primary" href="intent://' + location.host + path + '#Intent;scheme=https;package=com.android.chrome;end" target="_blank" rel="noopener">In Chrome öffnen</a></p>';
@@ -184,7 +184,7 @@
       var h = document.getElementById('acct-homeicon-help'); if (h) { h.innerHTML = hiHelp(n); h.hidden = false; }
     },
     copy: function (n, b) {
-      var u = location.origin + '/konto/?hi=' + n;
+      var u = location.origin + '/einstellungen/?hi=' + n;
       try { navigator.clipboard.writeText(u).then(function () { b.textContent = 'Kopiert'; }); } catch (e) { b.textContent = u; }
     }
   };

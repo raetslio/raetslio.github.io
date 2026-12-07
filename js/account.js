@@ -91,7 +91,7 @@
 
   /* ---------- Anmeldepflicht ---------- */
   var ON_LOGIN = /^\/login\/?(index\.html)?$/.test(location.pathname);
-  var ON_KONTO = /^\/konto\/?(index\.html)?$/.test(location.pathname); /* eigene Konto-Seite */
+  var ON_KONTO = /^\/einstellungen\/?(index\.html)?$/.test(location.pathname); /* eigene Konto-Seite */
   var ON_SUPPORT = /^\/support\/?(index\.html)?$/.test(location.pathname); /* Support auch ohne Anmeldung */
   function anonSupport(on) { try { document.documentElement.classList.toggle('rs-anon-support', !!on); } catch (e) {} }
   var GATE = true; /* true = ohne Anmeldung kein Zugriff auf die Rätselseiten */
@@ -731,7 +731,7 @@
   function hiStandalone() { try { return (window.matchMedia && matchMedia('(display-mode: standalone)').matches) || navigator.standalone === true; } catch (e) { return false; } }
   function hiDev() { var u = navigator.userAgent || ''; return (/iPhone|iPad|iPod/.test(u) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1)) ? 'ios' : /Android/.test(u) ? 'and' : 'pc'; }
   function hiHelp(n) {
-    var d = hiDev(), st = hiStandalone(), path = '/konto/?hi=' + n, btn = '', steps;
+    var d = hiDev(), st = hiStandalone(), path = '/einstellungen/?hi=' + n, btn = '', steps;
     var warn = '<p class="muted-note">Ein Icon, das schon auf dem Startbildschirm liegt, ändert sich nicht von selbst. Dein Konto bleibt beim Löschen des Symbols bestehen, eventuell musst du dich danach neu anmelden.</p>';
     if (d === 'and') {
       if (st) btn = '<p><a class="btn btn-primary" href="intent://' + location.host + path + '#Intent;scheme=https;package=com.android.chrome;end" target="_blank" rel="noopener">In Chrome öffnen</a></p>';
@@ -755,7 +755,7 @@
       var h = document.getElementById('acct-homeicon-help'); if (h) { h.innerHTML = hiHelp(n); h.hidden = false; }
     },
     copy: function (n, b) {
-      var u = location.origin + '/konto/?hi=' + n;
+      var u = location.origin + '/einstellungen/?hi=' + n;
       try { navigator.clipboard.writeText(u).then(function () { b.textContent = 'Kopiert'; }); } catch (e) { b.textContent = u; }
     }
   };
@@ -1071,7 +1071,7 @@
       if (GATE && !ON_LOGIN && !user) { toLogin(); return; }
       /* Eingeloggt: „Einstellungen“ ist eine eigene Seite. Einrichtungs-Schritte (Passkey, Passwort) bleiben Fenster. */
       if (user && !ON_LOGIN && view === 'login' && typeof window.rsShowKonto === 'function' && window.rsShowKonto()) return; /* Konto ohne Neuladen */
-      if (user && !ON_KONTO && !ON_LOGIN && view === 'login') { try { sessionStorage.setItem('rs_konto_back', location.pathname + location.search); } catch (e) {} location.href = '/konto/'; return; }
+      if (user && !ON_KONTO && !ON_LOGIN && view === 'login') { try { sessionStorage.setItem('rs_konto_back', location.pathname + location.search); } catch (e) {} location.href = '/einstellungen/'; return; }
        m.setAttribute('data-open', 'true'); msg(''); render(); var f = m.querySelector('input'); if (f) f.focus(); },
     close: function () { if (ON_LOGIN) return; if (document.body.classList.contains('rs-konto') && view === 'login') return; clearWelcome(); welcome = false; var m = $('acct-modal'); if (m) m.setAttribute('data-open', 'false'); },
     show: function (v) { view = v; msg(''); render(); },

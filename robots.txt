@@ -4,7 +4,7 @@ Disallow: /spiele/
 Disallow: /verlauf/
 Disallow: /support/
 Disallow: /login/
-Disallow: /konto/
+Disallow: /einstellungen/
 Disallow: /answer/
 Disallow: /hist/
 Disallow: /advent/
@@ -12,3 +12,4 @@ Disallow: /advent-ID-
 Disallow: /ato/
 
 Sitemap: https://raetslio.github.io/sitemap.xml
+Disallow: /konto/

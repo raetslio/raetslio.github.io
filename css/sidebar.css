@@ -45,7 +45,7 @@ header.site-header {
   transition: opacity var(--dur-short) var(--ease-out), visibility 0s linear var(--dur-short);
 }
 .rs-drawer {
-  position: fixed; top: 0; bottom: 0; left: 0; z-index: 100;
+  position: fixed; top: 0; bottom: auto; height: 100vh; height: 100svh; left: 0; z-index: 100; /* feste Höhe: Abstände ändern sich nicht, wenn die Safari-Leiste beim Scrollen wechselt */
   width: min(86vw, 320px);
   display: flex; flex-direction: column;
   background: var(--surface-container-low);

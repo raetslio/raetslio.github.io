@@ -15,7 +15,7 @@
   function profile() {
     var lab = $('account-label'), nm = lab && lab.dataset.name ? lab.dataset.name.trim() : '', signed = !!nm;
     var name = signed ? nm : 'Anmelden', av = $('st-avatar'), img = $('account-avatar-btn');
-    $('st-hello').textContent = signed ? 'Willkommen zurück' : 'Willkommen';
+    $('st-hello').textContent = '';
     $('st-name').textContent = name;
     $('st-sub').textContent = signed ? 'Einstellungen öffnen' : 'Rätselstände und Hefte auf allen Geräten';
     var src = signed && img ? img.getAttribute('src') : '';

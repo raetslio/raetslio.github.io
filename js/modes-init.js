@@ -100,11 +100,11 @@ else if (window.appState.mode && NEW_MODES[window.appState.mode]) window.switchM
   var web = /^https?:$/.test(location.protocol) && !/^\/login\/?/.test(location.pathname);
   function pathMode() { var p = location.pathname.replace(/index\.html$/, '').split('/').filter(Boolean); return p.length ? (SLUGS[p[p.length - 1]] || null) : null; }
   var routeMode = pathMode(), inner = window.switchMode, fromPop = false;
-  var onKonto = /^\/konto\/?(index\.html)?$/.test(location.pathname), started = false;
+  var onKonto = /^\/einstellungen\/?(index\.html)?$/.test(location.pathname), started = false;
   /* Konto als Ansicht in der Seite (kein Neuladen): gleiche Technik wie der Wechsel zwischen Start und Sudoku */
   var KONTO_TITLE = 'Einstellungen - Rätslio?';
   function kontoMeta() { /* Teilen/Link-Vorschau: Konto-Angaben statt der der Seite davor */
-    var d = 'Dein Konto bei Rätslio?: Profil, Anmeldung, Einladungen und Datensicherung.', u = 'https://raetslio.github.io/konto/';
+    var d = 'Dein Konto bei Rätslio?: Profil, Anmeldung, Einladungen und Datensicherung.', u = 'https://raetslio.github.io/einstellungen/';
     setMeta('meta[name="description"]', 'content', d);
     setMeta('meta[property="og:title"]', 'content', KONTO_TITLE);
     setMeta('meta[property="og:description"]', 'content', d);
@@ -125,7 +125,7 @@ else if (window.appState.mode && NEW_MODES[window.appState.mode]) window.switchM
     RSAUTH.show('login');
     var m = document.getElementById('acct-modal'); if (m) m.setAttribute('data-open', 'true');
     document.title = KONTO_TITLE; kontoMeta();
-    if (!fromPop && web && !/^\/konto\/?/.test(location.pathname)) { try { history.pushState({ m: 'konto' }, '', '/konto/' + location.search); } catch (e) {} }
+    if (!fromPop && web && !/^\/einstellungen\/?/.test(location.pathname)) { try { history.pushState({ m: 'konto' }, '', '/einstellungen/' + location.search); } catch (e) {} }
     window.scrollTo(0, 0);
     if (window.RSSTART && RSSTART.render) RSSTART.render();
     return true;
@@ -157,7 +157,7 @@ else if (window.appState.mode && NEW_MODES[window.appState.mode]) window.switchM
   };
   window.addEventListener('popstate', function () {
     fromPop = true;
-    try { if (/^\/konto\/?/.test(location.pathname)) { if (!showKonto(true)) location.reload(); } else window.switchMode(pathMode() || 'sudoku'); } finally { fromPop = false; }
+    try { if (/^\/einstellungen\/?/.test(location.pathname)) { if (!showKonto(true)) location.reload(); } else window.switchMode(pathMode() || 'sudoku'); } finally { fromPop = false; }
   });
   /* Start: Adresse hat Vorrang vor dem zuletzt gespeicherten Modus */
   if (window.__rsInit) window.switchMode(routeMode || window.appState.mode || 'sudoku');

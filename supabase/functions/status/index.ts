@@ -132,7 +132,7 @@ async function runChecks(prev: Record<string, any> = {}, now = new Date()) {
     probe(`${SITE}/`), probe(`${URL_}/auth/v1/health`, { headers: { apikey: anon } }), probe(`${SITE}/login/`),
     probe(fn('support'), { method: 'OPTIONS' }, pre), probe(`${SITE}/support/`),
     probe(fn('ato'), { method: 'OPTIONS' }, pre), probe(`${URL_}/rest/v1/`, { headers: { apikey: anon } }, (r) => r.status < 500),
-    probe(`${SITE}/konto/`), probe(fn('mfa-recovery'), { method: 'OPTIONS' }, pre), probe(fn('recovery'), { method: 'OPTIONS' }, pre),
+    probe(`${SITE}/einstellungen/`), probe(fn('mfa-recovery'), { method: 'OPTIONS' }, pre), probe(fn('recovery'), { method: 'OPTIONS' }, pre),
     ...games.map((x) => probe(`${SITE}/${x}/`)),
   ]);
   const mail = doMail ? await smtpProbe() : { ok: true, ms: pm.ms ?? 0, err: '' };

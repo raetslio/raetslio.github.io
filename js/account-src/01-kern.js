@@ -91,7 +91,7 @@
 
   /* ---------- Anmeldepflicht ---------- */
   var ON_LOGIN = /^\/login\/?(index\.html)?$/.test(location.pathname);
-  var ON_KONTO = /^\/konto\/?(index\.html)?$/.test(location.pathname); /* eigene Konto-Seite */
+  var ON_KONTO = /^\/einstellungen\/?(index\.html)?$/.test(location.pathname); /* eigene Konto-Seite */
   var ON_SUPPORT = /^\/support\/?(index\.html)?$/.test(location.pathname); /* Support auch ohne Anmeldung */
   function anonSupport(on) { try { document.documentElement.classList.toggle('rs-anon-support', !!on); } catch (e) {} }
   var GATE = true; /* true = ohne Anmeldung kein Zugriff auf die Rätselseiten */
