@@ -17,7 +17,7 @@
     var name = signed ? nm : 'Anmelden', av = $('st-avatar'), img = $('account-avatar-btn');
     $('st-hello').textContent = '';
     $('st-name').textContent = name;
-    $('st-sub').textContent = signed ? 'Einstellungen öffnen' : 'Rätselstände und Hefte auf allen Geräten';
+    $('st-sub').textContent = signed ? '' : 'Rätselstände und Hefte auf allen Geräten';
     var src = signed && img ? img.getAttribute('src') : '';
     navAvatar(!!signed, src, name);
     if (src) { if (!av.firstChild || av.firstChild.tagName !== 'IMG' || av.firstChild.getAttribute('src') !== src) { av.textContent = ''; var i = document.createElement('img'); i.alt = ''; i.referrerPolicy = 'no-referrer'; i.src = src; av.appendChild(i); } }

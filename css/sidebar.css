@@ -412,3 +412,9 @@ html .rs-backdrop { animation: none !important; }
 .rs-drawer .rs-account { min-height: 52px !important; font-size: 1rem !important; gap: var(--space-sm) !important; padding: 0 var(--space-md) !important; }
 .rs-drawer .rs-account .icon-svg { width: 32px !important; height: 32px !important; padding: 6px !important; }
 .rs-drawer .rs-account #account-label { font-size: 1.05rem !important; font-weight: 600 !important; }
+
+/* Einstellungen: Profilkarte als Knopf, Profil-Eintrag nur am Desktop */
+button.acct-profilecard { width: 100%; border: 0; font: inherit; color: inherit; text-align: left; cursor: pointer; }
+button.acct-profilecard .acct-chev { margin-left: auto; width: 20px; height: 20px; flex: none; color: var(--on-surface-variant); }
+@media (max-width: 759px) { .acct-nav-pgrp { display: none; } }
+@media (min-width: 760px) { button.acct-profilecard { display: none !important; } }

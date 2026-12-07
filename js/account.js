@@ -495,20 +495,24 @@
       var supportBlock = '<div class="panel-subblock" id="acct-support"><span class="label">Support</span><p class="muted-note">Frage, Fehler oder Idee? Schreib uns direkt.</p><button type="button" class="btn" onclick="switchMode(\'support\')">Support kontaktieren</button></div>';
       flatMode = true;
       var panes = {
-        profil: mailNotice + '<div class="panel-subblock">' + profileBlock() + '</div>' + designSection() + '<div class="panel-subblock"><p id="acct-sync" class="muted-note">' + esc(lastMsg || 'Deine Rätselstände, Hefte und Arbeitsblatt-Einstellungen werden auf allen Geräten synchronisiert.') + '</p><button type="button" class="btn btn-primary" onclick="RSAUTH.syncNow()">Jetzt synchronisieren</button></div>',
+        profil: mailNotice + '<div class="panel-subblock">' + profileBlock() + '</div>' + '<div class="panel-subblock"><p id="acct-sync" class="muted-note">' + esc(lastMsg || 'Deine Rätselstände, Hefte und Arbeitsblatt-Einstellungen werden auf allen Geräten synchronisiert.') + '</p><button type="button" class="btn btn-primary" onclick="RSAUTH.syncNow()">Jetzt synchronisieren</button></div>',
+        design: designSection(),
         ab: abBlock(),
-        sec: mailBlock + pwBlock + methodsBlock() + mailsBlock() + '<div id="acct-otpbox">' + (hasEmailLogin() ? '<div class="panel-subblock"><span class="label">Zusätzliche Sicherheit</span>' + otpToggleHtml() + '</div>' : '') + '</div><div id="acct-mfabox"></div>' + sessBlock + '<div class="panel-subblock" id="acct-atobox"></div>' + delBlock,
-        invite: inviteBlock,
+        login: mailNotice + mailBlock + pwBlock + methodsBlock(),
+        sec: '<div id="acct-otpbox">' + (hasEmailLogin() ? '<div class="panel-subblock"><span class="label">Zusätzliche Sicherheit</span>' + otpToggleHtml() + '</div>' : '') + '</div><div id="acct-mfabox"></div><div class="panel-subblock" id="acct-atobox"></div>' + sessBlock + delBlock,
+        misc: inviteBlock + mailsBlock(),
         support: supportBlock
       };
       flatMode = false;
       var ico = function (d) { return '<svg class="icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + d + '</svg>'; };
       var secs = [
-        ['profil', 'Profil &amp; Design', ico('<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-8 8-8s8 3.6 8 8"/>'), ''],
-        ['sec', 'Sicherheit', provIcon('key'), ''],
-        ['invite', 'Einladen', ico('<path d="M4 6h16v12H4z"/><path d="m4 7 8 6 8-6"/>'), ''],
-        ['ab', 'Arbeitsblätter', IC_AB, ''],
-        ['support', 'Support', ico('<circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.7.4-1 .9-1 1.7M12 17h.01"/>'), '']
+        ['profil', 'Profil', ico('<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-8 8-8s8 3.6 8 8"/>'), '', 'pgrp'],
+        ['design', 'Darstellung', IC_DS, 'Website'],
+        ['ab', 'Arbeitsblätter', IC_AB, 'Website'],
+        ['login', 'Anmelden', ico('<path d="M4 6h16v12H4z"/><path d="m4 7 8 6 8-6"/>'), 'Anmeldung &amp; Sicherheit'],
+        ['sec', 'Sicherheit', provIcon('key'), 'Anmeldung &amp; Sicherheit'],
+        ['misc', 'Einladen &amp; E-Mails', ico('<path d="M4 6h16v12H4z"/><path d="m4 7 8 6 8-6"/>'), 'Sonstiges'],
+        ['support', 'Support', ico('<circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.7.4-1 .9-1 1.7M12 17h.01"/>'), 'Sonstiges']
       ];
       var desk = !!(window.matchMedia && matchMedia('(min-width: 760px)').matches);
       if (acctTab && !panes[acctTab]) acctTab = '';
@@ -517,10 +521,15 @@
       var chev = '<svg class="acct-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>';
       var nm0 = displayName() || (user.email || ''), av0 = avatarUrl();
       var ini = (nm0.trim().split(/\s+/).map(function (w) { return w.charAt(0); }).join('').slice(0, 2) || '?').toUpperCase();
-      var pcard = '<div class="acct-profilecard"><span class="acct-pc-av">' + (av0 ? '<img src="' + esc(av0) + '" alt="" referrerpolicy="no-referrer">' : esc(ini)) + '</span><span class="acct-pc-txt"><b>' + esc(nm0) + '</b><small>' + esc(user.email || '') + '</small></span></div>';
+      var pcard = '<button type="button" class="acct-profilecard" onclick="RSAUTH.tab(\'profil\')"><span class="acct-pc-av">' + (av0 ? '<img src="' + esc(av0) + '" alt="" referrerpolicy="no-referrer">' : esc(ini)) + '</span><span class="acct-pc-txt"><b>' + esc(nm0) + '</b><small>' + esc(user.email || '') + '</small></span>' + chev + '</button>';
       var navHtml = '', lastG = '';
       secs.forEach(function (s2) {
-        if (lastG === '') { navHtml += '<div class="acct-nav-card">'; lastG = '1'; }
+        if (s2[3] !== lastG || lastG === '') {
+          if (lastG !== '') navHtml += '</div>';
+          lastG = s2[3];
+          if (s2[3]) navHtml += '<div class="acct-nav-group">' + s2[3] + '</div>';
+          navHtml += '<div class="acct-nav-card' + (s2[4] ? ' acct-nav-' + s2[4] : '') + '">';
+        }
         navHtml += '<button type="button" class="acct-nav-btn" aria-current="' + (s2[0] === acctTab) + '" onclick="' + (s2[0] === 'support' ? 'switchMode(\'support\')' : 'RSAUTH.tab(\'' + s2[0] + '\')') + '">' + s2[2] + '<span class="acct-nav-lbl">' + s2[1] + '</span>' + chev + '</button>';
       });
       navHtml += '</div><div class="acct-nav-out"><button type="button" class="btn btn-logout" onclick="RSAUTH.logout()">' + provIcon('logout') + '<span>Abmelden</span></button></div>';
@@ -1141,7 +1150,7 @@
       try { c = await sb.auth.signInWithPassword({ email: user.email, password: pw, options: capOpt() }); } catch (x) { c = { error: x }; } finally { otpGate = false; }
       capReset();
       if (c.error) { msg(err(c.error), 'error'); return; }
-      mailNew = e; mailStage = 'send'; secOpen.sec = true; acctTab = 'sec'; render(); msg('');
+      mailNew = e; mailStage = 'send'; secOpen.sec = true; acctTab = 'login'; render(); msg('');
       if (!capOn()) RSAUTH.mailSendCode();
     },
     mailSendCode: async function () {
