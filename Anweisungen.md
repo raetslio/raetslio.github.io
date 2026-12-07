@@ -19,6 +19,7 @@ Bei jeder Änderung an der App in `sw.js` die Konstante `VERSION` (z. B. `raetsl
 - Inhalt: nur, was für Nutzer sichtbar und wichtig ist (neue Funktionen, Rätsel, Verbesserungen).
 - NICHT hineinschreiben: Technisches und Internes wie Anweisungen-Datei, Workflows, Supabase, Cache-Nummer, Code, Tests, Umbauten ohne sichtbare Wirkung.
 - Gab es diese Woche nur Internes: KEINE Neuigkeiten-Datei anlegen (es geht dann keine Mail raus). Ältere Dateien trotzdem im ZIP lassen.
+- Wenn etwas geändert, entfernt oder hinzugefügt wurde, am Ende der Nachricht einmal kurz sagen bzw. den neuen oder geänderten Teil anzeigen. 
 
 ## 4. Änderungen dokumentieren (bei jeder Änderung Pflicht)
 - Ordner `Aenderungen` (bewusst mit „ae“, damit der Name nicht mehr kaputtgehen kann), Datei `Archiv.md`: Jede Änderung an der Website bekommt einen Eintrag mit Datum (JJJJ-MM-TT, Europe/Berlin), Titel und Erklärung (was, warum, welche Dateien).
