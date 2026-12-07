@@ -113,3 +113,9 @@ html.rs-offline body .btn-logout,html.rs-offline body #rs-dw-logout,html.rs-offl
 html[data-theme="dark"] #acct-theme.segmented.rs-lq .seg-btn.rs-am-hover{color:#fff}
 #acct-theme.segmented.rs-lq .seg-btn:active{transform:scale(.88)}
 html.rs-vivid{--rs-card-bg:#1d5f8c}
+
+.rs-native-select{font:inherit;font-size:16px;min-height:44px;padding:8px 12px;border-radius:12px;border:1px solid var(--outline-variant,rgba(128,128,128,.4));background:var(--surface-container,transparent);color:var(--on-surface);max-width:100%}
+.rs-native-row{display:flex;align-items:center;gap:10px}
+.rs-native-ic{display:inline-flex;width:26px;height:26px;color:var(--on-surface)}
+.rs-native-ic [hidden]{display:none}
+.rs-native-ic .icon-svg{width:26px;height:26px}

@@ -420,6 +420,7 @@
       if (typeof applyTheme !== 'function') return;
       applyTheme(m); if (typeof schedulePersist === 'function') schedulePersist();
       var box = $('acct-theme'); if (!box) return;
+      if (box.tagName === 'SELECT') { box.value = m; Array.prototype.forEach.call(document.querySelectorAll('#acct-theme-ic [data-ic]'), function (x) { x.hidden = x.getAttribute('data-ic') !== m; }); return; }
       Array.prototype.forEach.call(box.querySelectorAll('button'), function (b) { var on = b.getAttribute('data-theme-opt') === m; b.setAttribute('aria-pressed', on ? 'true' : 'false'); });
     },
     pickAvatar: function () { var f = $('acct-avatar-file'); if (f) f.click(); },
