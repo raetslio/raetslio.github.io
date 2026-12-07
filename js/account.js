@@ -513,7 +513,6 @@
         ['login', 'Anmelden', ico('<path d="M4 6h16v12H4z"/><path d="m4 7 8 6 8-6"/>'), 'Anmeldung &amp; Sicherheit'],
         ['sec', 'Sicherheit', provIcon('key'), 'Anmeldung &amp; Sicherheit'],
         ['misc', 'Einladen &amp; E-Mails', ico('<path d="M4 6h16v12H4z"/><path d="m4 7 8 6 8-6"/>'), 'Sonstiges'],
-        ['adv', 'Erweitert', ico('<path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/>'), 'Sonstiges'],
         ['support', 'Support', ico('<circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.7.4-1 .9-1 1.7M12 17h.01"/>'), 'Sonstiges']
       ];
       var desk = !!(window.matchMedia && matchMedia('(min-width: 760px)').matches);
@@ -544,7 +543,6 @@
         '</div>';
       body.innerHTML = '<div class="acct-layout" data-tab="' + acctTab + '">' + topbar + pcard + '<nav class="acct-nav" aria-label="Kontobereiche">' + navHtml + '</nav>' +
         '<div class="acct-pane"><h3 class="acct-pane-title">' + ttl + '</h3>' + (panes[acctTab] || '') + '</div></div>';
-      try { if (acctTab === 'adv' && window.rsNav) rsNav.mount(); } catch (x) {}
       try { var hd0 = document.querySelector('.site-header'); if (hd0) document.documentElement.style.setProperty('--rs-hdr', hd0.offsetHeight + 'px'); } catch (x) {}
       return;
     }
