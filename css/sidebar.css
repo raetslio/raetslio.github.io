@@ -418,3 +418,6 @@ button.acct-profilecard { width: 100%; border: 0; font: inherit; color: inherit;
 button.acct-profilecard .acct-chev { margin-left: auto; width: 20px; height: 20px; flex: none; color: var(--on-surface-variant); }
 @media (max-width: 759px) { .acct-nav-pgrp { display: none; } }
 @media (min-width: 760px) { button.acct-profilecard { display: none !important; } }
+
+/* Menü: Schließen-Knopf ohne dicken Fokusrahmen (blieb nach dem Öffnen manchmal hängen) */
+#rs-menu-close, #rs-menu-close:focus, #rs-menu-close:focus-visible { outline: none !important; box-shadow: none !important; border: 0 !important; }

@@ -135,9 +135,9 @@
     function o(v, t) { return '<option value="' + v + '"' + (f === v ? ' selected' : '') + '>' + t + '</option>'; }
     return '<div class="panel-subblock"><span class="label">Schrift</span><select class="select-control" aria-label="Schrift" onchange="RSAUTH.setFont(this.value)">' + o('sans', 'Rätslio Sans (Standard)') + o('classic', 'Outfit und Hanken Grotesk') + '</select><p class="muted-note">Nur die gewählte Schrift wird geladen. Gilt nur auf diesem Gerät.</p></div>';
   }
-  var HI = { 'punktchen-hell': 'Hell', 'punktchen-dunkel': 'Dunkel', 'punktchen-blau': 'Blau', 'logo-dunkel': 'Dunkelblau', 'logo-hell': 'Hell' };
-  var HIG = [['Pünktchen', ['punktchen-hell', 'punktchen-dunkel', 'punktchen-blau']], ['Logo', ['logo-dunkel', 'logo-hell']]];
-  var HILEG = { punktchen: 'punktchen-blau', logo: 'logo-dunkel' };
+  var HI = { 'punktchen-blau': 'Pünktchen (blau)', 'logo-dunkel': 'Logo' };
+  var HIG = [['', ['punktchen-blau', 'logo-dunkel']]];
+  var HILEG = { punktchen: 'punktchen-blau', 'punktchen-hell': 'punktchen-blau', 'punktchen-dunkel': 'punktchen-blau', 'punktchen-dark': 'punktchen-blau', logo: 'logo-dunkel', 'logo-hell': 'logo-dunkel' };
   function hiApply(n) {
     try {
       if (!HI[n]) return;
@@ -192,7 +192,7 @@
   function iconBlock() {
     var cur = hiGet();
     var grp = HIG.map(function (g) {
-      return '<div style="margin:8px 0 2px"><span class="muted-note">' + g[0] + '</span><div style="display:flex;flex-wrap:wrap;gap:10px">' + g[1].map(function (k) {
+      return '<div style="margin:8px 0 2px"><div style="display:flex;flex-wrap:wrap;gap:10px">' + g[1].map(function (k) {
         return '<button type="button" data-hi="' + k + '" aria-pressed="' + (cur === k) + '" style="' + hiSt(cur === k) + '" onclick="rsHomeIcon.set(\'' + k + '\')"><img src="/startbildschirm/icons/' + k + '-192.png" alt="" width="64" height="64" style="border-radius:15px;display:block">' + HI[k] + '</button>';
       }).join('') + '</div></div>';
     }).join('');
