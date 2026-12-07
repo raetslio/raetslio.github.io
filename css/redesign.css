@@ -377,10 +377,10 @@ body.rs-konto .rs-drawer .rs-account { color: var(--on-primary-container); }
 @media (max-width: 1099.98px) { html:not(.rs-anon-support) body:not(.rs-login) .rs-dw-tools.rsnav-show { display: block; padding: var(--space-xs) var(--space-sm) var(--space-sm); } }
 
 /* Handy: bleibt immer im Hochformat (Seite wird im Querformat gegengedreht) */
-html.rs-rot { position: fixed; top: 0; left: 0; width: 100vh; height: 100vw; overflow: hidden; transform-origin: 0 0; }
-html.rs-rot body { height: 100%; overflow: auto; }
-html.rs-rot-r { transform: translateX(100vh) rotate(90deg); }
-html.rs-rot-l { transform: translateY(100vw) rotate(-90deg); }
+html.rs-rot, html.rs-rot body { overflow: hidden; }
+html.rs-rot body { position: fixed; top: 0; left: 0; width: 100vh; height: 100vw; margin: 0; transform-origin: 0 0; }
+html.rs-rot-r body { transform: translateX(100vw) rotate(90deg); }
+html.rs-rot-l body { transform: translateY(100vh) rotate(-90deg); }
 
 /* Abmelden im Seitenmenü nur an Geräten ohne untere Leiste (breit); mit Leiste steht es unter „Mehr“ */
 @media (max-width: 1099.98px) { html body .rs-dw-tools, html body .rs-dw-tools.rsnav-show { display: none !important; } }

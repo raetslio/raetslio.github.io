@@ -3,6 +3,7 @@
 Neueste Änderung oben. Format je Eintrag: Datum, Titel, Erklärung.
 
 | Datum | Titel | Erklärung |
+| 2026-12-07 | Fix: Querformat wurde grau, „Mehr“-Reihenfolge | `css/redesign.css`: Gegendrehung jetzt auf `body` statt `html`, Verschiebung korrigiert (war vertauscht, Seite lag außerhalb des Bildschirms); `app-body.html`: Reihenfolge im „Mehr“-Menü fest im Markup (Darstellung, Support, Abmelden), weil sie sonst ohne gespeicherte Leisten-Einstellung nicht angewendet wurde. Cache v341. |
 | 2026-12-07 | Abmelden im Seitenmenü nur an Geräten ohne Leiste | `app-body.html`: Knopf wieder eingebaut; `js/nav-config.js`: Standard Seitenmenü wieder Einstellungen + Abmelden; `css/redesign.css`: unter 1100 px (Geräte mit unterer Leiste) ausgeblendet. Cache v340. |
 | 2026-12-07 | Handy im Querformat: Seite bleibt wie im Hochformat | `css/redesign.css`: Hinweis-Overlay ersetzt durch Gegendrehung (`html.rs-rot`, `rs-rot-l`, `rs-rot-r`); `js/pwa.js`: setzt die Klassen bei Querformat auf Handys (Bildschirm bis 500 px kurze Seite, Touch). Cache v339. |
 | 2026-12-07 | Nur Hochformat am Handy, Abmelden aus Seitenmenü, Reihenfolge im „Mehr“-Menü | `manifest.webmanifest`: `orientation: portrait`; `css/redesign.css`: Hinweis im Querformat auf Handys (iOS ignoriert die Sperre); `app-body.html`: Abmelden-Knopf im Seitenmenü entfernt; `js/nav-config.js`: Standard Seitenmenü nur Einstellungen, „Mehr“ von oben nach unten Darstellung, Support, Abmelden. Cache v338. |
