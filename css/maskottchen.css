@@ -114,7 +114,6 @@ html[data-theme="dark"] #acct-theme.segmented.rs-lq .seg-btn.rs-am-hover{color:#
 #acct-theme.segmented.rs-lq .seg-btn:active{transform:scale(.88)}
 html.rs-vivid{--rs-card-bg:#1d5f8c}
 
-.rs-native-select{font:inherit;font-size:16px;min-height:44px;padding:8px 12px;border-radius:12px;border:1px solid var(--outline-variant,rgba(128,128,128,.4));background:var(--surface-container,transparent);color:var(--on-surface);max-width:100%}
 .rs-native-row{display:flex;align-items:center;gap:10px}
 .rs-native-ic{display:inline-flex;width:26px;height:26px;color:var(--on-surface)}
 .rs-native-ic [hidden]{display:none}
@@ -126,8 +125,13 @@ html input[type="checkbox"]::after{content:"";position:absolute;top:3px;left:3px
 html input[type="checkbox"]:checked{background:var(--primary);border:0}
 html input[type="checkbox"]:checked::after{transform:translateX(18px)}
 html input[type="checkbox"]:checked{animation:none}
-/* Darstellungs-Auswahl: neutrale Farbe statt grünlich */
-.rs-native-select{background:color-mix(in srgb,var(--on-surface,#888) 10%,transparent);border-color:color-mix(in srgb,var(--on-surface,#888) 18%,transparent)}
 .rs-am-row .rs-native-row{padding-right:8px}
 /* Konto: Leiste oben mit abgerundeten Ecken */
 @media (max-width:759px){body.rs-konto::before{border-radius:0 0 22px 22px}}
+
+.rs-am-row .rs-native-row{padding-right:8px}
+
+/* Darstellung: gleiche Optik wie die Schrift-Auswahl (select-control), nur mit Symbol davor */
+.rs-native-row .rs-native-select{flex:1 1 0;min-width:0;width:auto}
+.rs-am-row{gap:8px}.rs-am-row .rs-native-row{flex:1 1 0;min-width:0;justify-content:flex-end;padding-right:8px}
+.rs-am-row .rs-native-select{max-width:190px}
