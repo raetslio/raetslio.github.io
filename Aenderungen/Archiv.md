@@ -3,6 +3,7 @@
 Neueste Änderung oben. Format je Eintrag: Datum, Titel, Erklärung.
 
 | Datum | Titel | Erklärung |
+| 2026-12-07 | Hover grau statt grünlich, Konto-Länge, Konto-Leiste, Darstellungs-Wähler | Flächenfarben --surface-container/-high in hell und dunkel neutral grau (Hover). Konto: überschüssiger Platz unten entfernt (Leisten-Reserve passend zu anderen Seiten, am Computer ab 1100px kaum Platz unten). Glasleiste oben im Konto (Handy) volle Breite, weiter abgerundet. Darstellungs-Auswahl im Mehr-Fenster kleiner. Cache v305. Dateien: css/tokens.css, css/redesign.css, sw.js |
 |---|---|---|
 | 2026-12-07 | Darstellung: „Gerät“, kein Symbol in der Leiste | Die Wahl heißt nur noch „Gerät“; im Mehr-Fenster unten entfällt das Symbol, damit der Text nicht abgeschnitten wird (im Konto bleibt es). Dateien: js/app-menu.js, js/account-src/04-sync.js, js/account.js, sw.js (v304). |
 | 2026-12-07 | Darstellungs-Wähler wieder mit Symbol, Optik wie Schrift-Auswahl | Auswahlmenü hat Symbol und nutzt select-control (keine dicke Umrandung); im Mehr-Fenster passt es in die Breite. Dateien: css/maskottchen.css, js/app-menu.js, js/account.js, js/account-src/04-sync.js, sw.js (v303). |

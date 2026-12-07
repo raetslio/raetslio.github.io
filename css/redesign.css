@@ -332,3 +332,27 @@ main[id^="view-"]:not(.hidden) .panel { animation-duration: .6s; }
 }
 
 }
+
+/* Konto: Seitenlänge passt genau zur unteren Leiste (kein überflüssiger Platz) */
+:root { --rs-nav-space: calc(88px + var(--space-sm) + env(safe-area-inset-bottom, 0px)); }
+body.rs-konto #acct-modal { padding-bottom: 0; }
+@media (max-width: 759px) {
+  body.rs-konto .acct-pane, body.rs-konto .acct-layout { padding-bottom: 0; }
+}
+@media (min-width: 760px) {
+  html body.rs-konto .acct-pane { padding-bottom: var(--space-md, 16px); scroll-padding-bottom: 0; }
+}
+@media (min-width: 1100px) {
+  /* Computer: keine untere Leiste mehr, also auch kein Platz dafür */
+  html body.rs-konto .acct-pane { padding-bottom: var(--space-lg, 24px); }
+}
+
+/* Konto (Handy): Glasleiste oben füllt die Breite wie die Seite, bleibt abgerundet */
+@media (max-width: 759px) {
+  body.rs-konto::before { left: 0; right: 0; border-radius: 0 0 22px 22px; }
+}
+
+/* Mehr-Menü: Darstellungs-Auswahl kleiner als der Menüpunkt */
+.rs-am-row { min-height: 44px; }
+.rs-am-row .rs-native-select { max-width: 150px; min-height: 34px; height: 34px; padding-top: 0; padding-bottom: 0; font-size: .88rem; }
+.rs-am-row .rs-native-ic, .rs-am-row .rs-native-ic .icon-svg { width: 20px; height: 20px; }
