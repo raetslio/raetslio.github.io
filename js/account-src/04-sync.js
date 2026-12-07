@@ -217,7 +217,7 @@
   function favBlock() {
     var F = window.rsFav; if (!F) return '';
     var c = F.get();
-    var o = '<option value=""' + (c ? '' : ' selected') + '>Keine</option>' + Object.keys(F.names).map(function (k) { return '<option value="' + k + '"' + (c === k ? ' selected' : '') + '>' + F.names[k] + '</option>'; }).join('');
+    var o = Object.keys(F.names).map(function (k) { return '<option value="' + k + '"' + (c === k ? ' selected' : '') + '>' + F.names[k] + '</option>'; }).join('');
     return '<div class="panel-subblock"><span class="label">Lieblingsrätsel</span><select class="select-control" aria-label="Lieblingsrätsel" onchange="RSAUTH.setFav(this.value)">' + o + '</select><p class="muted-note">Deine Lieblingsrätselart steht am Handy unten in der Leiste statt „Rätslio“ und ist im Menü und auf der Startseite die erste. Gilt nur auf diesem Gerät.</p></div>';
   }
   function designSection() { return details('des', IC_DS, 'Design', themeBlock() + favBlock() + accentBlock() + fontBlock() + numBlock() + iconBlock() + viewBlock()); }
