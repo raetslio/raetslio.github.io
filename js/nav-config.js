@@ -318,51 +318,55 @@
   function hasBarUi() { try { return !!nav && getComputedStyle(nav).display !== 'none'; } catch (e) { return true; } }
   function html() {
     var o = curOrder().filter(function (k) { return !(isHid(k, 'side') && isHid(k, 'start')); }), bar = curBar(), ms = curMenus(), h = '', hl = hiddenList();
+    function grp(t, d) { return '<div class="rsnav-grp"><h3>' + t + '</h3>' + (d ? '<p>' + d + '</p>' : '') + '</div>'; }
     function sec(id, title, body) { return '<div class="panel-subblock"><span class="label">' + title + '</span>' + body + '</div>'; }
     var PLN = [['side', 'Seitenmenü'], ['start', 'Startseite']]; if (hasBarUi()) PLN.push(['bar', 'Leiste & Menüs']);
     function hideRow(k) { return '<li class="rsnav-hrow"><span class="rsnav-ico">' + ic(k) + '</span><span class="rsnav-t">' + esc(LBL[k]) + '</span><span class="rsnav-chips">' + PLN.map(function (x) { var on = isHid(k, x[0]); return '<button type="button" class="btn btn-sm" aria-pressed="' + on + '" onclick="rsNav.hideAt(\'' + k + '\',\'' + x[0] + '\')">' + (on ? '✓ ' : '') + x[1] + '</button>'; }).join('') + '</span></li>'; }
-    h += sec('order', 'Reihenfolge der Rätsel', '<p class="muted-note">Gilt für das Seitenmenü und die Startseite. Ausgeblendete Rätsel stehen hier nicht.</p><ol class="rsnav-list">' +
+    h += grp('Rätsel', 'Lege fest, in welcher Reihenfolge deine Rätsel erscheinen und wo du sie nicht sehen möchtest.');
+    h += sec('order', 'Reihenfolge', '<p class="muted-note">So sortierst du die Rätsel im Seitenmenü und auf der Startseite. Ausgeblendete Rätsel erscheinen hier nicht.</p><ol class="rsnav-list">' +
       o.map(function (k, i) { return '<li><span class="rsnav-ico">' + ic(k) + '</span><span class="rsnav-t">' + esc(LBL[k]) + '</span>' +
         '<button type="button" class="btn btn-sm" aria-label="Nach oben" ' + (i === 0 ? 'disabled' : '') + ' onclick="rsNav.move(\'' + k + '\',-1)"><svg class="icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5M6 11l6-6 6 6"/></svg></button>' +
         '<button type="button" class="btn btn-sm" aria-label="Nach unten" ' + (i === o.length - 1 ? 'disabled' : '') + ' onclick="rsNav.move(\'' + k + '\',1)"><svg class="icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M6 13l6 6 6-6"/></svg></button></li>'; }).join('') +
-      '</ol>' + (cfg && cfg.order ? '<button type="button" class="btn btn-sm" onclick="rsNav.resetOrder()">Reihenfolge zurücksetzen</button>' : ''));
-    h += sec('hide', 'Ausblenden', '<p class="muted-note">Wähle bei jedem Eintrag, wo er ausgeblendet wird (✓ = ausgeblendet). Mit dem Knopf „Ausgeblendet“ rufst du es in einem Fenster wieder auf. Einstellungen lassen sich nicht ausblenden.</p>' +
+      '</ol>' + (cfg && cfg.order ? '<button type="button" class="btn btn-sm" onclick="rsNav.resetOrder()">Reihenfolge auf Standard zurücksetzen</button>' : ''));
+    h += sec('hide', 'Ausblenden', '<p class="muted-note">Tippe bei einem Eintrag auf die Orte, an denen er nicht mehr erscheinen soll (✓ = ausgeblendet). Alles Ausgeblendete findest du im Fenster „Ausgeblendet“ wieder. Einstellungen lassen sich nicht ausblenden.</p>' +
       '<span class="rsnav-sub">Rätsel</span><ul class="rsnav-list">' + PUZ.map(hideRow).join('') + '</ul>' +
       '<span class="rsnav-sub">Verlauf &amp; Heft</span><ul class="rsnav-list">' + ['spiele', 'verlauf', 'heft'].map(hideRow).join('') + '</ul>' +
-      ('<button type="button" class="btn btn-sm" onclick="rsNav.toggleStart()">' + (cfg.startBtn ? '✓ Knopf „Ausgeblendet“ auf der Startseite' : 'Knopf „Ausgeblendet“ auf der Startseite anzeigen') + '</button>' + (hasBarUi() ? '<p class="muted-note">Für Leiste und „…“-Menüs findest du „Ausgeblendet“ in der Auswahl beim Hinzufügen.</p>' : '')));
-    [['side', 'Seitenmenü unten', SIDE_ALL, 'Einträge am Fuß des Seitenmenüs.'], ['start', 'Startseite: Weiteres', START_ALL, 'Zusätzlicher Abschnitt „Weiteres“ auf der Startseite.']].forEach(function (d) {
+      ('<button type="button" class="btn btn-sm" onclick="rsNav.toggleStart()">' + (cfg.startBtn ? '✓ Knopf „Ausgeblendet“ steht auf der Startseite (zum Entfernen tippen)' : 'Knopf „Ausgeblendet“ zur Startseite hinzufügen') + '</button>' + (hasBarUi() ? '<p class="muted-note">Für die untere Leiste und die „Mehr“-Menüs fügst du „Ausgeblendet“ unten über „Eintrag hinzufügen“ hinzu.</p>' : '')));
+    h += grp('Seitenmenü & Startseite', 'Wähle zusätzliche Einträge, die du dort schnell erreichen möchtest.');
+    [['side', 'Seitenmenü: Einträge am Ende', SIDE_ALL, 'Diese Einträge stehen am unteren Rand des Seitenmenüs, zum Beispiel Einstellungen oder Abmelden.'], ['start', 'Startseite: Bereich „Weiteres“', START_ALL, 'Ein zusätzlicher Bereich unter den Rätseln auf der Startseite.']].forEach(function (d) {
       var it = curList(d[0]);
-      h += sec(d[0], d[1], '<p class="muted-note">' + d[3] + '</p><ul class="rsnav-list">' + (it.length ? '' : '<li class="muted-note">Keine Einträge.</li>') +
+      h += sec(d[0], d[1], '<p class="muted-note">' + d[3] + '</p><ul class="rsnav-list">' + (it.length ? '' : '<li class="muted-note">Noch keine Einträge. Tippe unten auf „Eintrag hinzufügen“.</li>') +
         it.map(function (k, i) { return '<li><span class="rsnav-ico">' + ic(k) + '</span><span class="rsnav-t">' + esc(LBL[k]) + '</span><button type="button" class="btn btn-sm" aria-label="Nach oben" ' + (i === 0 ? 'disabled' : '') + ' onclick="rsNav.listMove(\'' + d[0] + '\',\'' + k + '\',-1)"><svg class="icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5M6 11l6-6 6 6"/></svg></button><button type="button" class="btn btn-sm" aria-label="Nach unten" ' + (i === it.length - 1 ? 'disabled' : '') + ' onclick="rsNav.listMove(\'' + d[0] + '\',\'' + k + '\',1)"><svg class="icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M6 13l6 6 6-6"/></svg></button>' + rm("rsNav.listRemove('" + d[0] + "','" + k + "')") + '</li>'; }).join('') +
         '</ul><button type="button" class="btn btn-sm" ' + (d[2].length - it.length ? '' : 'disabled ') + 'onclick="rsNav.pick(\'' + d[0] + '\')">+ Eintrag hinzufügen</button>' +
         (openPick === d[0] ? picker('rsnav-pk-' + d[0], d[2].filter(function (k) { return it.indexOf(k) < 0; }).map(function (k) { return { k: k, t: LBL[k], icon: ic(k) }; }), function (k) { return "rsNav.listAdd('" + d[0] + "','" + k + "')"; }) : '') +
-        (cfg && cfg[d[0]] ? ' <button type="button" class="btn btn-sm" onclick="rsNav.listReset(\'' + d[0] + '\')">Zurücksetzen</button>' : '') + (kontoPlaces() <= 1 && it.indexOf('konto') >= 0 ? '<p class="muted-note">Einstellungen bleiben hier, damit du sie immer erreichst.</p>' : ''));
+        (cfg && cfg[d[0]] ? ' <button type="button" class="btn btn-sm" onclick="rsNav.listReset(\'' + d[0] + '\')">Auf Standard zurücksetzen</button>' : '') + (kontoPlaces() <= 1 && it.indexOf('konto') >= 0 ? '<p class="muted-note">Einstellungen bleiben hier, damit du sie immer erreichst.</p>' : ''));
     });
     if (!hasBarUi()) return h;
+    h += grp('Untere Leiste (Handy)', 'Die Leiste am unteren Bildschirmrand und die Menüs dahinter.');
     /* Leiste */
-    var barH = '<p class="muted-note">Höchstens ' + MAXBAR + ' Einträge.</p><div class="rsnav-bar">' +
+    var barH = '<p class="muted-note">Am Handy erscheint diese Leiste unten. Höchstens ' + MAXBAR + ' Einträge; mit „Mehr“ öffnest du ein Menü mit weiteren Einträgen.' + (bar.length >= MAXBAR ? ' <strong>Die Leiste ist voll – entferne einen Eintrag, um einen neuen hinzuzufügen.</strong>' : '') + '</p><div class="rsnav-bar">' +
       bar.map(function (k, i) { var m = MENUIDS.indexOf(k) >= 0; return '<div class="rsnav-slot"><span class="rsnav-ico">' + (m ? DOTS : ic(k)) + '</span><span class="rsnav-t">' + (m ? 'Mehr' : esc(SHORT[k] || LBL[k])) + '</span>' + rm("rsNav.barRemove('" + k + "')") + '<span class="rsnav-mv"><button type="button" aria-label="Nach links" ' + (i === 0 ? 'disabled' : '') + ' onclick="rsNav.barMove(\'' + k + '\',-1)"><svg class="icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg></button><button type="button" aria-label="Nach rechts" ' + (i === bar.length - 1 ? 'disabled' : '') + ' onclick="rsNav.barMove(\'' + k + '\',1)"><svg class="icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button></span></div>'; }).join('') +
       '<button type="button" class="rsnav-slot rsnav-add" aria-label="Eintrag hinzufügen" ' + (bar.length < MAXBAR && (PAGES.some(function (k) { return bar.indexOf(k) < 0 && !isHid(k, 'bar'); }) || MENUIDS.some(function (m) { return bar.indexOf(m) < 0; })) ? '' : 'disabled ') + 'onclick="rsNav.pick(\'bar\')"><span class="rsnav-ico">+</span></button>' + '</div>';
     if (openPick === 'bar') {
       var av = PAGES.filter(function (k) { return bar.indexOf(k) < 0 && !isHid(k, 'bar'); }).map(function (k) { return { k: k, t: LBL[k], icon: ic(k) }; });
       var free = MENUIDS.filter(function (m) { return bar.indexOf(m) < 0; });
-      if (free.length) av.push({ k: 'menu', t: '„…“-Menü', icon: DOTS });
+      if (free.length) av.push({ k: 'menu', t: '„Mehr“-Menü', icon: DOTS });
       barH += picker('rsnav-pk', av, function (k) { return "rsNav.barAdd('" + k + "')"; });
     }
-    barH += (cfg && cfg.bar ? '<button type="button" class="btn btn-sm" onclick="rsNav.resetBar()">Leiste zurücksetzen</button>' : '');
+    barH += (cfg && cfg.bar ? '<button type="button" class="btn btn-sm" onclick="rsNav.resetBar()">Leiste auf Standard zurücksetzen</button>' : '');
     h += sec('bar', 'Untere Leiste', barH);
     /* Menüs */
     var mids = bar.filter(function (k) { return MENUIDS.indexOf(k) >= 0; });
     mids.forEach(function (id, n) {
       var it = ms[id] || [];
-      var mh = '<ul class="rsnav-list">' +
+      var mh = '<p class="muted-note">Öffnet sich über „Mehr“ (⋯) in der Leiste und enthält diese Einträge.</p><ul class="rsnav-list">' + (it.length ? '' : '<li class="muted-note">Noch keine Einträge. Tippe unten auf „Eintrag hinzufügen“.</li>') +
         it.map(function (k, i) { return '<li><span class="rsnav-ico">' + ic(k) + (k === 'theme' ? '' : '') + '</span><span class="rsnav-t">' + esc(LBL[k]) + '</span>' + '<button type="button" class="btn btn-sm" aria-label="Nach oben" ' + (i === 0 ? 'disabled' : '') + ' onclick="rsNav.menuMove(\'' + id + '\',\'' + k + '\',-1)"><svg class="icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5M6 11l6-6 6 6"/></svg></button><button type="button" class="btn btn-sm" aria-label="Nach unten" ' + (i === it.length - 1 ? 'disabled' : '') + ' onclick="rsNav.menuMove(\'' + id + '\',\'' + k + '\',1)"><svg class="icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M6 13l6 6 6-6"/></svg></button>' + rm("rsNav.menuRemove('" + id + "','" + k + "')") + '</li>'; }).join('') +
         '</ul><button type="button" class="btn btn-sm" ' + (menuPool(id).filter(function (k) { return it.indexOf(k) < 0; }).length ? '' : 'disabled ') + 'onclick="rsNav.pick(\'' + id + '\')">+ Eintrag hinzufügen</button>';
       if (openPick === id) {
         var pool = menuPool(id);
         mh += picker('rsnav-pk-' + id, pool.filter(function (k) { return it.indexOf(k) < 0; }).map(function (k) { return { k: k, t: LBL[k], icon: ic(k) }; }), function (k) { return "rsNav.menuAdd('" + id + "','" + k + "')"; });
       }
-      h += sec('menu' + id, '„…“-Menü' + (mids.length > 1 ? ' ' + (n + 1) : ''), mh);
+      h += sec('menu' + id, '„Mehr“-Menü' + (mids.length > 1 ? ' ' + (n + 1) : ''), mh);
     });
     return h;
   }

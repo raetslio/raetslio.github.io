@@ -521,3 +521,8 @@ button.acct-profilecard .acct-chev { margin-left: auto; width: 20px; height: 20p
 #rsnav-ed .rsnav-pick { display: grid; grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); gap: 8px; margin: 8px 0; }
 #rsnav-ed .rsnav-pick .btn { min-height: 48px; justify-content: flex-start; padding: 0 14px; border-radius: 16px; background: var(--surface-container-lowest, rgba(255,255,255,.5)); border: 0; color: inherit; }
 #rsnav-ed .btn:focus-visible, #rsnav-ed .rsnav-slot:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
+
+#rsnav-ed .rsnav-grp { margin: var(--space-sm, 8px) 4px 0; }
+#rsnav-ed .rsnav-grp h3 { margin: 0; font: 600 1.25rem var(--font-display, var(--font-body)); }
+#rsnav-ed .rsnav-grp p { margin: 4px 0 0; color: var(--on-surface-variant); line-height: 1.4; }
+#rsnav-ed .rsnav-grp:first-child { margin-top: 0; }
