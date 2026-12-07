@@ -800,7 +800,8 @@
     var o = Object.keys(F.names).map(function (k) { return '<option value="' + k + '"' + (c === k ? ' selected' : '') + '>' + F.names[k] + '</option>'; }).join('');
     return '<div class="panel-subblock"><span class="label">Lieblingsrätsel</span><select class="select-control" aria-label="Lieblingsrätsel" onchange="RSAUTH.setFav(this.value)">' + o + '</select><p class="muted-note">Deine Lieblingsrätselart steht am Handy unten in der Leiste statt „Rätslio“ und ist im Menü und auf der Startseite die erste. Gilt nur auf diesem Gerät.</p></div>';
   }
-  function designSection() { return details('des', IC_DS, 'Design', themeBlock() + favBlock() + accentBlock() + fontBlock() + numBlock() + iconBlock() + viewBlock()); }
+  function barPickBlock() { try { return window.rsNav && rsNav.pickHtml ? rsNav.pickHtml() : ''; } catch (e) { return ''; } }
+  function designSection() { return details('des', IC_DS, 'Design', themeBlock() + favBlock() + barPickBlock() + accentBlock() + fontBlock() + numBlock() + iconBlock() + viewBlock()); }
   function abBlock() {
     var p = (window.appState && appState.print) || {}, nm = p.nameMode === 'account' ? 'account' : 'line', dm = p.dateMode === 'line' ? 'line' : 'today', sl = p.showLink !== false;
     function row(key, label, cur, opts) {

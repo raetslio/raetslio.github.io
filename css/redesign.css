@@ -378,9 +378,21 @@ body.rs-konto .rs-drawer .rs-account { color: var(--on-primary-container); }
 
 /* Handy: bleibt immer im Hochformat (Seite wird im Querformat gegengedreht) */
 html.rs-rot, html.rs-rot body { overflow: hidden; }
-html.rs-rot body { position: fixed; top: 0; left: 0; width: 100vh; height: 100vw; margin: 0; transform-origin: 0 0; }
-html.rs-rot-r body { transform: translateX(100vw) rotate(90deg); }
-html.rs-rot-l body { transform: translateY(100vh) rotate(-90deg); }
+html.rs-rot body > *:not(#rs-turn) { visibility: hidden; }
+#rs-turn { display: none; }
+html.rs-rot body > #rs-turn#rs-turn#rs-turn { position: fixed; inset: 0; z-index: 2147483647; display: flex !important; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 8px; background: var(--background, #f5f6f5); color: var(--on-surface, #23272a); visibility: visible; }
+#rs-turn svg { height: 58vh; width: auto; flex: none; }
+#rs-turn .t { font-weight: 700; font-size: clamp(16px, 4vw, 22px); margin-top: 4px; }
+#rs-turn .s { color: var(--on-surface-variant, #5c6468); font-size: clamp(12px, 3vw, 15px); }
+#rs-turn .hk { fill: none; stroke: var(--on-surface, #23272a); stroke-width: 10; stroke-linecap: round; stroke-linejoin: round; }
+#rs-turn .gs { fill: #000; opacity: .12; }
+#rs-turn .pup { fill: #27404f; }
+#rs-turn .m { fill: none; stroke: #27404f; stroke-width: 3; stroke-linecap: round; }
+#rs-turn .sway { transform-origin: 70px 170px; animation: rsturn-sw 1.6s ease-in-out infinite; }
+#rs-turn .spin { animation: rsturn-sp 1.2s linear infinite; }
+@keyframes rsturn-sw { 0%, 100% { transform: rotate(-8deg); } 50% { transform: rotate(8deg); } }
+@keyframes rsturn-sp { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { #rs-turn .sway, #rs-turn .spin { animation: none; } }
 
 /* Abmelden im Seitenmenü nur an Geräten ohne untere Leiste (breit); mit Leiste steht es unter „Mehr“ */
 @media (max-width: 1099.98px) { html body .rs-dw-tools, html body .rs-dw-tools.rsnav-show { display: none !important; } }

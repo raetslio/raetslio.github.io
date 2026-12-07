@@ -1,8 +1,8 @@
-/* Lieblings-Rätselart: steht unten in der Leiste (statt „Rätslio“), im Menü und auf der Startseite zuerst. Nur auf diesem Gerät. */
+/* Lieblings-Rätselart: steht unten in der Leiste (statt „Rätslio“), im Menü und auf der Startseite zuerst. Wird mit dem Konto synchronisiert; bei angepasster Leiste (Einstellungen > Darstellung) gilt es nur für Menü und Startseite. */
 (function () {
   var KEY = 'rs_fav';
   var NAMES = { raetslio: 'Rätslio', sudoku: 'Sudoku', binoxxo: 'Binoxxo', mauer: 'Zahlenmauer', labyrinth: 'Labyrinth', magic: 'Magisches Quadrat', wortsuche: 'Suchsel', hitori: 'Hitori' };
-  function get() { var v = ''; try { v = localStorage.getItem(KEY) || ''; } catch (e) {} return NAMES[v] ? v : 'raetslio'; }
+  function get() { var v = ''; try { v = (window.rsNav && rsNav.getFav && rsNav.getFav()) || localStorage.getItem(KEY) || ''; } catch (e) {} return NAMES[v] ? v : 'raetslio'; }
   function apply() {
     var f = get(); if (f === 'raetslio') f = '';
     // Startseite: Kachel zuerst (innerhalb der Rätselarten-Kacheln)
@@ -44,7 +44,7 @@
     }
     try { if (window.RSSTART && RSSTART.render) RSSTART.render(); } catch (e) {}
   }
-  function set(v) { try { if (v && NAMES[v] && v !== 'raetslio') localStorage.setItem(KEY, v); else localStorage.removeItem(KEY); } catch (e) {} apply(); }
+  function set(v) { try { if (v && NAMES[v] && v !== 'raetslio') localStorage.setItem(KEY, v); else localStorage.removeItem(KEY); } catch (e) {} try { if (window.rsNav && rsNav.setFav) rsNav.setFav(v); } catch (e) {} apply(); }
   window.rsFav = { get: get, set: set, apply: apply, names: NAMES };
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', apply); else apply();
   window.addEventListener('load', apply);

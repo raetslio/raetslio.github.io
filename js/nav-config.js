@@ -58,11 +58,13 @@
     if (Array.isArray(c.hidden)) c.hidden.forEach(function (k) { if (HIDE.indexOf(k) >= 0 && !c.hw) hw[k] = PL.slice(); });
     var hk = Object.keys(hw); if (hk.length) { o.hw = hw; o.hidden = HIDE.filter(function (k) { return hw[k]; }); }
     if (c.startBtn) o.startBtn = true;
+    if (typeof c.fav === 'string' && c.fav !== 'raetslio' && PUZ.indexOf(c.fav) >= 0) o.fav = c.fav;
+    if (Array.isArray(c.pick)) { var pu = []; c.pick.forEach(function (k) { if (PUZ.indexOf(k) >= 0 && pu.indexOf(k) < 0 && pu.length < 2) pu.push(k); }); if (pu.length) o.pick = pu; }
     [['side', SIDE_ALL], ['start', START_ALL]].forEach(function (d) {
       if (!Array.isArray(c[d[0]])) return;
       var sx = {}; o[d[0]] = c[d[0]].filter(function (k) { if (d[1].indexOf(k) < 0 || sx[k]) return false; sx[k] = 1; return true; });
     });
-    return (o.order || o.bar || o.hidden || o.side || o.start) ? o : null;
+    return (o.order || o.bar || o.hidden || o.side || o.start || o.pick || o.fav) ? o : null;
   }
   function load() { try { cfg = clean(JSON.parse(localStorage.getItem(KEY) || 'null')); } catch (e) { cfg = null; } }
   function store() {
@@ -70,8 +72,10 @@
     if (window.appState) appState.nav = cfg;
     if (typeof schedulePersist === 'function') schedulePersist();
   }
-  function curBar() { return cfg && cfg.bar ? cfg.bar : DEF_BAR; }
-  function curMenus() { return cfg && cfg.bar ? cfg.menus : { m0: DEF_M0 }; }
+  /* Auswahl der Rätselarten in der unteren Leiste (cfg.pick, wird mit dem Konto synchronisiert): Start, 1–2 Rätselarten, Einstellungen, „…“ */
+  function pk() { return cfg && cfg.pick && cfg.pick.length ? cfg.pick : null; }
+  function curBar() { return pk() ? ['start'].concat(pk(), ['konto', 'm0']) : (cfg && cfg.bar ? cfg.bar : DEF_BAR); }
+  function curMenus() { return pk() ? { m0: DEF_M0 } : (cfg && cfg.bar ? cfg.menus : { m0: DEF_M0 }); }
   function curOrder() { return cfg && cfg.order ? cfg.order : PUZ; }
   function curList(n) { return cfg && cfg[n] ? cfg[n] : (n === 'side' ? DEF_SIDE : []); }
   /* Einstellungen müssen immer erreichbar bleiben: in Seitenmenü, Startseite, Leiste oder „…“-Menü */
@@ -214,7 +218,7 @@
   }
   function buildBar() {
     if (!nav) return;
-    if (!cfg || !cfg.bar) return; /* Standard: Leiste bleibt unverändert (inkl. Lieblingsrätsel) */
+    if (!pk() && (!cfg || !cfg.bar)) return; /* Standard: Leiste bleibt unverändert (inkl. Lieblingsrätsel) */
     Array.prototype.slice.call(nav.querySelectorAll(':scope > button')).forEach(function (b) { b.remove(); });
     curBar().forEach(function (k) { if (!isHid(k, 'bar')) nav.appendChild(barBtn(k)); });
     var nb = curBar().filter(function (k) { return !isHid(k, 'bar'); }).length;
@@ -374,15 +378,32 @@
   function paint() { var e = $('rsnav-ed'); if (e) e.innerHTML = html(); }
   function changed(rebuild) { store(); if (rebuild) buildBar(); paint(); }
   function toDefaultsIfNeeded() { ensure(); if (!cfg.bar) { cfg.bar = DEF_BAR.slice(); cfg.menus = { m0: DEF_M0.slice() }; } }
-  function tidy() { if (cfg && !cfg.order && !cfg.bar && !cfg.side && !cfg.start && !(cfg.hidden && cfg.hidden.length)) cfg = null; }
+  function tidy() { if (cfg && !cfg.order && !cfg.bar && !cfg.side && !cfg.start && !cfg.pick && !cfg.fav && !(cfg.hidden && cfg.hidden.length)) cfg = null; }
 
   window.rsNav = {
     hasOrder: function () { return !!(cfg && cfg.order); },
-    hasBar: function () { return !!(cfg && cfg.bar); },
+    hasBar: function () { return !!(pk() || (cfg && cfg.bar)); },
+    getFav: function () { return cfg && cfg.fav ? cfg.fav : ''; },
+    setFav: function (v) { ensure(); if (v && PUZ.indexOf(v) >= 0 && v !== 'raetslio') cfg.fav = v; else delete cfg.fav; tidy(); store(); },
+    pickHtml: function () {
+      if (!hasBarUi()) return '';
+      var cur = pk() || ['raetslio'];
+      return '<div class="panel-subblock" id="rsnav-pick"><span class="label">Untere Leiste</span><p class="muted-note">Wähle, welche 1 oder 2 Rätselarten in der unteren Leiste stehen. Start, Einstellungen und „…“ bleiben immer. Gilt für alle deine Geräte mit Leiste.</p>' +
+        PUZ.map(function (k) { return '<label style="display:flex;align-items:center;gap:10px;min-height:44px"><input type="checkbox" data-rsbp="' + k + '"' + (cur.indexOf(k) >= 0 ? ' checked' : '') + (cur.length >= 2 && cur.indexOf(k) < 0 || cur.length === 1 && cur[0] === k ? ' disabled' : '') + ' onchange="rsNav.togglePick(\'' + k + '\')"><span>' + esc(LBL[k]) + '</span></label>'; }).join('') +
+        '<button type="button" class="btn btn-sm" onclick="rsNav.resetPick()">Auf Standard zurücksetzen</button></div>';
+    },
+    togglePick: function (k) {
+      var cur = (pk() || ['raetslio']).slice(), i = cur.indexOf(k);
+      if (i >= 0) { if (cur.length > 1) cur.splice(i, 1); } else if (cur.length < 2) cur.push(k);
+      ensure(); cfg.pick = cur; store();
+      buildBar();
+      Array.prototype.slice.call(document.querySelectorAll('[data-rsbp]')).forEach(function (b) { var kk = b.getAttribute('data-rsbp'), on = cur.indexOf(kk) >= 0; b.checked = on; b.disabled = on ? cur.length === 1 : cur.length >= 2; });
+    },
+    resetPick: function () { if (cfg) { delete cfg.pick; tidy(); } store(); location.reload(); },
     applyOrder: applyOrder,
     get: function () { return cfg; },
     /* aus dem Konto geladen */
-    set: function (c) { var n = clean(c), was = JSON.stringify(cfg); if (JSON.stringify(n) === was) return; var hadBar = !!(cfg && cfg.bar); cfg = n; try { if (cfg) localStorage.setItem(KEY, JSON.stringify(cfg)); else localStorage.removeItem(KEY); } catch (e) {} if (hadBar && !(cfg && cfg.bar)) { location.reload(); return; } applyOrder(); if (!cfg || !cfg.order) { try { resetOrderDom(); if (window.rsFav) rsFav.apply(); } catch (e) {} } buildBar(); paint(); },
+    set: function (c) { var n = clean(c), was = JSON.stringify(cfg); if (JSON.stringify(n) === was) return; var hadBar = !!(cfg && (cfg.bar || cfg.pick)); cfg = n; try { if (cfg) localStorage.setItem(KEY, JSON.stringify(cfg)); else localStorage.removeItem(KEY); } catch (e) {} if (hadBar && !(cfg && (cfg.bar || cfg.pick))) { location.reload(); return; } applyOrder(); if (!cfg || !cfg.order) { try { resetOrderDom(); if (window.rsFav) rsFav.apply(); } catch (e) {} } buildBar(); try { if (window.rsFav) rsFav.apply(); } catch (e) {} paint(); },
     mount: function () { openPick = ''; paint(); },
     editorHtml: function () { return '<div id="rsnav-ed"></div>'; },
     pick: function (w) { openPick = openPick === w ? '' : w; paint(); },
