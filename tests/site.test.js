@@ -28,7 +28,7 @@ test('Anmelde- und Kontoseite sind nicht indexierbar und haben ihre Body-Klasse'
   for (const r of PRIVATE) {
     const h = read(`${r}/index.html`);
     assert.ok(h.includes('<meta name="robots" content="noindex, nofollow">'), r);
-    assert.ok(h.includes(`<body class="rs-${r}">`), r);
+    assert.ok(h.includes(`<body class="rs-${r === 'einstellungen' ? 'konto' : r}">`), r);
     assert.ok(!h.includes('rel="canonical"'), r);
   }
 });

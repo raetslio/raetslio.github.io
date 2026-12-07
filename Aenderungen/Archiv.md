@@ -3,6 +3,7 @@
 Neueste Änderung oben. Format je Eintrag: Datum, Titel, Erklärung.
 
 | Datum | Titel | Erklärung |
+| 2026-12-07 | Test an neue Adresse angepasst | tests/site.test.js erwartete body-Klasse rs-einstellungen; die Seite /einstellungen/ nutzt weiter rs-konto (intern). Test prüft jetzt das. Datei: tests/site.test.js. |
 | 2026-12-07 | Rückfragen mittig ohne Strich | Alle Rückfragen (rsConfirm, z. B. Abmelden) erscheinen mittig mit runden Ecken und ohne Griff-Strich statt als Sheet von unten. Dateien: css/extensions.css, sw.js (v313). |
 | 2026-12-07 | Untere Leiste: Symbole springen nicht mehr beim Schließen des Menüs | Leiste war bei offenem Menü display:none; beim Einblenden starteten Animation/Übergang (rs-am-pop, rs-am-hover) einzelner Symbole neu. Jetzt visibility:hidden, und rs-am-pop wird nach der Animation entfernt. Dateien: css/start.css, js/app-menu.js, sw.js (v312). |
 | 2026-12-07 | Menü: Einstellungen kleiner, Elemente bleiben an ihrem Platz | Menü-Höhe folgt wieder der Safari-Leiste (bottom: 0), der Inhalt hat aber keine Streckung mehr (flex: 0 1 auto), nur der Einstellungen-Knopf unten (margin-top: auto) rutscht mit. Einstellungen-Knopf kleiner (52px, Symbol 32px, Schrift 1.05rem). Dateien: css/sidebar.css, sw.js (v311). |
