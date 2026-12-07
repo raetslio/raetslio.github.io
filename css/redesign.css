@@ -356,3 +356,14 @@ body.rs-konto #acct-modal { padding-bottom: 0; }
 .rs-am-row { min-height: 44px; }
 .rs-am-row .rs-native-select { max-width: 150px; min-height: 34px; height: 34px; padding-top: 0; padding-bottom: 0; font-size: .88rem; }
 .rs-am-row .rs-native-ic, .rs-am-row .rs-native-ic .icon-svg { width: 20px; height: 20px; }
+
+/* Konto: Seitenende genau über der Leiste (wie die anderen Seiten, ohne Extra-Reserve) */
+@media (max-width: 1099px) {
+  html body.rs-konto { padding-bottom: calc(76px + var(--space-sm) + env(safe-area-inset-bottom, 0px)) !important; }
+}
+body.rs-konto #acct-modal .modal-card { padding-bottom: 0 !important; margin-bottom: 0 !important; }
+body.rs-konto .acct-pane > :last-child, body.rs-konto .acct-layout > :last-child { margin-bottom: 0; }
+
+/* Darstellungs-Auswahl im Mehr-Fenster: deutlich kompakter als ein Menüpunkt */
+.rs-am-row .rs-native-row { flex: none !important; margin-left: auto; }
+.rs-am-row .rs-native-select { width: auto !important; max-width: 108px !important; min-height: 30px !important; height: 30px !important; padding: 0 26px 0 12px !important; font-size: .82rem !important; border-radius: 999px !important; }
