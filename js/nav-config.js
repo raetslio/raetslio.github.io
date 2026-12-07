@@ -284,7 +284,7 @@
       b0.__rsw = 1;
       b0.addEventListener('click', function (e) {
         e.stopPropagation();
-        var open = !more0.classList.contains('rs-open'); closeAll();
+        var open = !more0.classList.contains('rs-open'); closeAll(); if (open) window.__rsMenuAt = Date.now();
         more0.classList.toggle('rs-open', open); more0.setAttribute('aria-hidden', open ? 'false' : 'true'); syncM0();
       });
     }
@@ -293,7 +293,7 @@
       b.addEventListener('click', function (e) {
         e.stopPropagation();
         var p = $('rs-appmore-' + b.getAttribute('data-menu')); if (!p) return;
-        var open = !p.classList.contains('rs-open'); closeAll();
+        var open = !p.classList.contains('rs-open'); closeAll(); if (open) window.__rsMenuAt = Date.now();
         if (open) { if (more0) more0.classList.remove('rs-open'); var b0 = $('rs-am-btn'); if (b0) { b0.classList.remove('rs-am-on'); b0.setAttribute('aria-expanded', 'false'); } p.classList.add('rs-open'); p.setAttribute('aria-hidden', 'false'); b.classList.add('rs-am-on'); b.setAttribute('aria-expanded', 'true'); }
       });
     });
@@ -303,7 +303,7 @@
     window.__rsNavDoc = 1;
     document.addEventListener('click', function (e) { if (!e.target.closest || (!e.target.closest('.rs-appmore')) && !(e.target.closest('#rs-appnav button[data-menu]'))) closeAll(); });
     document.addEventListener('keydown', function (e) { if (e.key === 'Escape') closeAll(); });
-    document.addEventListener('scroll', function () { closeAll(); }, { capture: true, passive: true });
+    document.addEventListener('scroll', function (e) { if (Date.now() - (window.__rsMenuAt || 0) < 400) return; var t = e && e.target; if (t && t.nodeType === 1 && t.closest && t.closest('.rs-appmore')) return; closeAll(); }, { capture: true, passive: true });
     var dr = $('rs-drawer'); if (dr && window.MutationObserver) new MutationObserver(closeAll).observe(dr, { attributes: true, attributeFilter: ['aria-selected'], subtree: true });
   }
 
@@ -331,7 +331,7 @@
     h += sec('hide', 'Ausblenden', '<p class="muted-note">Tippe bei einem Eintrag auf die Orte, an denen er nicht mehr erscheinen soll (✓ = ausgeblendet). Alles Ausgeblendete findest du im Fenster „Ausgeblendet“ wieder. Einstellungen lassen sich nicht ausblenden.</p>' +
       '<span class="rsnav-sub">Rätsel</span><ul class="rsnav-list">' + PUZ.map(hideRow).join('') + '</ul>' +
       '<span class="rsnav-sub">Verlauf &amp; Heft</span><ul class="rsnav-list">' + ['spiele', 'verlauf', 'heft'].map(hideRow).join('') + '</ul>' +
-      ('<button type="button" class="btn btn-sm" onclick="rsNav.toggleStart()">' + (cfg.startBtn ? '✓ Knopf „Ausgeblendet“ steht auf der Startseite (zum Entfernen tippen)' : 'Knopf „Ausgeblendet“ zur Startseite hinzufügen') + '</button>' + (hasBarUi() ? '<p class="muted-note">Für die untere Leiste und die „Mehr“-Menüs fügst du „Ausgeblendet“ unten über „Eintrag hinzufügen“ hinzu.</p>' : '')));
+      ('<button type="button" class="btn btn-sm" onclick="rsNav.toggleStart()">' + (cfg && cfg.startBtn ? '✓ Knopf „Ausgeblendet“ steht auf der Startseite (zum Entfernen tippen)' : 'Knopf „Ausgeblendet“ zur Startseite hinzufügen') + '</button>' + (hasBarUi() ? '<p class="muted-note">Für die untere Leiste und die „Mehr“-Menüs fügst du „Ausgeblendet“ unten über „Eintrag hinzufügen“ hinzu.</p>' : '')));
     h += grp('Seitenmenü & Startseite', 'Wähle zusätzliche Einträge, die du dort schnell erreichen möchtest.');
     [['side', 'Seitenmenü: Einträge am Ende', SIDE_ALL, 'Diese Einträge stehen am unteren Rand des Seitenmenüs, zum Beispiel Einstellungen oder Abmelden.'], ['start', 'Startseite: Bereich „Weiteres“', START_ALL, 'Ein zusätzlicher Bereich unter den Rätseln auf der Startseite.']].forEach(function (d) {
       var it = curList(d[0]);

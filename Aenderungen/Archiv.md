@@ -3,6 +3,7 @@
 Neueste Änderung oben. Format je Eintrag: Datum, Titel, Erklärung.
 
 | Datum | Titel | Erklärung |
+| 2026-12-07 | Fix: Erweitert leer, „Mehr“-Menü schließt sich von selbst | `js/nav-config.js`: Fehler behoben, der die Seite „Erweitert“ leer ließ (`cfg.startBtn` bei nicht vorhandener Konfiguration); Scroll-Ereignisse schlossen das Menü sofort nach dem Öffnen (jetzt 400 ms Schonfrist, Scrollen im Menü zählt nicht). Cache v335. |
 | 2026-12-07 | Erweitert: Texte und Gliederung überarbeitet | `js/nav-config.js`: Einleitungen je Gruppe (Rätsel, Seitenmenü & Startseite, Untere Leiste), verständlichere Titel und Erklärtexte, „Mehr“-Menü statt „…“-Menü, „Auf Standard zurücksetzen“, Hinweis bei voller Leiste, Hinweis bei leeren Listen. Keine Funktion entfernt. `css/sidebar.css`: Gruppenüberschriften. Cache v334. |
 | 2026-12-07 | Erweitert: Optik an übrige Einstellungen angeglichen | `css/sidebar.css`: Abschnittskarten, Listen mit Trennlinien, runde Symbolknöpfe, Pillen für Ausblenden-Wahl, größere Tippflächen, Leiste und Auswahl-Raster überarbeitet. `js/nav-config.js`: Textpfeile/Minus durch SVG-Symbole ersetzt. Cache v333. |
 | 2026-12-07 | Erweitert: „Ausgeblendet“ immer wählbar, „…“-Menü-Fehler behoben | `js/nav-config.js`: Knopf „Ausgeblendet“ (Startseite, Leiste, „…“-Menüs) ist auch ohne ausgeblendete Rätsel wählbar (Fenster zeigt dann die Leer-Meldung); `startBtn` hängt nicht mehr an `hidden`; Klick-Handler der „…“-Menüs wurden bei jedem Neuaufbau doppelt gebunden (öffnete/schloss sofort) – jetzt per `__rsw` nur einmal. Cache v332. |
