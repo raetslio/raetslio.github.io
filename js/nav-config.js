@@ -57,7 +57,7 @@
     if (c.hw && typeof c.hw === 'object') Object.keys(c.hw).forEach(function (k) { if (HIDE.indexOf(k) >= 0 && Array.isArray(c.hw[k])) { var pl = PL.filter(function (x) { return c.hw[k].indexOf(x) >= 0; }); if (pl.length) hw[k] = pl; } });
     if (Array.isArray(c.hidden)) c.hidden.forEach(function (k) { if (HIDE.indexOf(k) >= 0 && !c.hw) hw[k] = PL.slice(); });
     var hk = Object.keys(hw); if (hk.length) { o.hw = hw; o.hidden = HIDE.filter(function (k) { return hw[k]; }); }
-    if (o.hidden && c.startBtn) o.startBtn = true;
+    if (c.startBtn) o.startBtn = true;
     [['side', SIDE_ALL], ['start', START_ALL]].forEach(function (d) {
       if (!Array.isArray(c[d[0]])) return;
       var sx = {}; o[d[0]] = c[d[0]].filter(function (k) { if (d[1].indexOf(k) < 0 || sx[k]) return false; sx[k] = 1; return true; });
@@ -104,7 +104,7 @@
       if (l.textContent.trim() !== 'Sammlungen') return;
       l.classList.toggle('rsnav-hid', ['heft', 'spiele', 'verlauf'].every(function (k) { return isHid(k, 'side'); }));
     });
-    var ex = document.querySelector('.st-tile[data-key="hidden"]'), want = hl.length && cfg.startBtn;
+    var ex = document.querySelector('.st-tile[data-key="hidden"]'), want = cfg && cfg.startBtn;
     if (ex && !want) ex.remove();
     if (want) {
       var grid = document.querySelector('.st-tile[data-key="sudoku"]'); grid = grid && grid.parentNode;
@@ -289,6 +289,7 @@
       });
     }
     Array.prototype.forEach.call(document.querySelectorAll('#rs-appnav button[data-menu]:not(#rs-am-btn)'), function (b) {
+      if (b.__rsw) return; b.__rsw = 1;
       b.addEventListener('click', function (e) {
         e.stopPropagation();
         var p = $('rs-appmore-' + b.getAttribute('data-menu')); if (!p) return;
@@ -308,7 +309,7 @@
 
   /* ---- Editor (Einstellungen > Erweitert) ---- */
   function ic(k) { return IC[k] || ''; }
-  function rm(b) { return '<button type="button" class="rsnav-x" aria-label="Entfernen" onclick="' + b + '">−</button>'; }
+  function rm(b) { return '<button type="button" class="rsnav-x" aria-label="Entfernen" onclick="' + b + '"><svg class="icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M6 12h12"/></svg></button>'; }
   function picker(id, list, onpick) {
     if (!list.length) return '';
     return '<div class="rsnav-pick" id="' + id + '">' + list.map(function (x) { return '<button type="button" class="btn btn-sm" onclick="' + onpick(x.k) + '">' + (x.icon || '') + '<span>' + esc(x.t) + '</span></button>'; }).join('') + '</div>';
@@ -322,17 +323,17 @@
     function hideRow(k) { return '<li class="rsnav-hrow"><span class="rsnav-ico">' + ic(k) + '</span><span class="rsnav-t">' + esc(LBL[k]) + '</span><span class="rsnav-chips">' + PLN.map(function (x) { var on = isHid(k, x[0]); return '<button type="button" class="btn btn-sm" aria-pressed="' + on + '" onclick="rsNav.hideAt(\'' + k + '\',\'' + x[0] + '\')">' + (on ? '✓ ' : '') + x[1] + '</button>'; }).join('') + '</span></li>'; }
     h += sec('order', 'Reihenfolge der Rätsel', '<p class="muted-note">Gilt für das Seitenmenü und die Startseite. Ausgeblendete Rätsel stehen hier nicht.</p><ol class="rsnav-list">' +
       o.map(function (k, i) { return '<li><span class="rsnav-ico">' + ic(k) + '</span><span class="rsnav-t">' + esc(LBL[k]) + '</span>' +
-        '<button type="button" class="btn btn-sm" aria-label="Nach oben" ' + (i === 0 ? 'disabled' : '') + ' onclick="rsNav.move(\'' + k + '\',-1)">↑</button>' +
-        '<button type="button" class="btn btn-sm" aria-label="Nach unten" ' + (i === o.length - 1 ? 'disabled' : '') + ' onclick="rsNav.move(\'' + k + '\',1)">↓</button></li>'; }).join('') +
+        '<button type="button" class="btn btn-sm" aria-label="Nach oben" ' + (i === 0 ? 'disabled' : '') + ' onclick="rsNav.move(\'' + k + '\',-1)"><svg class="icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5M6 11l6-6 6 6"/></svg></button>' +
+        '<button type="button" class="btn btn-sm" aria-label="Nach unten" ' + (i === o.length - 1 ? 'disabled' : '') + ' onclick="rsNav.move(\'' + k + '\',1)"><svg class="icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M6 13l6 6 6-6"/></svg></button></li>'; }).join('') +
       '</ol>' + (cfg && cfg.order ? '<button type="button" class="btn btn-sm" onclick="rsNav.resetOrder()">Reihenfolge zurücksetzen</button>' : ''));
     h += sec('hide', 'Ausblenden', '<p class="muted-note">Wähle bei jedem Eintrag, wo er ausgeblendet wird (✓ = ausgeblendet). Mit dem Knopf „Ausgeblendet“ rufst du es in einem Fenster wieder auf. Einstellungen lassen sich nicht ausblenden.</p>' +
       '<span class="rsnav-sub">Rätsel</span><ul class="rsnav-list">' + PUZ.map(hideRow).join('') + '</ul>' +
       '<span class="rsnav-sub">Verlauf &amp; Heft</span><ul class="rsnav-list">' + ['spiele', 'verlauf', 'heft'].map(hideRow).join('') + '</ul>' +
-      (hl.length ? '<button type="button" class="btn btn-sm" onclick="rsNav.toggleStart()">' + (cfg.startBtn ? '✓ Knopf „Ausgeblendet“ auf der Startseite' : 'Knopf „Ausgeblendet“ auf der Startseite anzeigen') + '</button>' + (hasBarUi() ? '<p class="muted-note">Für Leiste und „…“-Menüs findest du „Ausgeblendet“ in der Auswahl beim Hinzufügen.</p>' : '') : ''));
+      ('<button type="button" class="btn btn-sm" onclick="rsNav.toggleStart()">' + (cfg.startBtn ? '✓ Knopf „Ausgeblendet“ auf der Startseite' : 'Knopf „Ausgeblendet“ auf der Startseite anzeigen') + '</button>' + (hasBarUi() ? '<p class="muted-note">Für Leiste und „…“-Menüs findest du „Ausgeblendet“ in der Auswahl beim Hinzufügen.</p>' : '')));
     [['side', 'Seitenmenü unten', SIDE_ALL, 'Einträge am Fuß des Seitenmenüs.'], ['start', 'Startseite: Weiteres', START_ALL, 'Zusätzlicher Abschnitt „Weiteres“ auf der Startseite.']].forEach(function (d) {
       var it = curList(d[0]);
       h += sec(d[0], d[1], '<p class="muted-note">' + d[3] + '</p><ul class="rsnav-list">' + (it.length ? '' : '<li class="muted-note">Keine Einträge.</li>') +
-        it.map(function (k, i) { return '<li><span class="rsnav-ico">' + ic(k) + '</span><span class="rsnav-t">' + esc(LBL[k]) + '</span><button type="button" class="btn btn-sm" aria-label="Nach oben" ' + (i === 0 ? 'disabled' : '') + ' onclick="rsNav.listMove(\'' + d[0] + '\',\'' + k + '\',-1)">↑</button><button type="button" class="btn btn-sm" aria-label="Nach unten" ' + (i === it.length - 1 ? 'disabled' : '') + ' onclick="rsNav.listMove(\'' + d[0] + '\',\'' + k + '\',1)">↓</button>' + rm("rsNav.listRemove('" + d[0] + "','" + k + "')") + '</li>'; }).join('') +
+        it.map(function (k, i) { return '<li><span class="rsnav-ico">' + ic(k) + '</span><span class="rsnav-t">' + esc(LBL[k]) + '</span><button type="button" class="btn btn-sm" aria-label="Nach oben" ' + (i === 0 ? 'disabled' : '') + ' onclick="rsNav.listMove(\'' + d[0] + '\',\'' + k + '\',-1)"><svg class="icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5M6 11l6-6 6 6"/></svg></button><button type="button" class="btn btn-sm" aria-label="Nach unten" ' + (i === it.length - 1 ? 'disabled' : '') + ' onclick="rsNav.listMove(\'' + d[0] + '\',\'' + k + '\',1)"><svg class="icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M6 13l6 6 6-6"/></svg></button>' + rm("rsNav.listRemove('" + d[0] + "','" + k + "')") + '</li>'; }).join('') +
         '</ul><button type="button" class="btn btn-sm" ' + (d[2].length - it.length ? '' : 'disabled ') + 'onclick="rsNav.pick(\'' + d[0] + '\')">+ Eintrag hinzufügen</button>' +
         (openPick === d[0] ? picker('rsnav-pk-' + d[0], d[2].filter(function (k) { return it.indexOf(k) < 0; }).map(function (k) { return { k: k, t: LBL[k], icon: ic(k) }; }), function (k) { return "rsNav.listAdd('" + d[0] + "','" + k + "')"; }) : '') +
         (cfg && cfg[d[0]] ? ' <button type="button" class="btn btn-sm" onclick="rsNav.listReset(\'' + d[0] + '\')">Zurücksetzen</button>' : '') + (kontoPlaces() <= 1 && it.indexOf('konto') >= 0 ? '<p class="muted-note">Einstellungen bleiben hier, damit du sie immer erreichst.</p>' : ''));
@@ -340,10 +341,10 @@
     if (!hasBarUi()) return h;
     /* Leiste */
     var barH = '<p class="muted-note">Höchstens ' + MAXBAR + ' Einträge.</p><div class="rsnav-bar">' +
-      bar.map(function (k, i) { var m = MENUIDS.indexOf(k) >= 0; return '<div class="rsnav-slot"><span class="rsnav-ico">' + (m ? DOTS : ic(k)) + '</span><span class="rsnav-t">' + (m ? 'Mehr' : esc(SHORT[k] || LBL[k])) + '</span>' + rm("rsNav.barRemove('" + k + "')") + '<span class="rsnav-mv"><button type="button" aria-label="Nach links" ' + (i === 0 ? 'disabled' : '') + ' onclick="rsNav.barMove(\'' + k + '\',-1)">←</button><button type="button" aria-label="Nach rechts" ' + (i === bar.length - 1 ? 'disabled' : '') + ' onclick="rsNav.barMove(\'' + k + '\',1)">→</button></span></div>'; }).join('') +
-      '<button type="button" class="rsnav-slot rsnav-add" aria-label="Eintrag hinzufügen" ' + (bar.length < MAXBAR && (PAGES.some(function (k) { return bar.indexOf(k) < 0 && (k !== 'hidden' || hiddenList().length) && !isHid(k, 'bar'); }) || MENUIDS.some(function (m) { return bar.indexOf(m) < 0; })) ? '' : 'disabled ') + 'onclick="rsNav.pick(\'bar\')"><span class="rsnav-ico">+</span></button>' + '</div>';
+      bar.map(function (k, i) { var m = MENUIDS.indexOf(k) >= 0; return '<div class="rsnav-slot"><span class="rsnav-ico">' + (m ? DOTS : ic(k)) + '</span><span class="rsnav-t">' + (m ? 'Mehr' : esc(SHORT[k] || LBL[k])) + '</span>' + rm("rsNav.barRemove('" + k + "')") + '<span class="rsnav-mv"><button type="button" aria-label="Nach links" ' + (i === 0 ? 'disabled' : '') + ' onclick="rsNav.barMove(\'' + k + '\',-1)"><svg class="icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg></button><button type="button" aria-label="Nach rechts" ' + (i === bar.length - 1 ? 'disabled' : '') + ' onclick="rsNav.barMove(\'' + k + '\',1)"><svg class="icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button></span></div>'; }).join('') +
+      '<button type="button" class="rsnav-slot rsnav-add" aria-label="Eintrag hinzufügen" ' + (bar.length < MAXBAR && (PAGES.some(function (k) { return bar.indexOf(k) < 0 && !isHid(k, 'bar'); }) || MENUIDS.some(function (m) { return bar.indexOf(m) < 0; })) ? '' : 'disabled ') + 'onclick="rsNav.pick(\'bar\')"><span class="rsnav-ico">+</span></button>' + '</div>';
     if (openPick === 'bar') {
-      var av = PAGES.filter(function (k) { return bar.indexOf(k) < 0 && (k !== 'hidden' || hiddenList().length) && !isHid(k, 'bar'); }).map(function (k) { return { k: k, t: LBL[k], icon: ic(k) }; });
+      var av = PAGES.filter(function (k) { return bar.indexOf(k) < 0 && !isHid(k, 'bar'); }).map(function (k) { return { k: k, t: LBL[k], icon: ic(k) }; });
       var free = MENUIDS.filter(function (m) { return bar.indexOf(m) < 0; });
       if (free.length) av.push({ k: 'menu', t: '„…“-Menü', icon: DOTS });
       barH += picker('rsnav-pk', av, function (k) { return "rsNav.barAdd('" + k + "')"; });
@@ -355,7 +356,7 @@
     mids.forEach(function (id, n) {
       var it = ms[id] || [];
       var mh = '<ul class="rsnav-list">' +
-        it.map(function (k, i) { return '<li><span class="rsnav-ico">' + ic(k) + (k === 'theme' ? '' : '') + '</span><span class="rsnav-t">' + esc(LBL[k]) + '</span>' + '<button type="button" class="btn btn-sm" aria-label="Nach oben" ' + (i === 0 ? 'disabled' : '') + ' onclick="rsNav.menuMove(\'' + id + '\',\'' + k + '\',-1)">↑</button><button type="button" class="btn btn-sm" aria-label="Nach unten" ' + (i === it.length - 1 ? 'disabled' : '') + ' onclick="rsNav.menuMove(\'' + id + '\',\'' + k + '\',1)">↓</button>' + rm("rsNav.menuRemove('" + id + "','" + k + "')") + '</li>'; }).join('') +
+        it.map(function (k, i) { return '<li><span class="rsnav-ico">' + ic(k) + (k === 'theme' ? '' : '') + '</span><span class="rsnav-t">' + esc(LBL[k]) + '</span>' + '<button type="button" class="btn btn-sm" aria-label="Nach oben" ' + (i === 0 ? 'disabled' : '') + ' onclick="rsNav.menuMove(\'' + id + '\',\'' + k + '\',-1)"><svg class="icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5M6 11l6-6 6 6"/></svg></button><button type="button" class="btn btn-sm" aria-label="Nach unten" ' + (i === it.length - 1 ? 'disabled' : '') + ' onclick="rsNav.menuMove(\'' + id + '\',\'' + k + '\',1)"><svg class="icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M6 13l6 6 6-6"/></svg></button>' + rm("rsNav.menuRemove('" + id + "','" + k + "')") + '</li>'; }).join('') +
         '</ul><button type="button" class="btn btn-sm" ' + (menuPool(id).filter(function (k) { return it.indexOf(k) < 0; }).length ? '' : 'disabled ') + 'onclick="rsNav.pick(\'' + id + '\')">+ Eintrag hinzufügen</button>';
       if (openPick === id) {
         var pool = menuPool(id);
@@ -365,7 +366,7 @@
     });
     return h;
   }
-  function menuPool(id) { var pool = PAGES.filter(function (k) { return (k !== 'hidden' || hiddenList().length) && !isHid(k, 'bar'); }).concat(['logout']); if (id === 'm0') pool.push('theme'); return pool; }
+  function menuPool(id) { var pool = PAGES.filter(function (k) { return !isHid(k, 'bar'); }).concat(['logout']); if (id === 'm0') pool.push('theme'); return pool; }
   function paint() { var e = $('rsnav-ed'); if (e) e.innerHTML = html(); }
   function changed(rebuild) { store(); if (rebuild) buildBar(); paint(); }
   function toDefaultsIfNeeded() { ensure(); if (!cfg.bar) { cfg.bar = DEF_BAR.slice(); cfg.menus = { m0: DEF_M0.slice() }; } }
@@ -392,13 +393,13 @@
     listRemove: function (n, k) { if (k === 'konto' && kontoPlaces() <= 1) return; ensure(); cfg[n] = curList(n).filter(function (x) { return x !== k; }); store(); applyOrder(); paint(); },
     listAdd: function (n, k) { ensure(); var l = curList(n).slice(); if (l.indexOf(k) < 0) l.push(k); cfg[n] = l; openPick = ''; store(); applyOrder(); paint(); },
     listReset: function (n) { if (!cfg) return; delete cfg[n]; tidy(); store(); applyOrder(); paint(); },
-    toggleStart: function () { if (!cfg || !cfg.hidden) return; cfg.startBtn = !cfg.startBtn; if (!cfg.startBtn) delete cfg.startBtn; store(); applyHidden(); paint(); },
+    toggleStart: function () { ensure(); cfg.startBtn = !cfg.startBtn; if (!cfg.startBtn) delete cfg.startBtn; store(); applyHidden(); paint(); },
     hideAt: function (k, pl) {
       if (HIDE.indexOf(k) < 0) return; ensure(); var hw = cfg.hw || {}, l = (hw[k] || []).slice(), i = l.indexOf(pl);
       if (i >= 0) l.splice(i, 1); else { l.push(pl); if (pl === 'bar' && !cfg.bar) toDefaultsIfNeeded(); }
       if (l.length) hw[k] = l; else delete hw[k];
       cfg.hw = hw; cfg.hidden = HIDE.filter(function (x) { return hw[x]; });
-      if (!cfg.hidden.length) { delete cfg.hidden; delete cfg.hw; delete cfg.startBtn; }
+      if (!cfg.hidden.length) { delete cfg.hidden; delete cfg.hw; }
       tidy(); store(); applyHidden(); if (cfg && cfg.bar) buildBar(); paint();
     },
     barAdd: function (k) {

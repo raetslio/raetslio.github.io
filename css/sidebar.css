@@ -482,3 +482,42 @@ button.acct-profilecard .acct-chev { margin-left: auto; width: 20px; height: 20p
 .rsnav-chips .btn[aria-pressed="true"] { font-weight: 700; }
 
 .rsnav-add:disabled, .rsnav-list .btn:disabled, .panel-subblock > .btn:disabled { opacity: .4; cursor: default; pointer-events: none; }
+
+/* ---- Erweitert: gleiche Optik wie die übrigen Einstellungen ---- */
+#rsnav-ed { gap: var(--space-md, 16px); }
+#rsnav-ed .panel-subblock { background: var(--surface-container-low); border-radius: 22px; padding: var(--space-md, 16px); border: 0; display: flex; flex-direction: column; gap: 4px; }
+#rsnav-ed .panel-subblock > .label { font-size: 1.05rem; font-weight: 600; }
+#rsnav-ed .muted-note { margin: 0 0 6px; line-height: 1.4; color: var(--on-surface-variant); }
+#rsnav-ed .rsnav-list { margin: 4px 0 8px; gap: 0; border-radius: 16px; background: var(--surface-container-lowest, rgba(255,255,255,.5)); overflow: hidden; }
+#rsnav-ed .rsnav-list > li { padding: 10px 12px; min-height: 52px; position: relative; }
+#rsnav-ed .rsnav-list > li + li::before { content: ""; position: absolute; top: 0; left: 52px; right: 12px; height: 1px; background: color-mix(in srgb, var(--on-surface, #000) 10%, transparent); }
+#rsnav-ed .rsnav-list > li.muted-note { padding: 14px 12px; margin: 0; }
+#rsnav-ed .rsnav-ico { width: 28px; height: 28px; display: inline-flex; align-items: center; justify-content: center; color: var(--on-surface-variant); flex: none; }
+#rsnav-ed .rsnav-t { font-size: 1rem; }
+#rsnav-ed .rsnav-sub { margin: 12px 0 6px 4px; font-size: .85rem; font-weight: 600; letter-spacing: .02em; text-transform: none; color: var(--on-surface-variant); opacity: 1; }
+/* runde Symbolknöpfe */
+#rsnav-ed .rsnav-list li > .btn[aria-label^="Nach"], #rsnav-ed .rsnav-mv button { width: 38px; height: 38px; min-height: 0; padding: 0; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; flex: none; background: color-mix(in srgb, var(--on-surface, #000) 7%, transparent); border: 0; color: inherit; }
+#rsnav-ed .rsnav-list li > .btn[aria-label^="Nach"] .icon-svg, #rsnav-ed .rsnav-mv .icon-svg { width: 18px; height: 18px; }
+#rsnav-ed .rsnav-list li > .btn[aria-label^="Nach"]:active, #rsnav-ed .rsnav-mv button:active { transform: scale(.92); }
+#rsnav-ed .rsnav-x { width: 32px; height: 32px; display: inline-flex; align-items: center; justify-content: center; background: color-mix(in srgb, #b3261e 14%, transparent); color: #b3261e; }
+#rsnav-ed .rsnav-x .icon-svg { width: 16px; height: 16px; }
+#rsnav-ed .rsnav-bar .rsnav-x { top: -8px; right: -6px; background: #b3261e; color: #fff; }
+/* Ausblenden-Wähler als Pillen */
+#rsnav-ed .rsnav-chips { gap: 8px; margin: 8px 0 2px 38px; width: auto; }
+#rsnav-ed .rsnav-chips .btn { min-height: 34px; padding: 0 14px; border-radius: 999px; background: color-mix(in srgb, var(--on-surface, #000) 7%, transparent); border: 0; color: inherit; font-weight: 500; }
+#rsnav-ed .rsnav-chips .btn[aria-pressed="true"] { background: var(--primary-container); color: var(--on-primary-container, inherit); font-weight: 600; }
+/* Aktionsknöpfe */
+#rsnav-ed .panel-subblock > .btn, #rsnav-ed .panel-subblock > .btn-sm { align-self: stretch; min-height: 48px; border-radius: 999px; justify-content: center; font-size: 1rem; }
+#rsnav-ed .panel-subblock > .btn + .btn { margin-top: 6px; }
+/* Leiste */
+#rsnav-ed .rsnav-bar { padding: 10px; gap: 8px; border-radius: 22px; background: var(--surface-container-lowest, rgba(255,255,255,.5)); }
+#rsnav-ed .rsnav-slot { background: var(--primary-container); border-radius: 16px; min-height: 76px; }
+#rsnav-ed .rsnav-add { background: none; border: 2px dashed color-mix(in srgb, var(--on-surface, #000) 30%, transparent); color: var(--on-surface-variant); }
+#rsnav-ed .rsnav-mv { bottom: 4px; gap: 4px; }
+#rsnav-ed .rsnav-mv button { width: 26px; height: 26px; background: color-mix(in srgb, var(--on-surface, #000) 12%, transparent); }
+#rsnav-ed .rsnav-mv .icon-svg { width: 14px; height: 14px; }
+#rsnav-ed .rsnav-slot { padding-bottom: 34px; }
+/* Auswahl beim Hinzufügen */
+#rsnav-ed .rsnav-pick { display: grid; grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); gap: 8px; margin: 8px 0; }
+#rsnav-ed .rsnav-pick .btn { min-height: 48px; justify-content: flex-start; padding: 0 14px; border-radius: 16px; background: var(--surface-container-lowest, rgba(255,255,255,.5)); border: 0; color: inherit; }
+#rsnav-ed .btn:focus-visible, #rsnav-ed .rsnav-slot:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
