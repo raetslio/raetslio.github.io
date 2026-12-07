@@ -136,7 +136,7 @@ input[type="range"] { accent-color: var(--primary); }
 .st-resume-btn { border-radius: var(--rounded-xl); box-shadow: var(--shadow-2); padding: var(--space-lg); }
 .st-grid { gap: 0; background: var(--surface-container-low); border-radius: var(--rounded-xl); box-shadow: var(--shadow-1); overflow: hidden; }
 .st-tile { border: 0; border-radius: 0; background: transparent; min-height: 84px; padding: var(--space-md) var(--space-lg); box-shadow: none; position: relative; }
-.st-tile + .st-tile::before { content: ""; position: absolute; top: 0; left: calc(var(--space-lg) + 44px + var(--space-md)); right: 0; height: 1px; background: var(--rd-line); }
+.st-tile + .st-tile::before { content: ""; position: absolute; top: 0; left: calc(var(--space-lg) + 44px + var(--space-md)); right: var(--space-lg); height: 1px; background: var(--rd-line); }
 .st-tile:hover { background: var(--rd-soft); border: 0; }
 .st-tile:active { transform: none; background: var(--rd-soft-2); }
 .st-ico { width: 48px; height: 48px; border-radius: 14px; background: var(--primary-container); }
@@ -309,7 +309,7 @@ main[id^="view-"]:not(.hidden) .panel { animation-duration: .6s; }
   .rs-settings, .panel.rs-settings { border-radius: 22px; padding: 0; }
   .page-grid { gap: var(--space-lg); }
   .st-tile { padding: var(--space-md); min-height: 76px; }
-  .st-tile + .st-tile::before { left: calc(var(--space-md) + 44px + var(--space-md)); }
+  .st-tile + .st-tile::before { left: calc(var(--space-md) + 44px + var(--space-md)); right: var(--space-md); }
   .modal-card { border-radius: 24px; }
 }
 

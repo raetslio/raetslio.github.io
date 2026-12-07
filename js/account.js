@@ -715,7 +715,7 @@
     function o(v, t) { return '<option value="' + v + '"' + (f === v ? ' selected' : '') + '>' + t + '</option>'; }
     return '<div class="panel-subblock"><span class="label">Schrift</span><select class="select-control" aria-label="Schrift" onchange="RSAUTH.setFont(this.value)">' + o('sans', 'Rätslio Sans (Standard)') + o('classic', 'Outfit und Hanken Grotesk') + '</select><p class="muted-note">Nur die gewählte Schrift wird geladen. Gilt nur auf diesem Gerät.</p></div>';
   }
-  var HI = { 'punktchen-blau': 'Pünktchen (blau)', 'logo-dunkel': 'Logo' };
+  var HI = { 'punktchen-blau': 'Pünktchen', 'logo-dunkel': 'Logo' };
   var HIG = [['', ['punktchen-blau', 'logo-dunkel']]];
   var HILEG = { punktchen: 'punktchen-blau', 'punktchen-hell': 'punktchen-blau', 'punktchen-dunkel': 'punktchen-blau', 'punktchen-dark': 'punktchen-blau', logo: 'logo-dunkel', 'logo-hell': 'logo-dunkel' };
   function hiApply(n) {

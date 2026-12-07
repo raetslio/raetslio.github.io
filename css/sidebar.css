@@ -271,7 +271,8 @@ body.rs-konto #acct-modal .modal-card::before, body.rs-konto #acct-modal .modal-
   .acct-nav-card { display: flex; flex-direction: column; border-radius: 24px; background: var(--surface-container-low); overflow: hidden; }
   .acct-nav-out { margin-top: var(--space-lg); }
   .acct-nav-btn { width: 100%; padding: 18px 16px; border-radius: 0; font-size: 1.1rem; gap: 16px; }
-  .acct-nav-btn + .acct-nav-btn { border-top: 1px solid color-mix(in srgb, var(--on-surface) 10%, transparent); }
+  .acct-nav-btn { position: relative; }
+  .acct-nav-btn + .acct-nav-btn::before { content: ""; position: absolute; top: 0; left: 56px; right: 16px; height: 1px; background: color-mix(in srgb, var(--on-surface) 10%, transparent); }
   .acct-nav-btn[aria-current="true"] { background: none; font-weight: 500; }
   .acct-nav-btn .icon-svg { width: 24px; height: 24px; color: var(--on-surface-variant); }
   .acct-nav-lbl { flex: 1; }

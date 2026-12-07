@@ -17,9 +17,9 @@ Bei jeder Änderung an der App in `sw.js` die Konstante `VERSION` (z. B. `raetsl
 - Alle älteren Dateien im Ordner `Neuigkeiten` bleiben im ZIP (Änderungsarchiv), auch die alten Tages-Dateien `neu-JJJJ-MM-TT.html`.
 - Der Workflow `news-mail.yml` schickt die Datei der letzten Woche montags um 1 Uhr nachts per Mail an die Nutzer. Die Supabase-Funktion `news` baut die Mail daraus.
 - Inhalt: nur, was für Nutzer sichtbar und wichtig ist (neue Funktionen, Rätsel, Verbesserungen).
+- Wenn etwas geändert, entfernt oder hinzugefügt wurde, am Ende der Nachricht einmal kurz sagen bzw. den neuen oder geänderten Teil anzeigen.
 - NICHT hineinschreiben: Technisches und Internes wie Anweisungen-Datei, Workflows, Supabase, Cache-Nummer, Code, Tests, Umbauten ohne sichtbare Wirkung.
 - Gab es diese Woche nur Internes: KEINE Neuigkeiten-Datei anlegen (es geht dann keine Mail raus). Ältere Dateien trotzdem im ZIP lassen.
-- Wenn etwas geändert, entfernt oder hinzugefügt wurde, am Ende der Nachricht einmal kurz sagen bzw. den neuen oder geänderten Teil anzeigen. 
 
 ## 4. Änderungen dokumentieren (bei jeder Änderung Pflicht)
 - Ordner `Aenderungen` (bewusst mit „ae“, damit der Name nicht mehr kaputtgehen kann), Datei `Archiv.md`: Jede Änderung an der Website bekommt einen Eintrag mit Datum (JJJJ-MM-TT, Europe/Berlin), Titel und Erklärung (was, warum, welche Dateien).
