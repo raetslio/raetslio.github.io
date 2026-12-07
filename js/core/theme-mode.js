@@ -75,6 +75,9 @@ function applyTheme(themeName) {
   /* Kontoseite (Profil & Design) live mitziehen */
   var ab = document.getElementById('acct-theme');
   if (ab) Array.prototype.forEach.call(ab.querySelectorAll('button'), function (b) { var on = b.getAttribute('data-theme-opt') === mode; b.classList.toggle('btn-primary', on); b.setAttribute('aria-pressed', on ? 'true' : 'false'); });
+  /* Auswahlmenüs (Apple) und Symbole live mitziehen: Konto und Leiste unten */
+  Array.prototype.forEach.call(document.querySelectorAll('select[data-theme-select]'), function (se) { se.value = mode; });
+  Array.prototype.forEach.call(document.querySelectorAll('#acct-theme-ic [data-ic], .rs-am-ic [data-ic]'), function (x) { x.hidden = x.getAttribute('data-ic') !== mode; });
 }
 
 function toggleTheme() {

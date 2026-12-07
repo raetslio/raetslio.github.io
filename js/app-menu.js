@@ -26,7 +26,24 @@
     var refreshTheme = function () {
       var t = (window.appState && window.appState.theme) || 'system';
       Array.prototype.forEach.call(more.querySelectorAll('[data-theme-set]'), function (b) { b.setAttribute('aria-pressed', b.getAttribute('data-theme-set') === t ? 'true' : 'false'); });
+      Array.prototype.forEach.call(more.querySelectorAll('select[data-theme-select]'), function (se) { se.value = t; });
+      Array.prototype.forEach.call(more.querySelectorAll('.rs-am-ic [data-ic]'), function (x) { x.hidden = x.getAttribute('data-ic') !== t; });
     };
+    /* Apple-Geräte: gleiches Auswahlmenü wie im Konto statt des Symbol-Wählers */
+    var apple = /iPhone|iPad|iPod|Macintosh/.test(navigator.userAgent || '') || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+    var seg = more.querySelector('.rs-am-seg');
+    if (apple && seg) {
+      var cur0 = (window.appState && window.appState.theme) || 'system', ics = {};
+      Array.prototype.forEach.call(seg.querySelectorAll('[data-theme-set]'), function (b) { ics[b.getAttribute('data-theme-set')] = b.innerHTML; });
+      var names = { light: 'Hell', dark: 'Dunkel', system: 'Wie das Gerät' };
+      var wrap = document.createElement('div'); wrap.className = 'rs-native-row';
+      wrap.innerHTML = '<span class="rs-native-ic rs-am-ic" aria-hidden="true">' + ['light', 'dark', 'system'].map(function (k) { return '<span data-ic="' + k + '"' + (cur0 === k ? '' : ' hidden') + '>' + ics[k] + '</span>'; }).join('') + '</span><select data-theme-select class="rs-native-select" aria-label="Darstellung">' + ['light', 'dark', 'system'].map(function (k) { return '<option value="' + k + '"' + (cur0 === k ? ' selected' : '') + '>' + names[k] + '</option>'; }).join('') + '</select>';
+      seg.parentNode.replaceChild(wrap, seg);
+      wrap.querySelector('select').addEventListener('change', function () {
+        if (typeof applyTheme === 'function') applyTheme(this.value);
+        if (typeof schedulePersist === 'function') schedulePersist();
+      });
+    }
     setOpen = function (o) {
       more.classList.toggle('rs-open', o);
       more.setAttribute('aria-hidden', o ? 'false' : 'true');

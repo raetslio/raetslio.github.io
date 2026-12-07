@@ -657,7 +657,7 @@
       /* Apple-Geräte: das echte Auswahlmenü von iOS/macOS (ohne Symbole) statt unseres Wählers */
       return '<div class="panel-subblock"><span class="label">Darstellung</span><div class="rs-native-row"><span class="rs-native-ic" id="acct-theme-ic" aria-hidden="true">' + opts.map(function (o) {
         return '<span data-ic="' + o[0] + '"' + (cur === o[0] ? '' : ' hidden') + '>' + o[2] + '</span>';
-      }).join('') + '</span><select id="acct-theme" class="rs-native-select" aria-label="Darstellung" onchange="RSAUTH.setTheme(this.value)">' + opts.map(function (o) {
+      }).join('') + '</span><select id="acct-theme" data-theme-select class="rs-native-select" aria-label="Darstellung" onchange="RSAUTH.setTheme(this.value)">' + opts.map(function (o) {
         return '<option value="' + o[0] + '"' + (cur === o[0] ? ' selected' : '') + '>' + o[1] + '</option>';
       }).join('') + '</select></div><p class="muted-note">„Wie das Gerät“ folgt der Einstellung deines Geräts.</p></div>';
     }
