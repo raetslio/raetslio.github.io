@@ -2,9 +2,9 @@
   function renderBtn() {
     try { if (typeof rsApplyAbDefaults === 'function') rsApplyAbDefaults(); } catch (e) {}
     var b = $('btn-account'), l = $('account-label'); if (!b || !l) return;
-    var dn = user ? displayName() : ''; l.textContent = user ? (dn.length > 18 ? dn.slice(0, 16) + '…' : dn) : 'Anmelden';
+    var dn = user ? displayName() : ''; l.dataset.name = user ? (dn.length > 18 ? dn.slice(0, 16) + '…' : dn) : ''; l.textContent = 'Einstellungen'; /* Menü zeigt immer Zahnrad + Einstellungen */
     b.classList.toggle('btn-sage', !!user);
-    var svg = b.querySelector('svg.icon-svg'), img = $('account-avatar-btn'), u = user ? avatarUrl() : '';
+    var svg = b.querySelector('svg.icon-svg'), img = $('account-avatar-btn'), u = '';
     if (u) {
       if (!img) { img = document.createElement('img'); img.id = 'account-avatar-btn'; img.alt = ''; img.referrerPolicy = 'no-referrer'; img.style.cssText = 'width:20px;height:20px;border-radius:50%;object-fit:cover;flex:none'; b.insertBefore(img, l); }
       if (img.getAttribute('src') !== u) img.src = u;
