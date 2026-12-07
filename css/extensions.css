@@ -710,3 +710,8 @@ main:focus { outline: none; }
 
 /* Zahleneingabe: Gerätetastatur (Standard auf Touch-Geräten) blendet die Zahlenfelder der Website aus */
 body.rs-numdev #sudoku-keypad,body.rs-numdev #sudoku-keypad-hint,body.rs-numdev .nx-pad{display:none}
+
+/* Rückfragen (z. B. Abmelden): immer mittig, kein Sheet von unten, ohne Griff-Strich */
+#rs-confirm.modal-backdrop, #rs-confirm { align-items: center !important; justify-content: center; padding: var(--space-lg) !important; }
+#rs-confirm .modal-card, .rs-confirm .modal-card { border-radius: 20px !important; max-width: min(420px, 100%) !important; padding-bottom: var(--space-md) !important; }
+#rs-confirm .modal-card::before, .rs-confirm .modal-card::before { display: none !important; content: none !important; }

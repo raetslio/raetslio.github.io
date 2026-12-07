@@ -45,7 +45,7 @@ header.site-header {
   transition: opacity var(--dur-short) var(--ease-out), visibility 0s linear var(--dur-short);
 }
 .rs-drawer {
-  position: fixed; top: 0; bottom: auto; height: 100vh; height: 100svh; left: 0; z-index: 100; /* feste Höhe: Abstände ändern sich nicht, wenn die Safari-Leiste beim Scrollen wechselt */
+  position: fixed; top: 0; bottom: 0; left: 0; z-index: 100;
   width: min(86vw, 320px);
   display: flex; flex-direction: column;
   background: var(--surface-container-low);
@@ -67,7 +67,7 @@ body.rs-menu-open { overflow: hidden; }
   padding: calc(var(--space-xs) + env(safe-area-inset-top, 0px)) var(--space-md) var(--space-xs);
 }
 .rs-drawer-title { font-family: var(--font-headline); font-weight: 600; font-size: 1.35rem; letter-spacing: -0.02em; }
-.rs-drawer-scroll { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; overflow-y: auto; overflow-x: hidden; -webkit-overflow-scrolling: touch; padding: 0 var(--space-sm) var(--space-xs); }
+.rs-drawer-scroll { flex: 0 1 auto; min-height: 0; display: flex; flex-direction: column; overflow-y: auto; overflow-x: hidden; -webkit-overflow-scrolling: touch; padding: 0 var(--space-sm) var(--space-xs); }
 .rs-drawer-label {
   font-family: var(--font-label); font-size: var(--label-size); font-weight: 500; letter-spacing: .04em; text-transform: uppercase;
   color: var(--on-surface-variant); padding: var(--space-xs) var(--space-sm) 2px; flex: none;
@@ -90,6 +90,7 @@ body.rs-menu-open { overflow: hidden; }
 .rs-drawer .nav-tab[aria-selected="true"] { background: var(--primary-container); color: var(--on-primary-container); }
 
 .rs-drawer-foot {
+  margin-top: auto; /* nur Einstellungen rutscht mit der Safari-Leiste, alles andere bleibt oben an seinem Platz */
   border-top: var(--hairline);
   padding: var(--space-xs) var(--space-sm) calc(var(--space-xs) + env(safe-area-inset-bottom, 0px));
   flex: none;
@@ -406,3 +407,8 @@ html .rs-backdrop, html body.rs-menu-open .rs-backdrop { -webkit-backdrop-filter
 
 /* Der Einblend-Effekt von css/polish.css überschrieb beim Wischen die Deckkraft: Schleier sprang sofort auf voll abgedunkelt */
 html .rs-backdrop { animation: none !important; }
+
+/* Einstellungen im Menü: kompakt (steht zuletzt, überschreibt die größeren Werte oben) */
+.rs-drawer .rs-account { min-height: 52px !important; font-size: 1rem !important; gap: var(--space-sm) !important; padding: 0 var(--space-md) !important; }
+.rs-drawer .rs-account .icon-svg { width: 32px !important; height: 32px !important; padding: 6px !important; }
+.rs-drawer .rs-account #account-label { font-size: 1.05rem !important; font-weight: 600 !important; }

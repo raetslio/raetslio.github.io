@@ -100,7 +100,7 @@
   /* Platz für die untere Leiste liegt IN der Seitenhülle (nicht am body), damit die feste Kopfzeile bis ganz unten stehen bleibt */
   body:not(.rs-konto) .app-shell { padding-bottom: calc(60px + var(--space-sm) + env(safe-area-inset-bottom, 0px)); }
   body.rs-konto { padding-bottom: calc(60px + env(safe-area-inset-bottom, 0px)); }
-  body.rs-menu-open .rs-appnav, body.rs-menu-open .rs-appmore { display: none; }
+  body.rs-menu-open .rs-appnav, body.rs-menu-open .rs-appmore { visibility: hidden; pointer-events: none; } /* nicht display:none, sonst starten Animationen einzelner Symbole beim Schließen neu */
 
   /* „Mehr“-Fenster über der Leiste */
   .rs-appmore {

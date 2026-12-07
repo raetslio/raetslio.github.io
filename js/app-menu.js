@@ -158,7 +158,7 @@
       vertical: function (dy) { if (dy < 0 && !isOpen()) { buzz(12); setOpen(true); } else if (dy > 0 && isOpen()) setOpen(false); },
       onChange: function () {
         var cur = nav.querySelector('button.rs-am-on') || nav.querySelector('button[aria-current="page"]');
-        if (cur && cur !== lastCur) { if (lastCur && !reduce()) { cur.classList.remove('rs-am-pop'); void cur.offsetWidth; cur.classList.add('rs-am-pop'); } lastCur = cur; }
+        if (cur && cur !== lastCur) { if (lastCur && !reduce()) { cur.classList.remove('rs-am-pop'); void cur.offsetWidth; cur.classList.add('rs-am-pop'); cur.addEventListener('animationend', function f() { cur.classList.remove('rs-am-pop'); cur.removeEventListener('animationend', f); }); } lastCur = cur; }
       }
     });
     nlq.refresh();
