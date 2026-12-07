@@ -371,7 +371,6 @@ html[data-theme="dark"] .rs-sw-hi { background: rgba(255, 255, 255, .15); box-sh
   @supports ((-webkit-backdrop-filter: blur(1px)) or (backdrop-filter: blur(1px))) {
     body.rs-konto::before { -webkit-backdrop-filter: blur(22px) saturate(1.7); backdrop-filter: blur(22px) saturate(1.7); }
     body.rs-konto::after { -webkit-backdrop-filter: blur(11px); backdrop-filter: blur(11px); }
-    body.rs-konto .acct-topbar::after { content: ""; position: absolute; left: 0; right: 0; top: 100%; height: 22px; pointer-events: none; -webkit-backdrop-filter: blur(4px); backdrop-filter: blur(4px); }
   }
   body.rs-konto header.site-header, body.rs-konto .acct-topbar {
     background: none !important; -webkit-backdrop-filter: none !important; backdrop-filter: none !important; border-bottom: 0 !important;
