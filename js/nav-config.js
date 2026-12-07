@@ -8,7 +8,10 @@
   var KEY = 'rs_nav', MAXBAR = 5, MENUIDS = ['m0', 'm1', 'm2', 'm3'];
   var PUZ = ['raetslio', 'sudoku', 'binoxxo', 'mauer', 'labyrinth', 'magic', 'wortsuche', 'hitori'];
   var LBL = { start: 'Start', raetslio: 'Rätslio', sudoku: 'Sudoku', binoxxo: 'Binoxxo', mauer: 'Zahlenmauer', labyrinth: 'Labyrinth', magic: 'Magisches Quadrat', wortsuche: 'Suchsel', hitori: 'Hitori', hidden: 'Ausgeblendet', heft: 'Rätselheft', spiele: 'Spielverlauf', verlauf: 'Druckverlauf', konto: 'Einstellungen', support: 'Support', logout: 'Abmelden', theme: 'Darstellung' };
+  var SECS = {};
   var SHORT = { magic: 'Magisch', heft: 'Heft', spiele: 'Spiele', verlauf: 'Druck', mauer: 'Mauer', konto: 'Einst.', wortsuche: 'Suchsel' };
+  var HIDE = PUZ.concat(['heft', 'spiele', 'verlauf']); /* ausblendbar – Einstellungen niemals */
+  var SIDE_ALL = ['konto', 'logout', 'theme'], START_ALL = ['konto', 'logout', 'theme', 'support'], DEF_SIDE = ['konto', 'logout'];
   var PAGES = ['start'].concat(PUZ, ['hidden', 'heft', 'spiele', 'verlauf', 'konto', 'support']);
   var DEF_BAR = ['start', 'raetslio', 'konto', 'm0'], DEF_M0 = ['logout', 'support', 'theme'];
   var $ = function (id) { return document.getElementById(id); };
@@ -27,6 +30,7 @@
   IC.support = IC.support || (more0 && more0.querySelector('#rs-am-support svg') ? more0.querySelector('#rs-am-support svg').outerHTML : '');
   var themeRow = more0 && more0.querySelector('.rs-am-row');
 
+  IC.theme = '<svg class="icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>';
   IC.hidden = '<svg class="icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3l18 18"/><path d="M10.6 6.1A9.8 9.8 0 0 1 12 6c5 0 9 6 9 6a15 15 0 0 1-3.2 3.6M6.5 7.6A15 15 0 0 0 3 12s4 6 9 6c1.1 0 2.1-.2 3-.6"/><path d="M9.9 10a3 3 0 0 0 4.1 4.1"/></svg>';
   var cfg = null;
   function clean(c) {
@@ -49,9 +53,16 @@
         o.menus[k] = it;
       });
     }
-    if (Array.isArray(c.hidden)) { var sh = {}; o.hidden = c.hidden.filter(function (k) { if (PUZ.indexOf(k) < 0 || sh[k]) return false; sh[k] = 1; return true; }); if (!o.hidden.length) delete o.hidden; }
+    var hw = {}, PL = ['side', 'start', 'bar'];
+    if (c.hw && typeof c.hw === 'object') Object.keys(c.hw).forEach(function (k) { if (HIDE.indexOf(k) >= 0 && Array.isArray(c.hw[k])) { var pl = PL.filter(function (x) { return c.hw[k].indexOf(x) >= 0; }); if (pl.length) hw[k] = pl; } });
+    if (Array.isArray(c.hidden)) c.hidden.forEach(function (k) { if (HIDE.indexOf(k) >= 0 && !c.hw) hw[k] = PL.slice(); });
+    var hk = Object.keys(hw); if (hk.length) { o.hw = hw; o.hidden = HIDE.filter(function (k) { return hw[k]; }); }
     if (o.hidden && c.startBtn) o.startBtn = true;
-    return (o.order || o.bar || o.hidden) ? o : null;
+    [['side', SIDE_ALL], ['start', START_ALL]].forEach(function (d) {
+      if (!Array.isArray(c[d[0]])) return;
+      var sx = {}; o[d[0]] = c[d[0]].filter(function (k) { if (d[1].indexOf(k) < 0 || sx[k]) return false; sx[k] = 1; return true; });
+    });
+    return (o.order || o.bar || o.hidden || o.side || o.start) ? o : null;
   }
   function load() { try { cfg = clean(JSON.parse(localStorage.getItem(KEY) || 'null')); } catch (e) { cfg = null; } }
   function store() {
@@ -62,17 +73,36 @@
   function curBar() { return cfg && cfg.bar ? cfg.bar : DEF_BAR; }
   function curMenus() { return cfg && cfg.bar ? cfg.menus : { m0: DEF_M0 }; }
   function curOrder() { return cfg && cfg.order ? cfg.order : PUZ; }
+  function curList(n) { return cfg && cfg[n] ? cfg[n] : (n === 'side' ? DEF_SIDE : []); }
+  /* Einstellungen müssen immer erreichbar bleiben: in Seitenmenü, Startseite, Leiste oder „…“-Menü */
+  function kontoPlaces() {
+    var n = curList('side').indexOf('konto') >= 0 ? 1 : 0; if (curList('start').indexOf('konto') >= 0) n++;
+    if (curBar().indexOf('konto') >= 0) n++;
+    var ms = curMenus(); Object.keys(ms).forEach(function (id) { if ((ms[id] || []).indexOf('konto') >= 0) n++; });
+    return n;
+  }
   function ensure() { if (!cfg) cfg = { order: null, bar: null, menus: {} }; }
 
   /* ---- Reihenfolge der Rätsel: Seitenmenü und Startseite ---- */
-  function applyOrder() { applyOrder0(); applyHidden(); }
+  function applyOrder() { applyOrder0(); applyHidden(); applySide(); applyStart(); }
+  function isHid(k, pl) { return !!(cfg && cfg.hw && cfg.hw[k] && cfg.hw[k].indexOf(pl) >= 0); }
   function hiddenList() { return cfg && cfg.hidden ? cfg.hidden : []; }
   function applyHidden() {
     var hl = hiddenList();
-    PUZ.forEach(function (k) {
-      var on = hl.indexOf(k) >= 0, t = document.querySelector('.st-tile[data-key="' + k + '"]'), b = $('tab-' + k);
-      if (t) t.classList.toggle('rsnav-hid', on);
-      if (b) b.classList.toggle('rsnav-hid', on);
+    HIDE.forEach(function (k) {
+      var t = document.querySelector('.st-tile[data-key="' + k + '"]'), b = $('tab-' + k);
+      if (t) t.classList.toggle('rsnav-hid', isHid(k, 'start'));
+      if (b) b.classList.toggle('rsnav-hid', isHid(k, 'side'));
+    });
+    /* leere Abschnitte (Startseite, Seitenmenü) mit ausblenden */
+    Array.prototype.forEach.call(document.querySelectorAll('#view-start section.panel-stack'), function (sec) {
+      var ts = sec.querySelectorAll('.st-tile:not([data-key="hidden"])'); if (!ts.length) return;
+      sec.classList.toggle('rsnav-hid', Array.prototype.every.call(ts, function (t) { return t.classList.contains('rsnav-hid'); }));
+    });
+    var lbl = document.querySelector('#rs-drawer .rs-drawer-label:nth-of-type(2)');
+    Array.prototype.forEach.call(document.querySelectorAll('#rs-drawer .rs-drawer-label'), function (l) {
+      if (l.textContent.trim() !== 'Sammlungen') return;
+      l.classList.toggle('rsnav-hid', ['heft', 'spiele', 'verlauf'].every(function (k) { return isHid(k, 'side'); }));
     });
     var ex = document.querySelector('.st-tile[data-key="hidden"]'), want = hl.length && cfg.startBtn;
     if (ex && !want) ex.remove();
@@ -86,6 +116,50 @@
         grid.appendChild(ex);
       }
     }
+  }
+  /* ---- Seitenmenü-Fuß und Startseite: Einstellungen, Abmelden, Darstellung ---- */
+  function themeRowEl(cls) {
+    var d = document.createElement('div'); d.className = 'rs-am-row ' + cls; d.setAttribute('role', 'group'); d.setAttribute('aria-label', 'Darstellung');
+    var cur = ''; try { cur = localStorage.getItem('rs_theme') || ''; } catch (e) {}
+    d.innerHTML = '<span class="rs-am-label">Darstellung</span><div class="rs-am-seg">' + [['light', 'Hell'], ['dark', 'Dunkel'], ['system', 'Wie das Gerät']].map(function (t) {
+      var src = themeRow && themeRow.querySelector('[data-theme-set="' + t[0] + '"]');
+      return '<button type="button" data-theme-set="' + t[0] + '" aria-pressed="false" aria-label="' + t[1] + '" title="' + t[1] + '">' + (src ? src.innerHTML : t[1]) + '</button>';
+    }).join('') + '</div>';
+    Array.prototype.forEach.call(d.querySelectorAll('[data-theme-set]'), function (b) {
+      b.addEventListener('click', function () { if (typeof applyTheme === 'function') applyTheme(b.getAttribute('data-theme-set')); syncThemeRows(); });
+    });
+    return d;
+  }
+  function syncThemeRows() {
+    var cur = ''; try { cur = document.documentElement.getAttribute('data-theme-mode') || localStorage.getItem('rs_theme') || ''; } catch (e) {}
+    var on = themeRow && themeRow.querySelector('[aria-pressed="true"]'); if (on) cur = on.getAttribute('data-theme-set');
+    Array.prototype.forEach.call(document.querySelectorAll('.rsnav-theme [data-theme-set]'), function (b) { b.setAttribute('aria-pressed', b.getAttribute('data-theme-set') === cur ? 'true' : 'false'); });
+  }
+  function applySide() {
+    var foot = document.querySelector('#rs-drawer .rs-drawer-foot'); if (!foot) return;
+    var l = curList('side'), acc = $('btn-account'), lo = $('rs-dw-logout'), tools = lo && lo.parentNode;
+    var th = $('rs-side-theme');
+    if (l.indexOf('theme') >= 0) { if (!th) { th = themeRowEl('rsnav-theme'); th.id = 'rs-side-theme'; foot.appendChild(th); } } else if (th) th.remove();
+    if (acc) acc.classList.toggle('rsnav-hid', l.indexOf('konto') < 0);
+    if (tools) tools.classList.toggle('rsnav-hid', l.indexOf('logout') < 0);
+    var ord = { konto: acc, logout: tools, theme: th };
+    l.forEach(function (k) { if (ord[k]) foot.appendChild(ord[k]); });
+    syncThemeRows();
+  }
+  function applyStart() {
+    var old = $('rs-st-extra'); if (old) old.remove();
+    var l = curList('start'); if (!l.length) return;
+    var host = document.querySelector('#view-start .main-column'); if (!host) return;
+    var sec = document.createElement('section'); sec.id = 'rs-st-extra'; sec.className = 'panel panel-stack'; sec.setAttribute('aria-label', 'Weiteres');
+    sec.innerHTML = '<h2 class="section-title">Weiteres</h2>'; var g = document.createElement('div'); g.className = 'st-grid'; sec.appendChild(g);
+    l.forEach(function (k) {
+      if (k === 'theme') { var r = themeRowEl('rsnav-theme rsnav-st-theme'); g.appendChild(r); return; }
+      var b = document.createElement('button'); b.type = 'button'; b.className = 'st-tile';
+      b.innerHTML = '<span class="st-ico">' + ic(k) + '</span><span class="st-txt"><span class="st-name">' + esc(LBL[k]) + '</span></span>';
+      b.addEventListener('click', function () { if (k === 'logout') { if (window.RSAUTH && RSAUTH.logout) RSAUTH.logout(); } else if (k === 'konto') { if (window.RSAUTH) RSAUTH.open(); } else if (typeof switchMode === 'function') switchMode(k); });
+      g.appendChild(b);
+    });
+    host.appendChild(sec); syncThemeRows();
   }
   function showHidden() {
     var old = $('rs-hidden-pop'); if (old) old.remove();
@@ -134,9 +208,10 @@
     if (!nav) return;
     if (!cfg || !cfg.bar) return; /* Standard: Leiste bleibt unverändert (inkl. Lieblingsrätsel) */
     Array.prototype.slice.call(nav.querySelectorAll(':scope > button')).forEach(function (b) { b.remove(); });
-    curBar().forEach(function (k) { nav.appendChild(barBtn(k)); });
-    nav.style.setProperty('--rs-bn-n', String(curBar().length));
-    nav.setAttribute('data-n', String(curBar().length));
+    curBar().forEach(function (k) { if (!isHid(k, 'bar')) nav.appendChild(barBtn(k)); });
+    var nb = curBar().filter(function (k) { return !isHid(k, 'bar'); }).length;
+    nav.style.setProperty('--rs-bn-n', String(nb));
+    nav.setAttribute('data-n', String(nb));
     buildMenus(); wireMenus(); markCurrent();
     try { window.dispatchEvent(new Event('resize')); } catch (e) {}
     try { if (window.RSSTART && RSSTART.render) RSSTART.render(); } catch (e) {}
@@ -162,7 +237,7 @@
     if (more0) {
       Array.prototype.slice.call(more0.querySelectorAll('[data-page]')).forEach(function (n) { n.remove(); });
       var o0 = $('rs-am-logout'), o1 = $('rs-am-support');
-      var items = ms.m0 || DEF_M0;
+      var items = (ms.m0 || DEF_M0).filter(function (k) { return !isHid(k, 'bar'); });
       [o0, o1].forEach(function (n) { if (n) n.hidden = true; });
       if (themeRow) themeRow.hidden = items.indexOf('theme') < 0;
       items.forEach(function (k) {
@@ -175,7 +250,7 @@
     MENUIDS.forEach(function (id) {
       if (id === 'm0' || !ms[id]) return;
       var d = document.createElement('div'); d.className = 'rs-appmore'; d.id = 'rs-appmore-' + id; d.setAttribute('data-extra', id); d.setAttribute('role', 'menu'); d.setAttribute('aria-hidden', 'true');
-      ms[id].forEach(function (k) { d.appendChild(k === 'logout' ? actionItem(k) : k === 'support' ? actionItem(k) : pageItem(k)); });
+      ms[id].filter(function (k) { return !isHid(k, 'bar'); }).forEach(function (k) { d.appendChild(k === 'logout' ? actionItem(k) : k === 'support' ? actionItem(k) : pageItem(k)); });
       document.body.appendChild(d);
     });
   }
@@ -233,46 +308,59 @@
   var openPick = '';
   function hasBarUi() { try { return !!nav && getComputedStyle(nav).display !== 'none'; } catch (e) { return true; } }
   function html() {
-    var o = curOrder(), bar = curBar(), ms = curMenus(), h = '';
-    h += '<div class="panel-subblock"><span class="label">Reihenfolge der Rätsel</span><p class="muted-note">Gilt für das Seitenmenü und die Startseite.</p><ol class="rsnav-list">' +
+    var o = curOrder().filter(function (k) { return !(isHid(k, 'side') && isHid(k, 'start')); }), bar = curBar(), ms = curMenus(), h = '', hl = hiddenList();
+    function sec(id, title, body) { return '<details class="panel-subblock rsnav-det"' + (SECS[id] ? ' open' : '') + ' ontoggle="rsNav.sec(\'' + id + '\',this.open)"><summary class="label">' + title + '</summary>' + body + '</details>'; }
+    var PLN = [['side', 'Seitenmenü'], ['start', 'Startseite']]; if (hasBarUi()) PLN.push(['bar', 'Leiste & Menüs']);
+    function hideRow(k) { return '<li class="rsnav-hrow"><span class="rsnav-ico">' + ic(k) + '</span><span class="rsnav-t">' + esc(LBL[k]) + '</span><span class="rsnav-chips">' + PLN.map(function (x) { var on = isHid(k, x[0]); return '<button type="button" class="btn btn-sm" aria-pressed="' + on + '" onclick="rsNav.hideAt(\'' + k + '\',\'' + x[0] + '\')">' + (on ? '✓ ' : '') + x[1] + '</button>'; }).join('') + '</span></li>'; }
+    h += sec('order', 'Reihenfolge der Rätsel', '<p class="muted-note">Gilt für das Seitenmenü und die Startseite. Ausgeblendete Rätsel stehen hier nicht.</p><ol class="rsnav-list">' +
       o.map(function (k, i) { return '<li><span class="rsnav-ico">' + ic(k) + '</span><span class="rsnav-t">' + esc(LBL[k]) + '</span>' +
         '<button type="button" class="btn btn-sm" aria-label="Nach oben" ' + (i === 0 ? 'disabled' : '') + ' onclick="rsNav.move(\'' + k + '\',-1)">↑</button>' +
         '<button type="button" class="btn btn-sm" aria-label="Nach unten" ' + (i === o.length - 1 ? 'disabled' : '') + ' onclick="rsNav.move(\'' + k + '\',1)">↓</button></li>'; }).join('') +
-      '</ol>' + (cfg && cfg.order ? '<button type="button" class="btn btn-sm" onclick="rsNav.resetOrder()">Reihenfolge zurücksetzen</button>' : '') + '</div>';
-    h += '<div class="panel-subblock"><span class="label">Rätsel ausblenden</span><p class="muted-note">Ausgeblendete Rätsel verschwinden aus Menü, Startseite und Leiste. Mit dem Knopf „Ausgeblendet“ rufst du sie in einem Fenster wieder auf.</p><ul class="rsnav-list">' +
-      PUZ.map(function (k) { var on = hiddenList().indexOf(k) >= 0; return '<li><span class="rsnav-ico">' + ic(k) + '</span><span class="rsnav-t">' + esc(LBL[k]) + '</span><button type="button" class="btn btn-sm" onclick="rsNav.toggleHide(\'' + k + '\')">' + (on ? 'Einblenden' : 'Ausblenden') + '</button></li>'; }).join('') + '</ul>' +
-      (hiddenList().length ? '<button type="button" class="btn btn-sm" onclick="rsNav.toggleStart()">' + (cfg.startBtn ? '✓ Knopf „Ausgeblendet“ auf der Startseite' : 'Knopf „Ausgeblendet“ auf der Startseite anzeigen') + '</button>' + (hasBarUi() ? '<p class="muted-note">Für Leiste und „…“-Menüs findest du „Ausgeblendet“ in der Auswahl beim Hinzufügen.</p>' : '') : '') + '</div>';
+      '</ol>' + (cfg && cfg.order ? '<button type="button" class="btn btn-sm" onclick="rsNav.resetOrder()">Reihenfolge zurücksetzen</button>' : ''));
+    h += sec('hide', 'Ausblenden', '<p class="muted-note">Wähle bei jedem Eintrag, wo er ausgeblendet wird (✓ = ausgeblendet). Mit dem Knopf „Ausgeblendet“ rufst du es in einem Fenster wieder auf. Einstellungen lassen sich nicht ausblenden.</p>' +
+      '<span class="rsnav-sub">Rätsel</span><ul class="rsnav-list">' + PUZ.map(hideRow).join('') + '</ul>' +
+      '<span class="rsnav-sub">Verlauf &amp; Heft</span><ul class="rsnav-list">' + ['spiele', 'verlauf', 'heft'].map(hideRow).join('') + '</ul>' +
+      (hl.length ? '<button type="button" class="btn btn-sm" onclick="rsNav.toggleStart()">' + (cfg.startBtn ? '✓ Knopf „Ausgeblendet“ auf der Startseite' : 'Knopf „Ausgeblendet“ auf der Startseite anzeigen') + '</button>' + (hasBarUi() ? '<p class="muted-note">Für Leiste und „…“-Menüs findest du „Ausgeblendet“ in der Auswahl beim Hinzufügen.</p>' : '') : ''));
+    [['side', 'Seitenmenü unten', SIDE_ALL, 'Einträge am Fuß des Seitenmenüs.'], ['start', 'Startseite: Weiteres', START_ALL, 'Zusätzlicher Abschnitt „Weiteres“ auf der Startseite.']].forEach(function (d) {
+      var it = curList(d[0]);
+      h += sec(d[0], d[1], '<p class="muted-note">' + d[3] + '</p><ul class="rsnav-list">' + (it.length ? '' : '<li class="muted-note">Keine Einträge.</li>') +
+        it.map(function (k, i) { return '<li><span class="rsnav-ico">' + ic(k) + '</span><span class="rsnav-t">' + esc(LBL[k]) + '</span><button type="button" class="btn btn-sm" aria-label="Nach oben" ' + (i === 0 ? 'disabled' : '') + ' onclick="rsNav.listMove(\'' + d[0] + '\',\'' + k + '\',-1)">↑</button><button type="button" class="btn btn-sm" aria-label="Nach unten" ' + (i === it.length - 1 ? 'disabled' : '') + ' onclick="rsNav.listMove(\'' + d[0] + '\',\'' + k + '\',1)">↓</button>' + rm("rsNav.listRemove('" + d[0] + "','" + k + "')") + '</li>'; }).join('') +
+        '</ul><button type="button" class="btn btn-sm" onclick="rsNav.pick(\'' + d[0] + '\')">+ Eintrag hinzufügen</button>' +
+        (openPick === d[0] ? picker('rsnav-pk-' + d[0], d[2].filter(function (k) { return it.indexOf(k) < 0; }).map(function (k) { return { k: k, t: LBL[k], icon: ic(k) }; }), function (k) { return "rsNav.listAdd('" + d[0] + "','" + k + "')"; }) : '') +
+        (cfg && cfg[d[0]] ? ' <button type="button" class="btn btn-sm" onclick="rsNav.listReset(\'' + d[0] + '\')">Zurücksetzen</button>' : '') + (kontoPlaces() <= 1 && it.indexOf('konto') >= 0 ? '<p class="muted-note">Einstellungen bleiben hier, damit du sie immer erreichst.</p>' : ''));
+    });
     if (!hasBarUi()) return h;
     /* Leiste */
-    h += '<div class="panel-subblock"><span class="label">Untere Leiste</span><p class="muted-note">Höchstens ' + MAXBAR + ' Einträge.</p><div class="rsnav-bar">' +
+    var barH = '<p class="muted-note">Höchstens ' + MAXBAR + ' Einträge.</p><div class="rsnav-bar">' +
       bar.map(function (k, i) { var m = MENUIDS.indexOf(k) >= 0; return '<div class="rsnav-slot"><span class="rsnav-ico">' + (m ? DOTS : ic(k)) + '</span><span class="rsnav-t">' + (m ? 'Mehr' : esc(SHORT[k] || LBL[k])) + '</span>' + rm("rsNav.barRemove('" + k + "')") + '<span class="rsnav-mv"><button type="button" aria-label="Nach links" ' + (i === 0 ? 'disabled' : '') + ' onclick="rsNav.barMove(\'' + k + '\',-1)">←</button><button type="button" aria-label="Nach rechts" ' + (i === bar.length - 1 ? 'disabled' : '') + ' onclick="rsNav.barMove(\'' + k + '\',1)">→</button></span></div>'; }).join('') +
       (bar.length < MAXBAR ? '<button type="button" class="rsnav-slot rsnav-add" aria-label="Eintrag hinzufügen" onclick="rsNav.pick(\'bar\')"><span class="rsnav-ico">+</span></button>' : '') + '</div>';
     if (openPick === 'bar') {
-      var av = PAGES.filter(function (k) { return bar.indexOf(k) < 0 && (k !== 'hidden' || hiddenList().length) && hiddenList().indexOf(k) < 0; }).map(function (k) { return { k: k, t: LBL[k], icon: ic(k) }; });
+      var av = PAGES.filter(function (k) { return bar.indexOf(k) < 0 && (k !== 'hidden' || hiddenList().length) && !isHid(k, 'bar'); }).map(function (k) { return { k: k, t: LBL[k], icon: ic(k) }; });
       var free = MENUIDS.filter(function (m) { return bar.indexOf(m) < 0; });
       if (free.length) av.push({ k: 'menu', t: '„…“-Menü', icon: DOTS });
-      h += picker('rsnav-pk', av, function (k) { return "rsNav.barAdd('" + k + "')"; });
+      barH += picker('rsnav-pk', av, function (k) { return "rsNav.barAdd('" + k + "')"; });
     }
-    h += (cfg && cfg.bar ? '<button type="button" class="btn btn-sm" onclick="rsNav.resetBar()">Leiste zurücksetzen</button>' : '') + '</div>';
+    barH += (cfg && cfg.bar ? '<button type="button" class="btn btn-sm" onclick="rsNav.resetBar()">Leiste zurücksetzen</button>' : '');
+    h += sec('bar', 'Untere Leiste', barH);
     /* Menüs */
     var mids = bar.filter(function (k) { return MENUIDS.indexOf(k) >= 0; });
     mids.forEach(function (id, n) {
       var it = ms[id] || [];
-      h += '<div class="panel-subblock"><span class="label">„…“-Menü' + (mids.length > 1 ? ' ' + (n + 1) : '') + '</span><ul class="rsnav-list">' +
+      var mh = '<ul class="rsnav-list">' +
         it.map(function (k, i) { return '<li><span class="rsnav-ico">' + ic(k) + (k === 'theme' ? '' : '') + '</span><span class="rsnav-t">' + esc(LBL[k]) + '</span>' + '<button type="button" class="btn btn-sm" aria-label="Nach oben" ' + (i === 0 ? 'disabled' : '') + ' onclick="rsNav.menuMove(\'' + id + '\',\'' + k + '\',-1)">↑</button><button type="button" class="btn btn-sm" aria-label="Nach unten" ' + (i === it.length - 1 ? 'disabled' : '') + ' onclick="rsNav.menuMove(\'' + id + '\',\'' + k + '\',1)">↓</button>' + rm("rsNav.menuRemove('" + id + "','" + k + "')") + '</li>'; }).join('') +
         '</ul><button type="button" class="btn btn-sm" onclick="rsNav.pick(\'' + id + '\')">+ Eintrag hinzufügen</button>';
       if (openPick === id) {
-        var pool = PAGES.filter(function (k) { return (k !== 'hidden' || hiddenList().length) && hiddenList().indexOf(k) < 0; }).concat(['logout']); if (id === 'm0') pool.push('theme');
-        h += picker('rsnav-pk-' + id, pool.filter(function (k) { return it.indexOf(k) < 0; }).map(function (k) { return { k: k, t: LBL[k], icon: ic(k) }; }), function (k) { return "rsNav.menuAdd('" + id + "','" + k + "')"; });
+        var pool = PAGES.filter(function (k) { return (k !== 'hidden' || hiddenList().length) && !isHid(k, 'bar'); }).concat(['logout']); if (id === 'm0') pool.push('theme');
+        mh += picker('rsnav-pk-' + id, pool.filter(function (k) { return it.indexOf(k) < 0; }).map(function (k) { return { k: k, t: LBL[k], icon: ic(k) }; }), function (k) { return "rsNav.menuAdd('" + id + "','" + k + "')"; });
       }
-      h += '</div>';
+      h += sec('menu' + id, '„…“-Menü' + (mids.length > 1 ? ' ' + (n + 1) : ''), mh);
     });
     return h;
   }
   function paint() { var e = $('rsnav-ed'); if (e) e.innerHTML = html(); }
   function changed(rebuild) { store(); if (rebuild) buildBar(); paint(); }
   function toDefaultsIfNeeded() { ensure(); if (!cfg.bar) { cfg.bar = DEF_BAR.slice(); cfg.menus = { m0: DEF_M0.slice() }; } }
-  function tidy() { if (cfg && !cfg.order && !cfg.bar && !(cfg.hidden && cfg.hidden.length)) cfg = null; }
+  function tidy() { if (cfg && !cfg.order && !cfg.bar && !cfg.side && !cfg.start && !(cfg.hidden && cfg.hidden.length)) cfg = null; }
 
   window.rsNav = {
     hasOrder: function () { return !!(cfg && cfg.order); },
@@ -284,22 +372,25 @@
     mount: function () { openPick = ''; paint(); },
     editorHtml: function () { return '<div id="rsnav-ed"></div>'; },
     pick: function (w) { openPick = openPick === w ? '' : w; paint(); },
-    move: function (k, d) { ensure(); var o = curOrder().slice(), i = o.indexOf(k), j = i + d; if (i < 0 || j < 0 || j >= o.length) return; o.splice(i, 1); o.splice(j, 0, k); cfg.order = o; store(); applyOrder(); paint(); },
+    move: function (k, d) { ensure(); var o = curOrder().slice(), i = o.indexOf(k), j = i + d; while (j >= 0 && j < o.length && isHid(o[j], 'side') && isHid(o[j], 'start')) j += d; if (i < 0 || j < 0 || j >= o.length) return; o.splice(i, 1); o.splice(j, 0, k); cfg.order = o; store(); applyOrder(); paint(); },
     resetOrder: function () { if (!cfg) return; cfg.order = null; tidy(); store(); resetOrderDom(); try { if (window.rsFav) rsFav.apply(); } catch (e) {} paint(); },
-    barRemove: function (k) { toDefaultsIfNeeded(); cfg.bar = cfg.bar.filter(function (x) { return x !== k; }); delete cfg.menus[k]; openPick = ''; changed(true); },
+    barRemove: function (k) { if (k === 'konto' && kontoPlaces() <= 1) return; toDefaultsIfNeeded(); cfg.bar = cfg.bar.filter(function (x) { return x !== k; }); delete cfg.menus[k]; openPick = ''; changed(true); },
     barMove: function (k, d) { toDefaultsIfNeeded(); var b = cfg.bar, i = b.indexOf(k), j = i + d; if (i < 0 || j < 0 || j >= b.length) return; b.splice(i, 1); b.splice(j, 0, k); changed(true); },
     menuMove: function (id, k, d) { toDefaultsIfNeeded(); var l = cfg.menus[id] || []; var i = l.indexOf(k), j = i + d; if (i < 0 || j < 0 || j >= l.length) return; l.splice(i, 1); l.splice(j, 0, k); changed(true); },
     showHidden: showHidden,
+    sec: function (id, on) { SECS[id] = !!on; },
+    listMove: function (n, k, d) { ensure(); var l = curList(n).slice(), i = l.indexOf(k), j = i + d; if (i < 0 || j < 0 || j >= l.length) return; l.splice(i, 1); l.splice(j, 0, k); cfg[n] = l; store(); applyOrder(); paint(); },
+    listRemove: function (n, k) { if (k === 'konto' && kontoPlaces() <= 1) return; ensure(); cfg[n] = curList(n).filter(function (x) { return x !== k; }); store(); applyOrder(); paint(); },
+    listAdd: function (n, k) { ensure(); var l = curList(n).slice(); if (l.indexOf(k) < 0) l.push(k); cfg[n] = l; openPick = ''; store(); applyOrder(); paint(); },
+    listReset: function (n) { if (!cfg) return; delete cfg[n]; tidy(); store(); applyOrder(); paint(); },
     toggleStart: function () { if (!cfg || !cfg.hidden) return; cfg.startBtn = !cfg.startBtn; if (!cfg.startBtn) delete cfg.startBtn; store(); applyHidden(); paint(); },
-    toggleHide: function (k) {
-      ensure(); var hl = (cfg.hidden || []).slice(), i = hl.indexOf(k);
-      if (i >= 0) hl.splice(i, 1); else { hl.push(k); if (!cfg.bar && DEF_BAR.indexOf(k) >= 0) toDefaultsIfNeeded(); }
-      cfg.hidden = hl;
-      if (cfg.bar) {
-        var drop = function (x) { return hl.indexOf(x) < 0 && (x !== 'hidden' || hl.length); };
-        cfg.bar = cfg.bar.filter(drop); Object.keys(cfg.menus).forEach(function (id) { cfg.menus[id] = (cfg.menus[id] || []).filter(drop); });
-      }
-      if (!hl.length) { delete cfg.hidden; delete cfg.startBtn; } tidy(); store(); applyHidden(); if (cfg && cfg.bar) buildBar(); paint();
+    hideAt: function (k, pl) {
+      if (HIDE.indexOf(k) < 0) return; ensure(); var hw = cfg.hw || {}, l = (hw[k] || []).slice(), i = l.indexOf(pl);
+      if (i >= 0) l.splice(i, 1); else { l.push(pl); if (pl === 'bar' && !cfg.bar) toDefaultsIfNeeded(); }
+      if (l.length) hw[k] = l; else delete hw[k];
+      cfg.hw = hw; cfg.hidden = HIDE.filter(function (x) { return hw[x]; });
+      if (!cfg.hidden.length) { delete cfg.hidden; delete cfg.hw; delete cfg.startBtn; }
+      tidy(); store(); applyHidden(); if (cfg && cfg.bar) buildBar(); paint();
     },
     barAdd: function (k) {
       toDefaultsIfNeeded(); if (cfg.bar.length >= MAXBAR) return;
@@ -308,7 +399,7 @@
       openPick = ''; changed(true);
     },
     resetBar: function () { if (!cfg) return; var had = true; cfg.bar = null; cfg.menus = {}; tidy(); store(); openPick = ''; if (had) { location.reload(); } },
-    menuRemove: function (id, k) { toDefaultsIfNeeded(); cfg.menus[id] = (cfg.menus[id] || []).filter(function (x) { return x !== k; }); changed(true); },
+    menuRemove: function (id, k) { if (k === 'konto' && kontoPlaces() <= 1) return; toDefaultsIfNeeded(); cfg.menus[id] = (cfg.menus[id] || []).filter(function (x) { return x !== k; }); changed(true); },
     menuAdd: function (id, k) { toDefaultsIfNeeded(); var l = cfg.menus[id] || (cfg.menus[id] = []); if (l.indexOf(k) < 0) l.push(k); openPick = ''; changed(true); }
   };
   window.addEventListener('resize', function () { var e = $('rsnav-ed'); if (e) paint(); });
