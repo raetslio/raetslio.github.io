@@ -7,9 +7,9 @@
   'use strict';
   var KEY = 'rs_nav', MAXBAR = 5, MENUIDS = ['m0', 'm1', 'm2', 'm3'];
   var PUZ = ['raetslio', 'sudoku', 'binoxxo', 'mauer', 'labyrinth', 'magic', 'wortsuche', 'hitori'];
-  var LBL = { start: 'Start', raetslio: 'Rätslio', sudoku: 'Sudoku', binoxxo: 'Binoxxo', mauer: 'Zahlenmauer', labyrinth: 'Labyrinth', magic: 'Magisches Quadrat', wortsuche: 'Suchsel', hitori: 'Hitori', heft: 'Rätselheft', spiele: 'Spielverlauf', verlauf: 'Druckverlauf', konto: 'Einstellungen', support: 'Support', logout: 'Abmelden', theme: 'Darstellung' };
+  var LBL = { start: 'Start', raetslio: 'Rätslio', sudoku: 'Sudoku', binoxxo: 'Binoxxo', mauer: 'Zahlenmauer', labyrinth: 'Labyrinth', magic: 'Magisches Quadrat', wortsuche: 'Suchsel', hitori: 'Hitori', hidden: 'Ausgeblendet', heft: 'Rätselheft', spiele: 'Spielverlauf', verlauf: 'Druckverlauf', konto: 'Einstellungen', support: 'Support', logout: 'Abmelden', theme: 'Darstellung' };
   var SHORT = { magic: 'Magisch', heft: 'Heft', spiele: 'Spiele', verlauf: 'Druck', mauer: 'Mauer', konto: 'Einst.', wortsuche: 'Suchsel' };
-  var PAGES = ['start'].concat(PUZ, ['heft', 'spiele', 'verlauf', 'konto', 'support']);
+  var PAGES = ['start'].concat(PUZ, ['hidden', 'heft', 'spiele', 'verlauf', 'konto', 'support']);
   var DEF_BAR = ['start', 'raetslio', 'konto', 'm0'], DEF_M0 = ['logout', 'support', 'theme'];
   var $ = function (id) { return document.getElementById(id); };
   var esc = function (s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); };
@@ -27,6 +27,7 @@
   IC.support = IC.support || (more0 && more0.querySelector('#rs-am-support svg') ? more0.querySelector('#rs-am-support svg').outerHTML : '');
   var themeRow = more0 && more0.querySelector('.rs-am-row');
 
+  IC.hidden = '<svg class="icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3l18 18"/><path d="M10.6 6.1A9.8 9.8 0 0 1 12 6c5 0 9 6 9 6a15 15 0 0 1-3.2 3.6M6.5 7.6A15 15 0 0 0 3 12s4 6 9 6c1.1 0 2.1-.2 3-.6"/><path d="M9.9 10a3 3 0 0 0 4.1 4.1"/></svg>';
   var cfg = null;
   function clean(c) {
     if (!c || typeof c !== 'object') return null;
@@ -48,7 +49,9 @@
         o.menus[k] = it;
       });
     }
-    return (o.order || o.bar) ? o : null;
+    if (Array.isArray(c.hidden)) { var sh = {}; o.hidden = c.hidden.filter(function (k) { if (PUZ.indexOf(k) < 0 || sh[k]) return false; sh[k] = 1; return true; }); if (!o.hidden.length) delete o.hidden; }
+    if (o.hidden && c.startBtn) o.startBtn = true;
+    return (o.order || o.bar || o.hidden) ? o : null;
   }
   function load() { try { cfg = clean(JSON.parse(localStorage.getItem(KEY) || 'null')); } catch (e) { cfg = null; } }
   function store() {
@@ -62,7 +65,44 @@
   function ensure() { if (!cfg) cfg = { order: null, bar: null, menus: {} }; }
 
   /* ---- Reihenfolge der Rätsel: Seitenmenü und Startseite ---- */
-  function applyOrder() {
+  function applyOrder() { applyOrder0(); applyHidden(); }
+  function hiddenList() { return cfg && cfg.hidden ? cfg.hidden : []; }
+  function applyHidden() {
+    var hl = hiddenList();
+    PUZ.forEach(function (k) {
+      var on = hl.indexOf(k) >= 0, t = document.querySelector('.st-tile[data-key="' + k + '"]'), b = $('tab-' + k);
+      if (t) t.classList.toggle('rsnav-hid', on);
+      if (b) b.classList.toggle('rsnav-hid', on);
+    });
+    var ex = document.querySelector('.st-tile[data-key="hidden"]'), want = hl.length && cfg.startBtn;
+    if (ex && !want) ex.remove();
+    if (want) {
+      var grid = document.querySelector('.st-tile[data-key="sudoku"]'); grid = grid && grid.parentNode;
+      if (grid) {
+        if (!ex) {
+          ex = document.createElement('button'); ex.type = 'button'; ex.className = 'st-tile'; ex.setAttribute('data-key', 'hidden'); ex.setAttribute('onclick', 'rsNav.showHidden()');
+          ex.innerHTML = '<span class="st-ico">' + IC.hidden + '</span><span class="st-txt"><span class="st-name">Ausgeblendet</span><span class="st-desc">Rätsel, die du ausgeblendet hast</span></span><svg class="st-arrow icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>';
+        }
+        grid.appendChild(ex);
+      }
+    }
+  }
+  function showHidden() {
+    var old = $('rs-hidden-pop'); if (old) old.remove();
+    var hl = hiddenList(), m = document.createElement('div');
+    m.id = 'rs-hidden-pop'; m.className = 'modal-backdrop rs-confirm'; m.setAttribute('data-open', 'true'); m.setAttribute('data-rs-confirm', '1'); m.setAttribute('role', 'dialog'); m.setAttribute('aria-modal', 'true'); m.setAttribute('aria-label', 'Ausgeblendet');
+    var card = document.createElement('div'); card.className = 'modal-card';
+    card.innerHTML = '<h2 class="section-title">Ausgeblendet</h2>' + (hl.length ? '' : '<p>Du hast keine Rätsel ausgeblendet.</p>');
+    var list = document.createElement('div'); list.className = 'rsnav-hpop';
+    hl.forEach(function (k) { var b = document.createElement('button'); b.type = 'button'; b.className = 'btn'; b.innerHTML = (IC[k] || '') + '<span>' + esc(LBL[k]) + '</span>'; b.addEventListener('click', function () { end(); if (typeof switchMode === 'function') switchMode(k); }); list.appendChild(b); });
+    var row = document.createElement('div'); row.className = 'rs-confirm-actions'; var no = document.createElement('button'); no.type = 'button'; no.className = 'btn'; no.textContent = 'Schließen'; row.appendChild(no);
+    card.appendChild(list); card.appendChild(row); m.appendChild(card);
+    function end() { document.removeEventListener('keydown', key, true); m.remove(); }
+    function key(e) { if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); end(); } }
+    no.onclick = end; m.onclick = function (e) { if (e.target === m) end(); }; document.addEventListener('keydown', key, true);
+    closeAll(); document.body.appendChild(m); (list.querySelector('button') || no).focus();
+  }
+  function applyOrder0() {
     if (!cfg || !cfg.order) return;
     var ord = cfg.order;
     var grid = document.querySelector('.st-tile[data-key="sudoku"]'); grid = grid && grid.parentNode;
@@ -87,7 +127,7 @@
       b.innerHTML = DOTS + '<span>Mehr</span>'; return b;
     }
     b.setAttribute('data-tab', k);
-    if (k === 'konto') b.setAttribute('onclick', 'RSAUTH.open()'); else b.setAttribute('onclick', "switchMode('" + k + "')");
+    if (k === 'konto') b.setAttribute('onclick', 'RSAUTH.open()'); else if (k === 'hidden') b.setAttribute('onclick', 'rsNav.showHidden()'); else b.setAttribute('onclick', "switchMode('" + k + "')");
     b.innerHTML = (IC[k] || '') + '<span>' + esc(SHORT[k] || LBL[k]) + '</span>'; return b;
   }
   function buildBar() {
@@ -106,7 +146,7 @@
   function pageItem(k) {
     var b = document.createElement('button'); b.type = 'button'; b.setAttribute('role', 'menuitem'); b.className = 'rs-am-item'; b.setAttribute('data-page', k);
     b.innerHTML = (IC[k] || '') + '<span>' + esc(LBL[k]) + '</span>';
-    b.addEventListener('click', function () { closeAll(); if (k === 'konto') window.RSAUTH && RSAUTH.open(); else if (typeof switchMode === 'function') switchMode(k); });
+    b.addEventListener('click', function () { closeAll(); if (k === 'hidden') showHidden(); else if (k === 'konto') window.RSAUTH && RSAUTH.open(); else if (typeof switchMode === 'function') switchMode(k); });
     return b;
   }
   function actionItem(k) {
@@ -199,13 +239,16 @@
         '<button type="button" class="btn btn-sm" aria-label="Nach oben" ' + (i === 0 ? 'disabled' : '') + ' onclick="rsNav.move(\'' + k + '\',-1)">↑</button>' +
         '<button type="button" class="btn btn-sm" aria-label="Nach unten" ' + (i === o.length - 1 ? 'disabled' : '') + ' onclick="rsNav.move(\'' + k + '\',1)">↓</button></li>'; }).join('') +
       '</ol>' + (cfg && cfg.order ? '<button type="button" class="btn btn-sm" onclick="rsNav.resetOrder()">Reihenfolge zurücksetzen</button>' : '') + '</div>';
+    h += '<div class="panel-subblock"><span class="label">Rätsel ausblenden</span><p class="muted-note">Ausgeblendete Rätsel verschwinden aus Menü, Startseite und Leiste. Mit dem Knopf „Ausgeblendet“ rufst du sie in einem Fenster wieder auf.</p><ul class="rsnav-list">' +
+      PUZ.map(function (k) { var on = hiddenList().indexOf(k) >= 0; return '<li><span class="rsnav-ico">' + ic(k) + '</span><span class="rsnav-t">' + esc(LBL[k]) + '</span><button type="button" class="btn btn-sm" onclick="rsNav.toggleHide(\'' + k + '\')">' + (on ? 'Einblenden' : 'Ausblenden') + '</button></li>'; }).join('') + '</ul>' +
+      (hiddenList().length ? '<button type="button" class="btn btn-sm" onclick="rsNav.toggleStart()">' + (cfg.startBtn ? '✓ Knopf „Ausgeblendet“ auf der Startseite' : 'Knopf „Ausgeblendet“ auf der Startseite anzeigen') + '</button>' + (hasBarUi() ? '<p class="muted-note">Für Leiste und „…“-Menüs findest du „Ausgeblendet“ in der Auswahl beim Hinzufügen.</p>' : '') : '') + '</div>';
     if (!hasBarUi()) return h;
     /* Leiste */
-    h += '<div class="panel-subblock"><span class="label">Untere Leiste</span><p class="muted-note">Wird nur auf Geräten mit unterer Leiste angezeigt (z. B. iPhone als App). Höchstens ' + MAXBAR + ' Einträge.</p><div class="rsnav-bar">' +
-      bar.map(function (k) { var m = MENUIDS.indexOf(k) >= 0; return '<div class="rsnav-slot"><span class="rsnav-ico">' + (m ? DOTS : ic(k)) + '</span><span class="rsnav-t">' + (m ? 'Mehr' : esc(SHORT[k] || LBL[k])) + '</span>' + rm("rsNav.barRemove('" + k + "')") + '</div>'; }).join('') +
+    h += '<div class="panel-subblock"><span class="label">Untere Leiste</span><p class="muted-note">Höchstens ' + MAXBAR + ' Einträge.</p><div class="rsnav-bar">' +
+      bar.map(function (k, i) { var m = MENUIDS.indexOf(k) >= 0; return '<div class="rsnav-slot"><span class="rsnav-ico">' + (m ? DOTS : ic(k)) + '</span><span class="rsnav-t">' + (m ? 'Mehr' : esc(SHORT[k] || LBL[k])) + '</span>' + rm("rsNav.barRemove('" + k + "')") + '<span class="rsnav-mv"><button type="button" aria-label="Nach links" ' + (i === 0 ? 'disabled' : '') + ' onclick="rsNav.barMove(\'' + k + '\',-1)">←</button><button type="button" aria-label="Nach rechts" ' + (i === bar.length - 1 ? 'disabled' : '') + ' onclick="rsNav.barMove(\'' + k + '\',1)">→</button></span></div>'; }).join('') +
       (bar.length < MAXBAR ? '<button type="button" class="rsnav-slot rsnav-add" aria-label="Eintrag hinzufügen" onclick="rsNav.pick(\'bar\')"><span class="rsnav-ico">+</span></button>' : '') + '</div>';
     if (openPick === 'bar') {
-      var av = PAGES.filter(function (k) { return bar.indexOf(k) < 0; }).map(function (k) { return { k: k, t: LBL[k], icon: ic(k) }; });
+      var av = PAGES.filter(function (k) { return bar.indexOf(k) < 0 && (k !== 'hidden' || hiddenList().length) && hiddenList().indexOf(k) < 0; }).map(function (k) { return { k: k, t: LBL[k], icon: ic(k) }; });
       var free = MENUIDS.filter(function (m) { return bar.indexOf(m) < 0; });
       if (free.length) av.push({ k: 'menu', t: '„…“-Menü', icon: DOTS });
       h += picker('rsnav-pk', av, function (k) { return "rsNav.barAdd('" + k + "')"; });
@@ -216,10 +259,10 @@
     mids.forEach(function (id, n) {
       var it = ms[id] || [];
       h += '<div class="panel-subblock"><span class="label">„…“-Menü' + (mids.length > 1 ? ' ' + (n + 1) : '') + '</span><ul class="rsnav-list">' +
-        it.map(function (k) { return '<li><span class="rsnav-ico">' + ic(k) + (k === 'theme' ? '' : '') + '</span><span class="rsnav-t">' + esc(LBL[k]) + '</span>' + rm("rsNav.menuRemove('" + id + "','" + k + "')") + '</li>'; }).join('') +
+        it.map(function (k, i) { return '<li><span class="rsnav-ico">' + ic(k) + (k === 'theme' ? '' : '') + '</span><span class="rsnav-t">' + esc(LBL[k]) + '</span>' + '<button type="button" class="btn btn-sm" aria-label="Nach oben" ' + (i === 0 ? 'disabled' : '') + ' onclick="rsNav.menuMove(\'' + id + '\',\'' + k + '\',-1)">↑</button><button type="button" class="btn btn-sm" aria-label="Nach unten" ' + (i === it.length - 1 ? 'disabled' : '') + ' onclick="rsNav.menuMove(\'' + id + '\',\'' + k + '\',1)">↓</button>' + rm("rsNav.menuRemove('" + id + "','" + k + "')") + '</li>'; }).join('') +
         '</ul><button type="button" class="btn btn-sm" onclick="rsNav.pick(\'' + id + '\')">+ Eintrag hinzufügen</button>';
       if (openPick === id) {
-        var pool = PAGES.concat(['logout']); if (id === 'm0') pool.push('theme');
+        var pool = PAGES.filter(function (k) { return (k !== 'hidden' || hiddenList().length) && hiddenList().indexOf(k) < 0; }).concat(['logout']); if (id === 'm0') pool.push('theme');
         h += picker('rsnav-pk-' + id, pool.filter(function (k) { return it.indexOf(k) < 0; }).map(function (k) { return { k: k, t: LBL[k], icon: ic(k) }; }), function (k) { return "rsNav.menuAdd('" + id + "','" + k + "')"; });
       }
       h += '</div>';
@@ -229,7 +272,7 @@
   function paint() { var e = $('rsnav-ed'); if (e) e.innerHTML = html(); }
   function changed(rebuild) { store(); if (rebuild) buildBar(); paint(); }
   function toDefaultsIfNeeded() { ensure(); if (!cfg.bar) { cfg.bar = DEF_BAR.slice(); cfg.menus = { m0: DEF_M0.slice() }; } }
-  function tidy() { if (cfg && !cfg.order && !cfg.bar) cfg = null; }
+  function tidy() { if (cfg && !cfg.order && !cfg.bar && !(cfg.hidden && cfg.hidden.length)) cfg = null; }
 
   window.rsNav = {
     hasOrder: function () { return !!(cfg && cfg.order); },
@@ -244,6 +287,20 @@
     move: function (k, d) { ensure(); var o = curOrder().slice(), i = o.indexOf(k), j = i + d; if (i < 0 || j < 0 || j >= o.length) return; o.splice(i, 1); o.splice(j, 0, k); cfg.order = o; store(); applyOrder(); paint(); },
     resetOrder: function () { if (!cfg) return; cfg.order = null; tidy(); store(); resetOrderDom(); try { if (window.rsFav) rsFav.apply(); } catch (e) {} paint(); },
     barRemove: function (k) { toDefaultsIfNeeded(); cfg.bar = cfg.bar.filter(function (x) { return x !== k; }); delete cfg.menus[k]; openPick = ''; changed(true); },
+    barMove: function (k, d) { toDefaultsIfNeeded(); var b = cfg.bar, i = b.indexOf(k), j = i + d; if (i < 0 || j < 0 || j >= b.length) return; b.splice(i, 1); b.splice(j, 0, k); changed(true); },
+    menuMove: function (id, k, d) { toDefaultsIfNeeded(); var l = cfg.menus[id] || []; var i = l.indexOf(k), j = i + d; if (i < 0 || j < 0 || j >= l.length) return; l.splice(i, 1); l.splice(j, 0, k); changed(true); },
+    showHidden: showHidden,
+    toggleStart: function () { if (!cfg || !cfg.hidden) return; cfg.startBtn = !cfg.startBtn; if (!cfg.startBtn) delete cfg.startBtn; store(); applyHidden(); paint(); },
+    toggleHide: function (k) {
+      ensure(); var hl = (cfg.hidden || []).slice(), i = hl.indexOf(k);
+      if (i >= 0) hl.splice(i, 1); else { hl.push(k); if (!cfg.bar && DEF_BAR.indexOf(k) >= 0) toDefaultsIfNeeded(); }
+      cfg.hidden = hl;
+      if (cfg.bar) {
+        var drop = function (x) { return hl.indexOf(x) < 0 && (x !== 'hidden' || hl.length); };
+        cfg.bar = cfg.bar.filter(drop); Object.keys(cfg.menus).forEach(function (id) { cfg.menus[id] = (cfg.menus[id] || []).filter(drop); });
+      }
+      if (!hl.length) { delete cfg.hidden; delete cfg.startBtn; } tidy(); store(); applyHidden(); if (cfg && cfg.bar) buildBar(); paint();
+    },
     barAdd: function (k) {
       toDefaultsIfNeeded(); if (cfg.bar.length >= MAXBAR) return;
       if (k === 'menu') { var id = MENUIDS.filter(function (m) { return cfg.bar.indexOf(m) < 0; })[0]; if (!id) return; cfg.bar.push(id); cfg.menus[id] = id === 'm0' ? DEF_M0.slice() : ['support']; }

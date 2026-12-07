@@ -452,3 +452,15 @@ button.acct-profilecard .acct-chev { margin-left: auto; width: 20px; height: 20p
 .rsnav-pick .btn { display: inline-flex; align-items: center; gap: 6px; }
 .rsnav-pick .icon-svg { width: 16px; height: 16px; }
 .rs-appmore [hidden] { display: none !important; }
+
+#rsnav-ed { display: flex; flex-direction: column; gap: var(--space-md, 16px); }
+#rsnav-ed > .panel-subblock { margin: 0; }
+.rsnav-slot { padding-bottom: 28px; }
+.rsnav-mv { position: absolute; left: 0; right: 0; bottom: 2px; display: flex; justify-content: center; gap: 4px; }
+.rsnav-mv button { width: 24px; height: 22px; padding: 0; border: 0; border-radius: 8px; background: rgba(255,255,255,.25); color: inherit; font: 700 .85rem/1 var(--font-body); cursor: pointer; }
+.rsnav-mv button:disabled { opacity: .3; cursor: default; }
+
+.rsnav-hid { display: none !important; }
+.rsnav-hpop { display: flex; flex-direction: column; gap: 8px; margin: 12px 0; }
+.rsnav-hpop .btn { display: flex; align-items: center; justify-content: flex-start; gap: 10px; }
+.rsnav-hpop .icon-svg { width: 20px; height: 20px; }
