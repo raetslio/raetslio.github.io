@@ -1,5 +1,5 @@
 /* ======================================================================
-   Fortgeschrittene Einstellungen: Reihenfolge der Rätsel (Menü + Startseite), untere Leiste und „…“-Menüs anpassen.
+   Erweitert: Reihenfolge der Rätsel (Menü + Startseite), untere Leiste und „…“-Menüs anpassen.
    Gespeichert in appState.nav (wird mit dem Konto synchronisiert) und als Kopie in localStorage 'rs_nav' (schnelles Anwenden beim Laden).
    Form: { order: [Rätselschlüssel]|null, bar: ['start', …, 'm0']|null, menus: { m0: ['logout','support','theme'], m1: [...] } }
    ====================================================================== */
@@ -97,7 +97,7 @@
     curBar().forEach(function (k) { nav.appendChild(barBtn(k)); });
     nav.style.setProperty('--rs-bn-n', String(curBar().length));
     nav.setAttribute('data-n', String(curBar().length));
-    buildMenus(); wireMenus();
+    buildMenus(); wireMenus(); markCurrent();
     try { window.dispatchEvent(new Event('resize')); } catch (e) {}
     try { if (window.RSSTART && RSSTART.render) RSSTART.render(); } catch (e) {}
   }
@@ -140,10 +140,31 @@
     });
   }
   function closeAll() {
+    if (more0) { more0.classList.remove('rs-open'); more0.setAttribute('aria-hidden', 'true'); }
     Array.prototype.forEach.call(document.querySelectorAll('.rs-appmore[data-extra]'), function (n) { n.classList.remove('rs-open'); n.setAttribute('aria-hidden', 'true'); });
     Array.prototype.forEach.call(document.querySelectorAll('#rs-appnav button[data-menu]:not(#rs-am-btn)'), function (b) { b.classList.remove('rs-am-on'); b.setAttribute('aria-expanded', 'false'); });
   }
+  function markCurrent() {
+    if (!nav) return;
+    var m = ''; try { m = (document.body.getAttribute('data-mode') || (window.appState && appState.mode) || '').toString(); } catch (e) {}
+    if (!m) { var p = location.pathname.replace(/^\/|\/$/g, '').split('/')[0]; m = p || 'start'; }
+    var t = nav.querySelector(':scope > button[data-tab="' + m + '"]');
+    if (t) t.setAttribute('aria-current', 'page');
+  }
+  function syncM0() {
+    var b0 = $('rs-am-btn'); if (!b0 || !more0) return;
+    var o = more0.classList.contains('rs-open'); b0.classList.toggle('rs-am-on', o); b0.setAttribute('aria-expanded', o ? 'true' : 'false');
+  }
   function wireMenus() {
+    var b0 = $('rs-am-btn');
+    if (b0 && more0 && !b0.__rsw) {
+      b0.__rsw = 1;
+      b0.addEventListener('click', function (e) {
+        e.stopPropagation();
+        var open = !more0.classList.contains('rs-open'); closeAll();
+        more0.classList.toggle('rs-open', open); more0.setAttribute('aria-hidden', open ? 'false' : 'true'); syncM0();
+      });
+    }
     Array.prototype.forEach.call(document.querySelectorAll('#rs-appnav button[data-menu]:not(#rs-am-btn)'), function (b) {
       b.addEventListener('click', function (e) {
         e.stopPropagation();
@@ -153,15 +174,16 @@
       });
     });
   }
+  if (more0 && window.MutationObserver) new MutationObserver(syncM0).observe(more0, { attributes: true, attributeFilter: ['class'] });
   if (!window.__rsNavDoc) {
     window.__rsNavDoc = 1;
-    document.addEventListener('click', function (e) { if (!e.target.closest || (!e.target.closest('.rs-appmore[data-extra]'))) closeAll(); });
+    document.addEventListener('click', function (e) { if (!e.target.closest || (!e.target.closest('.rs-appmore')) && !(e.target.closest('#rs-appnav button[data-menu]'))) closeAll(); });
     document.addEventListener('keydown', function (e) { if (e.key === 'Escape') closeAll(); });
     document.addEventListener('scroll', function () { closeAll(); }, { capture: true, passive: true });
     var dr = $('rs-drawer'); if (dr && window.MutationObserver) new MutationObserver(closeAll).observe(dr, { attributes: true, attributeFilter: ['aria-selected'], subtree: true });
   }
 
-  /* ---- Editor (Einstellungen > Fortgeschritten) ---- */
+  /* ---- Editor (Einstellungen > Erweitert) ---- */
   function ic(k) { return IC[k] || ''; }
   function rm(b) { return '<button type="button" class="rsnav-x" aria-label="Entfernen" onclick="' + b + '">−</button>'; }
   function picker(id, list, onpick) {
@@ -169,6 +191,7 @@
     return '<div class="rsnav-pick" id="' + id + '">' + list.map(function (x) { return '<button type="button" class="btn btn-sm" onclick="' + onpick(x.k) + '">' + (x.icon || '') + '<span>' + esc(x.t) + '</span></button>'; }).join('') + '</div>';
   }
   var openPick = '';
+  function hasBarUi() { try { return !!nav && getComputedStyle(nav).display !== 'none'; } catch (e) { return true; } }
   function html() {
     var o = curOrder(), bar = curBar(), ms = curMenus(), h = '';
     h += '<div class="panel-subblock"><span class="label">Reihenfolge der Rätsel</span><p class="muted-note">Gilt für das Seitenmenü und die Startseite.</p><ol class="rsnav-list">' +
@@ -176,6 +199,7 @@
         '<button type="button" class="btn btn-sm" aria-label="Nach oben" ' + (i === 0 ? 'disabled' : '') + ' onclick="rsNav.move(\'' + k + '\',-1)">↑</button>' +
         '<button type="button" class="btn btn-sm" aria-label="Nach unten" ' + (i === o.length - 1 ? 'disabled' : '') + ' onclick="rsNav.move(\'' + k + '\',1)">↓</button></li>'; }).join('') +
       '</ol>' + (cfg && cfg.order ? '<button type="button" class="btn btn-sm" onclick="rsNav.resetOrder()">Reihenfolge zurücksetzen</button>' : '') + '</div>';
+    if (!hasBarUi()) return h;
     /* Leiste */
     h += '<div class="panel-subblock"><span class="label">Untere Leiste</span><p class="muted-note">Wird nur auf Geräten mit unterer Leiste angezeigt (z. B. iPhone als App). Höchstens ' + MAXBAR + ' Einträge.</p><div class="rsnav-bar">' +
       bar.map(function (k) { var m = MENUIDS.indexOf(k) >= 0; return '<div class="rsnav-slot"><span class="rsnav-ico">' + (m ? DOTS : ic(k)) + '</span><span class="rsnav-t">' + (m ? 'Mehr' : esc(SHORT[k] || LBL[k])) + '</span>' + rm("rsNav.barRemove('" + k + "')") + '</div>'; }).join('') +
@@ -230,6 +254,7 @@
     menuRemove: function (id, k) { toDefaultsIfNeeded(); cfg.menus[id] = (cfg.menus[id] || []).filter(function (x) { return x !== k; }); changed(true); },
     menuAdd: function (id, k) { toDefaultsIfNeeded(); var l = cfg.menus[id] || (cfg.menus[id] = []); if (l.indexOf(k) < 0) l.push(k); openPick = ''; changed(true); }
   };
+  window.addEventListener('resize', function () { var e = $('rsnav-ed'); if (e) paint(); });
   load(); buildBar(); applyOrder();
   if (window.appState) appState.nav = cfg;
 })();

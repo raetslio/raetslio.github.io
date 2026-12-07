@@ -437,7 +437,7 @@ button.acct-profilecard .acct-chev { margin-left: auto; width: 20px; height: 20p
   }
 }
 
-/* Fortgeschrittene Einstellungen (js/nav-config.js) */
+/* Erweitert (js/nav-config.js) */
 .rsnav-list { list-style: none; margin: 8px 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
 .rsnav-list li { display: flex; align-items: center; gap: 10px; }
 .rsnav-t { flex: 1; min-width: 0; }
