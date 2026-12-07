@@ -78,7 +78,7 @@
 /* Auf allen Geräten sichtbar (Handy, Tablet, Computer) */
 @media all {
   .rs-appnav {
-    display: grid; grid-template-columns: repeat(4, 1fr);
+    display: grid; grid-template-columns: repeat(var(--rs-bn-n, 4), 1fr);
     position: fixed; left: 0; right: 0; bottom: 0; z-index: 40; touch-action: none;
     padding-bottom: env(safe-area-inset-bottom, 0px);
     background: var(--primary); box-shadow: 0 -2px 12px rgba(0, 0, 0, .12);

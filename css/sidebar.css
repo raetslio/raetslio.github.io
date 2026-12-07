@@ -436,3 +436,19 @@ button.acct-profilecard .acct-chev { margin-left: auto; width: 20px; height: 20p
     height: calc(100dvh - var(--rs-hdr, 64px) - var(--space-lg, 24px));
   }
 }
+
+/* Fortgeschrittene Einstellungen (js/nav-config.js) */
+.rsnav-list { list-style: none; margin: 8px 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
+.rsnav-list li { display: flex; align-items: center; gap: 10px; }
+.rsnav-t { flex: 1; min-width: 0; }
+.rsnav-ico .icon-svg { width: 20px; height: 20px; display: block; }
+.rsnav-bar { display: flex; gap: 6px; margin: 10px 0; padding: 8px; border-radius: 18px; background: var(--primary-container, rgba(128,128,128,.2)); }
+.rsnav-slot { position: relative; flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; min-height: 56px; padding: 6px 2px; border: 0; border-radius: 14px; background: rgba(255,255,255,.12); color: inherit; font: 500 .72rem var(--font-body); }
+.rsnav-slot .rsnav-t { flex: none; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.rsnav-add { cursor: pointer; border: 1.5px dashed currentColor; background: none; font-size: 1.4rem; }
+.rsnav-x { position: absolute; top: -6px; right: -4px; width: 22px; height: 22px; padding: 0; border: 0; border-radius: 50%; background: #b3261e; color: #fff; font: 700 1rem/1 var(--font-body); cursor: pointer; }
+.rsnav-list .rsnav-x { position: static; flex: none; }
+.rsnav-pick { display: flex; flex-wrap: wrap; gap: 6px; margin: 6px 0; }
+.rsnav-pick .btn { display: inline-flex; align-items: center; gap: 6px; }
+.rsnav-pick .icon-svg { width: 16px; height: 16px; }
+.rs-appmore [hidden] { display: none !important; }

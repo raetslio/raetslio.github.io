@@ -13,7 +13,7 @@
       var ord = tiles.filter(function (t) { return t.parentNode === grid; });
       if (!grid.__orig) grid.__orig = ord.slice();
       var list = grid.__orig.slice();
-      if (f) list.sort(function (a, b) { return (b.__k === f) - (a.__k === f); });
+      if (f && !(window.rsNav && rsNav.hasOrder())) list.sort(function (a, b) { return (b.__k === f) - (a.__k === f); });
       list.forEach(function (t) { grid.appendChild(t); });
     }
     // Menü links: Tab zuerst unter „Rätselarten“
@@ -22,11 +22,13 @@
       var par = tabs[0].parentNode;
       if (!par.__orig) par.__orig = tabs.slice();
       var lbl = [].slice.call(par.querySelectorAll('.rs-drawer-label'))[0];
-      var l2 = par.__orig.slice(); if (f) l2.sort(function (a, b) { return (b.id === 'tab-' + f) - (a.id === 'tab-' + f); });
+      var l2 = par.__orig.slice(); if (f && !(window.rsNav && rsNav.hasOrder())) l2.sort(function (a, b) { return (b.id === 'tab-' + f) - (a.id === 'tab-' + f); });
       var ref = lbl ? lbl.nextSibling : par.__orig[0];
       l2.forEach(function (b) { par.insertBefore(b, ref); });
     }
+    try { if (window.rsNav) rsNav.applyOrder(); } catch (e) {}
     // Untere Leiste: Favorit statt „Rätslio“
+    if (window.rsNav && rsNav.hasBar()) return;
     var nav = document.getElementById('rs-appnav'); if (!nav) return;
     var btn = nav.querySelector('button[data-fav], button[data-tab="raetslio"]'); if (!btn) return;
     if (!btn.__o) btn.__o = { html: btn.innerHTML, tab: 'raetslio', click: btn.getAttribute('onclick') };

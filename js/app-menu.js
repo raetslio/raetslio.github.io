@@ -88,6 +88,7 @@
       pill.style.transform = 'translate(' + left.toFixed(1) + 'px,' + (ty || 0).toFixed(1) + 'px) scale(' + (sx || 1).toFixed(3) + ',' + (sy || 1).toFixed(3) + ')';
     };
     var rest = function (instant) {
+      btns = o.buttons();
       if (S && S.lift) return;
       var b = o.active(); if (!b || !box.offsetWidth) { pill.style.opacity = '0'; return; }
       var g = geo(b); if (pill.classList.contains('rs-lift')) pill.classList.remove('rs-lift'); paint(g.l, g.w, g.h, g.t, 1, 1, 0, instant || reduce());
@@ -112,6 +113,7 @@
       S.lift = true; if (!pill.classList.contains('rs-lift')) pill.classList.add('rs-lift'); var b = o.active() || S.b || btns[0]; S.pos = b.offsetLeft; S.target = S.pos; S.v = 0; S.cur = b; go();
     };
     var down = function (x, y) {
+      btns = o.buttons();
       var r = box.getBoundingClientRect();
       S = { down: true, x: x, y: y, dir: '', moved: false, lift: false, pos: 0, target: 0, v: 0, ty: 0, b: nearest(x), cur: null, dy: 0, left: r.left };
       if (S.b === o.active()) lift();
@@ -153,7 +155,7 @@
   if (nav) {
     var nbtns = Array.prototype.slice.call(nav.querySelectorAll('button')), lastCur = null;
     var nlq = liquid(nav, {
-      buttons: function () { return nbtns; },
+      buttons: function () { return Array.prototype.slice.call(nav.querySelectorAll(':scope > button')); },
       active: function () { return nav.querySelector('button.rs-am-on') || nav.querySelector('button[aria-current="page"]'); },
       vertical: function (dy) { if (dy < 0 && !isOpen()) { buzz(12); setOpen(true); } else if (dy > 0 && isOpen()) setOpen(false); },
       onChange: function () {
