@@ -80,7 +80,7 @@
   function themeBlock() {
     var cur = (window.appState && appState.theme) || 'system';
     var ic = function (p, x) { return '<svg class="icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + p + '</svg>'; };
-    var opts = [['light', 'Hell', ic('<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>')], ['dark', 'Dunkel', ic('<path d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/>')], ['system', 'Wie das Gerät', ic('<rect x="7" y="2.5" width="10" height="19" rx="2.5"/><path d="M11 18.5h2"/>')]];
+    var opts = [['light', 'Hell', ic('<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>')], ['dark', 'Dunkel', ic('<path d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/>')], ['system', 'Gerät', ic('<rect x="7" y="2.5" width="10" height="19" rx="2.5"/><path d="M11 18.5h2"/>')]];
     var apple = /iPhone|iPad|iPod|Macintosh/.test(navigator.userAgent || '') || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
     if (apple) {
       /* Apple-Geräte: das echte Auswahlmenü von iOS/macOS (ohne Symbole) statt unseres Wählers */
@@ -88,7 +88,7 @@
         return '<span data-ic="' + o[0] + '"' + (cur === o[0] ? '' : ' hidden') + '>' + o[2] + '</span>';
       }).join('') + '</span><select id="acct-theme" data-theme-select class="select-control rs-native-select" aria-label="Darstellung" onchange="RSAUTH.setTheme(this.value)">' + opts.map(function (o) {
         return '<option value="' + o[0] + '"' + (cur === o[0] ? ' selected' : '') + '>' + o[1] + '</option>';
-      }).join('') + '</select></div><p class="muted-note">„Wie das Gerät“ folgt der Einstellung deines Geräts.</p></div>';
+      }).join('') + '</select></div><p class="muted-note">„Gerät“ folgt der Einstellung deines Geräts.</p></div>';
     }
     return '<div class="panel-subblock"><span class="label">Darstellung</span><div id="acct-theme" class="segmented rs-lq rs-icons">' + opts.map(function (o) {
       return '<button type="button" class="seg-btn" aria-label="' + o[1] + '" title="' + o[1] + '" data-theme-opt="' + o[0] + '" aria-pressed="' + (cur === o[0]) + '" onclick="RSAUTH.setTheme(\'' + o[0] + '\')">' + o[2] + '</button>';

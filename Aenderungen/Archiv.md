@@ -4,6 +4,7 @@ Neueste Änderung oben. Format je Eintrag: Datum, Titel, Erklärung.
 
 | Datum | Titel | Erklärung |
 |---|---|---|
+| 2026-12-07 | Darstellung: „Gerät“, kein Symbol in der Leiste | Die Wahl heißt nur noch „Gerät“; im Mehr-Fenster unten entfällt das Symbol, damit der Text nicht abgeschnitten wird (im Konto bleibt es). Dateien: js/app-menu.js, js/account-src/04-sync.js, js/account.js, sw.js (v304). |
 | 2026-12-07 | Darstellungs-Wähler wieder mit Symbol, Optik wie Schrift-Auswahl | Auswahlmenü hat Symbol und nutzt select-control (keine dicke Umrandung); im Mehr-Fenster passt es in die Breite. Dateien: css/maskottchen.css, js/app-menu.js, js/account.js, js/account-src/04-sync.js, sw.js (v303). |
 | 2026-12-07 | Darstellungs-Wähler schlicht | Der Wähler unten (Mehr) und im Konto zeigt nur Text mit Auf/Ab-Pfeil wie die Schriftart-Auswahl, ohne Kasten und Symbol. Abmelden bleibt ohne Abfrage. Dateien: css/maskottchen.css, js/app-menu.js, js/account.js, js/account-src/04-sync.js, sw.js (v302). |
 | 2026-12-07 | Ein/Aus-Schalter, Darstellungs-Wähler vereinheitlicht, Kontoleiste rund | (1) Häkchenfelder sind jetzt Schalter. (2) Auf Apple-Geräten nutzt „Mehr“ unten dasselbe Auswahlmenü wie das Konto; beide wechseln live mit (applyTheme). (3) Auswahlfeld neutral statt grünlich. (4) Glasleiste oben im Konto mit runden Ecken. Dateien: css/maskottchen.css, js/core/theme-mode.js, js/app-menu.js, js/account.js, js/account-src/04-sync.js, sw.js (v301). |

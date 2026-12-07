@@ -35,9 +35,9 @@
     if (apple && seg) {
       var cur0 = (window.appState && window.appState.theme) || 'system', ics = {};
       Array.prototype.forEach.call(seg.querySelectorAll('[data-theme-set]'), function (b) { ics[b.getAttribute('data-theme-set')] = b.innerHTML; });
-      var names = { light: 'Hell', dark: 'Dunkel', system: 'Wie das Gerät' };
+      var names = { light: 'Hell', dark: 'Dunkel', system: 'Gerät' };
       var wrap = document.createElement('div'); wrap.className = 'rs-native-row';
-      wrap.innerHTML = '<span class="rs-native-ic rs-am-ic" aria-hidden="true">' + ['light', 'dark', 'system'].map(function (k) { return '<span data-ic="' + k + '"' + (cur0 === k ? '' : ' hidden') + '>' + ics[k] + '</span>'; }).join('') + '</span><select data-theme-select class="select-control rs-native-select" aria-label="Darstellung">' + ['light', 'dark', 'system'].map(function (k) { return '<option value="' + k + '"' + (cur0 === k ? ' selected' : '') + '>' + names[k] + '</option>'; }).join('') + '</select>';
+      wrap.innerHTML = '<select data-theme-select class="select-control rs-native-select" aria-label="Darstellung">' + ['light', 'dark', 'system'].map(function (k) { return '<option value="' + k + '"' + (cur0 === k ? ' selected' : '') + '>' + names[k] + '</option>'; }).join('') + '</select>';
       seg.parentNode.replaceChild(wrap, seg);
       wrap.querySelector('select').addEventListener('change', function () {
         if (typeof applyTheme === 'function') applyTheme(this.value);
