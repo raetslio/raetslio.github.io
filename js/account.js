@@ -522,10 +522,10 @@
       var nm0 = displayName() || (user.email || ''), av0 = avatarUrl();
       var ini = (nm0.trim().split(/\s+/).map(function (w) { return w.charAt(0); }).join('').slice(0, 2) || '?').toUpperCase();
       var pcard = '<button type="button" class="acct-profilecard" onclick="RSAUTH.tab(\'profil\')"><span class="acct-pc-av">' + (av0 ? '<img src="' + esc(av0) + '" alt="" referrerpolicy="no-referrer">' : esc(ini)) + '</span><span class="acct-pc-txt"><b>' + esc(nm0) + '</b><small>' + esc(user.email || '') + '</small></span>' + chev + '</button>';
-      var navHtml = '', lastG = '';
+      var navHtml = '', lastG = null;
       secs.forEach(function (s2) {
-        if (s2[3] !== lastG || lastG === '') {
-          if (lastG !== '') navHtml += '</div>';
+        if (s2[3] !== lastG) {
+          if (lastG !== null) navHtml += '</div>';
           lastG = s2[3];
           if (s2[3]) navHtml += '<div class="acct-nav-group">' + s2[3] + '</div>';
           navHtml += '<div class="acct-nav-card' + (s2[4] ? ' acct-nav-' + s2[4] : '') + '">';

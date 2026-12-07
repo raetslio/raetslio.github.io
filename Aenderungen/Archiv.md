@@ -3,6 +3,7 @@
 Neueste Änderung oben. Format je Eintrag: Datum, Titel, Erklärung.
 
 | Datum | Titel | Erklärung |
+| 2026-12-07 | Einstellungen: Menü wieder sichtbar | Fehler in der neuen Gruppierung: Die erste (am Handy ausgeblendete) Gruppe wurde nicht geschlossen, daher steckte das ganze Menü darin. Dateien: js/account-src/03-oberflaeche.js, js/account.js, sw.js (v316). |
 | 2026-12-07 | Einstellungen neu sortiert | Neue Gruppen: Profilkarte (antippbar, öffnet Profil); „Website“ (Darstellung, Arbeitsblätter); „Anmeldung & Sicherheit“ (Anmelden: E-Mail, Passwort, Anmeldemethoden; Sicherheit: Zusatzsicherheit, 2FA, Notfall-Code, Geräte, Konto löschen); „Sonstiges“ (Einladen & E-Mails, Support); Abmelden abgesetzt unten. Dateien: js/account-src/03-oberflaeche.js, 05-api.js, js/account.js (neu gebaut), css/sidebar.css, sw.js (v315). |
 | 2026-12-07 | Startseite: Hinweis „Einstellungen öffnen“ entfernt | Im Profilfeld der Startseite steht angemeldet keine Zeile „Einstellungen öffnen“ mehr unter dem Namen. Dateien: js/start.js, sw.js (v314). |
 | 2026-12-07 | Test an neue Adresse angepasst | tests/site.test.js erwartete body-Klasse rs-einstellungen; die Seite /einstellungen/ nutzt weiter rs-konto (intern). Test prüft jetzt das. Datei: tests/site.test.js. |
