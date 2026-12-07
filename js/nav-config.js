@@ -1,7 +1,7 @@
 /* ======================================================================
    Erweitert: Reihenfolge der Rätsel (Menü + Startseite), untere Leiste und „…“-Menüs anpassen.
    Gespeichert in appState.nav (wird mit dem Konto synchronisiert) und als Kopie in localStorage 'rs_nav' (schnelles Anwenden beim Laden).
-   Form: { order: [Rätselschlüssel]|null, bar: ['start', …, 'm0']|null, menus: { m0: ['logout','support','theme'], m1: [...] } }
+   Form: { order: [Rätselschlüssel]|null, bar: ['start', …, 'm0']|null, menus: { m0: ['theme','support','logout'], m1: [...] } }
    ====================================================================== */
 (function () {
   'use strict';
@@ -13,7 +13,7 @@
   var HIDE = PUZ.concat(['heft', 'spiele', 'verlauf']); /* ausblendbar – Einstellungen niemals */
   var SIDE_ALL = ['konto', 'logout', 'theme'], START_ALL = ['konto', 'logout', 'theme', 'support'], DEF_SIDE = ['konto', 'logout'];
   var PAGES = ['start'].concat(PUZ, ['hidden', 'heft', 'spiele', 'verlauf', 'konto', 'support']);
-  var DEF_BAR = ['start', 'raetslio', 'konto', 'm0'], DEF_M0 = ['logout', 'support', 'theme'];
+  var DEF_BAR = ['start', 'raetslio', 'konto', 'm0'], DEF_M0 = ['theme', 'support', 'logout'];
   var $ = function (id) { return document.getElementById(id); };
   var esc = function (s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); };
   var DOTS = '<svg class="icon-svg" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="1.9"/><circle cx="12" cy="12" r="1.9"/><circle cx="19" cy="12" r="1.9"/></svg>';
