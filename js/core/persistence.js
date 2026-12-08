@@ -17,7 +17,7 @@ async function saveStateToHost() {
       mode: appState.mode,
       theme: appState.theme,
       accent: appState.accent,
-      nav: appState.nav || null,
+      nav: (window.rsNav && rsNav.get ? rsNav.get() : appState.nav) || null,
       sudoku: {
         size: appState.sudoku.size,
         subR: appState.sudoku.subR,

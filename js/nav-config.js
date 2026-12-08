@@ -403,7 +403,7 @@
     applyOrder: applyOrder,
     get: function () { return cfg; },
     /* aus dem Konto geladen */
-    set: function (c) { var n = clean(c), was = JSON.stringify(cfg); if (JSON.stringify(n) === was) return; var hadBar = !!(cfg && (cfg.bar || cfg.pick)); cfg = n; try { if (cfg) localStorage.setItem(KEY, JSON.stringify(cfg)); else localStorage.removeItem(KEY); } catch (e) {} if (hadBar && !(cfg && (cfg.bar || cfg.pick))) { location.reload(); return; } applyOrder(); if (!cfg || !cfg.order) { try { resetOrderDom(); if (window.rsFav) rsFav.apply(); } catch (e) {} } buildBar(); try { if (window.rsFav) rsFav.apply(); } catch (e) {} paint(); },
+    set: function (c) { var n = clean(c), was = JSON.stringify(cfg); if (JSON.stringify(n) === was) return; var hadBar = !!(cfg && (cfg.bar || cfg.pick)); cfg = n; if (window.appState) appState.nav = cfg; try { if (cfg) localStorage.setItem(KEY, JSON.stringify(cfg)); else localStorage.removeItem(KEY); } catch (e) {} if (hadBar && !(cfg && (cfg.bar || cfg.pick))) { location.reload(); return; } applyOrder(); if (!cfg || !cfg.order) { try { resetOrderDom(); if (window.rsFav) rsFav.apply(); } catch (e) {} } buildBar(); try { if (window.rsFav) rsFav.apply(); } catch (e) {} paint(); },
     mount: function () { openPick = ''; paint(); },
     editorHtml: function () { return '<div id="rsnav-ed"></div>'; },
     pick: function (w) { openPick = openPick === w ? '' : w; paint(); },

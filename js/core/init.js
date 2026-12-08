@@ -12,7 +12,7 @@ async function initApp() {
 
   if (saved && typeof saved === 'object') {
     if (saved.accent) appState.accent = saved.accent;
-    try { if (window.rsNav) rsNav.set(saved.nav || null); } catch (e) {}
+    try { if (window.rsNav && saved.nav) rsNav.set(saved.nav); } catch (e) {}
     if (saved.theme) applyTheme(saved.theme); else applyAccent(appState.accent);
     if (saved.print) {
       Object.assign(appState.print, saved.print);
