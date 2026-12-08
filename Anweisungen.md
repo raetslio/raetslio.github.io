@@ -34,3 +34,10 @@ Bei jeder Änderung an der App in `sw.js` die Konstante `VERSION` (z. B. `raetsl
 - Im Archiv steht ALLES: sichtbare Änderungen genauso wie Internes (Cache-Nummer, Supabase, Workflows, Umbauten ohne sichtbare Wirkung). Das ist der Unterschied zur Neuigkeiten-Datei.
 - Der Ordner `Aenderungen` (mit `LIES-MICH.txt` und `Archiv.md`) bleibt immer vollständig im ZIP.
 - **Kaputte Ordnernamen:** Der Ordner heißt absichtlich `Aenderungen`, weil Umlaute in Namen beim Hochladen/Entpacken kaputtgehen können (aus `Ä` wird `#U00c4`). Kommt trotzdem ein Ordner `#U00c4nderungen` an, dessen Inhalt in `Aenderungen` zusammenführen und den kaputten Ordner nicht ins ZIP legen. Für andere Namen gilt: `#U00c4` = Ä, `#U00e4` = ä, `#U00d6` = Ö, `#U00f6` = ö, `#U00dc` = Ü, `#U00fc` = ü, `#U00df` = ß; zurückverwandeln, vorher prüfen, ob schon ein richtig benannter Eintrag existiert, und dann zusammenführen.
+
+
+## Update-Hinweis (schlafendes Pünktchen) – Pflicht bei jeder neuen Version
+
+- Jede Erhöhung der Versionsnummer in `js/version.js` muss in Supabase eingetragen werden, sonst erkennen offene Seiten das Update nicht. Das macht der Workflow `.github/workflows/publish-version.yml` automatisch (wartet 2 Minuten, ruft die Funktion `version` auf). Die KI ändert dafür nichts, muss aber immer `js/version.js` und `sw.js` gemeinsam erhöhen.
+- Einmalig nötig (schon erledigt, wenn die Funktion läuft): `supabase/app_version.sql` im SQL-Editor ausführen und die Funktion `version` deployen. Die KI erinnert daran, wenn es noch fehlt, und liefert die SQL-Datei separat.
+- Die Prüfung steht in `js/update-check.js`, die Optik in `css/polish.css` (`#rs-sleep`). Nur Versionen, die höher sind als die der offenen Seite, lösen den Hinweis aus.

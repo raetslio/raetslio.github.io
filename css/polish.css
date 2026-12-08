@@ -101,3 +101,22 @@ html.rs-vivid[data-theme="dark"] .rs-version { color: #fff; }
   .acct-pane.rs-slide-in { animation: rs-slide-in .32s cubic-bezier(.2,.8,.2,1) both; }
   .acct-nav.rs-slide-back { animation: rs-slide-back .3s cubic-bezier(.2,.8,.2,1) both; }
 }
+
+/* Update-Hinweis: schlafendes Pünktchen deckt die Seite ab (js/update-check.js) */
+html.rs-sleep, html.rs-sleep body { overflow: hidden; }
+html.rs-sleep body > *:not(#rs-sleep) { visibility: hidden; }
+#rs-sleep { position: fixed; inset: 0; z-index: 2147483646; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 24px; box-sizing: border-box; background: var(--background, #f6f8f9); color: var(--on-surface, #23272a); }
+#rs-sleep svg { height: 42vh; max-height: 340px; width: auto; flex: none; }
+#rs-sleep .t { font-weight: 700; font-size: clamp(20px, 5.5vw, 26px); margin: 10px 0 6px; }
+#rs-sleep .s { color: var(--on-surface-variant, #5c6468); max-width: 30ch; line-height: 1.45; margin-bottom: 22px; }
+#rs-sleep button { border-radius: 999px; padding: 14px 28px; font-size: 17px; font-weight: 700; min-height: 48px; }
+#rs-sleep .hk { fill: none; stroke: var(--on-surface, #23272a); stroke-width: 10; stroke-linecap: round; stroke-linejoin: round; }
+#rs-sleep .gs { fill: #000; opacity: .12; }
+#rs-sleep .lid { fill: none; stroke: #27404f; stroke-width: 3.5; stroke-linecap: round; }
+#rs-sleep .m { fill: #27404f; }
+#rs-sleep .body { transform-origin: 70px 170px; animation: rssl-br 3.6s ease-in-out infinite; }
+#rs-sleep .z { font-weight: 800; fill: var(--on-surface-variant, #5c6468); opacity: 0; animation: rssl-z 3.6s ease-in infinite; }
+#rs-sleep .z2 { animation-delay: 1.2s; } #rs-sleep .z3 { animation-delay: 2.4s; }
+@keyframes rssl-br { 50% { transform: scale(1.035, .97); } }
+@keyframes rssl-z { 0% { opacity: 0; transform: translate(0, 0); } 20% { opacity: .9; } 100% { opacity: 0; transform: translate(14px, -34px); } }
+@media (prefers-reduced-motion: reduce) { #rs-sleep * { animation: none !important; } #rs-sleep .z { opacity: .8; } }
