@@ -85,7 +85,7 @@ Deno.serve(async (req) => {
     const who = authed ? email : `${email} (ohne Anmeldung, E-Mail nicht bestätigt)`;
 
     const id = newId();
-    const page = oneLine(body.page, 200), ua = oneLine(body.ua, 300);
+    const page = oneLine(body.page, 200), ua = oneLine(body.ua, 300), ver = oneLine(body.ver, 20) || 'unbekannt';
     const { error: ie } = await admin.from('support_tickets').insert({ id, user_id: authed ? u.user!.id : null, email, name: name || null, topic, message });
     if (ie) { console.error('support: Datenbank (Tabelle support_tickets angelegt?):', ie.message); return reply({ ok: false, code: 'db', error: FAIL }); }
     const link = `${SITE}/answer/${id}/`;
@@ -96,6 +96,7 @@ Deno.serve(async (req) => {
       `Von: ${who}${name ? ` (${name})` : ''}`,
       `Thema: ${topic}`,
       `Seite: ${page}`,
+      `Version: ${ver}`,
       `Browser: ${ua}`,
       ``,
       message,
@@ -104,14 +105,14 @@ Deno.serve(async (req) => {
     ].join('\n');
     const html = `<div style="font-family:Arial,sans-serif;font-size:15px;color:#23272a;max-width:560px">
 <p style="margin:0 0 12px"><b>Neue Support-Nachricht</b></p>
-<p style="margin:0 0 12px;color:#555">Von <b>${esc(who)}</b>${name ? ` (${esc(name)})` : ''}<br>Thema: ${esc(topic)}<br>Seite: ${esc(page)}</p>
+<p style="margin:0 0 12px;color:#555">Von <b>${esc(who)}</b>${name ? ` (${esc(name)})` : ''}<br>Thema: ${esc(topic)}<br>Seite: ${esc(page)}<br>Version: ${esc(ver)}</p>
 <div style="border-left:4px solid #d9946e;background:#f6f2ee;padding:12px 14px;border-radius:6px;white-space:pre-wrap">${esc(message)}</div>
 <p style="margin:18px 0"><a href="${link}" style="background:#3c5a6e;color:#fff;text-decoration:none;padding:11px 18px;border-radius:8px;display:inline-block">Jetzt antworten</a></p>
 <p style="margin:0;color:#888;font-size:12px">Browser: ${esc(ua)}</p></div>`;
 
     const client = new SMTPClient({ connection: { hostname: 'smtp.gmail.com', port: 465, tls: true, auth: { username: gmail, password: pass.replace(/\s+/g, '') } } });
     try {
-      await client.send({ from: gmail, to, replyTo: email, subject: subj(`[Raetslio Support] ${topic} - ${email}${authed ? '' : ' (ohne Anmeldung)'}`), content: text, html });
+      await client.send({ from: gmail, to, replyTo: email, subject: subj(`[Raetslio Support] ${topic} - ${email} - v${ver}${authed ? '' : ' (ohne Anmeldung)'}`), content: text, html });
     } catch (e) {
       console.error('support: E-Mail-Versand (Gmail) fehlgeschlagen:', (e as Error).message);
       await admin.from('support_tickets').delete().eq('id', id);

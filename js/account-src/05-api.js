@@ -217,8 +217,15 @@
     mailRestart: function () { try { localStorage.removeItem('rs_mail_pending'); } catch (x) {} if (user) user.new_email = ''; mailStage = 'form'; msg(''); render(); },
     mailNoticeClose: function () { try { localStorage.removeItem('rs_mail_notice'); } catch (x) {} render(); },
     secToggle: function (k, o) { secOpen[k] = !!o; },
-    tab: function (k) { acctTab = k; render(); try { window.scrollTo(0, 0); } catch (e) {} },
+    tab: function (k) { var was = acctTab; acctTab = k; render(); try { window.scrollTo(0, 0); } catch (e) {} try { var el = document.querySelector(k ? '.acct-layout .acct-pane' : '.acct-layout .acct-nav'); if (el && was !== k && !(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) && !document.documentElement.classList.contains('rs-calm')) { el.classList.add(k ? 'rs-slide-in' : 'rs-slide-back'); setTimeout(function () { el.classList.remove('rs-slide-in', 'rs-slide-back'); }, 400); } } catch (e) {} },
     tabReset: function () { acctTab = ''; },
+    supportSend: async function () {
+      var b = $('acct-sup-send'), tx = $('acct-sup-text'), tp = $('acct-sup-topic'), out = $('acct-sup-msg'); if (!b || !tx) return;
+      var say = function (t, k) { if (out) { out.textContent = t || ''; out.className = 'feedback-banner ' + (k || 'info') + (t ? '' : ' hidden'); } };
+      b.disabled = true; say('Nachricht wird gesendet …', 'info');
+      var r = await RSAUTH.supportPost(tp ? tp.value : 'question', tx.value, 'Support (Einstellungen)', {});
+      b.disabled = false; if (r.ok) tx.value = ''; say(r.text, r.kind);
+    },
     leave: function () { if (typeof window.rsKontoLeave === 'function') window.rsKontoLeave(); else if (typeof window.switchMode === 'function') window.switchMode('start'); },
     setAccent: function (k) { if (typeof applyAccent !== 'function') return; applyAccent(k); if (typeof schedulePersist === 'function') schedulePersist(); render(); },
     setFav: function (v) { if (window.rsFav) rsFav.set(v); },
@@ -240,7 +247,7 @@
         if (!/^[^\s@<>"',;]+@[^\s@<>"',;]+\.[^\s@<>"',;]{2,}$/.test(em) || em.length > 200) return { ok: false, kind: 'warning', text: 'Bitte gib eine gültige E-Mail-Adresse an, damit wir dir antworten können.' };
       }
       try {
-        var r = await sb.functions.invoke('support', { body: { topic: t, message: m, page: page || location.pathname, ua: navigator.userAgent, email: em, hp: (extra && extra.hp) || '' } });
+        var r = await sb.functions.invoke('support', { body: { topic: t, message: m, page: page || location.pathname, ua: navigator.userAgent, ver: window.RS_VERSION || '', email: em, hp: (extra && extra.hp) || '' } });
         if (r.error) { var st = r.error.context && r.error.context.status; return { ok: false, kind: 'error', text: st === 404 ? 'Der Support ist noch nicht eingerichtet (Funktion „support“ fehlt). Bitte versuche es später erneut.' : 'Die Nachricht konnte nicht gesendet werden (' + (st ? 'Fehler ' + st : 'keine Verbindung') + '). Bitte versuche es später erneut.' }; }
         if (!r.data || !r.data.ok) return { ok: false, kind: 'error', text: ((r.data && r.data.error) || 'Die Nachricht konnte nicht gesendet werden.') + (r.data && r.data.code ? ' (' + r.data.code + ')' : '') };
         return { ok: true, kind: 'success', text: 'Danke! Deine Nachricht ist bei uns angekommen. Wir antworten dir per E-Mail.' };

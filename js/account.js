@@ -492,7 +492,7 @@
         '<label style="display:flex;gap:8px;align-items:flex-start;margin:6px 0"><input type="checkbox" style="margin-top:3px"' + (inviteCustom() ? ' checked' : '') + ' onchange="RSAUTH.inviteCustom(this.checked)"><span>Eigene Nachricht statt des Standardtexts senden<span class="muted-note" style="display:block">Ohne Haken geht die Einladung mit dem Standardtext raus.</span></span></label>' +
         (inviteCustom() ? '<div class="field-group"><textarea id="acct-invite-msg" class="input-control" rows="3" maxlength="300" oninput="RSAUTH.inviteMsg(this.value)">' + esc(inviteMsgGet()) + '</textarea></div>' : '') + '</div>' +
         '<div class="panel-subblock"><span class="label">Jemanden einladen</span><p class="muted-note">Wir senden eine E-Mail mit einem Link zur Anmeldung bei Rätslio?.</p>' + field('acct-invite', 'E-Mail der eingeladenen Person', 'email', 'off') + '<button type="button" class="btn" onclick="RSAUTH.invite()">Einladung senden</button></div>' + invitePreview();
-      var supportBlock = '<div class="panel-subblock" id="acct-support"><span class="label">Support</span><p class="muted-note">Frage, Fehler oder Idee? Schreib uns direkt.</p><button type="button" class="btn" onclick="switchMode(\'support\')">Support kontaktieren</button></div>';
+      var supportBlock = '<div class=\"panel-subblock\" id=\"acct-support\"><p class=\"muted-note\">Frage, Fehler oder Idee? Schreib uns direkt.</p><div id=\"acct-sup-msg\" class=\"feedback-banner info hidden\" role=\"status\" aria-live=\"polite\"></div><div class=\"field-group\"><label class=\"field-label\" for=\"acct-sup-topic\">Worum geht es?</label><select id=\"acct-sup-topic\" class=\"input-control\"><option value=\"question\">Frage</option><option value=\"bug\">Fehler melden</option><option value=\"idea\">Idee / Wunsch</option><option value=\"other\">Sonstiges</option></select></div><div class=\"field-group\"><label class=\"field-label\" for=\"acct-sup-text\">Nachricht</label><textarea id=\"acct-sup-text\" class=\"input-control\" rows=\"7\" maxlength=\"4000\" placeholder=\"Beschreibe kurz, was du erlebt hast oder dir wünschst.\" style=\"resize:vertical\"></textarea></div><button type=\"button\" id=\"acct-sup-send\" class=\"btn btn-primary\" onclick=\"RSAUTH.supportSend()\">Nachricht senden</button></div>';
       flatMode = true;
       var panes = {
         profil: mailNotice + '<div class="panel-subblock">' + profileBlock() + '</div>' + '<div class="panel-subblock"><p id="acct-sync" class="muted-note">' + esc(lastMsg || 'Deine Rätselstände, Hefte und Arbeitsblatt-Einstellungen werden auf allen Geräten synchronisiert.') + '</p><button type="button" class="btn btn-primary" onclick="RSAUTH.syncNow()">Jetzt synchronisieren</button></div>',
@@ -530,7 +530,7 @@
           if (s2[3]) navHtml += '<div class="acct-nav-group">' + s2[3] + '</div>';
           navHtml += '<div class="acct-nav-card' + (s2[4] ? ' acct-nav-' + s2[4] : '') + '">';
         }
-        navHtml += '<button type="button" class="acct-nav-btn" aria-current="' + (s2[0] === acctTab) + '" onclick="' + (s2[0] === 'support' ? 'switchMode(\'support\')' : 'RSAUTH.tab(\'' + s2[0] + '\')') + '">' + s2[2] + '<span class="acct-nav-lbl">' + s2[1] + '</span>' + chev + '</button>';
+        navHtml += '<button type="button" class="acct-nav-btn" aria-current="' + (s2[0] === acctTab) + '" onclick="' + 'RSAUTH.tab(\'' + s2[0] + '\')' + '">' + s2[2] + '<span class="acct-nav-lbl">' + s2[1] + '</span>' + chev + '</button>';
       });
       navHtml += '</div><div class="acct-nav-out"><button type="button" class="btn btn-logout" onclick="RSAUTH.logout()">' + provIcon('logout') + '<span>Abmelden</span></button></div>' + (window.RS_VERSION ? '<p class="rs-version">Version ' + window.RS_VERSION + '</p>' : '');
       var topbar = '<div class="acct-topbar">' +
@@ -1188,8 +1188,15 @@
     mailRestart: function () { try { localStorage.removeItem('rs_mail_pending'); } catch (x) {} if (user) user.new_email = ''; mailStage = 'form'; msg(''); render(); },
     mailNoticeClose: function () { try { localStorage.removeItem('rs_mail_notice'); } catch (x) {} render(); },
     secToggle: function (k, o) { secOpen[k] = !!o; },
-    tab: function (k) { acctTab = k; render(); try { window.scrollTo(0, 0); } catch (e) {} },
+    tab: function (k) { var was = acctTab; acctTab = k; render(); try { window.scrollTo(0, 0); } catch (e) {} try { var el = document.querySelector(k ? '.acct-layout .acct-pane' : '.acct-layout .acct-nav'); if (el && was !== k && !(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) && !document.documentElement.classList.contains('rs-calm')) { el.classList.add(k ? 'rs-slide-in' : 'rs-slide-back'); setTimeout(function () { el.classList.remove('rs-slide-in', 'rs-slide-back'); }, 400); } } catch (e) {} },
     tabReset: function () { acctTab = ''; },
+    supportSend: async function () {
+      var b = $('acct-sup-send'), tx = $('acct-sup-text'), tp = $('acct-sup-topic'), out = $('acct-sup-msg'); if (!b || !tx) return;
+      var say = function (t, k) { if (out) { out.textContent = t || ''; out.className = 'feedback-banner ' + (k || 'info') + (t ? '' : ' hidden'); } };
+      b.disabled = true; say('Nachricht wird gesendet …', 'info');
+      var r = await RSAUTH.supportPost(tp ? tp.value : 'question', tx.value, 'Support (Einstellungen)', {});
+      b.disabled = false; if (r.ok) tx.value = ''; say(r.text, r.kind);
+    },
     leave: function () { if (typeof window.rsKontoLeave === 'function') window.rsKontoLeave(); else if (typeof window.switchMode === 'function') window.switchMode('start'); },
     setAccent: function (k) { if (typeof applyAccent !== 'function') return; applyAccent(k); if (typeof schedulePersist === 'function') schedulePersist(); render(); },
     setFav: function (v) { if (window.rsFav) rsFav.set(v); },
@@ -1211,7 +1218,7 @@
         if (!/^[^\s@<>"',;]+@[^\s@<>"',;]+\.[^\s@<>"',;]{2,}$/.test(em) || em.length > 200) return { ok: false, kind: 'warning', text: 'Bitte gib eine gültige E-Mail-Adresse an, damit wir dir antworten können.' };
       }
       try {
-        var r = await sb.functions.invoke('support', { body: { topic: t, message: m, page: page || location.pathname, ua: navigator.userAgent, email: em, hp: (extra && extra.hp) || '' } });
+        var r = await sb.functions.invoke('support', { body: { topic: t, message: m, page: page || location.pathname, ua: navigator.userAgent, ver: window.RS_VERSION || '', email: em, hp: (extra && extra.hp) || '' } });
         if (r.error) { var st = r.error.context && r.error.context.status; return { ok: false, kind: 'error', text: st === 404 ? 'Der Support ist noch nicht eingerichtet (Funktion „support“ fehlt). Bitte versuche es später erneut.' : 'Die Nachricht konnte nicht gesendet werden (' + (st ? 'Fehler ' + st : 'keine Verbindung') + '). Bitte versuche es später erneut.' }; }
         if (!r.data || !r.data.ok) return { ok: false, kind: 'error', text: ((r.data && r.data.error) || 'Die Nachricht konnte nicht gesendet werden.') + (r.data && r.data.code ? ' (' + r.data.code + ')' : '') };
         return { ok: true, kind: 'success', text: 'Danke! Deine Nachricht ist bei uns angekommen. Wir antworten dir per E-Mail.' };

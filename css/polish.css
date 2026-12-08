@@ -93,3 +93,11 @@ html body :focus:not(:focus-visible) { outline: 0; }
 /* Kräftigere Farben: Versionszeile unter „Abmelden“ schwarz (Dunkelmodus weiß) */
 html.rs-vivid .rs-version { color: #000; opacity: 1; }
 html.rs-vivid[data-theme="dark"] .rs-version { color: #fff; }
+
+/* Einstellungen: Unterseite gleitet von rechts herein, beim Zurück von links (nur Handy-Ansicht) */
+@keyframes rs-slide-in { from { transform: translateX(32%); opacity: 0; } to { transform: none; opacity: 1; } }
+@keyframes rs-slide-back { from { transform: translateX(-24%); opacity: 0; } to { transform: none; opacity: 1; } }
+@media (max-width: 759px) {
+  .acct-pane.rs-slide-in { animation: rs-slide-in .32s cubic-bezier(.2,.8,.2,1) both; }
+  .acct-nav.rs-slide-back { animation: rs-slide-back .3s cubic-bezier(.2,.8,.2,1) both; }
+}

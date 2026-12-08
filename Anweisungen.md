@@ -24,7 +24,7 @@ Bei jeder Änderung an der App in `sw.js` die Konstante `VERSION` (z. B. `raetsl
 - Alle älteren Dateien im Ordner `Neuigkeiten` bleiben im ZIP (Änderungsarchiv), auch die alten Tages-Dateien `neu-JJJJ-MM-TT.html`.
 - Der Workflow `news-mail.yml` schickt die Datei der letzten Woche montags um 1 Uhr nachts per Mail an die Nutzer. Die Supabase-Funktion `news` baut die Mail daraus.
 - Inhalt: nur, was für Nutzer sichtbar und wichtig ist (neue Funktionen, Rätsel, Verbesserungen).
-- Wenn etwas geändert, entfernt oder hinzugefügt wurde, am Ende der Nachricht einmal kurz sagen bzw. den neuen oder geänderten Teil anzeigen.
+- **Pflicht in der Chat-Nachricht:** Wurde an der Neuigkeiten-Mail etwas geändert (neuer Eintrag, geänderter Text, entfernter Absatz, neue Datei), zeigt die KI den betroffenen Eintrag (`<h2>` mit Text) vollständig in ihrer Nachricht an, nicht nur den Hinweis, dass es einen gibt. Bei einer neuen Wochendatei zeigt sie alle neuen Einträge. Wurde nichts an der Mail geändert, sagt sie das kurz („Neuigkeiten: keine Änderung“).
 - NICHT hineinschreiben: Technisches und Internes wie Anweisungen-Datei, Workflows, Supabase, Cache-Nummer, Code, Tests, Umbauten ohne sichtbare Wirkung.
 - Gab es diese Woche nur Internes: KEINE Neuigkeiten-Datei anlegen (es geht dann keine Mail raus). Ältere Dateien trotzdem im ZIP lassen.
 
