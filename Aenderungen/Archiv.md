@@ -3,6 +3,7 @@
 Neueste Änderung oben. Format je Eintrag: Datum, Titel, Erklärung.
 
 | Datum | Titel | Erklärung |
+| 2026-12-08 | Fix: Update-Hinweis zeigte nur graue Seite | Version 4.7.2. `css/polish.css`: `#rs-sleep` erzwingt `visibility: visible` und `display: flex` (wie `#rs-turn` in `redesign.css`), weil die Seite sonst vom ausgeblendeten Hintergrund erbt. `sw.js` v361. |
 | 2026-12-08 | Fix: Update-Hinweis erschien nicht | Version 4.7.1. In `js/update-check.js` war der Supabase-Schlüssel abgeschnitten, die Abfrage der Funktion `version` wurde abgelehnt. Jetzt der vollständige Schlüssel aus `js/account-src/01-kern.js`. `sw.js` v360. |
 | 2026-12-08 | Fix: Version eintragen scheiterte mit „permission denied“ | `supabase/app_version.sql` um `grant … to service_role` ergänzt (wie bei den anderen Tabellen). `supabase/functions/version/index.ts` gibt Fehlerdetails zurück und loggt sie. Kein Versionswechsel. |
 | 2026-12-08 | Update-Hinweis mit schlafendem Pünktchen | Version 4.7.0. Neu: `js/update-check.js` (prüft jede Minute die Version über die Funktion `version`, wartet 30 s Ruhe, spätestens 5 min), `supabase/functions/version/index.ts` + `config.toml`, `supabase/app_version.sql` (Tabelle), `.github/workflows/publish-version.yml` (trägt die Version automatisch ein), `css/polish.css` (`#rs-sleep`), Script in `app-body.html`, `sw.js` v359. Anweisungen.md ergänzt. |

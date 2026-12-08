@@ -120,3 +120,6 @@ html.rs-sleep body > *:not(#rs-sleep) { visibility: hidden; }
 @keyframes rssl-br { 50% { transform: scale(1.035, .97); } }
 @keyframes rssl-z { 0% { opacity: 0; transform: translate(0, 0); } 20% { opacity: .9; } 100% { opacity: 0; transform: translate(14px, -34px); } }
 @media (prefers-reduced-motion: reduce) { #rs-sleep * { animation: none !important; } #rs-sleep .z { opacity: .8; } }
+
+html.rs-sleep body > #rs-sleep#rs-sleep { visibility: visible !important; display: flex !important; opacity: 1 !important; }
+#rs-sleep * { visibility: inherit; }
