@@ -3,6 +3,7 @@
 Neueste Änderung oben. Format je Eintrag: Datum, Titel, Erklärung.
 
 | Datum | Titel | Erklärung |
+| 2026-12-08 | Update-Knopf lädt zuverlässiger | Version 4.7.4. `js/update-check.js`: `refresh()` holt Seite, Stile, `app-body.html` und alle Skripte mit `cache: 'reload'` frisch, leert App-Speicher und Service Worker, lädt dann neu. Stimmt die Version danach noch nicht, wird einmal leise ein zweiter Versuch gemacht (`sessionStorage rs_upd`), erst danach schläft Pünktchen wieder ein. `sw.js` v363. |
 | 2026-12-08 | Fix 2: Update-Hinweis zeigte graue Seite | Version 4.7.3. Das schlafende Pünktchen hängt jetzt direkt an `<html>` statt an `<body>` (`js/update-check.js`), `body` wird per `html.rs-sleep > body { display:none }` versteckt (`css/polish.css`), damit keine Regel der Seite (Gating, Sichtbarkeit) es überdeckt. `sw.js` v362. |
 | 2026-12-08 | Fix: Update-Hinweis zeigte nur graue Seite | Version 4.7.2. `css/polish.css`: `#rs-sleep` erzwingt `visibility: visible` und `display: flex` (wie `#rs-turn` in `redesign.css`), weil die Seite sonst vom ausgeblendeten Hintergrund erbt. `sw.js` v361. |
 | 2026-12-08 | Fix: Update-Hinweis erschien nicht | Version 4.7.1. In `js/update-check.js` war der Supabase-Schlüssel abgeschnitten, die Abfrage der Funktion `version` wurde abgelehnt. Jetzt der vollständige Schlüssel aus `js/account-src/01-kern.js`. `sw.js` v360. |
