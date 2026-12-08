@@ -89,3 +89,7 @@ html body :focus:not(:focus-visible) { outline: 0; }
 
 /* Zähl-Marken in Überschriften (z. B. „70 Seiten · A4“): Buchstabenabstand der Überschrift nicht erben */
 .section-title .tag { letter-spacing: 0; white-space: nowrap; margin-left: .4em; vertical-align: middle; }
+
+/* Kräftigere Farben: Versionszeile unter „Abmelden“ schwarz (Dunkelmodus weiß) */
+html.rs-vivid .rs-version { color: #000; opacity: 1; }
+html.rs-vivid[data-theme="dark"] .rs-version { color: #fff; }

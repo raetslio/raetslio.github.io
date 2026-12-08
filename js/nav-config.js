@@ -287,7 +287,7 @@
     if (b0 && more0 && !b0.__rsw) {
       b0.__rsw = 1;
       b0.addEventListener('click', function (e) {
-        e.stopPropagation();
+        e.stopPropagation(); if (e.__rsM) return; e.__rsM = 1;
         var open = !more0.classList.contains('rs-open'); closeAll(); if (open) window.__rsMenuAt = Date.now();
         more0.classList.toggle('rs-open', open); more0.setAttribute('aria-hidden', open ? 'false' : 'true'); syncM0();
       });

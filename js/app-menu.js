@@ -51,7 +51,7 @@
       btn.classList.toggle('rs-am-on', o);
       if (o) refreshTheme();
     };
-    btn.addEventListener('click', function (e) { e.stopPropagation(); setOpen(!isOpen()); });
+    btn.addEventListener('click', function (e) { e.stopPropagation(); if (e.__rsM) return; e.__rsM = 1; setOpen(!isOpen()); });
     /* Scrollen auf der Seite schließt das „Mehr“-Fenster (kurz nach dem Öffnen und Scrollen im Fenster selbst zählen nicht) */
     var openedAt = 0, openBase = setOpen;
     setOpen = function (o) { if (o) openedAt = Date.now(); openBase(o); };
