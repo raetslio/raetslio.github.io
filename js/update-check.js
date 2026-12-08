@@ -7,7 +7,7 @@
   function num(v) { var p = String(v || '').split('.'); return (+p[0] || 0) * 1e6 + (+p[1] || 0) * 1e3 + (+p[2] || 0); }
   function typing() { var a = document.activeElement; return !!a && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName) || !!(a && a.isContentEditable); }
   function show() {
-    if (document.getElementById('rs-sleep') || !document.body) return;
+    if (document.getElementById('rs-sleep')) return;
     var d = document.createElement('div'); d.id = 'rs-sleep'; d.setAttribute('role', 'alertdialog'); d.setAttribute('aria-labelledby', 'rs-sleep-t');
     d.innerHTML = '<svg viewBox="0 0 140 180" aria-hidden="true"><defs><radialGradient id="rssl-g" cx="35%" cy="30%" r="80%"><stop offset="0" stop-color="#f0b690"/><stop offset="1" stop-color="#d9946e"/></radialGradient></defs><ellipse class="gs" cx="70" cy="172" rx="30" ry="5"/><g class="body"><path class="hk" d="M38 44C38 22 54 12 70 12C86 12 100 23 100 39C100 58 82 64 74 74C70 80 70 86 70 94"/><circle cx="70" cy="128" r="38" fill="url(#rssl-g)"/><ellipse cx="54" cy="108" rx="10" ry="5" fill="#fff" opacity=".35"/><path class="lid" d="M49 124q9 7 18 0"/><path class="lid" d="M73 124q9 7 18 0"/><ellipse class="m" cx="70" cy="146" rx="4" ry="3"/></g><text class="z" x="104" y="96" font-size="16">z</text><text class="z z2" x="112" y="80" font-size="20">z</text><text class="z z3" x="120" y="62" font-size="24">Z</text></svg><div class="t" id="rs-sleep-t">Pünktchen ist eingeschlafen</div><div class="s">Es gibt eine neuere Version von Rätslio. Tippe auf den Knopf, um sie zu laden.</div><button type="button" class="btn btn-primary">Neueste Version laden</button>';
     var b = d.querySelector('button');
@@ -19,7 +19,7 @@
       try { if (navigator.serviceWorker) jobs.push(navigator.serviceWorker.getRegistrations().then(function (r) { return Promise.all(r.map(function (x) { return x.unregister(); })); })); } catch (e) {}
       Promise.all(jobs).then(go, go); setTimeout(go, 4000);
     });
-    document.body.appendChild(d); de.classList.add('rs-sleep');
+    de.appendChild(d); de.classList.add('rs-sleep');
   }
   function tick() {
     if (!found || de.classList.contains('rs-sleep')) return;
