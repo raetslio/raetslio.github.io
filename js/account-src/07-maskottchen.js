@@ -24,12 +24,12 @@
 (function () {
   var lastIn = 0, busy = false, RE = /gelöst|Glückwunsch|Geschafft|erfolgreich gefunden|Ziel erreicht/i;
   ['pointerdown', 'keydown', 'touchstart'].forEach(function (n) { document.addEventListener(n, function () { lastIn = Date.now(); }, true); });
-  function celebrate(only, again) {
-    if ((busy && !only) || window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-    var tops = only ? [only] : document.querySelectorAll('.rs-mascot-top'); if (!tops.length) return;
-    if (!only) busy = true; var undo = [];
+  function celebrate() {
+    if (busy || window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    var tops = document.querySelectorAll('.rs-mascot-top'); if (!tops.length) return;
+    busy = true; var undo = [];
     tops.forEach(function (top) {
-      var svg = top.querySelector('svg'); if (!svg || (!only && !top.offsetParent)) return;
+      var svg = top.querySelector('svg'); if (!svg || !top.offsetParent) return;
       var mouth = svg.querySelector('.rsm-mouth'), eyes = svg.querySelectorAll('.rsm-eye');
       var d = mouth && mouth.getAttribute('d');
       if (mouth) { mouth.setAttribute('d', 'M56 138Q70 156 84 138Z'); mouth.style.fill = '#27404f'; }
@@ -39,9 +39,8 @@
       top.appendChild(conf); var w = window.rsmJg(svg); if (w) w.classList.add('rsm-cele'); svg.classList.add('rsm-sd-cele');
       undo.push(function () { if (w) w.classList.remove('rsm-cele'); svg.classList.remove('rsm-sd-cele'); conf.remove(); if (mouth) { mouth.setAttribute('d', d); mouth.style.fill = ''; } eyes.forEach(function (e) { e.style.animation = ''; e.style.transform = ''; }); });
     });
-    setTimeout(function () { undo.forEach(function (u) { u(); }); if (!only) busy = false; else if (again && again()) celebrate(only, again); }, 4800);
+    setTimeout(function () { undo.forEach(function (u) { u(); }); busy = false; }, 4800);
   }
-  window.rsCelebrate = celebrate;
   function vis() { var a = document.querySelectorAll('.rs-mascot-top'); for (var i = 0; i < a.length; i++) if (a[i].offsetParent) return a[i]; return null; }
   function moveMsg(b) {
     var top = vis(); if (!top || b._rsMark) return;
@@ -55,7 +54,7 @@
     var ok = b.classList.contains('success') && !b.classList.contains('hidden') && RE.test(b.textContent || '');
     if (!ok) { b._rsSolved = false; unmoveMsg(b); return; }
     if (b._rsSolved) return; b._rsSolved = true;
-    if (Date.now() - lastIn < 2500) { if (window.rsFs && window.rsFs.active()) { window.rsFs.win((b.textContent || '').replace(/\s+/g, ' ').trim()); return; } celebrate(); moveMsg(b); }
+    if (Date.now() - lastIn < 2500) { celebrate(); moveMsg(b); }
   }
   new MutationObserver(function (ms) { ms.forEach(function (m) { scan(m.target.nodeType === 3 ? m.target.parentNode : m.target); }); })
     .observe(document.documentElement, { subtree: true, childList: true, characterData: true, attributes: true, attributeFilter: ['class'] });
