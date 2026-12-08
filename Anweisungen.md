@@ -9,6 +9,13 @@
 ## 2. Cache-Nummer erhöhen
 Bei jeder Änderung an der App in `sw.js` die Konstante `VERSION` (z. B. `raetslio-v166`) um 1 erhöhen, sonst bekommen Nutzer die Änderung nicht.
 
+## 2a. Versionsnummer (Pflicht bei jeder Cache-Erhöhung)
+- Die Version steht in `js/version.js` (`window.RS_VERSION`) und erscheint klein unter „Abmelden“ in den Einstellungen. Format: `Haupt.Funktion.Fix`, z. B. `4.4.14`.
+- Stellen: 1 = großer Umbau der ganzen Seite (selten). 2 = neue Funktion, Rätselart oder Seite sowie sichtbare Verbesserungen bei Design, Texten oder Bedienung. 3 = Fehlerbehebung, Kleinigkeit oder rein Technisches.
+- Wird eine Stelle erhöht, kommen alle Stellen rechts davon auf 0 (aus 4.4.14 wird bei einer neuen Funktion 4.5.0). Jede Erhöhung der Cache-Nummer in `sw.js` erhöht auch die Version, mindestens um die letzte Stelle.
+- Die Version steht außerdem im Archiv-Eintrag der Änderung („Version X.X.X“).
+- **Am Ende jeder Nachricht, in der etwas geändert wurde, nennt die KI die neue Version:** „Neue Version: X.X.X (Cache vNNN)“.
+
 ## 3. Neuigkeiten-Datei (in jedem ZIP mit sichtbaren Änderungen Pflicht)
 - Es geht nur noch EINE Neuigkeiten-Mail pro Woche raus (montags 1 Uhr, für die Woche davor Montag bis Sonntag).
 - Pfad: `Neuigkeiten/neu-ANFANGSDATUM-ENDDATUM.html` (JJJJ-MM-TT), Anfang = Montag, Ende = Sonntag der Woche, in der heute (Europe/Berlin) liegt. Beispiel: `neu-2026-11-30-2026-12-06.html`.

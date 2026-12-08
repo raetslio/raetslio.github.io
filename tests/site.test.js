@@ -61,6 +61,11 @@ test('alle in app-body.html eingebundenen Skripte existieren und sind gueltiges 
   }
 });
 
+test('Version hat das Format Zahl.Zahl.Zahl und steht im Offline-Cache', () => {
+  assert.match(read('js/version.js'), /RS_VERSION = '\d+\.\d+\.\d+'/);
+  assert.ok(read('sw.js').includes('js/version.js'));
+});
+
 test('alle Dateien des Offline-Caches (sw.js) sind vorhanden', () => {
   const sw = read('sw.js');
   const list = sw.slice(sw.indexOf('APP_FILES'), sw.indexOf('];', sw.indexOf('APP_FILES')));

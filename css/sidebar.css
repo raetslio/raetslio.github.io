@@ -526,3 +526,6 @@ button.acct-profilecard .acct-chev { margin-left: auto; width: 20px; height: 20p
 #rsnav-ed .rsnav-grp h3 { margin: 0; font: 600 1.25rem var(--font-display, var(--font-body)); }
 #rsnav-ed .rsnav-grp p { margin: 4px 0 0; color: var(--on-surface-variant); line-height: 1.4; }
 #rsnav-ed .rsnav-grp:first-child { margin-top: 0; }
+
+/* Versionsnummer unter „Abmelden“ (Einstellungen) */
+.rs-version { margin: var(--space-sm, 8px) 0 0; text-align: center; font-size: 0.7rem; letter-spacing: 0.02em; color: var(--on-surface-variant); opacity: 0.8; user-select: all; }
