@@ -1,7 +1,7 @@
 /* Update-Prüfung: fragt jede Minute die Version in Supabase ab. Ist sie neuer als diese Seite, deckt ein schlafendes Pünktchen alles ab.
    Wartet, bis der Nutzer gerade nichts tippt/spielt (30 s Ruhe), spätestens aber 5 Minuten. Knopf lädt den neuesten Stand (Cache leeren). */
 (function () {
-  var URL_ = 'https://dnhjzlnbuqmyqgjxxygx.supabase.co/functions/v1/version', KEY = 'sb_publishable_BrUErzbAbLbrL2L';
+  var URL_ = 'https://dnhjzlnbuqmyqgjxxygx.supabase.co/functions/v1/version', KEY = 'sb_publishable_BrUErzbAbLbrL2LXEPBiuQ_1ijwQtWQ';
   var found = '', since = 0, lastAct = 0, de = document.documentElement;
   ['pointerdown', 'keydown', 'input', 'touchstart'].forEach(function (e) { window.addEventListener(e, function () { lastAct = Date.now(); }, { passive: true, capture: true }); });
   function num(v) { var p = String(v || '').split('.'); return (+p[0] || 0) * 1e6 + (+p[1] || 0) * 1e3 + (+p[2] || 0); }
