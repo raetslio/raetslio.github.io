@@ -13,9 +13,11 @@ Deno.serve(async (req) => {
     const v = String(body.version ?? '').trim();
     if (!/^\d+\.\d+\.\d+$/.test(v)) return reply({ ok: false, error: 'Ungültige Version' }, 400);
     const { error } = await admin.from('app_version').upsert({ id: 1, version: v, updated_at: new Date().toISOString() });
-    return error ? reply({ ok: false, error: 'Speichern fehlgeschlagen' }, 500) : reply({ ok: true, version: v });
+    if (error) { console.error('version set:', error.message, error.code); return reply({ ok: false, error: 'Speichern fehlgeschlagen', detail: error.message }, 500); }
+    return reply({ ok: true, version: v });
   }
   const { data, error } = await admin.from('app_version').select('version').eq('id', 1).maybeSingle();
-  if (error || !data) return reply({ ok: false }, 500);
+  if (error) { console.error('version get:', error.message, error.code); return reply({ ok: false, detail: error.message }, 500); }
+  if (!data) return reply({ ok: false, detail: 'keine Zeile' }, 500);
   return reply({ ok: true, version: data.version });
 });
