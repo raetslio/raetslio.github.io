@@ -260,7 +260,8 @@
       }
       var local = localHefts(), app = await localApp();
       if (!app && typeof window.saveStateToHost === 'function') { try { await window.saveStateToHost(); app = await localApp(); } catch (e) {} }
-      if (app) local.appstate = app;
+      if (app) { if (app.nav) { app = Object.assign({}, app); delete app.nav; } local.appstate = app; }
+      try { var nv = window.rsNav && rsNav.get ? rsNav.get() : null; if (nv) local.nav = nv; } catch (e) {}
       Object.keys(SP).forEach(function (sk) {
         var lv = null; try { lv = JSON.parse(localStorage.getItem(SP[sk].ls) || 'null'); } catch (e) {}
         if (lv && Array.isArray(lv.items)) local[sk] = lv;
@@ -272,7 +273,8 @@
         var inL = k in local, inR = k in remote, h = H[k];
         var hl = inL ? hash(local[k]) : null, hr = inR ? hash(remote[k]) : null;
         function applyRemote() {
-          if (k === 'appstate') { if (window.notebookAppApi && window.notebookAppApi.setAppState) { window.notebookAppApi.setAppState(remote[k]); needReload = true; } }
+          if (k === 'appstate') { if (window.notebookAppApi && window.notebookAppApi.setAppState) { var ra = Object.assign({}, remote[k]); delete ra.nav; window.notebookAppApi.setAppState(ra); needReload = true; } }
+          else if (k === 'nav') { try { localStorage.setItem('rs_nav', JSON.stringify(remote[k])); } catch (e) {} needReload = true; }
           else if (SP[k]) { localStorage.setItem(SP[k].ls, JSON.stringify(remote[k])); if (window[SP[k].mod]) window[SP[k].mod].render(); }
           else { localStorage.setItem(BK_PRE + k.slice(5), JSON.stringify(remote[k])); needReload = true; }
           H[k] = hr;
@@ -289,7 +291,9 @@
           var lc = hl !== h, rc = hr !== h;
           if (rc && !lc) applyRemote(); else if (lc && !rc) pushLocal(); else if (h === undefined) applyRemote(); else pushLocal();
         } else if (inL) {
-          if (h !== undefined && k !== 'appstate' && !SP[k]) {
+          if (k === 'nav') {
+            if (h !== undefined && hl === h) { try { localStorage.removeItem('rs_nav'); } catch (e) {} delete H[k]; needReload = true; } else pushLocal();
+          } else if (h !== undefined && k !== 'appstate' && !SP[k]) {
             if (hl === h) { localStorage.removeItem(BK_PRE + k.slice(5)); delete H[k]; needReload = true; } else pushLocal();
           } else if (k.indexOf('heft:') === 0 && h === undefined && isEmptyDefault(local[k]) && remoteHeft) {
             localStorage.removeItem(BK_PRE + k.slice(5)); needReload = true;
