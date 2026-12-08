@@ -1,0 +1,37 @@
+# Trägt die Version aus js/version.js in Supabase ein (Funktion "version"), damit offene Seiten das Update erkennen.
+# Wartet vorher 2 Minuten, bis GitHub Pages die neue Seite ausliefert. Nutzt das vorhandene Geheimnis ADVENT_SECRET.
+# Einmalig: supabase/app_version.sql im SQL-Editor ausführen, Funktion "version" deployen (macht deploy-functions.yml).
+name: Version veröffentlichen
+on:
+  push:
+    branches: [main, master]
+    paths: ['js/version.js']
+  workflow_run:   # der Entpack-Workflow pusht mit GITHUB_TOKEN und löst andere Workflows nicht aus
+    workflows: ['ZIP entpacken']
+    types: [completed]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency: { group: publish-version, cancel-in-progress: true }
+jobs:
+  publish:
+    if: github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.workflow_run.head_branch || github.ref }}
+      - name: Version eintragen
+        env:
+          S: ${{ secrets.ADVENT_SECRET }}
+        run: |
+          v=$(grep -oE "[0-9]+\.[0-9]+\.[0-9]+" js/version.js | head -1)
+          echo "Version: $v"
+          sleep 120
+          for i in 1 2 3 4 5; do
+            res=$(curl -sS -X POST "https://dnhjzlnbuqmyqgjxxygx.supabase.co/functions/v1/version" -H "x-advent-secret: $S" -H 'Content-Type: application/json' -d "{\"action\":\"set\",\"version\":\"$v\"}")
+            echo "$res"
+            echo "$res" | jq -e '.ok == true' >/dev/null && exit 0
+            sleep 30
+          done
+          exit 1
