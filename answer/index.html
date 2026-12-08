@@ -121,7 +121,7 @@
 
   function render(t) {
     var h = '<dl class="meta"><dt>Von</dt><dd>' + esc(t.email) + (t.name ? ' (' + esc(t.name) + ')' : '') + '</dd><dt>Thema</dt><dd>' + esc(t.topic || '') + '</dd><dt>Gesendet</dt><dd>' + esc(fmt(t.created_at)) + '</dd></dl>' +
-      sysBox(t) + '<div class="lbl">' + (t.ato ? 'Freitext des Nutzers · nicht geprüft' : 'Nachricht des Nutzers') + '</div><div class="quote">' + esc(t.message) + '</div>';
+      sysBox(t) + '<div class="lbl">' + (t.ato ? 'Freitext des Nutzers · nicht geprüft' : 'Nachricht des Nutzers') + '</div><div class="quote">' + esc(t.message) + '</div>' + (t.version ? '<div class="sub" style="margin-top:6px">Version der App: ' + esc(t.version) + '</div>' : '');
     var rep = (t.replies || []).map(function (x) { return '<div class="reply"><small>Gesendet am ' + esc(fmt(x.at)) + '</small>' + esc(x.text) + '</div>'; }).join('');
     app.innerHTML = '<p style="margin:0 0 12px"><a href="/answer/">← Alle Nachrichten</a></p><div class="card">' + h + '</div>' +
       (rep ? '<div class="card"><h2>Bisherige Antworten</h2>' + rep + '</div>' : '') +
@@ -356,7 +356,7 @@
     var h = tabs('msg') + '<div class="card"><h2>Alle Support-Nachrichten (' + list.length + ')</h2>' + (list.length ? '' : '<p style="margin:0">Noch keine Nachrichten.</p>') + '</div>';
     list.forEach(function (t) {
       h += '<div class="card" data-tid="' + esc(t.id) + '"><a class="item" href="/answer/' + encodeURIComponent(t.id) + '/"><div class="row"><b>' + esc(t.name || t.email) + '</b><span class="tags">' + (t.ato ? '<span class="tag ato">🔒 Code geprüft</span>' : '') + '<span class="tag' + (t.replies ? ' done' : '') + '">' + (t.replies ? 'Beantwortet' : 'Offen') + '</span></span></div>' +
-        '<div class="sub">' + esc(t.email) + ' · ' + esc(t.topic || '') + ' · ' + esc(fmt(t.created_at)) + '</div><div class="snip">' + esc(t.snippet) + '</div></a>' +
+        '<div class="sub">' + esc(t.email) + ' · ' + esc(t.topic || '') + (t.version ? ' · v' + esc(t.version) : '') + ' · ' + esc(fmt(t.created_at)) + '</div><div class="snip">' + esc(t.snippet) + '</div></a>' +
         '<div class="acts"><button class="btn sec danger" data-a="delt" type="button">Löschen</button></div></div>';
     });
     app.innerHTML = h;

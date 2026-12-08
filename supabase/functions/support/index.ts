@@ -86,7 +86,10 @@ Deno.serve(async (req) => {
 
     const id = newId();
     const page = oneLine(body.page, 200), ua = oneLine(body.ua, 300), ver = oneLine(body.ver, 20) || 'unbekannt';
-    const { error: ie } = await admin.from('support_tickets').insert({ id, user_id: authed ? u.user!.id : null, email, name: name || null, topic, message });
+    const row: any = { id, user_id: authed ? u.user!.id : null, email, name: name || null, topic, message };
+    let { error: ie } = await admin.from('support_tickets').insert({ ...row, app_version: ver });
+    // Spalte app_version fehlt noch (supabase/support_version.sql nicht ausgeführt): ohne Version speichern
+    if (ie && /app_version/i.test(ie.message)) ({ error: ie } = await admin.from('support_tickets').insert(row));
     if (ie) { console.error('support: Datenbank (Tabelle support_tickets angelegt?):', ie.message); return reply({ ok: false, code: 'db', error: FAIL }); }
     const link = `${SITE}/answer/${id}/`;
 

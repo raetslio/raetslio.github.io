@@ -339,9 +339,9 @@ Deno.serve(async (req) => {
       return reply(await pr.json().catch(() => ({ ok: false, error: 'Push-Dienst nicht erreichbar (Funktion push deployt?).' })));
     }
     if (b.action === 'list') {
-      const { data: rows, error: le } = await admin.from('support_tickets').select('id,email,name,topic,message,created_at,replies,ato').order('created_at', { ascending: false }).limit(200);
+      const { data: rows, error: le } = await admin.from('support_tickets').select('*').order('created_at', { ascending: false }).limit(200);
       if (le) return reply({ ok: false, error: 'Die Nachrichten konnten nicht geladen werden.' });
-      return reply({ ok: true, tickets: (rows ?? []).map((r: any) => ({ id: r.id, email: r.email, name: r.name, topic: r.topic, snippet: String(r.message ?? '').slice(0, 160), created_at: r.created_at, replies: (r.replies ?? []).length, ato: !!r.ato })) });
+      return reply({ ok: true, tickets: (rows ?? []).map((r: any) => ({ id: r.id, email: r.email, name: r.name, topic: r.topic, snippet: String(r.message ?? '').slice(0, 160), version: r.app_version ?? null, created_at: r.created_at, replies: (r.replies ?? []).length, ato: !!r.ato })) });
     }
 
     // ---- Admins verwalten (nur Oberadmin) ----
@@ -594,7 +594,7 @@ Deno.serve(async (req) => {
     }
 
     if (b.action === 'get') {
-      return reply({ ok: true, ticket: { id: t.id, email: t.email, name: t.name, topic: t.topic, message: t.message, created_at: t.created_at, replies: t.replies ?? [], ato: t.ato ?? null } });
+      return reply({ ok: true, ticket: { id: t.id, email: t.email, name: t.name, topic: t.topic, message: t.message, version: t.app_version ?? null, created_at: t.created_at, replies: t.replies ?? [], ato: t.ato ?? null } });
     }
 
     if (b.action === 'send') {
