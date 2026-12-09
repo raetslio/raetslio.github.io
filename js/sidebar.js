@@ -30,6 +30,7 @@
   var W = function () { return drawer.offsetWidth || 300; };
   /* Nicht öffnen, wenn die Geste auf Eingabefeldern oder waagerecht scrollbaren Flächen beginnt */
   function blocked(el) {
+    if (el && el.closest && el.closest('.board-viewport,.board-center-wrap,.keypad-wrap,.board-actions,button,a,label,canvas,svg,[role="grid"],[role="button"],[onclick],[draggable="true"]')) return true;
     for (var n = el; n && n.nodeType === 1 && n !== document.body; n = n.parentNode) {
       if (/^(INPUT|TEXTAREA|SELECT)$/.test(n.tagName) || n.isContentEditable) return true;
       var ox = getComputedStyle(n).overflowX;
