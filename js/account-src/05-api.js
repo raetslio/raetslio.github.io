@@ -239,6 +239,9 @@
     },
     setLink: function (on) { if (typeof appState === 'undefined' || !appState.print) return; appState.print.showLink = !!on; if (typeof renderPrintPreview === 'function') { try { renderPrintPreview(); } catch (e) {} } if (typeof schedulePersist === 'function') schedulePersist(); },
     /* Support-Nachricht senden (für die Seite /support/). Gibt { ok, kind, text } zurück, zeigt selbst nichts an. */
+    remCall: async function (action, body) {
+      try { var r = await sb.functions.invoke('user-push', { body: Object.assign({ action: action }, body || {}) }); if (r.error) return { ok: false, error: 'Keine Verbindung zum Server.' }; return r.data || { ok: false }; } catch (e) { return { ok: false, error: 'Keine Verbindung zum Server.' }; }
+    },
     supportPost: async function (topic, message, page, extra) {
       var m = String(message || '').trim(), t = topic || 'question', em = '';
       if (m.length < 5) return { ok: false, kind: 'warning', text: 'Bitte schreibe eine Nachricht (mindestens 5 Zeichen).' };

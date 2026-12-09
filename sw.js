@@ -1,7 +1,7 @@
 /* Rätslio? – Service Worker (Offline-Nutzung)
    Diese Datei muss im Hauptordner neben index.html liegen und "sw.js" heißen.
    Bei Änderungen an der App die Versionsnummer erhöhen, dann wird der Zwischenspeicher erneuert. */
-const VERSION = 'raetslio-v366';
+const VERSION = 'raetslio-v368';
 
 /* Alle Dateien der App: werden bei der Installation geladen, damit sie offline bereitstehen. */
 const APP_FILES = [
@@ -20,7 +20,7 @@ const APP_FILES = [
   'js/print/print-extra.js', 'js/puzzles/sudoku-notes.js', 'js/print/pdf-export.js',
   'js/history/print-history.js', 'js/history/play-history.js', 'js/history/share.js', 'js/history/extras.js',
   'js/puzzles/new-puzzles-logic.js', 'js/puzzles/new-puzzles-online.js', 'js/puzzles/new-puzzles-print.js', 'js/puzzles/raetslio-logic.js', 'js/puzzles/raetslio-online.js', 'js/puzzles/new-puzzles-registry.js', 'js/rs-zoom.js',
-  'js/modes-init.js', 'js/pwa.js', 'js/rs-home.js', 'js/start.js', 'js/version.js', 'js/update-check.js', 'js/stats.js', 'js/nav-config.js', 'js/favorit.js', 'js/app-menu.js', 'js/offline.js', 'js/account-utils.js', 'js/account.js'
+  'js/modes-init.js', 'js/pwa.js', 'js/rs-home.js', 'js/start.js', 'js/version.js', 'js/reminders.js', 'js/update-check.js', 'js/stats.js', 'js/nav-config.js', 'js/favorit.js', 'js/app-menu.js', 'js/offline.js', 'js/account-utils.js', 'js/account.js'
 ];
 
 self.addEventListener('install', (event) => {
@@ -91,17 +91,19 @@ self.addEventListener('fetch', (event) => {
 self.addEventListener('push', (event) => {
   let d = {};
   try { d = event.data ? event.data.json() : {}; } catch (e) { d = { body: event.data ? event.data.text() : '' }; }
-  event.waitUntil(self.registration.showNotification(d.title || 'Rätslio Admin', {
+  const badge = d.badge && self.navigator && self.navigator.setAppBadge ? self.navigator.setAppBadge(1).catch(() => {}) : null;
+  event.waitUntil(Promise.all([badge, self.registration.showNotification(d.title || 'Rätslio Admin', {
     body: d.body || '', tag: d.tag || undefined, renotify: !!d.tag,
     icon: '/icons/rl-192.png', badge: '/icons/rl-192.png', data: { url: d.url || '/answer/' }
-  }));
+  })]));
 });
 self.addEventListener('notificationclick', (event) => {
   event.notification.close();
+  try { if (self.navigator && self.navigator.clearAppBadge) self.navigator.clearAppBadge().catch(() => {}); } catch (e) {}
   const target = new URL((event.notification.data && event.notification.data.url) || '/answer/', self.location.origin).href;
   event.waitUntil(self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then((list) => {
     for (const c of list) {
-      if (new URL(c.url).pathname.indexOf('/answer/') === 0 && 'focus' in c) { return c.focus().then(() => ('navigate' in c ? c.navigate(target) : undefined)).catch(() => self.clients.openWindow(target)); }
+      if ((target.indexOf('/answer/') < 0 || new URL(c.url).pathname.indexOf('/answer/') === 0) && 'focus' in c) { return c.focus().then(() => ('navigate' in c ? c.navigate(target) : undefined)).catch(() => self.clients.openWindow(target)); }
     }
     return self.clients.openWindow(target);
   }));

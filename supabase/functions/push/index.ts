@@ -73,8 +73,8 @@ async function sendOne(s: any, payload: string) {
     return { ok: false, err: `HTTP ${r.status} ${(await r.text().catch(() => '')).slice(0, 120)}` };
   } catch (e) { return { ok: false, err: (e as Error).message }; }
 }
-async function notify(subs: any[], title: string, body: string, url: string, tag?: string) {
-  const payload = JSON.stringify({ title: title.slice(0, 80), body: body.slice(0, 160), url: url.startsWith('/') || url.startsWith('https://raetslio.github.io/') ? url : '/answer/', tag: tag || undefined });
+async function notify(subs: any[], title: string, body: string, url: string, tag?: string, badge?: boolean) {
+  const payload = JSON.stringify({ title: title.slice(0, 80), body: body.slice(0, 160), url: url.startsWith('/') || url.startsWith('https://raetslio.github.io/') ? url : '/answer/', tag: tag || undefined, badge: badge ? 1 : undefined });
   const res = await Promise.all(subs.map((s) => sendOne(s, payload)));
   return { sent: res.filter((r) => r.ok).length, failed: res.filter((r) => !r.ok && !(r as any).gone).length, removed: res.filter((r) => (r as any).gone).length, errors: res.filter((r) => !r.ok).map((r) => r.err) };
 }
@@ -82,9 +82,12 @@ async function notify(subs: any[], title: string, body: string, url: string, tag
 Deno.serve(async (req) => {
   if (req.method === 'OPTIONS') return new Response('ok', { headers: CORS });
   try {
-    const secret = Deno.env.get('ADVENT_SECRET') ?? '';
-    if (!secret || req.headers.get('x-advent-secret') !== secret) return reply({ ok: false, error: 'Kein Zugriff.' }, 403);
+    const secret = Deno.env.get('ADVENT_SECRET') ?? '', rsec = Deno.env.get('REMINDER_SECRET') ?? '';
     const b = await req.json().catch(() => ({})); const a = String(b.action ?? '');
+    // "tick" (Erinnerungen, von pg_cron) gilt nur mit eigenem Geheimnis REMINDER_SECRET; alle anderen Aktionen nur mit ADVENT_SECRET
+    const okTick = a === 'tick' && !!rsec && req.headers.get('x-reminder-secret') === rsec;
+    const okAdv = a !== 'tick' && !!secret && req.headers.get('x-advent-secret') === secret;
+    if (!okTick && !okAdv && !(a === 'user_test' && !!secret && req.headers.get('x-advent-secret') === secret)) return reply({ ok: false, error: 'Kein Zugriff.' }, 403);
     if (a === 'key') return reply({ ok: true, key: (await keys()).pub });
     if (a === 'subscribe') {
       const endpoint = String(b.endpoint ?? ''), p256dh = String(b.p256dh ?? ''), auth = String(b.auth ?? '');
@@ -100,6 +103,28 @@ Deno.serve(async (req) => {
       const { data } = await db.from('push_subs').select('*').eq('admin_email', String(b.by ?? ''));
       if (!(data ?? []).length) return reply({ ok: false, error: 'Auf diesem Konto ist noch kein Gerät angemeldet.' });
       return reply({ ok: true, ...(await notify(data!, 'Test', 'Benachrichtigungen funktionieren.', '/answer/', 'test')) });
+    }
+    if (a === 'user_test' || a === 'tick') {
+      // Erinnerungen für Nutzer (user_test: ein Nutzer, tick: alle fälligen, wird jede Minute von pg_cron aufgerufen)
+      const DEF = 'Zeit für dein Rätsel! Ein kleines Rätsel wartet auf dich.';
+      const send = async (uid: string, msg: string) => { const { data } = await db.from('push_subs').select('*').eq('user_id', uid); return (data ?? []).length ? await notify(data!, 'Rätslio', msg || DEF, '/', 'erinnerung', true) : { sent: 0, failed: 0, removed: 0, errors: ['Kein Gerät angemeldet.'] }; };
+      if (a === 'user_test') return reply({ ok: true, ...(await send(String(b.user_id ?? ''), String(b.message ?? ''))) });
+      const { data: rows } = await db.from('reminders').select('*').eq('enabled', true);
+      let sent = 0; const now = new Date();
+      for (const r of rows ?? []) {
+        let p: Record<string, string> = {};
+        try { new Intl.DateTimeFormat('en-GB', { timeZone: r.tz, year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).formatToParts(now).forEach((x) => (p[x.type] = x.value)); } catch (_e) { continue; }
+        const cur = (+p.hour) * 60 + (+p.minute);
+        for (const t of (r.times ?? []) as string[]) {
+          const m = /^(\d{2}):(\d{2})$/.exec(t); if (!m) continue;
+          const diff = cur - ((+m[1]) * 60 + (+m[2])), key = `${p.year}-${p.month}-${p.day} ${t}`;
+          if (diff >= 0 && diff < 3 && r.last_key !== key) {
+            await db.from('reminders').update({ last_key: key }).eq('user_id', r.user_id);
+            const x = await send(r.user_id, r.message); sent += x.sent; break;
+          }
+        }
+      }
+      return reply({ ok: true, sent });
     }
     if (a === 'notify') {
       const title = String(b.title ?? '').trim(); if (!title) return reply({ ok: false, error: 'Titel fehlt.' });

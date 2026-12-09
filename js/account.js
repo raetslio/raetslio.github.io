@@ -501,6 +501,7 @@
         login: mailNotice + mailBlock + pwBlock + methodsBlock(),
         sec: '<div id="acct-otpbox">' + (hasEmailLogin() ? '<div class="panel-subblock"><span class="label">Zusätzliche Sicherheit</span>' + otpToggleHtml() + '</div>' : '') + '</div><div id="acct-mfabox"></div><div class="panel-subblock" id="acct-atobox"></div>' + sessBlock + delBlock,
         misc: inviteBlock + mailsBlock(),
+        erinnerung: '<div id="acct-rem"></div>',
         support: supportBlock
       };
       flatMode = false;
@@ -511,10 +512,13 @@
         ['ab', 'Arbeitsblätter', IC_AB, 'Website'],
         ['login', 'Anmelden', ico('<path d="M4 6h16v12H4z"/><path d="m4 7 8 6 8-6"/>'), 'Anmeldung &amp; Sicherheit'],
         ['sec', 'Sicherheit', provIcon('key'), 'Anmeldung &amp; Sicherheit'],
+        ['erinnerung', 'Erinnerungen', ico('<path d="M6 9a6 6 0 0 1 12 0c0 6 2 7 2 7H4s2-1 2-7"/><path d="M10 20a2 2 0 0 0 4 0"/>'), 'Sonstiges'],
         ['misc', 'Einladen &amp; E-Mails', ico('<path d="M4 6h16v12H4z"/><path d="m4 7 8 6 8-6"/>'), 'Sonstiges'],
         ['support', 'Support', ico('<circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.7.4-1 .9-1 1.7M12 17h.01"/>'), 'Sonstiges']
       ];
+      if (!(window.RSREM && RSREM.supported())) secs = secs.filter(function (s3) { return s3[0] !== 'erinnerung'; });
       var desk = !!(window.matchMedia && matchMedia('(min-width: 760px)').matches);
+      if (acctTab === 'erinnerung' && !(window.RSREM && RSREM.supported())) acctTab = '';
       if (acctTab && !panes[acctTab]) acctTab = '';
       if (!acctTab && desk) acctTab = 'profil';
       var ttl = ''; secs.forEach(function (s2) { if (s2[0] === acctTab) ttl = s2[1]; });
@@ -542,6 +546,7 @@
         '</div>';
       body.innerHTML = '<div class="acct-layout" data-tab="' + acctTab + '">' + topbar + pcard + '<nav class="acct-nav" aria-label="Kontobereiche">' + navHtml + '</nav>' +
         '<div class="acct-pane"><h3 class="acct-pane-title">' + ttl + '</h3>' + (panes[acctTab] || '') + '</div></div>';
+      if (acctTab === 'erinnerung' && window.RSREM) RSREM.mount();
       try { var hd0 = document.querySelector('.site-header'); if (hd0) document.documentElement.style.setProperty('--rs-hdr', hd0.offsetHeight + 'px'); } catch (x) {}
       return;
     }
@@ -1210,6 +1215,9 @@
     },
     setLink: function (on) { if (typeof appState === 'undefined' || !appState.print) return; appState.print.showLink = !!on; if (typeof renderPrintPreview === 'function') { try { renderPrintPreview(); } catch (e) {} } if (typeof schedulePersist === 'function') schedulePersist(); },
     /* Support-Nachricht senden (für die Seite /support/). Gibt { ok, kind, text } zurück, zeigt selbst nichts an. */
+    remCall: async function (action, body) {
+      try { var r = await sb.functions.invoke('user-push', { body: Object.assign({ action: action }, body || {}) }); if (r.error) return { ok: false, error: 'Keine Verbindung zum Server.' }; return r.data || { ok: false }; } catch (e) { return { ok: false, error: 'Keine Verbindung zum Server.' }; }
+    },
     supportPost: async function (topic, message, page, extra) {
       var m = String(message || '').trim(), t = topic || 'question', em = '';
       if (m.length < 5) return { ok: false, kind: 'warning', text: 'Bitte schreibe eine Nachricht (mindestens 5 Zeichen).' };
