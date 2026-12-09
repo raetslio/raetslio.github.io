@@ -74,7 +74,7 @@ async function sendOne(s: any, payload: string) {
   } catch (e) { return { ok: false, err: (e as Error).message }; }
 }
 async function notify(subs: any[], title: string, body: string, url: string, tag?: string, badge?: boolean) {
-  const payload = JSON.stringify({ title: title.slice(0, 80), body: body.slice(0, 160), url: url.startsWith('/') || url.startsWith('https://raetslio.github.io/') ? url : '/answer/', tag: tag || undefined, badge: badge ? 1 : undefined });
+  const payload = JSON.stringify({ title: title.slice(0, 120), body: body.slice(0, 160), url: url.startsWith('/') || url.startsWith('https://raetslio.github.io/') ? url : '/answer/', tag: tag || undefined, badge: badge ? 1 : undefined });
   const res = await Promise.all(subs.map((s) => sendOne(s, payload)));
   return { sent: res.filter((r) => r.ok).length, failed: res.filter((r) => !r.ok && !(r as any).gone).length, removed: res.filter((r) => (r as any).gone).length, errors: res.filter((r) => !r.ok).map((r) => r.err) };
 }
@@ -107,7 +107,7 @@ Deno.serve(async (req) => {
     if (a === 'user_test' || a === 'tick') {
       // Erinnerungen für Nutzer (user_test: ein Nutzer, tick: alle fälligen, wird jede Minute von pg_cron aufgerufen)
       const DEF = 'Zeit für ein Rätsel';
-      const send = async (uid: string, msg: string) => { const { data } = await db.from('push_subs').select('*').eq('user_id', uid); return (data ?? []).length ? await notify(data!, 'Rätslio', msg || DEF, '/', 'erinnerung', true) : { sent: 0, failed: 0, removed: 0, errors: ['Kein Gerät angemeldet.'] }; };
+      const send = async (uid: string, msg: string) => { const { data } = await db.from('push_subs').select('*').eq('user_id', uid).like('endpoint', 'https://web.push.apple.com/%'); return (data ?? []).length ? await notify(data!, msg || DEF, '', '/', 'erinnerung', true) : { sent: 0, failed: 0, removed: 0, errors: ['Kein Gerät angemeldet.'] }; };
       if (a === 'user_test') return reply({ ok: true, ...(await send(String(b.user_id ?? ''), String(b.message ?? ''))) });
       const { data: rows } = await db.from('reminders').select('*').eq('enabled', true);
       let sent = 0; const now = new Date();
@@ -119,7 +119,9 @@ Deno.serve(async (req) => {
           const m = /^(\d{2}):(\d{2})$/.exec(t); if (!m) continue;
           const diff = cur - ((+m[1]) * 60 + (+m[2])), key = `${p.year}-${p.month}-${p.day} ${t}`;
           if (diff >= 0 && diff < 3 && r.last_key !== key) {
-            await db.from('reminders').update({ last_key: key }).eq('user_id', r.user_id);
+            // atomar reservieren: bei gleichzeitigen Aufrufen sendet nur einer
+            const { data: got } = await db.from('reminders').update({ last_key: key }).eq('user_id', r.user_id).or(`last_key.is.null,last_key.neq."${key}"`).select('user_id');
+            if (!got?.length) break;
             const x = await send(r.user_id, r.message); sent += x.sent; break;
           }
         }

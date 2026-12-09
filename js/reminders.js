@@ -19,7 +19,8 @@
   document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'visible') clearBadge(); });
 
   /* Gerät kann es (oder könnte es nach „Zum Home-Bildschirm“, iPhone/iPad)? Sonst Bereich ausblenden. */
-  function supported() { return canPush || (iOS && !standalone); }
+  var macSafari = /Macintosh/.test(ua) && /Safari/.test(ua) && !/Chrome|Chromium|Edg|OPR|Firefox/.test(ua);
+  function supported() { return (iOS && (canPush || !standalone)) || (macSafari && canPush); }
   function needInstall() { return iOS && !standalone; }
 
   function say(t, k) { st.note = t || ''; st.kind = k || 'info'; var o = $('rem-msg'); if (o) { o.textContent = st.note; o.className = 'feedback-banner ' + st.kind + (st.note ? '' : ' hidden'); } }

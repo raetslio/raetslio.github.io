@@ -3,6 +3,9 @@
 Neueste Änderung oben. Format je Eintrag: Datum, Titel, Erklärung.
 
 | Datum | Titel | Erklärung |
+| 2026-12-09 | Erinnerungen nur auf Apple-Geräten | Version 4.10.1 (Cache v372). `js/reminders.js`, `push` (nur Apple-Push-Dienst), Neuigkeiten-Text angepasst. |
+| 2026-12-09 | Erinnerung: Nachricht als Überschrift | Version 4.10.0 (Cache v371). `push`: Nachricht steht im Titel, kein zusätzliches „Rätslio“. |
+| 2026-12-09 | Fix: doppelte Mitteilungen | Version 4.9.3 (Cache v370). `push`: Versand wird atomar reserviert. `user-push`: Speichern setzt `last_key` nicht mehr zurück. |
 | 2026-12-09 | Neuigkeiten: Eintrag entfernt | „Erinnerungen verbessert“ gestrichen, da die Funktion selbst in dieser Woche neu ist. Kein Versionswechsel. |
 | 2026-12-09 | Erinnerungen: Speichern, Abstände, Standardtext | Version 4.9.2 (Cache v369). `js/reminders.js`: Änderungen werden automatisch gespeichert, Ladefehler wird angezeigt. `css/sidebar.css`: Abstand zwischen den Kästen. Standardtext „Zeit für ein Rätsel“ (auch `supabase/functions/push/index.ts`). |
 | 2026-12-09 | Erinnerungen: SQL in zwei Teile, genauere Fehlermeldung | Kein Versionswechsel (nur Supabase). `supabase/reminders.sql`: Teil 1 (Tabellen, enthält push.sql und user_push.sql idempotent) und Teil 2 (pg_cron) getrennt, damit ein fehlendes pg_cron nicht die Tabellen zurückrollt. `supabase/functions/user-push/index.ts`: Fehlermeldung nennt die echte Datenbank-Meldung. |
