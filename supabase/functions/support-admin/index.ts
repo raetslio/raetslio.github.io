@@ -333,6 +333,11 @@ Deno.serve(async (req) => {
       if (sres && typeof sres === 'object') delete sres.log;
       return reply(sres);
     }
+    // Statistik (Tab „Statistik“ auf /answer/): an die Funktion "stats" weiterreichen (Admin ist hier bereits geprüft)
+    if (String(b.action).startsWith('stats_')) {
+      const tr = await fetch(`${url}/functions/v1/stats`, { method: 'POST', headers: { 'Content-Type': 'application/json', 'x-advent-secret': Deno.env.get('ADVENT_SECRET') ?? '', Authorization: `Bearer ${Deno.env.get('SUPABASE_SERVICE_ROLE_KEY') ?? ''}` }, body: JSON.stringify({ action: 'stats_rows', days: b.days }) });
+      return reply(await tr.json().catch(() => ({ ok: false, error: 'Statistikdienst nicht erreichbar (Funktion stats deployt?).' })));
+    }
     // Push-Benachrichtigungen der Admin-App: an die Funktion "push" weiterreichen (Admin ist hier bereits geprüft)
     if (['push_key', 'push_subscribe', 'push_unsubscribe', 'push_test'].includes(String(b.action))) {
       const pr = await fetch(`${url}/functions/v1/push`, { method: 'POST', headers: { 'Content-Type': 'application/json', 'x-advent-secret': Deno.env.get('ADVENT_SECRET') ?? '', Authorization: `Bearer ${Deno.env.get('SUPABASE_SERVICE_ROLE_KEY') ?? ''}` }, body: JSON.stringify({ endpoint: b.endpoint, p256dh: b.p256dh, auth: b.auth, ua: String(req.headers.get('user-agent') ?? ''), action: String(b.action).slice(5), by: myEmail }) });

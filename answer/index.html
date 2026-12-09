@@ -56,7 +56,8 @@
     .tag.blk { color:var(--err); border:1px solid var(--err); } .tag.adm { color:var(--primary); border:1px solid var(--primary); }
     .compose { border-top:1px solid var(--line); margin-top:12px; padding-top:12px; } .compose textarea { min-height:130px; }
     .snip { margin-top:6px; color:var(--muted); font-size:.92rem; overflow-wrap:anywhere; }
-  </style>
+    .st-t{width:100%;border-collapse:collapse;font-size:.9rem}.st-t th,.st-t td{padding:6px 8px;text-align:left;border-bottom:1px solid var(--line)}.st-t th{font-weight:700}.st-t td.n,.st-t th.n{text-align:right;font-variant-numeric:tabular-nums}.st-w{overflow-x:auto}.st-b{display:inline-block;height:8px;border-radius:4px;background:var(--primary);vertical-align:middle;min-width:2px}.st-k{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px}.st-k div{border:1px solid var(--line);border-radius:12px;padding:10px}.st-k b{display:block;font-size:1.4rem}
+</style>
   <link rel="stylesheet" href="/css/fonts.css">
   <style>
     /* Redesign (nur Optik): Schrift und Formen passend zur App */
@@ -149,7 +150,7 @@
 
   var isSup = false;
   function tabs(cur) {
-    return '<nav class="tabs" aria-label="Bereich"><a href="/answer/"' + (cur === 'msg' ? ' aria-current="page"' : '') + '>Nachrichten</a><a href="/answer/#nutzer"' + (cur === 'usr' ? ' aria-current="page"' : '') + '>Nutzer</a><a href="/answer/#sicherungen"' + (cur === 'bak' ? ' aria-current="page"' : '') + '>Sicherungen</a>' + '<a href="/answer/#status"' + (cur === 'sta' ? ' aria-current="page"' : '') + '>Status</a>' + (isSup ? '<a href="/hist/">Protokoll</a>' : '') + '</nav>';
+    return '<nav class="tabs" aria-label="Bereich"><a href="/answer/"' + (cur === 'msg' ? ' aria-current="page"' : '') + '>Nachrichten</a><a href="/answer/#nutzer"' + (cur === 'usr' ? ' aria-current="page"' : '') + '>Nutzer</a><a href="/answer/#sicherungen"' + (cur === 'bak' ? ' aria-current="page"' : '') + '>Sicherungen</a>' + '<a href="/answer/#status"' + (cur === 'sta' ? ' aria-current="page"' : '') + '>Status</a><a href="/answer/#statistik"' + (cur === 'stt' ? ' aria-current="page"' : '') + '>Statistik</a>' + (isSup ? '<a href="/hist/">Protokoll</a>' : '') + '</nav>';
   }
 
   var users = [], me = '', q = '', panel = null, notes = {};
@@ -412,10 +413,88 @@
     };
   }
 
+
+  /* ===== Statistik (anonym, Tab „Statistik“) ===== */
+  var statDays = 30, statRes = null;
+  var LBL = { sudoku: 'Sudoku', raetslio: 'Rätslio', ws: 'Wortsuche', wortsuche: 'Wortsuche', binoxxo: 'Binoxxo', maze: 'Labyrinth', labyrinth: 'Labyrinth', hitori: 'Hitori', maue: 'Zahlenmauer', mauer: 'Zahlenmauer', magic: 'Magisches Quadrat', suchsel: 'Suchsel' };
+  function lb(x) { x = String(x == null ? '' : x); return LBL[x] || x || '–'; }
+  function cnt(rows, f) { var m = {}; rows.forEach(function (r) { var k = f(r); if (k === null) return; m[k] = (m[k] || 0) + 1; }); return Object.keys(m).map(function (k) { return [k, m[k]]; }).sort(function (a, b) { return b[1] - a[1]; }); }
+  function pc(a, b) { return b ? Math.round(a / b * 100) + ' %' : '–'; }
+  function buildStats(rows) {
+    var by = function (e) { return rows.filter(function (r) { return r.ev === e; }); };
+    var ses = by('ses'), pv = by('pv'), ps = by('ps'), pd = by('pd'), pl = by('pl'), st = by('st'), sv = by('sv'), er = by('er');
+    var sids = {}; rows.forEach(function (r) { if (r.sess) sids[r.sess] = 1; });
+    var K = [['Sitzungen', Object.keys(sids).length], ['Seitenaufrufe', pv.length], ['Rätsel gestartet', ps.length], ['Rätsel gelöst', pd.length], ['Nicht beendet', pl.length], ['Lösequote', pc(pd.length, ps.length)], ['Einstellungs-Änderungen', st.length], ['Fehler', er.length]];
+    var T = [];
+    var types = {}; [ps, pd, pl].forEach(function (a) { a.forEach(function (r) { types[(r.p || {}).t || '?'] = 1; }); });
+    T.push({ id: 'spiele', title: 'Rätselarten', head: ['Rätselart', 'Gestartet', 'Gelöst', 'Nicht beendet', 'Lösequote', 'Ø Lösezeit (Min.)', 'Ø Fortschritt der Abbrüche'], rows: Object.keys(types).map(function (t) {
+      var f = function (a) { return a.filter(function (r) { return ((r.p || {}).t || '?') === t; }); }, a = f(ps), d = f(pd), l = f(pl), tm = d.filter(function (r) { return +(r.p || {}).s > 0; }), pr = l.length ? Math.round(l.reduce(function (z, r) { return z + (+(r.p || {}).pct || 0); }, 0) / l.length) + ' %' : '–';
+      return [lb(t), a.length, d.length, l.length, pc(d.length, a.length), tm.length ? Math.round(tm.reduce(function (z, r) { return z + +r.p.s; }, 0) / tm.length / 6) / 10 : '–', pr];
+    }).sort(function (x, y) { return y[1] - x[1]; }) });
+    var dk = {}; [['a', ps], ['g', pd], ['n', pl]].forEach(function (z) { z[1].forEach(function (r) { var k = lb((r.p || {}).t) + ' · ' + ((r.p || {}).d === undefined || (r.p || {}).d === '' ? '–' : (r.p || {}).d); dk[k] = dk[k] || { a: 0, g: 0, n: 0 }; dk[k][z[0]]++; }); });
+    T.push({ id: 'schwierigkeit', title: 'Schwierigkeit / Größe', head: ['Rätsel · Stufe', 'Gestartet', 'Gelöst', 'Nicht beendet', 'Lösequote'], rows: Object.keys(dk).sort().map(function (k) { var o = dk[k]; return [k, o.a, o.g, o.n, pc(o.g, o.a)]; }) });
+    var pm = {}; pv.forEach(function (r) { var m = (r.p || {}).m || '?'; pm[m] = pm[m] || { n: 0, s: {} }; pm[m].n++; pm[m].s[r.sess] = 1; });
+    T.push({ id: 'aufrufe', title: 'Seitenaufrufe (Bereiche der App)', head: ['Bereich', 'Aufrufe', 'Sitzungen'], rows: Object.keys(pm).map(function (m) { return [lb(m), pm[m].n, Object.keys(pm[m].s).length]; }).sort(function (a, b) { return b[1] - a[1]; }) });
+    T.push({ id: 'einstellungen', title: 'Einstellungen: was wird geändert', head: ['Einstellung', 'Wert', 'Anzahl'], rows: cnt(st, function (r) { return ((r.p || {}).k || '?') + '\u0001' + ((r.p || {}).v || ''); }).map(function (x) { var a = x[0].split('\u0001'); return [a[0], a[1] || '–', x[1]]; }).slice(0, 60) });
+    T.push({ id: 'einstellungsseiten', title: 'Einstellungen: geöffnete Unterseiten', head: ['Unterseite', 'Aufrufe'], rows: cnt(sv, function (r) { return (r.p || {}).k || '?'; }) });
+    var dv = function (name, f) { return cnt(ses, f).map(function (x) { return [name, x[0], x[1], pc(x[1], ses.length)]; }); };
+    T.push({ id: 'geraete', title: 'Geräte und Darstellung', head: ['Merkmal', 'Wert', 'Sitzungen', 'Anteil'], rows: [].concat(dv('Gerät', function (r) { return (r.p || {}).dev || '?'; }), dv('Hell/Dunkel', function (r) { return (r.p || {}).th || '?'; }), dv('Als App installiert', function (r) { return (r.p || {}).pwa ? 'ja' : 'nein'; }), dv('Kräftigere Farben', function (r) { return (r.p || {}).viv ? 'ja' : 'nein'; })) });
+    T.push({ id: 'versionen', title: 'Versionen der Website', head: ['Version', 'Sitzungen', 'Anteil'], rows: cnt(ses, function (r) { return r.v || '?'; }).map(function (x) { return [x[0], x[1], pc(x[1], ses.length)]; }) });
+    T.push({ id: 'fehler', title: 'Fehler im Browser (häufigste)', head: ['Meldung', 'Datei', 'Anzahl'], rows: cnt(er, function (r) { return ((r.p || {}).msg || '?') + '\u0001' + ((r.p || {}).m || ''); }).slice(0, 30).map(function (x) { var a = x[0].split('\u0001'); return [a[0], a[1] || '–', x[1]]; }) });
+    var day = {}; rows.forEach(function (r) { var d = new Date(r.ts); var k = d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); day[k] = day[k] || { s: {}, pv: 0, a: 0, g: 0 }; if (r.sess) day[k].s[r.sess] = 1; if (r.ev === 'pv') day[k].pv++; if (r.ev === 'ps') day[k].a++; if (r.ev === 'pd') day[k].g++; });
+    T.push({ id: 'tage', title: 'Verlauf pro Tag', bar: 1, head: ['Tag', 'Sitzungen', 'Aufrufe', 'Gestartet', 'Gelöst'], rows: Object.keys(day).sort().reverse().map(function (k) { var o = day[k]; return [k, Object.keys(o.s).length, o.pv, o.a, o.g]; }) });
+    var hr = []; for (var h = 0; h < 24; h++) hr.push({ s: {}, a: 0, g: 0 }); rows.forEach(function (r) { var h2 = new Date(r.ts).getHours(); if (r.sess) hr[h2].s[r.sess] = 1; if (r.ev === 'ps') hr[h2].a++; if (r.ev === 'pd') hr[h2].g++; });
+    T.push({ id: 'stunden', title: 'Uhrzeiten (deine Zeitzone)', bar: 1, head: ['Stunde', 'Sitzungen', 'Gestartet', 'Gelöst'], rows: hr.map(function (o, i) { return [String(i).padStart(2, '0') + ':00', Object.keys(o.s).length, o.a, o.g]; }) });
+    return { K: K, T: T };
+  }
+  function tblHtml(t) {
+    var mx = 0; if (t.bar) t.rows.forEach(function (r) { mx = Math.max(mx, +r[1] || 0); });
+    return '<div class="card"><h2 style="margin:0 0 8px;font-size:1.05rem">' + esc(t.title) + '</h2><div class="st-w"><table class="st-t"><tr>' + t.head.map(function (h, i) { return '<th' + (i ? ' class="n"' : '') + '>' + esc(h) + '</th>'; }).join('') + (t.bar ? '<th></th>' : '') + '</tr>' +
+      (t.rows.length ? t.rows.map(function (r) { return '<tr>' + r.map(function (c, i) { return '<td' + (i ? ' class="n"' : '') + '>' + esc(String(c)) + '</td>'; }).join('') + (t.bar ? '<td><span class="st-b" style="width:' + (mx ? Math.round((+r[1] || 0) / mx * 120) : 0) + 'px"></span></td>' : '') + '</tr>'; }).join('') : '<tr><td colspan="' + t.head.length + '">Noch keine Daten.</td></tr>') + '</table></div></div>';
+  }
+  function csvCell(c) { c = String(c == null ? '' : c); return /[;"\n\r]/.test(c) ? '"' + c.replace(/"/g, '""') + '"' : c; }
+  function csvOf(head, rows) { return '\ufeff' + [head].concat(rows).map(function (r) { return r.map(csvCell).join(';'); }).join('\r\n') + '\r\n'; }
+  var CRC = null;
+  function crc32(u8) { if (!CRC) { CRC = []; for (var n = 0; n < 256; n++) { var c = n; for (var k = 0; k < 8; k++) c = c & 1 ? 0xEDB88320 ^ (c >>> 1) : c >>> 1; CRC[n] = c >>> 0; } } var x = 0xFFFFFFFF; for (var i = 0; i < u8.length; i++) x = CRC[(x ^ u8[i]) & 255] ^ (x >>> 8); return (x ^ 0xFFFFFFFF) >>> 0; }
+  function zipOf(files) {
+    var enc = new TextEncoder(), parts = [], cen = [], off = 0, now = new Date(), dt = ((now.getFullYear() - 1980) << 9 | (now.getMonth() + 1) << 5 | now.getDate()) & 0xFFFF, tm = (now.getHours() << 11 | now.getMinutes() << 5 | (now.getSeconds() >> 1)) & 0xFFFF;
+    files.forEach(function (f) {
+      var nm = enc.encode(f.name), d = enc.encode(f.data), c = crc32(d), h = new DataView(new ArrayBuffer(30));
+      h.setUint32(0, 0x04034b50, true); h.setUint16(4, 20, true); h.setUint16(6, 0x0800, true); h.setUint16(8, 0, true); h.setUint16(10, tm, true); h.setUint16(12, dt, true); h.setUint32(14, c, true); h.setUint32(18, d.length, true); h.setUint32(22, d.length, true); h.setUint16(26, nm.length, true); h.setUint16(28, 0, true);
+      parts.push(new Uint8Array(h.buffer), nm, d);
+      var g = new DataView(new ArrayBuffer(46));
+      g.setUint32(0, 0x02014b50, true); g.setUint16(4, 20, true); g.setUint16(6, 20, true); g.setUint16(8, 0x0800, true); g.setUint16(10, 0, true); g.setUint16(12, tm, true); g.setUint16(14, dt, true); g.setUint32(16, c, true); g.setUint32(20, d.length, true); g.setUint32(24, d.length, true); g.setUint16(28, nm.length, true); g.setUint32(42, off, true);
+      cen.push(new Uint8Array(g.buffer), nm); off += 30 + nm.length + d.length;
+    });
+    var cl = 0; cen.forEach(function (x) { cl += x.length; });
+    var e = new DataView(new ArrayBuffer(22)); e.setUint32(0, 0x06054b50, true); e.setUint16(8, files.length, true); e.setUint16(10, files.length, true); e.setUint32(12, cl, true); e.setUint32(16, off, true);
+    return new Blob(parts.concat(cen, [new Uint8Array(e.buffer)]), { type: 'application/zip' });
+  }
+  function statsZip() {
+    var R = statRes; if (!R) return;
+    var B = buildStats(R.rows), files = [], txt = 'Rätslio – anonyme Statistik\r\nZeitraum: letzte ' + R.days + ' Tage · erstellt ' + new Date().toLocaleString('de-DE') + (R.truncated ? '\r\nHinweis: Es wurden nur die neuesten 40.000 Ereignisse geladen.' : '') + '\r\n\r\nKennzahlen\r\n' + B.K.map(function (k) { return '- ' + k[0] + ': ' + k[1]; }).join('\r\n') + '\r\n';
+    B.T.forEach(function (t) { txt += '\r\n' + t.title + '\r\n' + t.head.join(' | ') + '\r\n' + t.rows.map(function (r) { return r.join(' | '); }).join('\r\n') + '\r\n'; files.push({ name: t.id + '.csv', data: csvOf(t.head, t.rows) }); });
+    files.unshift({ name: 'zusammenfassung.txt', data: txt });
+    files.push({ name: 'ereignisse_roh.csv', data: csvOf(['Zeit', 'Sitzung', 'Ereignis', 'Version', 'Daten'], R.rows.map(function (r) { return [r.ts, r.sess, r.ev, r.v, JSON.stringify(r.p || {})]; })) });
+    var a = document.createElement('a'); a.href = URL.createObjectURL(zipOf(files)); a.download = 'raetslio-statistik-' + new Date().toISOString().slice(0, 10) + '.zip'; document.body.appendChild(a); a.click(); setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 2000);
+  }
+  async function showStats() {
+    card('Wird geladen …');
+    var r = await call({ action: 'stats_rows', days: statDays });
+    if (r.denied) { toSite(); return; }
+    if (!r.ok) { app.innerHTML = tabs('stt') + '<div class="card"><p style="margin:0">' + esc(r.error || 'Die Statistik konnte nicht geladen werden.') + '</p></div>'; return; }
+    statRes = r; var B = buildStats(r.rows || []);
+    app.innerHTML = tabs('stt') + '<div class="card"><h2 style="margin:0 0 6px;font-size:1.05rem">Statistik (anonym)</h2><p class="sub" style="margin:0 0 10px">Keine Nutzer-ID, keine E-Mail, keine IP-Adresse. Rohdaten werden nach 90 Tagen gelöscht.' + (r.truncated ? ' Es werden nur die neuesten 40.000 Ereignisse gezeigt.' : '') + '</p><div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px">' +
+      [7, 30, 90].map(function (d) { return '<button type="button" class="btn st-d" data-d="' + d + '"' + (d === statDays ? ' aria-pressed="true" style="font-weight:700"' : '') + '>' + d + ' Tage</button>'; }).join('') + '<button type="button" class="btn" id="st-zip">Als ZIP herunterladen</button></div><div class="st-k">' + B.K.map(function (k) { return '<div><b>' + esc(String(k[1])) + '</b>' + esc(k[0]) + '</div>'; }).join('') + '</div></div>' + B.T.map(tblHtml).join('');
+    Array.prototype.forEach.call(app.querySelectorAll('.st-d'), function (b) { b.addEventListener('click', function () { statDays = +b.getAttribute('data-d'); showStats(); }); });
+    document.getElementById('st-zip').addEventListener('click', statsZip);
+  }
+
   async function route() {
     if (location.hash === '#nutzer') { await showUsers(); return; }
     if (location.hash === '#sicherungen') { await showBackups(); return; }
     if (location.hash === '#status') { await showStatus(); return; }
+    if (location.hash === '#statistik') { await showStats(); return; }
     var l = await call({ action: 'list' });
     if (l.denied) { toSite(); return; }
     if (!l.ok) { app.innerHTML = tabs('msg') + '<div class="card"><p style="margin:0">' + esc(l.error || 'Die Nachrichten konnten nicht geladen werden.') + '</p></div>'; return; }

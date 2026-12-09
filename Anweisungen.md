@@ -41,3 +41,11 @@ Bei jeder Änderung an der App in `sw.js` die Konstante `VERSION` (z. B. `raetsl
 - Jede Erhöhung der Versionsnummer in `js/version.js` muss in Supabase eingetragen werden, sonst erkennen offene Seiten das Update nicht. Das macht der Workflow `.github/workflows/publish-version.yml` automatisch (wartet 2 Minuten, ruft die Funktion `version` auf). Die KI ändert dafür nichts, muss aber immer `js/version.js` und `sw.js` gemeinsam erhöhen.
 - Einmalig nötig (schon erledigt, wenn die Funktion läuft): `supabase/app_version.sql` im SQL-Editor ausführen und die Funktion `version` deployen. Die KI erinnert daran, wenn es noch fehlt, und liefert die SQL-Datei separat.
 - Die Prüfung steht in `js/update-check.js`, die Optik in `css/polish.css` (`#rs-sleep`). Nur Versionen, die höher sind als die der offenen Seite, lösen den Hinweis aus.
+
+
+## Statistik (anonym) – Hinweise
+
+- Sammler: `js/stats.js`, Speicher: Tabelle `stats_events` (`supabase/stats.sql`, einmal im SQL-Editor ausführen), Funktion `stats`, Anzeige: Admin-Seite `/answer/#statistik` (Tab „Statistik"), ZIP-Download dort.
+- Datenschutz-Regeln, nicht ändern: keine Nutzer-ID, keine E-Mail, keine IP, keine Texte aus Eingabefeldern, nichts im `localStorage`/`sessionStorage`/Cookie für die Statistik. Die Sitzungs-ID bleibt im Arbeitsspeicher. Aufbewahrung 90 Tage.
+- Die Statistik ist auf Wunsch des Betreibers nicht abschaltbar. Die Datenschutzerklärung muss sie nennen (Hinweis der KI, wenn sie fehlt).
+- Neue Messpunkte: nur Ereignisse aus der Liste in `supabase/functions/stats/index.ts` (`EVENTS`, `KEYS`) sind erlaubt; neue Arten dort und in `js/stats.js` ergänzen.
