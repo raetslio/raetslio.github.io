@@ -26,7 +26,7 @@ Deno.serve(async (req) => {
       let okKey = false; try { const k = unb64u(p256dh), x = unb64u(auth); okKey = k.length === 65 && k[0] === 4 && x.length >= 16 && x.length <= 32; } catch (_e) { /* ungültig */ }
       if (!okKey) return reply({ ok: false, error: 'Ungültige Schlüssel.' });
       const { error } = await db.from('push_subs').upsert({ endpoint, p256dh, auth, user_id: u.user.id, admin_email: null, ua: String(b.ua ?? '').slice(0, 200) || null, created_at: new Date().toISOString() }, { onConflict: 'endpoint' });
-      return error ? reply({ ok: false, error: 'Speichern fehlgeschlagen (user_push.sql ausgeführt?).' }) : reply({ ok: true });
+      return error ? reply({ ok: false, error: 'Speichern fehlgeschlagen: ' + error.message + ' (reminders.sql Teil 1 ausgeführt?)' }) : reply({ ok: true });
     }
     if (a === 'unsubscribe') { await db.from('push_subs').delete().eq('endpoint', String(b.endpoint ?? '')).eq('user_id', u.user.id); return reply({ ok: true }); }
     if (a === 'rem_get') { const { data } = await db.from('reminders').select('enabled,times,message,tz').eq('user_id', u.user.id).maybeSingle(); return reply({ ok: true, rem: data ?? null }); }
@@ -34,7 +34,7 @@ Deno.serve(async (req) => {
       const times = (Array.isArray(b.times) ? b.times : []).map((t: unknown) => String(t)).filter((t: string) => /^([01]\d|2[0-3]):[0-5]\d$/.test(t)).filter((t: string, i: number, l: string[]) => l.indexOf(t) === i).slice(0, 5);
       let tz = String(b.tz ?? 'Europe/Berlin'); try { new Intl.DateTimeFormat('de', { timeZone: tz }); } catch (_e) { tz = 'Europe/Berlin'; }
       const { error } = await db.from('reminders').upsert({ user_id: u.user.id, enabled: !!b.enabled && times.length > 0, times, message: String(b.message ?? '').trim().slice(0, 120), tz, last_key: null, updated_at: new Date().toISOString() }, { onConflict: 'user_id' });
-      return error ? reply({ ok: false, error: 'Speichern fehlgeschlagen (reminders.sql ausgeführt?).' }) : reply({ ok: true });
+      return error ? reply({ ok: false, error: 'Speichern fehlgeschlagen: ' + error.message + ' (reminders.sql Teil 1 ausgeführt?)' }) : reply({ ok: true });
     }
     if (a === 'rem_test') {
       const r = await fetch(`${url}/functions/v1/push`, { method: 'POST', headers: { 'Content-Type': 'application/json', 'x-advent-secret': Deno.env.get('ADVENT_SECRET') ?? '', Authorization: `Bearer ${Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')}` }, body: JSON.stringify({ action: 'user_test', user_id: u.user.id, message: String(b.message ?? '').slice(0, 120) }) });
