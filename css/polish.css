@@ -124,10 +124,12 @@ html > #rs-sleep#rs-sleep { visibility: visible !important; opacity: 1 !importan
 
 
 /* Querformat- und Update-Hinweis: immer sichtbar (auch bei „Bewegung reduzieren“ und in Safari): feste Farben, feste SVG-Breite, keine Abhängigkeit von Animationen */
-html.rs-rot body > #rs-turn#rs-turn#rs-turn, html > #rs-sleep#rs-sleep { top: 0; left: 0; right: 0; bottom: 0; width: 100%; height: 100%; background: #f5f6f5; color: #23272a; opacity: 1; }
-html[data-theme="dark"].rs-rot body > #rs-turn#rs-turn#rs-turn, html[data-theme="dark"] > #rs-sleep#rs-sleep { background: #1c2023; color: #e3e6e8; }
+html.rs-rot > #rs-turn#rs-turn#rs-turn, html > #rs-sleep#rs-sleep { top: 0; left: 0; right: 0; bottom: 0; width: 100%; height: 100%; background: #f5f6f5; color: #23272a; opacity: 1; }
+html[data-theme="dark"].rs-rot > #rs-turn#rs-turn#rs-turn, html[data-theme="dark"] > #rs-sleep#rs-sleep { background: #1c2023; color: #e3e6e8; }
 #rs-turn svg { width: 45vh; height: 58vh; max-width: 70vw; }
 #rs-sleep svg { width: 33vh; height: 42vh; max-height: 340px; max-width: 70vw; }
 #rs-turn *, #rs-sleep * { opacity: 1; }
 #rs-sleep .z { opacity: 0; }
 @media (prefers-reduced-motion: reduce) { #rs-turn *, #rs-sleep * { animation: none !important; transition: none !important; } #rs-sleep .z { opacity: .8; } }
+html.rs-rot > body { display: none !important; }
+html.rs-rot > #rs-turn#rs-turn#rs-turn { position: fixed; display: flex !important; flex-direction: column; align-items: center; justify-content: center; text-align: center; z-index: 2147483647; visibility: visible !important; }
