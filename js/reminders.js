@@ -5,7 +5,7 @@
   var iOS = /iPad|iPhone|iPod/.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
   var standalone = !!((window.matchMedia && matchMedia('(display-mode: standalone)').matches) || navigator.standalone);
   var canPush = 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window;
-  var DEF = 'Zeit für dein Rätsel! Ein kleines Rätsel wartet auf dich.';
+  var DEF = 'Zeit für ein Rätsel';
   var st = { times: ['18:00'], message: '', custom: false, enabled: false, loaded: false, busy: false, note: '', kind: 'info' };
   function $(id) { return document.getElementById(id); }
   function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
@@ -58,6 +58,17 @@
     if (!r || !r.ok) throw new Error((r && r.error) || 'Speichern fehlgeschlagen.');
   }
 
+  /* Änderungen sofort speichern, nacheinander, damit der neueste Stand gewinnt */
+  var timer = null, queue = Promise.resolve();
+  function flush() {
+    if (!timer) return; clearTimeout(timer); timer = null;
+    queue = queue.then(function () { return persist(st.enabled); })
+      .then(function () { say(st.enabled ? 'Gespeichert.' : 'Gespeichert. Die Erinnerung ist noch ausgeschaltet.', 'success'); })
+      .catch(function (e) { say(e.message || 'Speichern fehlgeschlagen.', 'error'); });
+  }
+  function auto() { if (!st.loaded) return; clearTimeout(timer); timer = setTimeout(flush, 600); }
+  document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'hidden') flush(); });
+
   window.RSREM = {
     supported: supported,
     html: html,
@@ -65,15 +76,16 @@
       paint();
       if (st.loaded || needInstall()) return;
       var r = await call('rem_get');
-      st.loaded = true;
+      st.loaded = !!(r && r.ok);
+      if (!st.loaded) say((r && r.error) || 'Deine Erinnerungen konnten nicht geladen werden.', 'error');
       if (r && r.ok && r.rem) { st.enabled = !!r.rem.enabled; st.times = (r.rem.times && r.rem.times.length) ? r.rem.times : st.times; st.message = r.rem.message || ''; st.custom = !!st.message; }
       paint();
     },
-    setTime: function (i, v) { if (v) st.times[i] = v; },
-    addTime: function () { if (st.times.length < 5) { st.times.push('12:00'); paint(); } },
-    delTime: function (i) { if (st.times.length > 1) { st.times.splice(i, 1); paint(); } },
-    setCustom: function (on) { st.custom = !!on; paint(); },
-    setMsg: function (v) { st.message = String(v || '').slice(0, 120); },
+    setTime: function (i, v) { if (v) { st.times[i] = v; auto(); } },
+    addTime: function () { if (st.times.length < 5) { st.times.push('12:00'); paint(); auto(); } },
+    delTime: function (i) { if (st.times.length > 1) { st.times.splice(i, 1); paint(); auto(); } },
+    setCustom: function (on) { st.custom = !!on; paint(); auto(); },
+    setMsg: function (v) { st.message = String(v || '').slice(0, 120); auto(); },
     toggle: async function (on) {
       st.busy = true;
       try {

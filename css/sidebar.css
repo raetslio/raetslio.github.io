@@ -529,3 +529,8 @@ button.acct-profilecard .acct-chev { margin-left: auto; width: 20px; height: 20p
 
 /* Versionsnummer unter „Abmelden“ (Einstellungen) */
 .rs-version { margin: var(--space-sm, 8px) 0 0; text-align: center; font-size: 0.7rem; letter-spacing: 0.02em; color: var(--on-surface-variant); opacity: 0.8; user-select: all; }
+
+/* Erinnerungen: Abstand zwischen den Kästen */
+#acct-rem { display: flex; flex-direction: column; gap: 16px; }
+#acct-rem > * { margin: 0; }
+#acct-rem > .hidden { display: none; }

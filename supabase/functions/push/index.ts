@@ -106,7 +106,7 @@ Deno.serve(async (req) => {
     }
     if (a === 'user_test' || a === 'tick') {
       // Erinnerungen für Nutzer (user_test: ein Nutzer, tick: alle fälligen, wird jede Minute von pg_cron aufgerufen)
-      const DEF = 'Zeit für dein Rätsel! Ein kleines Rätsel wartet auf dich.';
+      const DEF = 'Zeit für ein Rätsel';
       const send = async (uid: string, msg: string) => { const { data } = await db.from('push_subs').select('*').eq('user_id', uid); return (data ?? []).length ? await notify(data!, 'Rätslio', msg || DEF, '/', 'erinnerung', true) : { sent: 0, failed: 0, removed: 0, errors: ['Kein Gerät angemeldet.'] }; };
       if (a === 'user_test') return reply({ ok: true, ...(await send(String(b.user_id ?? ''), String(b.message ?? ''))) });
       const { data: rows } = await db.from('reminders').select('*').eq('enabled', true);
