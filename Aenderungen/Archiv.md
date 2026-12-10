@@ -3,6 +3,9 @@
 Neueste Änderung oben. Format je Eintrag: Datum, Titel, Erklärung.
 
 | Datum | Titel | Erklärung |
+| 2026-12-09 | Sichtschutz immer in sensiblen Bereichen | Version 4.12.0 (Cache v375). Login, ato, recovery, Sicherheit: immer an, mit Schloss. |
+| 2026-12-09 | Sichtschutz auf allen Seiten | Version 4.11.1 (Cache v374). Neu `js/privacy.js`, in alle Seiten eingebunden; Neuigkeiten-Text gekürzt. |
+| 2026-12-09 | Sichtschutz | Version 4.11.0 (Cache v373). Schalter unter Sicherheit, Überblendung in `js/pwa.js`. |
 | 2026-12-09 | Erinnerungen nur auf Apple-Geräten | Version 4.10.1 (Cache v372). `js/reminders.js`, `push` (nur Apple-Push-Dienst), Neuigkeiten-Text angepasst. |
 | 2026-12-09 | Erinnerung: Nachricht als Überschrift | Version 4.10.0 (Cache v371). `push`: Nachricht steht im Titel, kein zusätzliches „Rätslio“. |
 | 2026-12-09 | Fix: doppelte Mitteilungen | Version 4.9.3 (Cache v370). `push`: Versand wird atomar reserviert. `user-push`: Speichern setzt `last_key` nicht mehr zurück. |

@@ -499,7 +499,7 @@
         design: designSection(),
         ab: abBlock(),
         login: mailNotice + mailBlock + pwBlock + methodsBlock(),
-        sec: '<div id="acct-otpbox">' + (hasEmailLogin() ? '<div class="panel-subblock"><span class="label">Zusätzliche Sicherheit</span>' + otpToggleHtml() + '</div>' : '') + '</div><div id="acct-mfabox"></div><div class="panel-subblock" id="acct-atobox"></div>' + sessBlock + delBlock,
+        sec: '<div id="acct-otpbox">' + (hasEmailLogin() ? '<div class="panel-subblock"><span class="label">Zusätzliche Sicherheit</span>' + otpToggleHtml() + '</div>' : '') + '</div><div id="acct-mfabox"></div><div class="panel-subblock" id="acct-atobox"></div>' + '<div class="panel-subblock"><span class="label">Sichtschutz</span><label style="display:flex;gap:8px;align-items:flex-start;margin:10px 0"><input type="checkbox" style="margin-top:3px"' + (localStorage.getItem('rs-privacy') === '1' ? ' checked' : '') + ' onchange="localStorage.setItem(\'rs-privacy\', this.checked ? \'1\' : \'0\')"><span>Inhalt verbergen, wenn Rätslio nicht im Vordergrund ist<span class="muted-note" style="display:block">Im App-Umschalter sind dann nur Logo und Name zu sehen. Gilt für dieses Gerät. Bei Anmeldung, Wiederherstellung und im Bereich Sicherheit ist der Schutz immer an.</span></span></label></div>' + sessBlock + delBlock,
         misc: inviteBlock + mailsBlock(),
         erinnerung: '<div id="acct-rem"></div>',
         support: supportBlock
