@@ -5,27 +5,32 @@
    ====================================================================== */
 (function () {
   'use strict';
-  var GLOBE_JS = 'https://cdn.jsdelivr.net/npm/globe.gl@2.27.2/dist/globe.gl.min.js';
-  var EARTH = 'https://cdn.jsdelivr.net/npm/three-globe@2.27.2/example/img/earth-blue-marble.jpg';
+  var GLOBE_JS = 'https://cdn.jsdelivr.net/npm/globe.gl@2.35.0/dist/globe.gl.min.js';
+  var EARTH = 'https://cdn.jsdelivr.net/npm/three-globe@2.35.0/example/img/earth-blue-marble.jpg';
+  var MODES = {
+    sat: { url: function (x, y, l) { return 'https://services.arcgisonline.com/arcgis/rest/services/World_Imagery/MapServer/tile/' + l + '/' + y + '/' + x; }, src: 'Satellitenbilder: Esri, Maxar, Earthstar Geographics und die GIS-Anwender-Community. Globus: globe.gl.' },
+    map: { url: function (x, y, l) { return 'https://basemaps.cartocdn.com/rastertiles/voyager/' + l + '/' + x + '/' + y + '.png'; }, src: 'Karte: © OpenStreetMap-Mitwirkende, © CARTO. Globus: globe.gl.' }
+  };
+  var mode = 'sat';
   var EUROPE = { lat: 50, lng: 10, altitude: 2.6 };
 
   var DATA = [
-    { k: 'raetslio', n: 'Rätslio', pins: [{ t: 'Ansbach', lat: 49.3, lng: 10.57 }], facts: [['Ort', 'Ansbach, Deutschland'], ['Art', 'Eigenes Rätsel dieser Seite']],
+    { k: 'raetslio', n: 'Rätslio', pins: [{ t: 'Deutschland', lat: 51.2, lng: 10.4 }], facts: [['Land', 'Deutschland'], ['Art', 'Eigenes Rätsel dieser Seite']],
       p: ['Rätslio ist ein eigenes Rätsel, das für diese Seite entstanden ist, weil wir ein Rätsel haben wollten, das es nirgends sonst gibt.', 'Man zeichnet einen Weg, und ein Zwilling läuft auf der gespiegelten Hälfte mit vertauschten Richtungen mit. Der Name der Seite ist zugleich der Name des Rätsels.'] },
     { k: 'sudoku', n: 'Sudoku', pins: [{ t: 'USA', lat: 39.8, lng: -98.6 }, { t: 'Japan', lat: 36.2, lng: 138.3 }], facts: [['Länder', 'USA, Japan'], ['Jahr', '1979 (USA), 1984 (Japan)'], ['Erfinder', 'Howard Garns']],
       p: ['Der Vorläufer, das „Number Place“, erschien 1979 in einem amerikanischen Rätselheft. Erfunden hat es der Architekt Howard Garns.', 'Den Durchbruch erlebte es in Japan: Der Verlag Nikoli brachte es 1984 heraus und gab ihm den Namen „Sudoku“, etwa „einzelne Zahl“. Weltweit bekannt wurde es ab 2004, als Zeitungen in Großbritannien es druckten.', 'Die Regel ist einfach: In jeder Zeile, Spalte und jedem 3×3-Block steht jede Ziffer von 1 bis 9 genau einmal.'] },
-    { k: 'binoxxo', n: 'Binoxxo', pins: [{ t: 'Belgien', lat: 50.6, lng: 4.7 }], facts: [['Land', 'Belgien'], ['Jahr', 'um 2009'], ['Erfinder', 'Frank Coussement und Peter De Schepper']],
-      p: ['Das Rätsel ist unter den Namen Takuzu und Binairo bekannt und stammt aus Belgien, wo es um 2009 aufkam. Als Erfinder werden Frank Coussement und Peter De Schepper genannt. Im deutschsprachigen Raum heißt es Binoxxo.', 'Gefüllt wird ein Gitter mit zwei Zeichen, in jeder Zeile und Spalte gleich oft, und nie mehr als zwei gleiche nebeneinander.'] },
+    { k: 'binoxxo', n: 'Binoxxo', pins: [{ t: 'Belgien', lat: 50.6, lng: 4.7 }], facts: [['Land', 'Belgien'], ['Jahr', '2009'], ['Erfinder', 'Peter De Schepper und Frank Coussement']],
+      p: ['Das Rätsel ist unter den Namen Takuzu und Binairo bekannt und wurde 2009 von den Belgiern Peter De Schepper und Frank Coussement erfunden. Im deutschsprachigen Raum heißt es Binoxxo. Daneben wird als Urheber des Rätsels (unter dem Namen „Tohu wa Vohu“) auch der Italiener Adolfo Zanellati genannt, die Frage der Urheberschaft ist also nicht ganz geklärt.', 'Gefüllt wird ein Gitter mit zwei Zeichen, in jeder Zeile und Spalte gleich oft, und nie mehr als zwei gleiche nebeneinander.'] },
     { k: 'hitori', n: 'Hitori', pins: [{ t: 'Japan', lat: 36.2, lng: 138.3 }], facts: [['Land', 'Japan'], ['Jahr', '1990'], ['Verlag', 'Nikoli']],
       p: ['„Hitori ni shite kure“ heißt „lass mich allein“. Das Rätsel erschien erstmals 1990 in Japan im Heft des Verlags Nikoli.', 'Man schwärzt Zahlen so, dass keine Zahl in einer Zeile oder Spalte doppelt vorkommt, ohne dass schwarze Felder aneinanderstoßen oder die weißen Felder getrennt werden.'] },
     { k: 'labyrinth', n: 'Labyrinth', pins: [{ t: 'Kreta, Griechenland', lat: 35.2, lng: 25.0 }], facts: [['Land', 'Griechenland (Kreta)'], ['Sage', 'Minotaurus und Theseus']],
       p: ['Das berühmteste Labyrinth der Sage lag auf Kreta: Dädalus baute es für König Minos, und Theseus tötete darin den Minotaurus.', 'Labyrinthe gibt es aber schon viel länger, als Muster auf Münzen, Mosaiken und in Gärten. Der Ursprung des Labyrinths als Rätsel zum Lösen liegt im Dunkeln. Ob die Sage auf den Palast von Knossos zurückgeht, ist unter Forschern umstritten.'] },
-    { k: 'magic', n: 'Magisches Quadrat', pins: [{ t: 'China', lat: 34.5, lng: 109.5 }, { t: 'Nürnberg, Deutschland', lat: 49.45, lng: 11.08 }], facts: [['Länder', 'China, Deutschland'], ['Älteste Überlieferung', 'Lo Shu'], ['Berühmte Darstellung', 'Dürer, „Melencolia I“, 1514']],
+    { k: 'magic', n: 'Magisches Quadrat', pins: [{ t: 'China', lat: 34.5, lng: 109.5 }, { t: 'Deutschland', lat: 51.2, lng: 10.4 }], facts: [['Länder', 'China, Deutschland'], ['Älteste Überlieferung', 'Lo Shu'], ['Berühmte Darstellung', 'Dürer, „Melencolia I“, 1514']],
       p: ['Die älteste Überlieferung ist das chinesische Lo Shu, das der Legende nach ein Schildkrötenpanzer zeigte. Man nennt oft die Zeit um 2200 v. Chr., belegt sind magische Quadrate in China aber erst deutlich später.', 'Albrecht Dürer zeigte 1514 in seinem Kupferstich „Melencolia I“ ein magisches Quadrat mit der Jahreszahl im unteren Feld.', 'Bei allen ergeben Zeilen, Spalten und Diagonalen dieselbe Summe.'] },
-    { k: 'mauer', n: 'Zahlenmauer', pins: [], note: 'Ursprung unklar', facts: [['Ursprung', 'Unklar'], ['Bekannt aus', 'Mathematikunterricht der Grundschule']],
-      p: ['Die Zahlenmauer, auch Zahlenpyramide, ist vor allem als Übung im Mathematikunterricht der Grundschule bekannt. Jeder Stein ist die Summe der zwei darunterliegenden.', 'Wer sie erfunden hat und wo, ist nicht belegt. Deshalb zeigt der Globus hier keine Stecknadel.'] },
-    { k: 'wortsuche', n: 'Suchsel', pins: [{ t: 'Norman, USA', lat: 35.2, lng: -97.4 }], facts: [['Land', 'USA'], ['Jahr', '1968'], ['Zugeschrieben', 'Norman E. Gibat']],
-      p: ['Das Suchsel wird Norman E. Gibat zugeschrieben, der es 1968 in einer Zeitung in Norman, Oklahoma, veröffentlichte. Im Deutschen heißt es Wortsuche oder Suchsel.', 'Gesuchte Wörter verstecken sich waagerecht, senkrecht oder diagonal, auch rückwärts, im Buchstabengitter.'] }
+    { k: 'mauer', n: 'Zahlenmauer', pins: [], note: 'Der Ursprung ist unklar.', facts: [['Ursprung', 'Unklar'], ['Bekannt aus', 'Mathematikunterricht der Grundschule']],
+      p: ['Die Zahlenmauer, auch Zahlenpyramide, ist vor allem als Übung im Mathematikunterricht der Grundschule bekannt. Jeder Stein ist die Summe der zwei darunterliegenden.', 'Wer sie erfunden hat und wo, ist nicht belegt.'] },
+    { k: 'wortsuche', n: 'Suchsel', pins: [{ t: 'USA', lat: 39.8, lng: -98.6 }], facts: [['Land', 'USA'], ['Jahr', '1968'], ['Zugeschrieben', 'Norman E. Gibat']],
+      p: ['Das Suchsel wird Norman E. Gibat zugeschrieben, der es 1968 in einer US-Zeitung veröffentlichte. Im Deutschen heißt es Wortsuche oder Suchsel.', 'Gesuchte Wörter verstecken sich waagerecht, senkrecht oder diagonal, auch rückwärts, im Buchstabengitter.'] }
   ];
 
   var $ = function (id) { return document.getElementById(id); };
@@ -36,6 +41,7 @@
     var s = document.createElement('style');
     s.textContent = '#gs-chips{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 4px}'
       + '.gs-chip{min-height:44px;padding:0 16px;border-radius:999px;border:1.5px solid color-mix(in srgb,currentColor 25%,transparent);background:transparent;color:inherit;font:inherit;font-weight:600;cursor:pointer}'
+      + '#gs-modes{display:flex;gap:8px;margin-top:14px}.gs-mode{min-height:44px;padding:0 16px;border-radius:999px;border:1.5px solid color-mix(in srgb,currentColor 25%,transparent);background:transparent;color:inherit;font:inherit;font-weight:600;cursor:pointer}.gs-mode[aria-pressed="true"]{background:var(--accent,#3c5a6e);border-color:var(--accent,#3c5a6e);color:#fff}#gs-src{font-size:.8rem;opacity:.7;margin:6px 0 0}'
       + '.gs-chip[aria-pressed="true"]{background:var(--accent,#3c5a6e);border-color:var(--accent,#3c5a6e);color:#fff}'
       + '#gs-detail{margin-top:16px}#gs-detail h3{margin:0 0 8px;font-size:1.3rem}#gs-detail p{line-height:1.6;margin:0 0 10px}'
       + '#gs-facts{display:grid;grid-template-columns:auto 1fr;gap:4px 14px;margin:14px 0 0;font-size:.95rem}#gs-facts dt{opacity:.7}#gs-facts dd{margin:0}'
@@ -48,6 +54,7 @@
   function build() {
     if (built) return; built = true; css();
     $('gs-chips').innerHTML = DATA.map(function (d) { return '<button type="button" class="gs-chip" data-k="' + d.k + '" aria-pressed="false">' + esc(d.n) + '</button>'; }).join('');
+    $('gs-modes').addEventListener('click', function (e) { var b = e.target.closest('.gs-mode'); if (b) setMode(b.getAttribute('data-m')); });
     $('gs-chips').addEventListener('click', function (e) { var b = e.target.closest('.gs-chip'); if (b) pick(b.getAttribute('data-k')); });
   }
 
@@ -85,15 +92,24 @@
         .width(el.clientWidth || 320).height(320)
         .backgroundColor('rgba(0,0,0,0)')
         .globeImageUrl(EARTH)
+        .globeTileEngineUrl(MODES[mode].url)
         .htmlElementsData([])
         .htmlLat('lat').htmlLng('lng').htmlAltitude(0.01)
         .htmlElement(function (p) { var e = document.createElement('div'); e.className = 'gs-pin'; e.innerHTML = '📍<span>' + esc(p.t) + '</span>'; return e; });
       globe.controls().autoRotate = false;
       globe.pointOfView(EUROPE, 0);
     }
+    setMode(mode);
     globe.htmlElementsData(d.pins);
     globe.pointOfView(view(d.pins), 1800);
-    $('gs-note').textContent = d.pins.length ? '' : (d.note ? d.note + ': Der Globus zeigt keine Stecknadel.' : '');
+    $('gs-note').textContent = d.pins.length ? '' : (d.note ? d.note : '');
+  }
+
+  function setMode(m) {
+    mode = m;
+    if (globe) globe.globeTileEngineUrl(MODES[m].url);
+    Array.prototype.forEach.call(document.querySelectorAll('.gs-mode'), function (b) { b.setAttribute('aria-pressed', b.getAttribute('data-m') === m ? 'true' : 'false'); });
+    var s = $('gs-src'); if (s) s.textContent = MODES[m].src;
   }
 
   function pick(k) {
