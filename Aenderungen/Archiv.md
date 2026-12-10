@@ -3,6 +3,7 @@
 Neueste Änderung oben. Format je Eintrag: Datum, Titel, Erklärung.
 
 | Datum | Titel | Erklärung |
+| 2026-12-10 | Neue Seite „Rätsel und ihre Geschichten“ | Version 4.13.0 (Cache v377). Neu: `geschichten/index.html`, `js/geschichten.js` (Texte, Fakten, 3D-Globus per globe.gl vom CDN, Hinweis bei fehlendem Internet), Menüpunkt und Startkachel in `app-body.html`, Routen/Meta in `js/modes-init.js`, `js/nav-config.js`, `css/redesign.css`, `sw.js`, `sitemap.xml`, Neuigkeiten-Eintrag. |
 | 2026-12-09 | Sichtschutz entfernt | Version 4.12.1 (Cache v376). Griff im App-Umschalter nicht zuverlässig; Code, Schalter und Neuigkeiten-Eintrag entfernt. |
 | 2026-12-09 | Sichtschutz immer in sensiblen Bereichen | Version 4.12.0 (Cache v375). Login, ato, recovery, Sicherheit: immer an, mit Schloss. |
 | 2026-12-09 | Sichtschutz auf allen Seiten | Version 4.11.1 (Cache v374). Neu `js/privacy.js`, in alle Seiten eingebunden; Neuigkeiten-Text gekürzt. |

@@ -25,6 +25,7 @@
           <button type="button" id="tab-heft" class="nav-tab" aria-selected="false" onclick="switchMode('heft')"><svg class="icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M4 4h12a4 4 0 0 1 4 4v12H8a4 4 0 0 1-4-4zM8 8h8M8 12h8"/></svg> Rätselheft</button>
           <button type="button" id="tab-spiele" class="nav-tab" aria-selected="false" onclick="switchMode('spiele')"><svg class="icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M7 4l12 8-12 8z"/></svg> Spielverlauf</button>
           <button type="button" id="tab-verlauf" class="nav-tab" aria-selected="false" onclick="switchMode('verlauf')"><svg class="icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg> Druckverlauf</button>
+          <button type="button" id="tab-geschichten" class="nav-tab" aria-selected="false" onclick="switchMode('geschichten')"><svg class="icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3.5 3 14.5 0 18M12 3c-3 3.5-3 14.5 0 18"/></svg> Rätsel und ihre Geschichten</button>
         <button type="button" id="tab-support" class="nav-tab" aria-selected="false" onclick="switchMode('support')"><svg class="icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.6 9.4a2.5 2.5 0 1 1 3.6 2.2c-.8.4-1.2 1-1.2 1.9"/><circle cx="12" cy="16.8" r=".6" fill="currentColor"/></svg>Support</button>
         </nav>
     </div>
@@ -82,6 +83,7 @@
           <div class="st-grid">
             <button type="button" class="st-tile" data-go="spiele" data-key="spiele" onclick="switchMode('spiele')"><span class="st-ico"><svg class="icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M7 4l12 8-12 8z"/></svg></span><span class="st-txt"><span class="st-name">Spielverlauf</span><span class="st-desc">Angefangene Rätsel weiterspielen</span></span><span class="st-badge hidden" aria-hidden="true"></span><svg class="st-arrow icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>
             <button type="button" class="st-tile" data-go="verlauf" data-key="verlauf" onclick="switchMode('verlauf')"><span class="st-ico"><svg class="icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></span><span class="st-txt"><span class="st-name">Druckverlauf</span><span class="st-desc">Gedruckte Blätter wieder öffnen</span></span><span class="st-badge hidden" aria-hidden="true"></span><svg class="st-arrow icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>
+            <button type="button" class="st-tile" data-go="geschichten" data-key="geschichten" onclick="switchMode('geschichten')"><span class="st-ico"><svg class="icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3.5 3 14.5 0 18M12 3c-3 3.5-3 14.5 0 18"/></svg></span><span class="st-txt"><span class="st-name">Rätsel und ihre Geschichten</span><span class="st-desc">Woher die Rätsel kommen</span></span><span class="st-badge hidden" aria-hidden="true"></span><svg class="st-arrow icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>
             <button type="button" class="st-tile" data-go="heft" data-key="heft" onclick="switchMode('heft')"><span class="st-ico"><svg class="icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M4 4h12a4 4 0 0 1 4 4v12H8a4 4 0 0 1-4-4zM8 8h8M8 12h8"/></svg></span><span class="st-txt"><span class="st-name">Rätselheft</span><span class="st-desc">Eigene Hefte zusammenstellen</span></span><span class="st-badge hidden" aria-hidden="true"></span><svg class="st-arrow icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>
           </div>
         </section>
@@ -692,6 +694,23 @@
 
     <!-- RÄTSELHEFT VIEW -->
     <!-- SPIELVERLAUF VIEW -->
+    <main id="view-geschichten" class="page-grid rs-single hidden">
+      <div class="main-column">
+        <section class="panel panel-stack">
+          <h2 class="section-title">Rätsel und ihre <strong>Geschichten</strong></h2>
+          <p class="muted-note">Woher kommt welches Rätsel, und wie ist es entstanden? Tippe ein Rätsel an und lies seine Geschichte. Der Globus zeigt, wo es herkommt.</p>
+          <div id="gs-chips"></div>
+          <p id="gs-hint" class="muted-note">Wähle oben ein Rätsel aus.</p>
+          <div id="gs-detail" class="hidden">
+            <h3 id="gs-title"></h3>
+            <div id="gs-text"></div>
+            <dl id="gs-facts"></dl>
+            <div id="gs-globe" role="img" aria-label="Globus mit Stecknadel am Herkunftsort"></div>
+            <p id="gs-note" class="muted-note"></p>
+          </div>
+        </section>
+      </div>
+    </main>
     <main id="view-support" class="page-grid rs-single hidden">
       <div class="main-column">
         <section class="panel panel-stack">
@@ -1096,6 +1115,7 @@
   <script src="js/puzzles/raetslio-logic.js"></script>
   <script src="js/puzzles/raetslio-online.js"></script>
   <script src="js/puzzles/new-puzzles-registry.js"></script>
+  <script src="js/geschichten.js"></script>
   <script src="js/modes-init.js"></script>
   <script src="js/rs-zoom.js"></script>
   <!-- KONTO / LOGIN (Pflicht) -->

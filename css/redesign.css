@@ -176,11 +176,11 @@ input[type="file"]::file-selector-button:hover { filter: brightness(.96); }
 
 /* Seiten ohne Titel in der Kopfzeile: erster Panel-Titel dient als Seitentitel */
 @media (min-width: 1100px) {
-  #view-support :not(aside) > .panel > .section-title:first-child, #view-spiele :not(aside) > .panel > .section-title:first-child, #view-verlauf :not(aside) > .panel > .section-title:first-child, #view-heft :not(aside) > .panel > .section-title:first-child { font-size: var(--display-size); letter-spacing: -0.04em; }
+  #view-support :not(aside) > .panel > .section-title:first-child, #view-spiele :not(aside) > .panel > .section-title:first-child, #view-verlauf :not(aside) > .panel > .section-title:first-child, #view-geschichten :not(aside) > .panel > .section-title:first-child, #view-heft :not(aside) > .panel > .section-title:first-child { font-size: var(--display-size); letter-spacing: -0.04em; }
 }
 
 @media (min-width: 1100px) {
-  body:has(#view-support:not(.hidden), #view-spiele:not(.hidden), #view-verlauf:not(.hidden), #view-heft:not(.hidden)) header.site-header { box-shadow: none; }
+  body:has(#view-support:not(.hidden), #view-spiele:not(.hidden), #view-verlauf:not(.hidden), #view-geschichten:not(.hidden), #view-heft:not(.hidden)) header.site-header { box-shadow: none; }
 }
 /* Panel-Titel etwas ruhiger als Seitentitel */
 .panel .section-title { font-size: clamp(1.2rem, 1.1rem + 0.45vw, 1.45rem); }
