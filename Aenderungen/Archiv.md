@@ -3,6 +3,7 @@
 Neueste Änderung oben. Format je Eintrag: Datum, Titel, Erklärung.
 
 | Datum | Titel | Erklärung |
+| 2026-12-10 | Geschichten: zwei Globen, Umschalter repariert | Version 4.14.1 (Cache v379). `js/geschichten.js`: bei zwei Ländern zwei Globen nebeneinander (je eine Nadel); Globus wird beim Wechsel Satellit/Karte neu aufgebaut (Kachel-Wechsel griff nicht); Karte nutzt Esri World Street Map statt CARTO („API key required“). `sw.js`, `js/version.js`. |
 | 2026-12-10 | Geschichten: schärferer Globus, Satellit/Karte, Quellen, Fakten geprüft | Version 4.14.0 (Cache v378). `js/geschichten.js`: globe.gl 2.35.0 mit Kachel-Ansicht (Satellit Esri, Karte OpenStreetMap/CARTO) statt festem Bild, Umschalter über dem Globus und Quellenzeile (`app-body.html`). Orte nur noch als Land (Deutschland, USA). Zahlenmauer: nur „Der Ursprung ist unklar.“ Binoxxo per Web geprüft (Belgien 2009, De Schepper/Coussement bestätigt; Hinweis auf Zanellati ergänzt). `sw.js`, `js/version.js`. |
 | 2026-12-10 | Neue Seite „Rätsel und ihre Geschichten“ | Version 4.13.0 (Cache v377). Neu: `geschichten/index.html`, `js/geschichten.js` (Texte, Fakten, 3D-Globus per globe.gl vom CDN, Hinweis bei fehlendem Internet), Menüpunkt und Startkachel in `app-body.html`, Routen/Meta in `js/modes-init.js`, `js/nav-config.js`, `css/redesign.css`, `sw.js`, `sitemap.xml`, Neuigkeiten-Eintrag. |
 | 2026-12-09 | Sichtschutz entfernt | Version 4.12.1 (Cache v376). Griff im App-Umschalter nicht zuverlässig; Code, Schalter und Neuigkeiten-Eintrag entfernt. |

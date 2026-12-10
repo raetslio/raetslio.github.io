@@ -9,7 +9,7 @@
   var EARTH = 'https://cdn.jsdelivr.net/npm/three-globe@2.35.0/example/img/earth-blue-marble.jpg';
   var MODES = {
     sat: { url: function (x, y, l) { return 'https://services.arcgisonline.com/arcgis/rest/services/World_Imagery/MapServer/tile/' + l + '/' + y + '/' + x; }, src: 'Satellitenbilder: Esri, Maxar, Earthstar Geographics und die GIS-Anwender-Community. Globus: globe.gl.' },
-    map: { url: function (x, y, l) { return 'https://basemaps.cartocdn.com/rastertiles/voyager/' + l + '/' + x + '/' + y + '.png'; }, src: 'Karte: © OpenStreetMap-Mitwirkende, © CARTO. Globus: globe.gl.' }
+    map: { url: function (x, y, l) { return 'https://services.arcgisonline.com/arcgis/rest/services/World_Street_Map/MapServer/tile/' + l + '/' + y + '/' + x; }, src: 'Karte: Esri, HERE, Garmin, OpenStreetMap-Mitwirkende und die GIS-Anwender-Community. Globus: globe.gl.' }
   };
   var mode = 'sat';
   var EUROPE = { lat: 50, lng: 10, altitude: 2.6 };
@@ -35,7 +35,7 @@
 
   var $ = function (id) { return document.getElementById(id); };
   var esc = function (s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); };
-  var globe = null, loading = false, failed = false, cur = null, built = false;
+  var globes = [], globe = null, loading = false, failed = false, cur = null, built = false;
 
   function css() {
     var s = document.createElement('style');
@@ -70,7 +70,7 @@
     document.head.appendChild(s);
   }
 
-  function msg(t) { var el = $('gs-globe'); el.innerHTML = '<p style="margin:0;padding:16px">' + esc(t) + '</p>'; globe = null; }
+  function msg(t) { var el = $('gs-globe'); killGlobes(); el.innerHTML = '<p style="margin:0;padding:16px">' + esc(t) + '</p>'; }
 
   /* Blickpunkt: ein Pin = Land heranzoomen; zwei Pins = Mittelpunkt und so weit heraus, dass beide sichtbar sind */
   function view(pins) {
@@ -84,33 +84,37 @@
     return { lat: Math.asin(m[2] / len) / r, lng: Math.atan2(m[1], m[0]) / r, altitude: Math.min(4, Math.max(1.4, ang / 45 + 0.7)) };
   }
 
+  function killGlobes() { globes.forEach(function (g) { try { if (g._destructor) g._destructor(); } catch (e) {} }); globes = []; }
+
   function show(d) {
-    var el = $('gs-globe');
-    if (!globe) {
-      el.innerHTML = '';
-      globe = window.Globe()(el)
-        .width(el.clientWidth || 320).height(320)
+    var el = $('gs-globe'); killGlobes(); el.innerHTML = '';
+    var groups = d.pins.length > 1 ? d.pins.map(function (p) { return [p]; }) : [d.pins];
+    var w = Math.floor((el.clientWidth || 320) / groups.length);
+    groups.forEach(function (pins) {
+      var box = document.createElement('div'); box.style.cssText = 'width:' + w + 'px;height:320px;flex:none'; el.appendChild(box);
+      var g = window.Globe()(box)
+        .width(w).height(320)
         .backgroundColor('rgba(0,0,0,0)')
         .globeImageUrl(EARTH)
         .globeTileEngineUrl(MODES[mode].url)
-        .htmlElementsData([])
+        .htmlElementsData(pins)
         .htmlLat('lat').htmlLng('lng').htmlAltitude(0.01)
         .htmlElement(function (p) { var e = document.createElement('div'); e.className = 'gs-pin'; e.innerHTML = '📍<span>' + esc(p.t) + '</span>'; return e; });
-      globe.controls().autoRotate = false;
-      globe.pointOfView(EUROPE, 0);
-    }
-    setMode(mode);
-    globe.htmlElementsData(d.pins);
-    globe.pointOfView(view(d.pins), 1800);
+      g.controls().autoRotate = false;
+      g.pointOfView(EUROPE, 0);
+      g.pointOfView(view(pins), 1800);
+      globes.push(g);
+    });
     $('gs-note').textContent = d.pins.length ? '' : (d.note ? d.note : '');
+    setLabels();
   }
 
-  function setMode(m) {
-    mode = m;
-    if (globe) globe.globeTileEngineUrl(MODES[m].url);
-    Array.prototype.forEach.call(document.querySelectorAll('.gs-mode'), function (b) { b.setAttribute('aria-pressed', b.getAttribute('data-m') === m ? 'true' : 'false'); });
-    var s = $('gs-src'); if (s) s.textContent = MODES[m].src;
+  function setLabels() {
+    Array.prototype.forEach.call(document.querySelectorAll('.gs-mode'), function (b) { b.setAttribute('aria-pressed', b.getAttribute('data-m') === mode ? 'true' : 'false'); });
+    var s = $('gs-src'); if (s) s.textContent = MODES[mode].src;
   }
+
+  function setMode(m) { mode = m; if (cur && globes.length) show(cur); else setLabels(); }
 
   function pick(k) {
     var d = DATA.filter(function (x) { return x.k === k; })[0]; if (!d) return;
@@ -121,7 +125,7 @@
     $('gs-title').textContent = d.n;
     $('gs-text').innerHTML = d.p.map(function (t) { return '<p>' + esc(t) + '</p>'; }).join('');
     $('gs-facts').innerHTML = d.facts.map(function (f) { return '<dt>' + esc(f[0]) + '</dt><dd>' + esc(f[1]) + '</dd>'; }).join('');
-    if (globe) { show(d); return; }
+    if (window.Globe) { show(d); return; }
     $('gs-globe').textContent = 'Globus wird geladen …';
     loadGlobe(function (ok) {
       if (!ok) { msg('Für den Globus brauchst du Internet.'); return; }
