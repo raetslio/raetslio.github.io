@@ -7,9 +7,9 @@ on:
   push:
     branches: [main, master]
     paths: ['supabase/functions/**', 'supabase/config.toml']
-  # Der Entpack-Workflow pusht mit GITHUB_TOKEN und löst andere Workflows nicht aus -> daher dieser Trigger:
+  # Der Workflow "Beta veröffentlichen" pusht mit GITHUB_TOKEN und löst andere Workflows nicht aus -> daher dieser Trigger:
   workflow_run:
-    workflows: ['ZIP entpacken']
+    workflows: ['Beta veröffentlichen']
     types: [completed]
   workflow_dispatch:   # von Hand starten = alle Funktionen deployen
 
