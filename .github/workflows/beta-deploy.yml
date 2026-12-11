@@ -1,0 +1,49 @@
+# Wird vom Deploy-/Verwerfen-Knopf auf /beta/ gestartet (über die Supabase-Funktion "beta"), auch von Hand startbar.
+# deploy  = staging.zip in den Hauptordner entpacken (öffentlich), Beta löschen
+# discard = Beta und staging.zip löschen
+# Einmalig: Supabase-Geheimnis GH_DEPLOY_TOKEN (GitHub-Token mit "Actions: Read and write" nur für dieses Repo).
+name: Beta veröffentlichen
+
+on:
+  workflow_dispatch:
+    inputs:
+      action:
+        description: 'deploy = veröffentlichen, discard = Beta verwerfen'
+        required: true
+        default: deploy
+        type: choice
+        options: [deploy, discard]
+
+permissions:
+  contents: write
+
+concurrency:
+  group: beta-pipeline
+  cancel-in-progress: false
+
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Ausführen
+        env:
+          ACTION: ${{ github.event.inputs.action }}
+        run: |
+          if [ ! -f staging.zip ]; then echo "Keine Beta vorhanden – nichts zu tun."; exit 0; fi
+          if [ "$ACTION" = "deploy" ]; then
+            unzip -tq staging.zip
+            rm -rf css js icons
+            rm -f index.html sw.js manifest.webmanifest README.md logo.svg logo-icon.svg
+            unzip -oq staging.zip
+          fi
+          rm -rf beta
+          rm -f staging.zip
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          if git diff --cached --quiet; then echo "Keine Änderungen."; else
+            git commit -m "Beta: $ACTION"
+            git push
+          fi
