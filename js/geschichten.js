@@ -216,16 +216,5 @@
     });
   }
 
-  /* „Mehr zur Geschichte“-Link unter jedem Rätsel */
-  var VIEWS = { 'view-raetslio': 'raetslio', 'view-sudoku': 'sudoku', 'view-binoxxo': 'binoxxo', 'view-hitori': 'hitori', 'view-labyrinth': 'labyrinth', 'view-magic': 'magic', 'view-mauer': 'mauer', 'view-wortsuche': 'wortsuche' };
-  function addLinks() {
-    Object.keys(VIEWS).forEach(function (id) {
-      var v = $(id), d = DATA.filter(function (x) { return x.k === VIEWS[id]; })[0]; if (!v || !d || v.querySelector('.gs-more')) return;
-      var p = document.createElement('p'); p.className = 'gs-more muted-note';
-      p.innerHTML = '<a href="/geschichten/#' + d.k + '">Mehr zur Geschichte: ' + esc(d.n) + '</a>'; v.appendChild(p);
-    });
-  }
-  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', addLinks); else addLinks();
-
   window.RSGESCH = { show: function () { build(); } };
 })();
