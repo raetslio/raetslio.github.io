@@ -1,10 +1,24 @@
 # Anweisungen für die KI, die die Website erstellt (bei jeder Änderung lesen)
 
-## 1. Ausgabe
-- Alle Dateien als ZIP ausgeben, so dass der Workflow `entpacken.yml` sie korrekt entpackt: Dateien direkt auf oberster Ebene im ZIP (`index.html` ganz oben, kein Extra-Ordner), Name `raetslio.zip`.
-- Nicht ins ZIP: `.github/` (Workflow-Dateien kann der Entpack-Workflow nicht schreiben, die lädt der Nutzer von Hand hoch). Wurde eine Workflow-Datei oder eine Supabase-Datei außer den Edge-Funktionen (z. B. SQL) geändert, gib sie zusätzlich einzeln aus.
-- Supabase-Edge-Funktionen (`supabase/functions/...`) werden NICHT mehr separat ausgegeben: Sie liegen im ZIP und der Workflow `deploy-functions.yml` deployt neue/geänderte Funktionen automatisch. Ob sie mit oder ohne JWT-Prüfung laufen, steht in `supabase/config.toml` (`[functions.NAME]` mit `verify_jwt = true/false`; ohne Eintrag = true). Bei jeder neuen Funktion dort den Eintrag ergänzen.
-- Alle anderen Dateien, die nicht nur auf GitHub gehören (z. B. SQL, `gmail-inbound.gs`), gibt die KI weiterhin zusätzlich separat aus. Zusätzlich auch eine Anleitung für die Einrichtung am iPhone.
+## 1. Ausgabe und Beta-Ablauf (WICHTIG: nichts geht mehr direkt live)
+**So läuft es:**
+1. Die KI gibt wie bisher `raetslio.zip` aus. Der Nutzer lädt sie ins Repo hoch.
+2. Der Workflow `entpacken.yml` ("ZIP entpacken") entpackt sie NICHT in den Hauptordner, sondern speichert sie als `staging.zip` und baut daraus die **Beta-Seite** unter `/beta/` (`https://raetslio.github.io/beta/`). Das Skript `.github/scripts/beta-build.py` schreibt dabei alle absoluten Pfade (`/css/…`, `/js/…`, `/sudoku/` usw.) auf `/beta/…` um und fügt `beta-guard.js` ein. Eine neue ZIP überschreibt die vorherige Beta.
+3. Die Beta sehen nur angemeldete **Oberadmins** (Funktion `beta` prüft `SUPER_ADMIN_EMAILS`). Alle anderen werden zu `/login/` bzw. `/` geleitet. Oben sitzt eine BETA-Leiste mit **Deploy** und **Verwerfen**.
+4. Klick auf **Deploy** startet über die Funktion `beta` den Workflow `beta-deploy.yml` ("Beta veröffentlichen"): `staging.zip` wird in den Hauptordner entpackt (alte App-Dateien werden vorher entfernt wie früher), `beta/` und `staging.zip` werden gelöscht. Live nach ca. 1 bis 2 Minuten. **Verwerfen** löscht nur Beta und `staging.zip`.
+5. Die Beta-Seite hat einen eigenen Service Worker (`/beta/sw.js`, Cache-Name mit Präfix `beta-`); der Live-Service-Worker ignoriert `/beta/`.
+
+**Pflichten der KI:**
+- **Am Ende jeder Nachricht mit Änderung den Beta-Link nennen:** „Zum Testen: https://raetslio.github.io/beta/ (nur als Oberadmin angemeldet). Gefällt es dir, klicke oben auf Deploy.“
+- Weiter absolute Pfade schreiben (`/css/x.css`). Pfade NICHT per Code zusammensetzen (z. B. `'/' + name + '/'`): Das Umschreiben findet nur feste Texte. Neue Seiten oder Ordner auf oberster Ebene funktionieren automatisch.
+- Beta und Live teilen sich dieselbe Datenbank und dieselben Edge-Funktionen. SQL-Änderungen wirken sofort (Nutzer führt sie vor dem Testen aus). Edge-Funktionen im ZIP werden erst nach **Deploy** deployt. Braucht eine Beta-Änderung eine neue Funktionsversion, kann sie vorher nicht getestet werden: Das der KI-Nachricht deutlich hinzufügen.
+- Neuigkeiten-Datei und Mail: Die Datei kommt erst mit Deploy in den Hauptordner und ist erst dann für die Montags-Mail relevant.
+
+**ZIP-Format:**
+- Dateien direkt auf oberster Ebene im ZIP (`index.html` ganz oben, kein Extra-Ordner), Name `raetslio.zip`.
+- Nicht ins ZIP: `.github/` (inkl. `.github/scripts` und `.github/beta`). Workflow-Dateien kann der Workflow nicht schreiben, die lädt der Nutzer von Hand hoch. Wurde etwas in `.github/` geändert, gib die Dateien zusätzlich einzeln aus.
+- Supabase-Edge-Funktionen (`supabase/functions/...`) liegen im ZIP; `deploy-functions.yml` deployt neue/geänderte Funktionen automatisch nach dem Deploy. Ob mit oder ohne JWT-Prüfung, steht in `supabase/config.toml` (`[functions.NAME]` mit `verify_jwt = true/false`; ohne Eintrag = true). Bei jeder neuen Funktion dort den Eintrag ergänzen.
+- Alle anderen Dateien, die nicht nur auf GitHub gehören (z. B. SQL, `gmail-inbound.gs`), gibt die KI weiterhin zusätzlich separat aus, dazu eine Anleitung für die Einrichtung am iPhone.
 
 ## 2. Cache-Nummer erhöhen
 Bei jeder Änderung an der App in `sw.js` die Konstante `VERSION` (z. B. `raetslio-v166`) um 1 erhöhen, sonst bekommen Nutzer die Änderung nicht.
