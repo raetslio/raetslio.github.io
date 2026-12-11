@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="de">
+<head><meta name="robots" content="noindex, nofollow"><style id="beta-hide">html{visibility:hidden!important}</style><script src="/beta/beta-guard.js"></script>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="referrer" content="no-referrer">
+  <title>Notfall – Konto gesichert? – Rätslio?</title>
+<meta property="og:type" content="website"><meta property="og:site_name" content="Rätslio?"><meta property="og:title" content="Notfall – Konto gesichert? – Rätslio?"><meta property="og:image" content="https://raetslio.github.io/icons/maskottchen-vorschau.png?v=7"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="https://raetslio.github.io/icons/maskottchen-vorschau.png?v=7"><link rel="apple-touch-icon" sizes="180x180" href="https://raetslio.github.io/icons/rl-180.png?v=3">
+  <link rel="icon" href="/beta/favicon.ico">
+  <link rel="stylesheet" href="/beta/css/fonts.css">
+  <link rel="stylesheet" href="/beta/css/tokens.css">
+  <link rel="stylesheet" href="/beta/css/components.css">
+  <link rel="stylesheet" href="/beta/css/redesign.css">
+  <script>
+  /* Darstellung früh setzen (wie /login/): Geräteeinstellung, verhindert Aufblitzen */
+  (function () { try { if (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) document.documentElement.setAttribute('data-theme', 'dark'); } catch (e) {} })();
+  </script>
+  <style>
+    * { box-sizing:border-box; }
+    html { touch-action:manipulation; -webkit-text-size-adjust:100%; }
+    body { margin:0; background:var(--surface-container-low); color:var(--on-surface); font-family:var(--font-body); font-size:var(--body-size); line-height:1.55; padding:calc(env(safe-area-inset-top) + 28px) 16px calc(env(safe-area-inset-bottom) + 48px); }
+    main { max-width:520px; margin:0 auto; }
+    header { text-align:center; margin:0 0 22px; }
+    header img { width:52px; height:52px; display:block; margin:0 auto 10px; }
+    h1 { font-family:var(--font-headline); font-weight:600; font-size:var(--headline-size); margin:0 0 4px; letter-spacing:-.01em; }
+    h2 { font-family:var(--font-headline); font-weight:600; font-size:var(--subhead-size); margin:0 0 6px; display:flex; align-items:center; gap:10px; }
+    .sub, .note { color:var(--on-surface-variant); font-size:.9rem; }
+    .note { margin:0 0 4px; }
+    .card { background:var(--background); border:var(--hairline); border-radius:var(--rounded-lg); padding:18px; margin-bottom:14px; }
+    .warn { background:var(--warning-container); color:var(--warning); border-radius:var(--rounded); padding:10px 12px; font-size:.9rem; margin:0 0 12px; }
+    .field-label { margin:14px 0 6px; }
+    .btn { width:100%; margin-top:12px; white-space:normal; text-align:center; }
+    .btn.danger { background-color:var(--error); border-color:var(--error); color:var(--on-error); }
+    .btn.warnbtn { color:var(--error); border-color:var(--error); }
+    input.code { font-family:ui-monospace,Menlo,Consolas,monospace; letter-spacing:.06em; text-transform:uppercase; }
+    input:focus-visible, button:focus-visible, a:focus-visible { outline:2px solid var(--focus); outline-offset:2px; }
+    a { color:var(--primary); }
+    .msg { margin:12px 0 0; font-size:.92rem; min-height:1.2em; } .msg.err { color:var(--error); } .msg.ok { color:var(--positive); }
+    .num { flex:none; width:1.7em; height:1.7em; line-height:1.7em; text-align:center; border-radius:50%; background:var(--primary); color:var(--on-primary); font-size:.8rem; font-family:var(--font-label); }
+  </style>
+<link rel="stylesheet" href="/beta/css/polish.css">
+</head>
+<body>
+<main>
+  <header><img src="/beta/logo-icon.svg" alt=""><h1>Notfall: Konto übernommen?</h1><div class="sub">Rätslio? · Wiederherstellung mit Sicherheitscode</div></header>
+  <div id="app"></div>
+  <noscript><div class="card">Diese Seite braucht JavaScript.</div></noscript>
+</main>
+<script>
+(function () {
+  var URL_ = 'https://dnhjzlnbuqmyqgjxxygx.supabase.co', KEY = 'sb_publishable_BrUErzbAbLbrL2LXEPBiuQ_1ijwQtWQ';
+  var app = document.getElementById('app');
+  var S = { step: 'login', code: '', restored: '', until: null, email: '', contact: '', sessions: null, msg: '', kind: '', busy: false };
+  try { history.replaceState(null, '', '/beta/ato/'); } catch (e) {}
+
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+  function fmt(d) { try { return new Date(d).toLocaleDateString('de-DE', { dateStyle: 'long' }); } catch (e) { return d; } }
+  function fmtT(d) { try { return new Date(d).toLocaleString('de-DE', { dateStyle: 'medium', timeStyle: 'short' }); } catch (e) { return d || '?'; } }
+  function dev(ua) {
+    ua = String(ua || ''); if (!ua) return 'Unbekanntes Gerät';
+    var b = /Edg\//.test(ua) ? 'Edge' : /OPR\/|Opera/.test(ua) ? 'Opera' : /Firefox\//.test(ua) ? 'Firefox' : /Chrome\//.test(ua) ? 'Chrome' : /Safari\//.test(ua) ? 'Safari' : 'Browser';
+    var o = /Android/.test(ua) ? 'Android' : /iPhone|iPad|iOS/.test(ua) ? 'iOS' : /Windows/.test(ua) ? 'Windows' : /Mac OS/.test(ua) ? 'macOS' : /Linux/.test(ua) ? 'Linux' : '';
+    return b + (o ? ' auf ' + o : '');
+  }
+  function $(id) { return document.getElementById(id); }
+  function v(id) { var e = $(id); return e ? e.value : ''; }
+  function msg() { return '<p class="msg ' + S.kind + '" role="status">' + esc(S.msg) + '</p>'; }
+  function go(step, m, kind) { S.step = step; S.msg = m || ''; S.kind = kind || ''; S.busy = false; draw(); }
+  function say(m, kind) { S.msg = m || ''; S.kind = kind || ''; var p = document.querySelector('.msg'); if (p) { p.textContent = S.msg; p.className = 'msg ' + S.kind; } }
+
+  async function call(action, extra) {
+    try {
+      var r = await fetch(URL_ + '/functions/v1/ato', { method: 'POST', headers: { 'Content-Type': 'application/json', apikey: KEY, Authorization: 'Bearer ' + KEY }, body: JSON.stringify(Object.assign({ action: action, code: S.code }, extra || {})) });
+      if (r.status === 404) return { ok: false, error: 'Die Notfall-Funktion ist noch nicht eingerichtet.' };
+      return await r.json();
+    } catch (e) { return { ok: false, error: 'Keine Verbindung. Bitte prüfe dein Internet und versuche es erneut.' }; }
+  }
+  function busy(b) { S.busy = b; Array.prototype.forEach.call(document.querySelectorAll('.btn'), function (x) { x.disabled = b; }); }
+
+  function draw() {
+    var h = '';
+    if (S.step === 'login') {
+      h = '<div class="card"><p class="note" style="margin-top:0">Hier kommst du an dein Konto, wenn es übernommen wurde und du dich nicht mehr anmelden kannst. Du brauchst nur den <b>30-stelligen Sicherheitscode</b>, den du vorher unter „Konto &gt; Sicherheit“ erstellt hast. E-Mail und Passwort sind nicht nötig.</p>' +
+                '<label class="field-label" for="code">Sicherheitscode (30 Zeichen)</label><input class="input-control code" id="code" autocomplete="off" spellcheck="false" autocapitalize="characters" placeholder="Code eingeben">' +
+        '<button class="btn btn-primary" id="b-check">Weiter</button>' + msg() + '</div>';
+    } else if (S.step === 'menu') {
+      h = '<div class="card">' + (S.until ? '<p class="warn">Dieser Code gilt nur noch bis <b>' + esc(fmt(S.until)) + '</b>.</p>' : '') +
+        '<p class="note" style="margin:0 0 6px">Aktuelle E-Mail-Adresse des Kontos: <b>' + esc(S.email || 'unbekannt') + '</b><br>Ist das nicht deine? Dann wurde sie vermutlich geändert.</p><p class="note" style="margin-top:0">Empfohlene Reihenfolge: <b>1 → 2 → 3</b>.</p>' + msg() + '</div>' +
+        '<div class="card"><h2>Angemeldete Geräte ansehen</h2><p class="note">Sieh nach, wo dein Konto angemeldet ist, und melde einzelne Geräte ab.</p><button class="btn" id="b-dev">Geräte anzeigen</button></div>' +
+        '<div class="card"><h2><span class="num">1</span>Auf allen Geräten abmelden</h2><p class="note">Beendet alle Sitzungen, auch die des Angreifers. Geräte mit einem bereits geöffneten Zugang können noch bis zu etwa einer Stunde weiterarbeiten.</p><button class="btn" id="b-logout">Überall abmelden</button></div>' +
+        '<div class="card"><h2><span class="num">2</span>Neues Konto mit den gleichen Daten</h2><p class="note">Legt ein neues Konto mit neuer E-Mail-Adresse und neuem Passwort an und kopiert deine Rätselstände, Hefte und Einstellungen hinein.' + (S.restored ? ' <b>Schon erledigt für ' + esc(S.restored) + '.</b>' : '') + '</p><button class="btn" id="b-restore">' + (S.restored ? 'Noch ein neues Konto erstellen' : 'Daten wiederherstellen') + '</button></div>' +
+        '<div class="card"><h2><span class="num">3</span>Übernommenes Konto löschen</h2><p class="note">Löscht das alte Konto und alle Cloud-Daten endgültig. Danach ist auch dieser Code ungültig.</p><button class="btn" id="b-del" style="color:var(--error)">Konto löschen …</button></div>' +
+        '<div class="card"><h2>Support kontaktieren</h2><p class="note">Wenn etwas nicht klappt oder noch etwas gerettet werden soll.</p><button class="btn" id="b-sup">Support schreiben</button></div>';
+    } else if (S.step === 'devices') {
+      h = '<div class="card"><h2>Angemeldete Geräte</h2><p class="note">Alle Geräte, auf denen dein Konto gerade angemeldet ist. Erkennst du eines nicht? Dann melde es ab. Ein bereits geöffneter Zugang kann noch bis zu etwa einer Stunde weiterarbeiten.</p>' + msg() +
+        (S.sessions == null ? '<p class="note">Wird geladen …</p>' : S.sessions.length ? S.sessions.map(function (x) {
+          return '<div style="border-top:1px solid var(--outline-variant,#ccc);padding:10px 0"><b>' + esc(dev(x.ua)) + '</b><div class="note">Angemeldet seit ' + esc(fmtT(x.created_at)) + '<br>Zuletzt aktiv ' + esc(fmtT(x.active_at)) + (x.ip ? '<br>IP-Adresse ' + esc(x.ip) : '') + '</div><button class="btn warnbtn" data-sid="' + esc(x.id) + '">Dieses Gerät abmelden</button></div>';
+        }).join('') : '<p class="note">Keine angemeldeten Geräte.</p>') +
+        '<button class="btn" id="b-back">Zurück</button></div>';
+    } else if (S.step === 'support') {
+      h = '<div class="card"><h2>Support kontaktieren</h2><p class="warn"><b>Gib niemals dein Passwort oder deinen Sicherheitscode weiter</b> – auch nicht dem Support. Wir fragen nie danach.</p>' +
+        '<p class="note">Der Support erfährt automatisch, dass du den gültigen Sicherheitscode deines Kontos eingegeben hast und die Anfrage damit sehr wahrscheinlich vom echten Kontoinhaber kommt (der Code selbst wird nicht mitgesendet). Das kann helfen, wenn noch etwas gerettet werden muss.</p>' +
+        '<label class="field-label" for="sm">Was ist passiert?</label><textarea class="input-control" id="sm" rows="6" maxlength="4000"></textarea>' +
+        '<label class="field-label" for="sc">E-Mail-Adresse für die Antwort</label><input class="input-control" id="sc" type="email" autocomplete="email" value="' + esc(S.contact) + '"><p class="note">Wenn das Konto übernommen wurde, nimm besser eine andere Adresse als die des Kontos.</p>' +
+        '<button class="btn btn-primary" id="b-sup-go">Nachricht senden</button><button class="btn" id="b-back">Zurück</button>' + msg() + '</div>';
+    } else if (S.step === 'restore') {
+      h = '<div class="card"><h2>Neues Konto erstellen</h2><p class="note">Wähle eine E-Mail-Adresse und ein Passwort für das <b>neue</b> Konto. Die Daten des alten Kontos werden kopiert, das alte Konto bleibt unverändert bestehen.</p>' +
+        '<label class="field-label" for="em">Neue E-Mail-Adresse</label><input class="input-control" id="em" type="email" autocomplete="email">' +
+        '<label class="field-label" for="em2">E-Mail-Adresse wiederholen</label><input class="input-control" id="em2" type="email" autocomplete="off">' +
+        '<label class="field-label" for="pw">Neues Passwort (mind. 8 Zeichen, Groß- und Kleinbuchstaben, Zahl)</label><input class="input-control" id="pw" type="password" autocomplete="new-password">' +
+        '<label class="field-label" for="pw2">Passwort wiederholen</label><input class="input-control" id="pw2" type="password" autocomplete="new-password">' +
+        '<button class="btn btn-primary" id="b-restore-go">Konto erstellen und Daten übertragen</button><button class="btn" id="b-back">Zurück</button>' + msg() + '</div>';
+    } else if (S.step === 'restored') {
+      h = '<div class="card"><h2>Neues Konto ist fertig</h2><p>Du kannst dich jetzt mit <b>' + esc(S.restored) + '</b> und deinem neuen Passwort auf <a href="/beta/login/" >raetslio.github.io/login/</a> anmelden.</p>' +
+        '<p class="note">Nächster Schritt: das übernommene alte Konto löschen, damit der Angreifer nichts mehr damit anfangen kann.</p>' +
+        '<button class="btn danger" id="b-del">Altes Konto jetzt löschen …</button><button class="btn" id="b-back">Später, zurück</button></div>';
+    } else if (S.step === 'delask') {
+      h = '<div class="card"><h2>Vorher Daten wiederherstellen?</h2><p>Nach dem Löschen sind die Daten dieses Kontos <b>unwiederbringlich weg</b>. Möchtest du vorher ein neues Konto mit den gleichen Daten erstellen?</p>' +
+        '<button class="btn btn-primary" id="b-ask-restore">Ja, erst Daten wiederherstellen</button><button class="btn warnbtn" id="b-ask-no">Nein, direkt löschen</button><button class="btn" id="b-back">Abbrechen</button></div>';
+    } else if (S.step === 'delfinal') {
+      h = '<div class="card"><h2>Konto endgültig löschen</h2><p class="warn">' + (S.restored ? 'Deine Daten sind schon im neuen Konto (' + esc(S.restored) + ').' : 'Du hast <b>keine</b> Daten wiederhergestellt. Sie gehen verloren.') + '</p>' +
+        '<label class="field-label" for="dl">Zur Bestätigung LÖSCHEN eingeben</label><input class="input-control" id="dl" autocomplete="off">' +
+        '<button class="btn danger" id="b-del-go">Konto endgültig löschen</button><button class="btn" id="b-back">Abbrechen</button>' + msg() + '</div>';
+    } else if (S.step === 'deleted') {
+      h = '<div class="card"><h2>Konto gelöscht</h2><p>Das übernommene Konto und alle Cloud-Daten sind gelöscht. Der Sicherheitscode gilt nicht mehr.</p>' + (S.restored ? '<p>Melde dich mit <b>' + esc(S.restored) + '</b> auf <a href="/beta/login/" >raetslio.github.io/login/</a> an.</p>' : '') + '</div>';
+    }
+    app.innerHTML = h;
+    var f = app.querySelector('input'); if (f && S.step !== 'login') try { f.focus(); } catch (e) {}
+    bind();
+  }
+
+  function on(id, fn) { var e = $(id); if (e) e.addEventListener('click', fn); }
+  function bind() {
+    var c = $('code'); if (c) c.addEventListener('keydown', function (e) { if (e.key === 'Enter') check(); });
+    on('b-check', check);
+    on('b-back', function () { go('menu'); });
+    on('b-restore', function () { go('restore'); });
+    on('b-del', function () { go(S.restored ? 'delfinal' : 'delask'); });
+    on('b-ask-restore', function () { go('restore'); });
+    on('b-ask-no', function () { go('delfinal'); });
+    on('b-dev', devices); on('b-sup', function () { go('support'); }); on('b-sup-go', support);
+    Array.prototype.forEach.call(document.querySelectorAll('[data-sid]'), function (b) { b.addEventListener('click', function () { logoutOne(b.getAttribute('data-sid')); }); });
+    on('b-logout', logout); on('b-restore-go', restore); on('b-del-go', del);
+  }
+
+  async function check() {
+    S.code = v('code'); say('Wird geprüft …', '');
+    busy(true); var r = await call('check'); busy(false);
+    if (!r.ok) { S.code = ''; return say(r.error || 'Das hat nicht geklappt.', 'err'); }
+    S.until = r.until; S.email = r.email || ''; go('menu');
+  }
+  async function devices(msgText, kind) {
+    S.sessions = null; go('devices', msgText, kind);
+    var r = await call('sessions');
+    if (!r.ok) return go('devices', r.error || 'Das hat nicht geklappt.', 'err');
+    S.sessions = r.sessions || []; go('devices', msgText, kind);
+  }
+  async function logoutOne(sid) {
+    if (!confirm('Dieses Gerät abmelden?')) return;
+    busy(true); var r = await call('logout_one', { session: sid });
+    if (!r.ok) { busy(false); return say(r.error || 'Das hat nicht geklappt.', 'err'); }
+    devices('Gerät abgemeldet.', 'ok');
+  }
+  async function support() {
+    var m = v('sm').trim(), c = v('sc').trim().toLowerCase(); S.contact = c;
+    if (m.length < 10) return say('Bitte beschreibe kurz, was passiert ist.', 'err');
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(c)) return say('Bitte gib eine gültige E-Mail-Adresse an.', 'err');
+    say('Wird gesendet …', ''); busy(true); var r = await call('support', { message: m, contact: c }); busy(false);
+    if (!r.ok) return say(r.error || 'Das hat nicht geklappt.', 'err');
+    go('menu', 'Nachricht an den Support gesendet. Die Antwort kommt an ' + c + '.', 'ok');
+  }
+  async function logout() {
+    busy(true); var r = await call('logout');
+    go('menu', r.ok ? 'Auf allen Geräten abgemeldet.' : (r.error || 'Das hat nicht geklappt.'), r.ok ? 'ok' : 'err');
+  }
+  async function restore() {
+    var em = v('em').trim().toLowerCase(), pw = v('pw');
+    if (em !== v('em2').trim().toLowerCase()) return say('Die E-Mail-Adressen sind nicht gleich.', 'err');
+    var pr = pw.length < 8 ? 'Das Passwort muss mindestens 8 Zeichen haben.' : !/[a-zäöüß]/.test(pw) ? 'Das Passwort braucht mindestens einen Kleinbuchstaben.' : !/[A-ZÄÖÜ]/.test(pw) ? 'Das Passwort braucht mindestens einen Großbuchstaben.' : !/[0-9]/.test(pw) ? 'Das Passwort braucht mindestens eine Zahl.' : '';
+    if (pr) return say(pr, 'err');
+    if (pw !== v('pw2')) return say('Die Passwörter sind nicht gleich.', 'err');
+    say('Konto wird erstellt und Daten werden übertragen …', ''); busy(true);
+    var r = await call('restore', { email: em, password: pw }); busy(false);
+    if (!r.ok) return say((r.error || 'Das hat nicht geklappt.') + (r.detail ? ' [' + r.detail + ']' : ''), 'err');
+    S.restored = r.email; go('restored');
+  }
+  async function del() {
+    if (v('dl').trim().toUpperCase() !== 'LÖSCHEN') return say('Bitte gib zur Bestätigung LÖSCHEN ein.', 'err');
+    busy(true); var r = await call('delete'); busy(false);
+    if (!r.ok) return say(r.error || 'Das hat nicht geklappt.', 'err');
+    S.code = ''; go('deleted');
+  }
+  draw();
+})();
+</script>
+</body>
+</html>
