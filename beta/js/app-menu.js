@@ -14,7 +14,7 @@
   var base = window.switchMode;
   if (typeof base === 'function') {
     window.switchMode = function (m) {
-      if (m === 'support' && !/^\/support\/?/.test(location.pathname)) { try { sessionStorage.setItem('rs_sup_from', location.pathname); } catch (e) {} }
+      if (m === 'support' && !/^\/beta\/support\/?/.test(location.pathname)) { try { sessionStorage.setItem('rs_sup_from', location.pathname); } catch (e) {} }
       return base.apply(this, arguments);
     };
   }

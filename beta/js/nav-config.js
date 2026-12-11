@@ -274,7 +274,7 @@
   function markCurrent() {
     if (!nav) return;
     var m = ''; try { m = (document.body.getAttribute('data-mode') || (window.appState && appState.mode) || '').toString(); } catch (e) {}
-    if (!m) { var p = location.pathname.replace(/^\/|\/$/g, '').split('/')[0]; m = p || 'start'; }
+    if (!m) { var p = location.pathname.replace(/^\/beta\/|\/$/g, '').split('/')[0]; m = p || 'start'; }
     var t = nav.querySelector(':scope > button[data-tab="' + m + '"]');
     if (t) t.setAttribute('aria-current', 'page');
   }

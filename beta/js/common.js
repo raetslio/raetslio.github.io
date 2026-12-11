@@ -122,7 +122,7 @@ function rsCheck(id, wrong, empty, solved, hint, detail) {
   }
   document.addEventListener('keydown', function (e) {
     var m = openModal(); if (!m) return;
-    if (e.key === 'Escape' && !/^\/login\/?/.test(location.pathname)) { e.preventDefault(); m.setAttribute('data-open', 'false'); }
+    if (e.key === 'Escape' && !/^\/beta\/login\/?/.test(location.pathname)) { e.preventDefault(); m.setAttribute('data-open', 'false'); }
     else if (e.key === 'Tab') { var f = focusables(m); if (!f.length) return; var i = f.indexOf(document.activeElement);
       if (e.shiftKey && i <= 0) { e.preventDefault(); f[f.length - 1].focus(); } else if (!e.shiftKey && i === f.length - 1) { e.preventDefault(); f[0].focus(); } }
   });

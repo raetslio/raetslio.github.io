@@ -90,9 +90,9 @@
   var configured = SUPABASE_URL.indexOf('DEIN-PROJEKT') < 0 && SUPABASE_ANON_KEY.indexOf('DEIN-ANON') < 0;
 
   /* ---------- Anmeldepflicht ---------- */
-  var ON_LOGIN = /^\/login\/?(index\.html)?$/.test(location.pathname);
-  var ON_KONTO = /^\/einstellungen\/?(index\.html)?$/.test(location.pathname); /* eigene Konto-Seite */
-  var ON_SUPPORT = /^\/support\/?(index\.html)?$/.test(location.pathname); /* Support auch ohne Anmeldung */
+  var ON_LOGIN = /^\/beta\/login\/?(index\.html)?$/.test(location.pathname);
+  var ON_KONTO = /^\/beta\/einstellungen\/?(index\.html)?$/.test(location.pathname); /* eigene Konto-Seite */
+  var ON_SUPPORT = /^\/beta\/support\/?(index\.html)?$/.test(location.pathname); /* Support auch ohne Anmeldung */
   function anonSupport(on) { try { document.documentElement.classList.toggle('rs-anon-support', !!on); } catch (e) {} }
   var GATE = true; /* true = ohne Anmeldung kein Zugriff auf die Rätselseiten */
   function nextUrl() {
@@ -111,7 +111,7 @@
   function backUrl() {
     var b = null; try { b = sessionStorage.getItem('rs_konto_back'); } catch (e) {}
     if (!b) { try { var r = new URL(document.referrer); if (r.origin === location.origin) b = r.pathname + r.search; } catch (e) {} }
-    return (b && b.charAt(0) === '/' && b.charAt(1) !== '/' && !/^\/(login|konto)\//.test(b)) ? b : '/beta/sudoku/';
+    return (b && b.charAt(0) === '/' && b.charAt(1) !== '/' && !/^\/beta\/(login|konto)\//.test(b)) ? b : '/beta/sudoku/';
   }
   function lockModal() {
     if (!ON_LOGIN && !ON_KONTO) return;

@@ -19,18 +19,18 @@
   </style>
   <script>
     /* Antwortseite: /answer/ID-xxxx/ gibt es nicht als Datei, die ID wandert in den Parameter ?id= von /answer/ */
-    var m = /^\/answer\/(ID-[A-Za-z0-9]+)\/?$/.exec(location.pathname);
-    var st = /^\/advent-stop-([A-Za-z0-9_.-]+)\/?$/.exec(location.pathname);
-    var ns = /^\/news-stop-([A-Za-z0-9_.-]+)\/?$/.exec(location.pathname);
-    var rc = /^\/recovery\/(ID-[A-Za-z0-9]+)\/?$/.exec(location.pathname);
-    var ik = /^\/inaktiv-bleiben-([A-Za-z0-9_.-]+)\/?$/.exec(location.pathname);
-    var iz = /^\/inaktiv-zurueck-(ID-[A-Za-z0-9]+)\/?$/.exec(location.pathname);
-    var a = /^\/advent-ID-([A-Za-z0-9]+)\/?$/.exec(location.pathname);
+    var m = /^\/beta\/answer\/(ID-[A-Za-z0-9]+)\/?$/.exec(location.pathname);
+    var st = /^\/beta\/advent-stop-([A-Za-z0-9_.-]+)\/?$/.exec(location.pathname);
+    var ns = /^\/beta\/news-stop-([A-Za-z0-9_.-]+)\/?$/.exec(location.pathname);
+    var rc = /^\/beta\/recovery\/(ID-[A-Za-z0-9]+)\/?$/.exec(location.pathname);
+    var ik = /^\/beta\/inaktiv-bleiben-([A-Za-z0-9_.-]+)\/?$/.exec(location.pathname);
+    var iz = /^\/beta\/inaktiv-zurueck-(ID-[A-Za-z0-9]+)\/?$/.exec(location.pathname);
+    var a = /^\/beta\/advent-ID-([A-Za-z0-9]+)\/?$/.exec(location.pathname);
     var ziel = ik ? "/beta/inaktiv/?a=keep&t=" + encodeURIComponent(ik[1]) : iz ? "/beta/inaktiv/?id=" + encodeURIComponent(iz[1]) : ns ? "/beta/advent/abmelden/?k=news&t=" + encodeURIComponent(ns[1]) : rc ? "/beta/recovery/?id=" + encodeURIComponent(rc[1]) : st ? "/beta/advent/abmelden/?t=" + encodeURIComponent(st[1]) : a ? "/beta/advent/?id=" + encodeURIComponent(a[1]) : m ? "/beta/answer/?id=" + encodeURIComponent(m[1]) : null;
     /* Bekannte Links weiterleiten, alles andere zeigt die 404-Seite mit Maskottchen */
     if (ziel) window.location.replace(ziel);
   </script>
-  <noscript><meta http-equiv="refresh" content="0; url=/start/" /></noscript>
+  <noscript><meta http-equiv="refresh" content="0; url=/beta/start/" /></noscript>
 </head>
 <body><div class="wrap">
   <a class="top" href="/beta/start/" aria-label="Zu Rätslio"><span>Rätslio</span><img src="/beta/logo-icon.svg" alt=""></a>
