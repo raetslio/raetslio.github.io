@@ -34,6 +34,9 @@ for d, _, files in os.walk('beta'):
         s = pat.sub(lambda m: m.group(1) + '/beta/' + m.group(2), s)
         for rp in root_pats:
             s = rp.sub(lambda m: m.group(1) + '/beta/' + m.group(2), s)
+        # Meta-Weiterleitung (url=/start/) und Pfad-Prüfungen per RegExp (^\/login) mit umschreiben
+        s = re.sub(r'''(content\s*=\s*["']\d+;\s*url=)/''', lambda m: m.group(1) + '/beta/', s)
+        s = s.replace('^\\/', '^\\/beta\\/')
         s = re.sub(r'''scope\s*:\s*(["'])/\1''', "scope:'/beta/'", s)
         if p == os.path.join('beta', 'sw.js'):
             s = re.sub(r"const VERSION = '([^']+)'", lambda m: "const VERSION = 'beta-" + m.group(1) + "'", s)
