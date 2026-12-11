@@ -85,7 +85,6 @@
         'Kinder üben dabei das Addieren und Subtrahieren, ohne es als Rechenaufgabe zu empfinden: Wer die Mauer von unten nach oben füllt, addiert. Fehlen Steine, muss rückwärts gerechnet werden. Das trainiert nebenbei das Verständnis dafür, dass Plus und Minus zusammengehören.',
         '## Ein Blick dahinter',
         'Die Mauer hat ein hübsches Geheimnis: Besteht die unterste Reihe aus drei Steinen a, b und c, dann ist der oberste Stein immer a + 2 × b + c. Der mittlere Stein zählt also doppelt. Bei breiteren Mauern wachsen die Gewichte nach dem Muster des Pascalschen Dreiecks.'] },
-        '@@Pascal_triangle_small.svg|Das Pascalsche Dreieck: Jede Zahl ist die Summe der beiden darüber, genau wie bei der Zahlenmauer.',
     { k: 'wortsuche', n: 'Suchsel', pins: [{ t: 'USA', lat: 39.8, lng: -98.6 }], facts: [['Land', 'USA'], ['Jahr', '1968'], ['Zugeschrieben', 'Norman E. Gibat']],
       p: ['Das Suchsel ist das Rätsel für Zwischendurch: im Wartezimmer, im Zug oder auf der Rückseite der Zeitung. Es braucht keine Rechnerei, nur gute Augen und etwas Geduld.',
         '## Die Entstehung',

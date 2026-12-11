@@ -251,14 +251,14 @@ async function allUsers(admin: any, admins: string[]) {
 const AID_CH = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
 const newAid = () => Array.from(crypto.getRandomValues(new Uint8Array(8)), (x) => AID_CH[x % 32]).join('');
 /** AID (Admin-ID) des Admins holen; gibt es noch keine, wird sie angelegt. Leer bei Fehler (z. B. Tabelle admins fehlt). */
-async function ensureAid(admin: any, email: string, by: string | null): Promise<string> {
+async function ensureAid(admin: any, email: string, by: string | null, role = 'admin'): Promise<string> {
   try {
     const e = email.toLowerCase();
     const { data: ex } = await admin.from('admins').select('aid').eq('email', e).maybeSingle();
     if (ex?.aid) return ex.aid;
     for (let i = 0; i < 4; i++) {
       const aid = newAid();
-      const { error } = await admin.from('admins').insert({ email: e, aid, added_by: by });
+      const { error } = await admin.from('admins').insert({ email: e, aid, added_by: by, role });
       if (!error) return aid;
       const { data: again } = await admin.from('admins').select('aid').eq('email', e).maybeSingle();
       if (again?.aid) return again.aid;
@@ -266,6 +266,8 @@ async function ensureAid(admin: any, email: string, by: string | null): Promise<
   } catch (_e) { /* egal */ }
   return '';
 }
+
+const ATO_TOPIC = 'Konto-Notfall (Code geprueft)'; // gleiches Thema wie in der Funktion ato
 
 Deno.serve(async (req) => {
   if (req.method === 'OPTIONS') return new Response('ok', { headers: CORS });
@@ -288,7 +290,12 @@ Deno.serve(async (req) => {
     const envAdmins = split(Deno.env.get('ADMIN_EMAILS') || Deno.env.get('SUPPORT_TO') || gmail);
     const supers = split(Deno.env.get('SUPER_ADMIN_EMAILS') ?? '').length ? split(Deno.env.get('SUPER_ADMIN_EMAILS')!) : envAdmins.slice(0, 1);
     let tableAdmins: string[] = [];
-    try { const { data: ta } = await admin.from('admins').select('email'); tableAdmins = (ta ?? []).map((x: any) => String(x.email).toLowerCase()); } catch (_e) { /* Tabelle fehlt noch */ }
+    let supportRoles: string[] = []; // Admins mit eingeschränkter Rolle „Support“ (nur Support-Nachrichten lesen und beantworten)
+    try {
+      const { data: ta, error: tae } = await admin.from('admins').select('email,role');
+      if (tae) { const { data: ta2 } = await admin.from('admins').select('email'); tableAdmins = (ta2 ?? []).map((x: any) => String(x.email).toLowerCase()); } // Spalte role fehlt noch (supabase/admin_rollen.sql)
+      else { tableAdmins = (ta ?? []).map((x: any) => String(x.email).toLowerCase()); supportRoles = (ta ?? []).filter((x: any) => x.role === 'support').map((x: any) => String(x.email).toLowerCase()); }
+    } catch (_e) { /* Tabelle fehlt noch */ }
     const admins = [...new Set([...envAdmins, ...supers, ...tableAdmins])];
     const myEmail = u.user.email.toLowerCase();
     // Nutzer löscht sein Konto selbst: Bestätigungsmail an die eigene Adresse (vor dem Löschen, danach ist die Sitzung ungültig). Kein Admin nötig.
@@ -302,9 +309,13 @@ Deno.serve(async (req) => {
       return reply({ ok: true, mailed, backup: !!bid });
     }
     if (!admins.includes(myEmail)) return reply(DENIED);
+    const isSuper = supers.includes(myEmail);
+    // Feste Admins (Supabase-Geheimnis) und Oberadmins sind nie eingeschränkt
+    const isSupport = !isSuper && !envAdmins.includes(myEmail) && supportRoles.includes(myEmail);
     // 2FA-Pflicht: Der Admin-Bereich verlangt eine Sitzung mit bestätigtem Zweitfaktor (aal2, Authenticator-App).
     // Notausgang, falls du dich aussperrst: Geheimnis ADMIN_REQUIRE_2FA=off setzen.
-    if ((Deno.env.get('ADMIN_REQUIRE_2FA') ?? 'on').trim().toLowerCase() !== 'off') {
+    // Ausnahme: Admins mit der eingeschränkten Rolle „Support“ brauchen keinen Zweitfaktor (z. B. für KI-Zugänge ohne Authenticator-App).
+    if (!isSupport && (Deno.env.get('ADMIN_REQUIRE_2FA') ?? 'on').trim().toLowerCase() !== 'off') {
       let aal = '';
       try { aal = JSON.parse(atob((req.headers.get('Authorization') ?? '').replace(/^Bearer\s+/i, '').split('.')[1].replace(/-/g, '+').replace(/_/g, '/'))).aal ?? ''; } catch (_e) { /* unlesbar = nicht bestätigt */ }
       if (aal !== 'aal2') {
@@ -315,10 +326,11 @@ Deno.serve(async (req) => {
           : 'Für den Admin-Bereich ist die Zwei-Faktor-Anmeldung Pflicht. Richte zuerst in deinem Konto unter Sicherheit eine Authenticator-App ein und melde dich danach neu an.' });
       }
     }
-    const isSuper = supers.includes(myEmail);
     const myAid = await ensureAid(admin, myEmail, null);
 
     const b = await req.json().catch(() => ({}));
+    // Rolle „Support“: nur Support-Nachrichten auflisten, lesen und beantworten. Alles andere (Löschen, Nutzer, Sicherungen, Status, Statistik, Push, Protokoll, Admins, Konto-Notfall) ist gesperrt.
+    if (isSupport && !['whoami', 'list', 'get', 'send'].includes(String(b.action))) return reply(DENIED);
     /** Protokolleintrag schreiben; ein Fehler hier darf die eigentliche Aktion nie stören. */
     const log = async (action: string, tid: string | null, temail: string | null, details = '', content = '') => {
       try { await admin.from('admin_log').insert({ admin_email: u.user!.email, admin_aid: myAid || null, action, target_id: tid, target_email: temail, details: details.slice(0, 1000) || null, content: content.slice(0, 20000) || null }); } catch (_e) { /* egal */ }
@@ -344,21 +356,27 @@ Deno.serve(async (req) => {
       return reply(await pr.json().catch(() => ({ ok: false, error: 'Push-Dienst nicht erreichbar (Funktion push deployt?).' })));
     }
     if (b.action === 'list') {
-      const { data: rows, error: le } = await admin.from('support_tickets').select('*').order('created_at', { ascending: false }).limit(200);
+      let q = admin.from('support_tickets').select('*').order('created_at', { ascending: false }).limit(200);
+      if (isSupport) q = q.is('ato', null).neq('topic', ATO_TOPIC); // Sicherheitsnachrichten (Konto-Notfall) sind für Support-Admins unsichtbar
+      const { data: rows, error: le } = await q;
       if (le) return reply({ ok: false, error: 'Die Nachrichten konnten nicht geladen werden.' });
       return reply({ ok: true, tickets: (rows ?? []).map((r: any) => ({ id: r.id, email: r.email, name: r.name, topic: r.topic, snippet: String(r.message ?? '').slice(0, 160), version: r.app_version ?? null, created_at: r.created_at, replies: (r.replies ?? []).length, ato: !!r.ato })) });
     }
 
     // ---- Admins verwalten (nur Oberadmin) ----
-    if (b.action === 'whoami') return reply({ ok: true, super: isSuper, aid: myAid });
+    if (b.action === 'whoami') return reply({ ok: true, super: isSuper, role: isSupport ? 'support' : 'admin', aid: myAid });
     if (['admins_list', 'admin_add', 'admin_remove'].includes(b.action)) {
       if (!isSuper) return reply(DENIED);
       if (b.action === 'admin_add') {
         const em = String(b.email ?? '').trim().toLowerCase();
         if (!/^[^\s@]{1,64}@[^\s@]{1,190}\.[^\s@]{2,}$/.test(em)) return reply({ ok: false, error: 'Bitte eine gültige E-Mail-Adresse eingeben.' });
-        const aid = await ensureAid(admin, em, myEmail);
+        const role = b.role === 'support' ? 'support' : 'admin';
+        if (envAdmins.includes(em) || supers.includes(em)) return reply({ ok: false, error: 'Diese Adresse ist in Supabase als Admin festgelegt.' });
+        const aid = await ensureAid(admin, em, myEmail, role);
         if (!aid) return reply({ ok: false, error: 'Der Admin konnte nicht gespeichert werden. Wurde supabase/admin_log.sql ausgeführt?' });
-        await log('Admin hinzugefügt', null, em, `AID ${aid}`);
+        const ru = await admin.from('admins').update({ role }).eq('email', em); // auch für bereits vorhandene Admins die Rolle setzen
+        if (ru.error && role === 'support') return reply({ ok: false, error: 'Die Rolle konnte nicht gespeichert werden. Wurde supabase/admin_rollen.sql ausgeführt?' });
+        await log(role === 'support' ? 'Support-Admin hinzugefügt' : 'Admin hinzugefügt', null, em, `AID ${aid}`);
         return reply({ ok: true });
       }
       if (b.action === 'admin_remove') {
@@ -370,9 +388,9 @@ Deno.serve(async (req) => {
         return reply({ ok: true });
       }
       for (const em of admins) await ensureAid(admin, em, null);
-      const { data: ar, error: ae } = await admin.from('admins').select('email,aid,added_by,created_at').order('created_at', { ascending: true });
+      const { data: ar, error: ae } = await admin.from('admins').select('*').order('created_at', { ascending: true });
       if (ae) return reply({ ok: false, error: 'Die Admins konnten nicht geladen werden. Wurde supabase/admin_log.sql ausgeführt?' });
-      return reply({ ok: true, admins: (ar ?? []).map((x: any) => ({ ...x, super: supers.includes(x.email), fixed: envAdmins.includes(x.email) || supers.includes(x.email) })) });
+      return reply({ ok: true, admins: (ar ?? []).map((x: any) => ({ email: x.email, aid: x.aid, added_by: x.added_by, created_at: x.created_at, role: x.role === 'support' ? 'support' : 'admin', super: supers.includes(x.email), fixed: envAdmins.includes(x.email) || supers.includes(x.email) })) });
     }
 
     // ---- Protokoll (Seite /hist/) ----
@@ -590,6 +608,7 @@ Deno.serve(async (req) => {
     if (!/^ID-[A-Za-z0-9]{6,40}$/.test(id)) return reply(UNKNOWN);
     const { data: t } = await admin.from('support_tickets').select('*').eq('id', id).maybeSingle();
     if (!t) return reply(UNKNOWN);
+    if (isSupport && (t.ato || t.topic === ATO_TOPIC)) return reply(UNKNOWN);
 
     if (b.action === 'delete_ticket') {
       const { error: de } = await admin.from('support_tickets').delete().eq('id', id);

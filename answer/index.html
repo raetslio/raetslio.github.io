@@ -543,6 +543,10 @@
     var w = await call({ action: 'whoami' });
     if (!w || !w.ok) { await new Promise(function (r) { setTimeout(r, 1500); }); w = await call({ action: 'whoami' }); } /* einmal wiederholen */
     if (!w || !w.ok) { box.innerHTML = '<div class="card"><h2>Admins</h2><p class="msg err">Der Oberadmin-Bereich konnte nicht geladen werden: ' + esc((w && w.error) || 'keine Antwort') + '</p><button class="btn sec" type="button" id="admretry">Erneut versuchen</button></div>'; document.getElementById('admretry').onclick = showAdmins; return; }
+    if (w.role === 'support') { /* Support-Admin: nur Nachrichten lesen und beantworten */
+      var st = document.createElement('style'); st.textContent = '.tabs a:not([href="/answer/"]),#pushbox,[data-a="delt"],#delt{display:none!important}'; document.head.appendChild(st);
+      var pb = document.getElementById('pushbox'); if (pb) pb.innerHTML = '';
+    }
     if (!w.super) { box.innerHTML = ''; return; }
     isSup = true; var tn = document.querySelector('.tabs'); if (tn && !tn.querySelector('a[href="/hist/"]')) tn.insertAdjacentHTML('beforeend', '<a href="/hist/">Protokoll</a>');
     async function load(note, cls) {
@@ -550,14 +554,14 @@
       if (!r.ok) { box.innerHTML = '<div class="card"><h2>Admins</h2><p class="msg err">' + esc(r.error || 'Fehler') + '</p></div>'; return; }
       box.innerHTML = '<div class="card"><h2>Admins</h2><p class="sub" style="margin:0 0 10px">Die AID steht klein unten in allen Mails, die ein Admin auslöst („gesendet von Admin AID …“). Nur du als Oberadmin siehst diesen Bereich.</p>' +
         r.admins.map(function (a) {
-          return '<div class="row" style="padding:8px 0;border-top:1px solid var(--line)"><span style="min-width:0;overflow-wrap:anywhere"><b>' + esc(a.email) + '</b>' + (a.super ? ' <span class="tag adm">Oberadmin</span>' : '') + (a.fixed && !a.super ? ' <span class="tag">in Supabase</span>' : '') + '<br><span class="sub">AID <span style="user-select:all;-webkit-user-select:all;font-family:ui-monospace,monospace;letter-spacing:.05em">' + esc(a.aid) + '</span></span></span>' +
+          return '<div class="row" style="padding:8px 0;border-top:1px solid var(--line)"><span style="min-width:0;overflow-wrap:anywhere"><b>' + esc(a.email) + '</b>' + (a.super ? ' <span class="tag adm">Oberadmin</span>' : '') + (a.role === 'support' ? ' <span class="tag">Nur Support</span>' : '') + (a.fixed && !a.super ? ' <span class="tag">in Supabase</span>' : '') + '<br><span class="sub">AID <span style="user-select:all;-webkit-user-select:all;font-family:ui-monospace,monospace;letter-spacing:.05em">' + esc(a.aid) + '</span></span></span>' +
             (a.fixed ? '' : '<button class="btn sec danger" data-rm="' + esc(a.email) + '" type="button">Entfernen</button>') + '</div>';
         }).join('') +
         '<div class="compose"><label for="adm-new">Neuen Admin hinzufügen (E-Mail seines Rätslio?-Kontos)</label><input type="text" id="adm-new" inputmode="email" autocomplete="off" maxlength="200" placeholder="name@beispiel.de">' +
-        '<p style="margin:12px 0 0"><button class="btn" id="adm-add" type="button">Hinzufügen</button></p><p class="msg ' + (cls || '') + '" id="adm-msg" role="status">' + esc(note || '') + '</p></div></div>';
+        '<label for="adm-role" style="margin-top:10px">Rolle</label><select id="adm-role"><option value="admin">Admin (voller Zugriff)</option><option value="support">Nur Support (Nachrichten lesen und beantworten, nichts löschen, keine Sicherheitsnachrichten)</option></select>' + '<p style="margin:12px 0 0"><button class="btn" id="adm-add" type="button">Hinzufügen</button></p><p class="msg ' + (cls || '') + '" id="adm-msg" role="status">' + esc(note || '') + '</p></div></div>';
       document.getElementById('adm-add').onclick = async function () {
         var em = document.getElementById('adm-new').value.trim();
-        var a = await call({ action: 'admin_add', email: em });
+        var a = await call({ action: 'admin_add', email: em, role: document.getElementById('adm-role').value });
         if (!a.ok) { var m = document.getElementById('adm-msg'); m.className = 'msg err'; m.textContent = a.error || 'Das hat nicht geklappt.'; return; }
         load('Admin hinzugefügt. Seine AID steht oben in der Liste.', 'ok');
       };
@@ -581,6 +585,7 @@
     if (r.denied) { toSite(); return; }
     if (!r.ok) { card('<p style="margin:0 0 14px">' + esc(r.error || 'Kein Zugriff.') + '</p><a class="btn" href="/answer/">Alle Nachrichten</a>'); return; }
     render(r.ticket);
+    call({ action: 'whoami' }).then(function (w) { if (w && w.role === 'support') { var d = document.getElementById('delt'); if (d) d.style.display = 'none'; } });
   })();
 })();
 </script>
