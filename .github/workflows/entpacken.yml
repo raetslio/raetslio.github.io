@@ -1,5 +1,5 @@
-# Entpackt eine hochgeladene Datei "raetslio.zip" automatisch in den Hauptordner des Repos.
-# Ablauf: ZIP im Hauptordner hochladen -> Workflow startet -> Dateien werden ersetzt -> ZIP wird gelöscht.
+# Nimmt eine hochgeladene Datei "raetslio.zip" entgegen und baut daraus die BETA-Seite (/beta/). Nichts geht direkt live.
+# Ablauf: ZIP hochladen -> wird zu staging.zip -> beta-build.py baut /beta/ -> Oberadmin klickt dort auf Deploy (Workflow beta-deploy.yml).
 # Diese Datei einmalig als  .github/workflows/entpacken.yml  ins Repo legen.
 name: ZIP entpacken
 
@@ -13,7 +13,7 @@ permissions:
   contents: write
 
 concurrency:
-  group: entpacken
+  group: beta-pipeline
   cancel-in-progress: false
 
 jobs:
@@ -37,13 +37,11 @@ jobs:
           fi
           echo "vorhanden=ja" >> "$GITHUB_OUTPUT"
 
-      - name: Alte App-Dateien entfernen und ZIP entpacken
+      - name: Beta bauen (staging.zip + /beta/)
         if: steps.pruefen.outputs.vorhanden == 'ja'
         run: |
-          rm -rf css js icons
-          rm -f index.html sw.js manifest.webmanifest README.md logo.svg logo-icon.svg
-          unzip -oq raetslio.zip
-          rm raetslio.zip
+          mv -f raetslio.zip staging.zip
+          python3 .github/scripts/beta-build.py
 
       - name: Änderungen speichern
         if: steps.pruefen.outputs.vorhanden == 'ja'
@@ -54,6 +52,6 @@ jobs:
           if git diff --cached --quiet; then
             echo "Keine Änderungen gegenüber dem Stand im Repo."
           else
-            git commit -m "App aktualisiert (aus raetslio.zip)"
+            git commit -m "Beta aktualisiert (aus raetslio.zip)"
             git push
           fi
