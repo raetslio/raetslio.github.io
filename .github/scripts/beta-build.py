@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
-"""Baut aus staging.zip die Beta-Seite in beta/ (Pfade -> /beta/..., Guard einfügen, eigener Service-Worker-Cache)."""
-import os, re, shutil, zipfile
+"""Baut aus einer ZIP (Argument, sonst staging.zip) die Beta-Seite in beta/ (Pfade -> /beta/..., Guard einfügen, eigener Service-Worker-Cache)."""
+import os, re, shutil, sys, zipfile
 
 shutil.rmtree('beta', ignore_errors=True)
-with zipfile.ZipFile('staging.zip') as z:
+with zipfile.ZipFile(sys.argv[1] if len(sys.argv) > 1 else 'staging.zip') as z:
     z.extractall('beta')
 for n in ('supabase', 'Aenderungen', 'Neuigkeiten', 'Anweisungen.md', '.github'):
     p = os.path.join('beta', n)
