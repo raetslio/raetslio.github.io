@@ -1,6 +1,7 @@
-# Wird vom Deploy-/Verwerfen-Knopf auf /beta/ gestartet (über die Supabase-Funktion "beta"), auch von Hand startbar.
-# deploy  = staging.zip in den Hauptordner entpacken (öffentlich), Beta löschen
-# discard = Beta und staging.zip löschen
+# Wird von /beta/ (über die Supabase-Funktion "beta") gestartet, auch von Hand startbar.
+# deploy  = gespeicherte Version in den Hauptordner entpacken (öffentlich), auch ältere Versionen
+# delete  = gespeicherte Version löschen (die veröffentlichte nicht)
+# preview = gespeicherte Version als Beta anzeigen
 # Einmalig: Supabase-Geheimnis GH_DEPLOY_TOKEN (GitHub-Token mit "Actions: Read and write" nur für dieses Repo).
 name: Beta veröffentlichen
 
@@ -8,11 +9,15 @@ on:
   workflow_dispatch:
     inputs:
       action:
-        description: 'deploy = veröffentlichen, discard = Beta verwerfen'
+        description: 'deploy = veröffentlichen, delete = Version löschen, preview = in Beta ansehen'
         required: true
         default: deploy
         type: choice
-        options: [deploy, discard]
+        options: [deploy, delete, preview]
+      version:
+        description: 'Versionsnummer, z. B. 4.21.0'
+        required: true
+        type: string
 
 permissions:
   contents: write
@@ -30,20 +35,13 @@ jobs:
       - name: Ausführen
         env:
           ACTION: ${{ github.event.inputs.action }}
+          VERSION: ${{ github.event.inputs.version }}
         run: |
-          if [ ! -f staging.zip ]; then echo "Keine Beta vorhanden – nichts zu tun."; exit 0; fi
-          if [ "$ACTION" = "deploy" ]; then
-            unzip -tq staging.zip
-            rm -rf css js icons
-            rm -f index.html sw.js manifest.webmanifest README.md logo.svg logo-icon.svg
-            unzip -oq staging.zip
-          fi
-          rm -rf beta
-          rm -f staging.zip
+          python3 .github/scripts/versions.py "$ACTION" "$VERSION"
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add -A
           if git diff --cached --quiet; then echo "Keine Änderungen."; else
-            git commit -m "Beta: $ACTION"
+            git commit -m "Version $VERSION: $ACTION"
             git push
           fi
