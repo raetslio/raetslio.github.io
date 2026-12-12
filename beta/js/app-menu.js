@@ -233,8 +233,15 @@ function init(){var a=$('hilfe-t-faq');if(!a||a._i)return;a._i=1;
 a.onclick=function(){tab('faq')};$('hilfe-t-sup').onclick=function(){tab('sup')};
 ['faq-to-sup','faq-to-sup2'].forEach(function(i){var b=$(i);if(b)b.onclick=function(){tab('sup');window.scrollTo(0,0)}});
 $('faq-search').addEventListener('input',function(){var q=this.value.trim().toLowerCase(),n=0;
-document.querySelectorAll('#faq-list .faq-item').forEach(function(d){var m=!q||d.textContent.toLowerCase().indexOf(q)>-1;d.classList.toggle('hidden',!m);if(m)n++;if(q&&m)d.open=true;else d.open=false});
+document.querySelectorAll('#faq-list .faq-item').forEach(function(d){var m=!q||d.textContent.toLowerCase().indexOf(q)>-1;d.classList.toggle('hidden',!m);if(m)n++;d.open=false});
 document.querySelectorAll('#faq-list .faq-cat').forEach(function(h){var x=h.nextElementSibling,v=false;while(x&&x.classList.contains('faq-item')){if(!x.classList.contains('hidden'))v=true;x=x.nextElementSibling}h.classList.toggle('hidden',!v)});
 $('faq-none').classList.toggle('hidden',n>0)})}
 document.addEventListener('DOMContentLoaded',init);setTimeout(init,0);setTimeout(init,800);
 document.addEventListener('click',function(e){if(e.target.closest&&e.target.closest('#tab-support,#rs-am-support'))setTimeout(function(){init();tab('faq')},0)})})();
+
+/* FAQ: Akkordeon mit Animation, immer nur eins offen */
+(function(){var DUR=260;
+function openIt(d){var a=d.querySelector('.faq-a');if(d._an)d._an.cancel();d._c=false;d.open=true;if(!a)return;var h=a.offsetHeight;d._an=a.animate([{height:'0px',opacity:0},{height:h+'px',opacity:1}],{duration:DUR,easing:'ease'});d._an.onfinish=function(){d._an=null}}
+function closeIt(d){var a=d.querySelector('.faq-a');if(d._an)d._an.cancel();if(!a){d.open=false;return}d._c=true;var h=a.offsetHeight;d._an=a.animate([{height:h+'px',opacity:1},{height:'0px',opacity:0}],{duration:DUR-40,easing:'ease'});d._an.onfinish=function(){d.open=false;d._c=false;d._an=null}}
+document.addEventListener('click',function(e){var s=e.target.closest&&e.target.closest('#faq-list summary');if(!s)return;e.preventDefault();var d=s.parentNode,list=d.parentNode;
+if(!d.open||d._c){list.querySelectorAll('details.faq-item[open]').forEach(function(o){if(o!==d&&!o._c)closeIt(o)});openIt(d)}else closeIt(d)})})();
