@@ -727,7 +727,7 @@ body.rs-numdev #sudoku-keypad,body.rs-numdev #sudoku-keypad-hint,body.rs-numdev 
 .faq-item summary{list-style:none;display:flex;align-items:center;justify-content:space-between;gap:14px;cursor:pointer;font-weight:600;padding:18px 2px}
 .faq-item summary::-webkit-details-marker{display:none}
 .faq-item summary::after{content:"";flex:none;width:18px;height:18px;color:var(--secondary,#4f6b53);background:linear-gradient(currentColor,currentColor) center/100% 2px no-repeat,linear-gradient(currentColor,currentColor) center/2px 100% no-repeat;transition:transform .26s ease}
-.faq-item.is-open summary::after{transform:rotate(135deg)}
+.faq-item.is-open summary::after{transform:rotate(45deg)}
 @media (prefers-reduced-motion:reduce){.faq-item summary::after{transition:none}}
 .faq-a{overflow:hidden}
 .faq-ai{padding:0 2px 18px;line-height:1.55}
