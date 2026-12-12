@@ -153,7 +153,7 @@ else if (window.appState.mode && NEW_MODES[window.appState.mode]) window.switchM
     updateMeta(m);
     if (bodyKonto()) { document.title = KONTO_TITLE; kontoMeta(); return; }
     if (!web || !ROUTES[m] || fromPop) return;
-    var url = '/' + ROUTES[m] + '/';
+    var url = (location.pathname.indexOf('/beta/') === 0 ? '/beta' : '') + '/' + ROUTES[m] + '/'; /* Beta: Präfix /beta behalten */
     if (location.pathname === url) return;
     try { (window.__rsInit ? history.pushState : history.replaceState).call(history, { m: m }, '', url + location.search); } catch (e) {}
   };
