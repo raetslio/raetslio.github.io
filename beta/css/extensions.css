@@ -716,11 +716,15 @@ body.rs-numdev #sudoku-keypad,body.rs-numdev #sudoku-keypad-hint,body.rs-numdev 
 #rs-confirm .modal-card, .rs-confirm .modal-card { border-radius: 20px !important; max-width: min(420px, 100%) !important; padding-bottom: var(--space-md) !important; }
 #rs-confirm .modal-card::before, .rs-confirm .modal-card::before { display: none !important; content: none !important; }
 
-.hilfe-tabs{display:flex;gap:4px;margin-bottom:12px}
-.hilfe-tab{flex:1;padding:10px 14px;border:1px solid var(--border,#ccc);background:transparent;color:inherit;font:inherit;font-weight:600;cursor:pointer;border-radius:10px}
-.hilfe-tab[aria-selected="true"]{background:var(--accent,#2563eb);color:#fff;border-color:transparent}
-#faq-search{width:100%;margin:8px 0 4px;box-sizing:border-box}
-.faq-cat{margin:16px 0 6px;font-size:1rem}
-.faq-item{border-bottom:1px solid var(--border,#ddd);padding:8px 0}
-.faq-item summary{cursor:pointer;font-weight:600;padding:4px 0}
-.faq-a{padding:4px 0 6px;line-height:1.5}
+.hilfe-tabs{display:flex;gap:22px;margin:0 0 14px;border-bottom:1px solid var(--outline-variant,#dde2df)}
+.hilfe-tab{padding:10px 2px;border:0;border-bottom:2px solid transparent;margin-bottom:-1px;background:transparent;color:var(--on-surface-variant,#5c6468);font:inherit;font-weight:600;cursor:pointer}
+.hilfe-tab[aria-selected="true"]{color:var(--on-surface,#23272a);border-bottom-color:var(--secondary,#4f6b53)}
+.hilfe-flat{padding:0 2px}
+#faq-search{width:100%;box-sizing:border-box;margin:4px 0 8px;border:0;border-bottom:1px solid var(--outline-variant,#dde2df);border-radius:0;background:transparent;padding:10px 2px}
+.faq-item{border-bottom:1px solid var(--outline-variant,#dde2df)}
+.faq-item summary{list-style:none;display:flex;align-items:center;justify-content:space-between;gap:14px;cursor:pointer;font-weight:600;padding:18px 2px}
+.faq-item summary::-webkit-details-marker{display:none}
+.faq-item summary::after{content:"+";flex:none;font-size:1.7rem;font-weight:300;line-height:1;color:var(--secondary,#4f6b53)}
+.faq-item[open] summary::after{content:"\00d7"}
+.faq-a{padding:0 2px 18px;line-height:1.55;animation:faqin .2s ease}
+@keyframes faqin{from{opacity:0;transform:translateY(-4px)}to{opacity:1;transform:none}}
