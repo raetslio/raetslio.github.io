@@ -715,3 +715,20 @@ body.rs-numdev #sudoku-keypad,body.rs-numdev #sudoku-keypad-hint,body.rs-numdev 
 #rs-confirm.modal-backdrop, #rs-confirm { align-items: center !important; justify-content: center; padding: var(--space-lg) !important; }
 #rs-confirm .modal-card, .rs-confirm .modal-card { border-radius: 20px !important; max-width: min(420px, 100%) !important; padding-bottom: var(--space-md) !important; }
 #rs-confirm .modal-card::before, .rs-confirm .modal-card::before { display: none !important; content: none !important; }
+
+.hilfe-tabs{display:flex;gap:22px;margin:0 0 14px;border-bottom:1px solid var(--outline-variant,#dde2df)}
+.hilfe-tab{padding:10px 2px;border:0;border-bottom:2px solid transparent;margin-bottom:-1px;background:transparent;color:var(--on-surface-variant,#5c6468);font:inherit;font-weight:600;cursor:pointer}
+.hilfe-tab[aria-selected="true"]{color:var(--on-surface,#23272a);border-bottom-color:var(--secondary,#4f6b53)}
+.hilfe-flat{padding:0 2px}
+.faq-sw{position:relative;margin:4px 0 8px}
+.faq-sw svg{position:absolute;left:4px;top:50%;width:20px;height:20px;margin-top:-10px;stroke:var(--on-surface-variant,#5c6468);pointer-events:none}
+#faq-search{width:100%;box-sizing:border-box;margin:0;border:0;border-bottom:1px solid var(--outline-variant,#dde2df);border-radius:0;background:transparent;padding:10px 2px 10px 32px}
+.faq-item{border-bottom:1px solid var(--outline-variant,#dde2df)}
+.faq-item summary{list-style:none;display:flex;align-items:center;justify-content:space-between;gap:14px;cursor:pointer;font-weight:600;padding:18px 2px}
+.faq-item summary::-webkit-details-marker{display:none}
+.faq-item summary::after{content:"";flex:none;width:18px;height:18px;color:var(--secondary,#4f6b53);background:linear-gradient(currentColor,currentColor) center/100% 2px no-repeat,linear-gradient(currentColor,currentColor) center/2px 100% no-repeat;transition:transform .26s ease}
+.faq-item.is-open summary::after{transform:rotate(135deg)}
+@media (prefers-reduced-motion:reduce){.faq-item summary::after{transition:none}}
+.faq-a{overflow:hidden}
+.faq-ai{padding:0 2px 18px;line-height:1.55}
+.faq-foot{margin-top:26px}

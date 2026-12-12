@@ -514,7 +514,7 @@
         ['sec', 'Sicherheit', provIcon('key'), 'Anmeldung &amp; Sicherheit'],
         ['erinnerung', 'Erinnerungen', ico('<path d="M6 9a6 6 0 0 1 12 0c0 6 2 7 2 7H4s2-1 2-7"/><path d="M10 20a2 2 0 0 0 4 0"/>'), 'Sonstiges'],
         ['misc', 'Einladen &amp; E-Mails', ico('<path d="M4 6h16v12H4z"/><path d="m4 7 8 6 8-6"/>'), 'Sonstiges'],
-        ['support', 'Support', ico('<circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.7.4-1 .9-1 1.7M12 17h.01"/>'), 'Sonstiges']
+        ['support', 'Hilfe', ico('<circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.7.4-1 .9-1 1.7M12 17h.01"/>'), 'Sonstiges']
       ];
       if (!(window.RSREM && RSREM.supported())) secs = secs.filter(function (s3) { return s3[0] !== 'erinnerung'; });
       var desk = !!(window.matchMedia && matchMedia('(min-width: 760px)').matches);
@@ -534,7 +534,7 @@
           if (s2[3]) navHtml += '<div class="acct-nav-group">' + s2[3] + '</div>';
           navHtml += '<div class="acct-nav-card' + (s2[4] ? ' acct-nav-' + s2[4] : '') + '">';
         }
-        navHtml += '<button type="button" class="acct-nav-btn" aria-current="' + (s2[0] === acctTab) + '" onclick="' + 'RSAUTH.tab(\'' + s2[0] + '\')' + '">' + s2[2] + '<span class="acct-nav-lbl">' + s2[1] + '</span>' + chev + '</button>';
+        navHtml += '<button type="button" class="acct-nav-btn" aria-current="' + (s2[0] === acctTab) + '" onclick="' + (s2[0] === 'support' ? 'location.href=\'/support/\'' : 'RSAUTH.tab(\'' + s2[0] + '\')') + '">' + s2[2] + '<span class="acct-nav-lbl">' + s2[1] + '</span>' + chev + '</button>';
       });
       navHtml += '</div><div class="acct-nav-out"><button type="button" class="btn btn-logout" onclick="RSAUTH.logout()">' + provIcon('logout') + '<span>Abmelden</span></button></div>' + (window.RS_VERSION ? '<p class="rs-version">Version ' + window.RS_VERSION + '</p>' : '');
       var topbar = '<div class="acct-topbar">' +
@@ -578,7 +578,7 @@
       '<div style="display:flex;flex-wrap:wrap;gap:8px;justify-content:space-between">' +
       '<button type="button" class="btn btn-sm" onclick="RSAUTH.show(\'' + (reg ? 'login' : 'register') + '\')">' + (reg ? 'Schon ein Konto? Anmelden' : 'Neu hier? Registrieren') + '</button>' +
       (reg ? '' : '<button type="button" class="btn btn-sm" onclick="RSAUTH.show(\'forgot\')">Passwort vergessen?</button>') + '</div>' +
-      '<div style="text-align:center"><a class="btn btn-sm" href="/support/">Hilfe? Zum Support</a></div>';
+      '<div style="text-align:center"><a class="btn btn-sm" href="/support/">Hilfe &amp; FAQ</a></div>';
     var pw = $('acct-pw'); if (pw) pw.addEventListener('keydown', function (e) { if (e.key === 'Enter') (reg ? RSAUTH.register : RSAUTH.login)(); });
   }
   function val(id) { var e = $(id); return e ? e.value : ''; }

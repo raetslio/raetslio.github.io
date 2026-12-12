@@ -88,7 +88,7 @@ else if (window.appState.mode && NEW_MODES[window.appState.mode]) window.switchM
     spiele: ["Spielverlauf", "Dein Spielverlauf bei Rätslio?: angefangene Rätsel öffnen und weiterspielen."],
     verlauf: ["Druckverlauf", "Dein Druckverlauf bei Rätslio?: zuletzt gedruckte Rätsel noch einmal öffnen oder drucken."],
     geschichten: ["Rätsel und ihre Geschichten", "Woher kommen Sudoku, Binoxxo, Hitori und andere Rätsel? Lies ihre Geschichte und sieh ihren Herkunftsort auf dem Globus."],
-    support: ["Support", "Support bei Rätslio?: Frage, Fehler oder Idee? Schreib uns direkt."]
+    support: ["Hilfe", "Hilfe bei Rätslio?: Frage, Fehler oder Idee? Schreib uns direkt."]
   };
   function setMeta(sel, attr, val) { var el = document.querySelector(sel); if (el) el.setAttribute(attr, val); }
   function updateMeta(m) {
@@ -153,7 +153,7 @@ else if (window.appState.mode && NEW_MODES[window.appState.mode]) window.switchM
     updateMeta(m);
     if (bodyKonto()) { document.title = KONTO_TITLE; kontoMeta(); return; }
     if (!web || !ROUTES[m] || fromPop) return;
-    var url = '/' + ROUTES[m] + '/';
+    var url = (location.pathname.indexOf('/beta/') === 0 ? '/beta' : '') + '/' + ROUTES[m] + '/'; /* Beta: Präfix /beta behalten */
     if (location.pathname === url) return;
     try { (window.__rsInit ? history.pushState : history.replaceState).call(history, { m: m }, '', url + location.search); } catch (e) {}
   };

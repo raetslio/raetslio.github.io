@@ -7,7 +7,7 @@
   'use strict';
   var KEY = 'rs_nav', MAXBAR = 5, MENUIDS = ['m0', 'm1', 'm2', 'm3'];
   var PUZ = ['raetslio', 'sudoku', 'binoxxo', 'mauer', 'labyrinth', 'magic', 'wortsuche', 'hitori'];
-  var LBL = { start: 'Start', raetslio: 'Rätslio', sudoku: 'Sudoku', binoxxo: 'Binoxxo', mauer: 'Zahlenmauer', labyrinth: 'Labyrinth', magic: 'Magisches Quadrat', wortsuche: 'Suchsel', hitori: 'Hitori', hidden: 'Ausgeblendet', heft: 'Rätselheft', spiele: 'Spielverlauf', verlauf: 'Druckverlauf', geschichten: 'Geschichten', konto: 'Einstellungen', support: 'Support', logout: 'Abmelden', theme: 'Darstellung' };
+  var LBL = { start: 'Start', raetslio: 'Rätslio', sudoku: 'Sudoku', binoxxo: 'Binoxxo', mauer: 'Zahlenmauer', labyrinth: 'Labyrinth', magic: 'Magisches Quadrat', wortsuche: 'Suchsel', hitori: 'Hitori', hidden: 'Ausgeblendet', heft: 'Rätselheft', spiele: 'Spielverlauf', verlauf: 'Druckverlauf', geschichten: 'Geschichten', konto: 'Einstellungen', support: 'Hilfe', logout: 'Abmelden', theme: 'Darstellung' };
   var SECS = {};
   var SHORT = { magic: 'Magisch', heft: 'Heft', spiele: 'Spiele', verlauf: 'Druck', mauer: 'Mauer', konto: 'Einst.', wortsuche: 'Suchsel' };
   var HIDE = PUZ.concat(['heft', 'spiele', 'verlauf']); /* ausblendbar – Einstellungen niemals */

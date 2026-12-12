@@ -63,3 +63,10 @@ Bei jeder Änderung an der App in `sw.js` die Konstante `VERSION` (z. B. `raetsl
 - Datenschutz-Regeln, nicht ändern: keine Nutzer-ID, keine E-Mail, keine IP, keine Texte aus Eingabefeldern, nichts im `localStorage`/`sessionStorage`/Cookie für die Statistik. Die Sitzungs-ID bleibt im Arbeitsspeicher. Aufbewahrung 90 Tage.
 - Die Statistik ist auf Wunsch des Betreibers nicht abschaltbar. Die Datenschutzerklärung muss sie nennen (Hinweis der KI, wenn sie fehlt).
 - Neue Messpunkte: nur Ereignisse aus der Liste in `supabase/functions/stats/index.ts` (`EVENTS`, `KEYS`) sind erlaubt; neue Arten dort und in `js/stats.js` ergänzen.
+
+
+## FAQ pflegen (Hilfe-Seite)
+
+- Die Hilfe-Seite (`/support/`, Menüpunkt „Hilfe“) hat links den Tab FAQ und rechts den Tab Support. Die FAQ steht als `<details class="faq-item">` in `app-body.html` (Bereich `#faq-list`, gegliedert mit `<h3 class="faq-cat">`), die Suche und die Tabs in `js/app-menu.js`.
+- **Pflicht bei neuen Funktionen:** Wenn eine neue Funktion, Rätselart, Anmeldeart oder Einstellung für Nutzer Fragen aufwerfen könnte, ergänzt die KI dazu einen FAQ-Eintrag (Frage und Antwort, passende Kategorie). Ändert sich eine Funktion, werden die betroffenen Einträge angepasst. Im Archiv und in der Chat-Nachricht nennt die KI den neuen oder geänderten FAQ-Eintrag. Ist keiner nötig, sagt sie das kurz.
+- Routen: Nach Änderungen an Titeln oder Routen `python3 tools/build-routes.py` ausführen und danach prüfen, dass `sitemap.xml` weiterhin `/geschichten/` enthält.

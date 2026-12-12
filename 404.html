@@ -38,5 +38,14 @@
   <h1>Seite nicht gefunden</h1>
   <p>Diese Seite gibt es nicht (mehr). Vielleicht hat sich ein Link verirrt.</p>
   <a class="b" href="/start/">Zu den Rätseln</a>
-</div></body>
+</div><script>
+  /* Beta-Adresse ohne laufende Beta: freundlicher Hinweis statt Fehlerseite */
+  if (location.pathname.indexOf('/beta') === 0) {
+    document.title = 'Keine Beta-Version — Rätslio';
+    document.querySelector('h1').textContent = 'Gerade gibt es keine Beta-Version';
+    document.querySelector('.wrap p').textContent = 'Aktuell wird nichts getestet: Alle Änderungen sind schon öffentlich. Du siehst die aktuelle Seite unter dem normalen Link.';
+    var bb = document.querySelector('a.b'); bb.textContent = 'Zur aktuellen Seite'; bb.href = '/start/';
+  }
+</script>
+</body>
 </html>

@@ -17,7 +17,7 @@ ROUTES = {
  'heft': ('Rätselheft', 'Stelle dein eigenes Rätselheft aus Sudoku, Suchsel, Binoxxo und mehr zusammen – mit Lösungen und PDF-Export.'),
  'spiele': ('Spielverlauf', 'Dein Spielverlauf bei Rätslio?: angefangene Rätsel öffnen und weiterspielen.'),
  'verlauf': ('Druckverlauf', 'Dein Druckverlauf bei Rätslio?: zuletzt gedruckte Rätsel noch einmal öffnen oder drucken.'),
- 'support': ('Support', 'Support bei Rätslio?: Frage, Fehler oder Idee? Schreib uns direkt.'),
+ 'support': ('Hilfe', 'Hilfe bei Rätslio?: Frage, Fehler oder Idee? Schreib uns direkt.'),
 }
 src = pathlib.Path('sudoku/index.html').read_text(encoding='utf-8')
 def build(slug, name, desc):
