@@ -3,6 +3,7 @@
 Neueste Änderung oben. Format je Eintrag: Datum, Titel, Erklärung.
 
 | Datum | Titel | Erklärung |
+| 2026-12-12 | Einstellungen: keine Bereichstitel mehr | Version 4.19.0 (Cache v399). Die Titel „Website“, „Anmeldung & Sicherheit“ und „Sonstiges“ sind ausgeblendet (`.acct-nav-group` auf `display:none`), die Karten bleiben getrennt, der Abstand dazwischen ist 12px. `css/sidebar.css`, `sw.js`, `js/version.js`. Neuigkeiten: keine Änderung. |
 | 2026-12-12 | FAQ: Plus dreht sich nur eine Achtel-Umdrehung | Version 4.18.8 (Cache v398). `css/extensions.css`: Das Plus dreht sich beim Öffnen um 45° zum Kreuz (vorher 135°, wirkte zu wild). `sw.js`, `js/version.js`. Neuigkeiten: keine Änderung. |
 | 2026-12-12 | Rückgängig und Wiederholen wieder entfernt | Version 4.18.7 (Cache v397). Auf Wunsch zurückgenommen: `js/undo.js` gelöscht, Einbindung in `app-body.html` und Eintrag in `sw.js` entfernt, FAQ-Antwort wieder auf „Nein“, Neuigkeiten-Eintrag entfernt. Stand wie Version 4.18.6. `sw.js`, `js/version.js`. |
 | 2026-12-12 | Rückgängig und Wiederholen | Version 4.19.0 (Cache v396). Neue Datei `js/undo.js`: Verlauf pro Rätsel (Sudoku inkl. Notizen, Suchsel, Binoxxo, Hitori, Zahlenmauer, Magisches Quadrat), Pfeil-Knöpfe vor „Tipp“ bzw. „Eingaben leeren“, Strg/Cmd+Z und Strg/Cmd+Y. Neues Rätsel startet einen neuen Verlauf. Noch nicht: Labyrinth (Rätslio hat schon Rücktaste). Eingebunden in `app-body.html`. FAQ-Antwort „Kann ich einen Zug rückgängig machen“ angepasst. Neuigkeiten-Eintrag ergänzt. `sw.js`, `js/version.js`. |

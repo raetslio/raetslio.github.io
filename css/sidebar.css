@@ -534,3 +534,8 @@ button.acct-profilecard .acct-chev { margin-left: auto; width: 20px; height: 20p
 #acct-rem { display: flex; flex-direction: column; gap: 16px; }
 #acct-rem > * { margin: 0; }
 #acct-rem > .hidden { display: none; }
+
+/* Einstellungen: keine Bereichstitel, nur kleiner Abstand zwischen den Karten */
+.acct-nav-group, .acct-nav-group:not(:empty) { display: none !important; }
+.acct-nav-card + .acct-nav-card { margin-top: 12px; }
+.acct-nav-card ~ .acct-nav-group + .acct-nav-card { margin-top: 12px; }
