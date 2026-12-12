@@ -35,4 +35,4 @@ verify_jwt = false
 [functions.stats]
 verify_jwt = false
 [functions.beta]
-verify_jwt = true
+verify_jwt = false
