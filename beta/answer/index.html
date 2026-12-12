@@ -1,0 +1,593 @@
+<!DOCTYPE html>
+<html lang="de">
+<head><meta name="robots" content="noindex, nofollow"><style id="beta-hide">html{visibility:hidden!important}</style><script src="/beta/beta-guard.js"></script>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Admin – Rätslio?</title>
+<meta property="og:type" content="website"><meta property="og:site_name" content="Rätslio?"><meta property="og:title" content="Admin – Rätslio?"><meta property="og:image" content="https://raetslio.github.io/icons/maskottchen-vorschau.png?v=7"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="https://raetslio.github.io/icons/maskottchen-vorschau.png?v=7">
+  <link rel="apple-touch-icon" sizes="180x180" href="https://raetslio.github.io/icons/admin-180.png?v=1">
+  <link rel="icon" href="/beta/favicon.ico">
+  <link rel="manifest" href="/beta/answer/manifest.webmanifest">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Admin">
+  <meta name="theme-color" content="#3c5a6e">
+  <style>
+    :root { --bg:#f4f6f5; --card:#fff; --ink:#23272a; --muted:#6b7378; --line:#dde2df; --primary:#3c5a6e; --on:#fff; --accent:#d9946e; --quote:#f6f2ee; --err:#a63d32; --ok:#3f6e49; }
+    @media (prefers-color-scheme: dark) { :root { --bg:#1c2023; --card:#24292d; --ink:#e6e9e7; --muted:#a9b2b6; --line:#343b40; --primary:#9db8cc; --on:#1c2023; --quote:#2c2a28; --err:#e07f74; --ok:#88be91; } }
+    * { box-sizing: border-box; }
+    body { margin:0; background:var(--bg); color:var(--ink); font:16px/1.55 system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif; padding:24px 16px 48px; }
+    main { max-width:680px; margin:0 auto; }
+    header { display:flex; align-items:center; gap:12px; margin-bottom:18px; }
+    header img { width:44px; height:44px; border-radius:10px; }
+    h1 { font-size:1.3rem; margin:0; } .sub { color:var(--muted); font-size:.9rem; }
+    .card { background:var(--card); border:1px solid var(--line); border-radius:14px; padding:18px; margin-bottom:16px; }
+    .meta { display:grid; grid-template-columns:auto 1fr; gap:4px 14px; font-size:.95rem; margin:0 0 12px; }
+    .meta dt { color:var(--muted); } .meta dd { margin:0; overflow-wrap:anywhere; }
+    .quote { border-left:4px solid var(--accent); background:var(--quote); border-radius:6px; padding:12px 14px; white-space:pre-wrap; overflow-wrap:anywhere; }
+    label { display:block; font-weight:600; margin-bottom:6px; }
+    textarea { width:100%; min-height:200px; resize:vertical; font:inherit; color:inherit; background:var(--bg); border:1px solid var(--line); border-radius:10px; padding:12px; }
+    textarea:focus-visible, button:focus-visible, a:focus-visible { outline:2px solid var(--primary); outline-offset:2px; }
+    .btn { display:inline-block; font:inherit; font-weight:600; background:var(--primary); color:var(--on); border:0; border-radius:10px; padding:12px 20px; cursor:pointer; text-decoration:none; white-space:nowrap; }
+    .btn[disabled] { opacity:.6; cursor:default; }
+    .msg { margin:12px 0 0; font-size:.95rem; } .msg.err { color:var(--err); } .msg.ok { color:var(--ok); }
+    .reply { border-top:1px solid var(--line); padding-top:10px; margin-top:10px; font-size:.95rem; white-space:pre-wrap; overflow-wrap:anywhere; }
+    .reply small { display:block; color:var(--muted); margin-bottom:2px; }
+    h2 { font-size:1rem; margin:0 0 8px; }
+    a.item { display:block; color:inherit; text-decoration:none; } a.item:hover { border-color:var(--primary); }
+    .row { display:flex; flex-wrap:wrap; justify-content:space-between; gap:6px 10px; align-items:baseline; }
+    .row > b { min-width:0; overflow-wrap:anywhere; } .tags { display:flex; flex-wrap:wrap; gap:6px; }
+    .tag { font-size:.8rem; padding:2px 8px; border-radius:99px; background:var(--quote); color:var(--accent); white-space:nowrap; } .tag.done { color:var(--ok); }
+    .sys { border:2px solid var(--ok); background:color-mix(in srgb, var(--ok) 12%, var(--card)); border-radius:12px; padding:12px 14px; margin-bottom:14px; font-size:.93rem; }
+    .sys b.h { display:block; color:var(--ok); text-transform:uppercase; letter-spacing:.05em; font-size:.78rem; margin-bottom:6px; }
+    .sys dl { display:grid; grid-template-columns:auto 1fr; gap:3px 12px; margin:8px 0; } .sys dt { color:var(--muted); } .sys dd { margin:0; overflow-wrap:anywhere; }
+    .lbl { color:var(--muted); font-size:.78rem; text-transform:uppercase; letter-spacing:.05em; margin:0 0 4px; }
+    .tag.ato { color:var(--ok); border:1px solid var(--ok); }
+    .tabs { display:flex; flex-wrap:wrap; gap:8px; margin:0 0 16px; }
+    .tabs a { flex:1 1 auto; min-width:0; text-align:center; padding:10px 12px; border:1px solid var(--line); border-radius:10px; background:var(--card); color:inherit; text-decoration:none; font-weight:600; }
+    .tabs a[aria-current="page"] { background:var(--primary); color:var(--on); border-color:var(--primary); }
+    input[type=search], input[type=text] { width:100%; font:inherit; color:inherit; background:var(--bg); border:1px solid var(--line); border-radius:10px; padding:10px 12px; }
+    input:focus-visible { outline:2px solid var(--primary); outline-offset:2px; }
+    .btn.sec { background:transparent; color:var(--primary); border:1px solid var(--primary); padding:8px 14px; font-size:.9rem; }
+    .btn.danger { background:var(--err); color:#fff; }
+    .btn.danger.sec { background:transparent; color:var(--err); border-color:var(--err); }
+    .acts { display:flex; flex-wrap:wrap; gap:8px; margin-top:10px; }
+    .tag.blk { color:var(--err); border:1px solid var(--err); } .tag.adm { color:var(--primary); border:1px solid var(--primary); }
+    .compose { border-top:1px solid var(--line); margin-top:12px; padding-top:12px; } .compose textarea { min-height:130px; }
+    .snip { margin-top:6px; color:var(--muted); font-size:.92rem; overflow-wrap:anywhere; }
+    .st-t{width:100%;border-collapse:collapse;font-size:.9rem}.st-t th,.st-t td{padding:6px 8px;text-align:left;border-bottom:1px solid var(--line)}.st-t th{font-weight:700}.st-t td.n,.st-t th.n{text-align:right;font-variant-numeric:tabular-nums}.st-w{overflow-x:auto}.st-b{display:inline-block;height:8px;border-radius:4px;background:var(--primary);vertical-align:middle;min-width:2px}.st-k{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px}.st-k div{border:1px solid var(--line);border-radius:12px;padding:10px}.st-k b{display:block;font-size:1.4rem}
+</style>
+  <link rel="stylesheet" href="/beta/css/fonts.css">
+  <style>
+    /* Redesign (nur Optik): Schrift und Formen passend zur App */
+    body { font-family:'Hanken Grotesk',system-ui,-apple-system,'Segoe UI',sans-serif; letter-spacing:-.006em; -webkit-font-smoothing:antialiased; }
+    h1, h2, h3, th { font-family:'Outfit',system-ui,sans-serif; letter-spacing:-.03em; }
+    h1 { font-size:1.65rem; font-weight:600; }
+    .card { border:0; border-radius:22px; padding:22px; box-shadow:0 1px 2px rgba(35,39,42,.04), 0 10px 30px -16px rgba(35,39,42,.16); }
+    .btn { border-radius:999px; transition:transform .2s cubic-bezier(.22,1,.36,1), filter .2s; }
+    .btn:active { transform:scale(.97); }
+    .btn.sec { border:0; background:color-mix(in srgb,var(--primary) 12%,transparent); }
+    textarea, input[type=search], input[type=text], input[type=date] { border-radius:12px; transition:border-color .2s, box-shadow .25s; }
+    textarea:focus-visible, input:focus-visible { outline:0; border-color:var(--primary); box-shadow:0 0 0 4px color-mix(in srgb,var(--primary) 20%,transparent); }
+    @media (prefers-reduced-motion: reduce) { * { transition-duration:.01ms !important; animation-duration:.01ms !important; } }
+  </style>
+<link rel="stylesheet" href="/beta/css/polish.css">
+</head>
+<body>
+<main>
+  <header><img src="/beta/apple-touch-icon.png" alt=""><div><h1>Admin</h1><div class="sub">Rätslio?</div></div><button type="button" id="rs-logout" class="btn" style="margin-left:auto;padding:8px 14px;background:transparent;color:inherit;border:1px solid currentColor;opacity:.8">Abmelden</button></header>
+  <div id="pushbox"></div>
+  <div id="adm"></div>
+  <div id="app"><div class="card">Wird geladen …</div></div>
+</main>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+(function () {
+  var URL_ = 'https://dnhjzlnbuqmyqgjxxygx.supabase.co', KEY = 'sb_publishable_BrUErzbAbLbrL2LXEPBiuQ_1ijwQtWQ';
+  var app = document.getElementById('app');
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+  function card(h) { app.innerHTML = '<div class="card">' + h + '</div>'; }
+  function fmt(d) { try { return new Date(d).toLocaleString('de-DE', { dateStyle: 'medium', timeStyle: 'short' }); } catch (e) { return d; } }
+
+  /* Answer-ID aus dem Link: /answer/ID-xxxx/ (die 404-Seite leitet auf ?id= um). Ohne ID: Liste aller Nachrichten. */
+  var id = (new URLSearchParams(location.search).get('id') || (/\/answer\/(ID-[A-Za-z0-9]+)/.exec(location.pathname) || [])[1] || '').trim();
+  try { history.replaceState(null, '', (id ? '/beta/answer/' + encodeURIComponent(id) + '/' : '/beta/answer/') + (id ? '' : location.hash)); } catch (e) {}
+  function toSite() { location.replace('/beta/'); }
+
+  var sb = window.supabase && window.supabase.createClient(URL_, KEY, { auth: { persistSession: true, autoRefreshToken: true } });
+  if (!sb) { card('Der Dienst konnte nicht geladen werden. Bitte lade die Seite neu.'); return; }
+
+  document.getElementById('rs-logout').onclick = async function () {
+    this.disabled = true;
+    try { await sb.auth.signOut(); } catch (e) {}
+    try { Object.keys(localStorage).forEach(function (k) { if (/^sb-.*-auth-token/.test(k)) localStorage.removeItem(k); }); } catch (e) {}
+    location.replace('/beta/login/');
+  };
+  async function call(body) {
+    var r = await sb.functions.invoke('support-admin', { body: Object.assign(id && !body.user_id ? { id: id } : {}, body) });
+    if (r.error) return { ok: false, error: 'Die Anfrage ist fehlgeschlagen. Bitte versuche es erneut.' };
+    return r.data || { ok: false, error: 'Keine Antwort erhalten.' };
+  }
+
+  /* Prüfvermerk: kommt aus einer eigenen Spalte, die nur die Funktion „ato“ nach erfolgreicher Code-Prüfung schreibt. Der Nutzer kann ihn nicht eintragen. */
+  function sysBox(t) {
+    var a = t.ato; if (!a) return '';
+    var diff = a.account_email && String(a.account_email).toLowerCase() !== String(t.email).toLowerCase();
+    return '<div class="sys"><b class="h">🔒 System-Prüfung · automatisch vom Server, nicht vom Nutzer geschrieben</b>' +
+      'Der Absender hat den <b>gültigen 30-stelligen Sicherheitscode</b> dieses Kontos eingegeben – er ist sehr wahrscheinlich der echte Kontoinhaber. Der Code selbst wird nicht übertragen.' +
+      '<dl><dt>Konto-E-Mail</dt><dd>' + esc(a.account_email || '?') + '</dd><dt>Konto-ID</dt><dd>' + esc(a.account_id) + '</dd><dt>Code erstellt</dt><dd>' + esc(fmt(a.code_created)) + '</dd><dt>Code gültig bis</dt><dd>' + (a.code_valid_until ? esc(fmt(a.code_valid_until)) : 'unbegrenzt') + '</dd><dt>Geräte</dt><dd>' + esc(a.sessions == null ? '?' : a.sessions) + ' angemeldet</dd><dt>Kontaktadresse</dt><dd>' + esc(t.email) + ' <i>(vom Nutzer angegeben, nicht bestätigt' + (diff ? ', weicht von der Konto-E-Mail ab' : '') + ')</i></dd></dl>' +
+      '<b>Nie Passwort oder Sicherheitscode erfragen.</b></div>';
+  }
+
+  function render(t) {
+    var h = '<dl class="meta"><dt>Von</dt><dd>' + esc(t.email) + (t.name ? ' (' + esc(t.name) + ')' : '') + '</dd><dt>Thema</dt><dd>' + esc(t.topic || '') + '</dd><dt>Gesendet</dt><dd>' + esc(fmt(t.created_at)) + '</dd></dl>' +
+      sysBox(t) + '<div class="lbl">' + (t.ato ? 'Freitext des Nutzers · nicht geprüft' : 'Nachricht des Nutzers') + '</div><div class="quote">' + esc(t.message) + '</div>' + (t.version ? '<div class="sub" style="margin-top:6px">Version der App: ' + esc(t.version) + '</div>' : '');
+    var rep = (t.replies || []).map(function (x) { return '<div class="reply"><small>Gesendet am ' + esc(fmt(x.at)) + '</small>' + esc(x.text) + '</div>'; }).join('');
+    app.innerHTML = '<p style="margin:0 0 12px"><a href="/beta/answer/">← Alle Nachrichten</a></p><div class="card">' + h + '</div>' +
+      (rep ? '<div class="card"><h2>Bisherige Antworten</h2>' + rep + '</div>' : '') +
+      '<div class="card"><label for="txt">Deine Antwort an ' + esc(t.name || t.email) + '</label><textarea id="txt" maxlength="5000" placeholder="Schreibe hier. Anrede, Gruß und die ursprüngliche Nachricht ergänzt die Mail automatisch."></textarea>' +
+      '<p style="margin:14px 0 0"><button class="btn" id="send" type="button">Antwort senden</button></p><p class="msg" id="msg" role="status"></p><p style="margin:14px 0 0"><button class="btn sec danger" id="delt" type="button">Nachricht löschen</button></p></div>';
+    var btn = document.getElementById('send'), txt = document.getElementById('txt'), msg = document.getElementById('msg');
+    btn.onclick = async function () {
+      var v = txt.value.trim(); if (v.length < 2) { msg.className = 'msg err'; msg.textContent = 'Bitte schreibe eine Antwort.'; return; }
+      if (!btn.dataset.armed) { btn.dataset.armed = '1'; btn.textContent = 'Ja, jetzt an ' + t.email + ' senden'; msg.className = 'msg'; msg.textContent = 'Bitte bestätige: Die Antwort geht sofort als Mail raus. Zum Ändern einfach weiterschreiben.'; txt.oninput = function () { delete btn.dataset.armed; btn.textContent = 'Antwort senden'; msg.textContent = ''; }; return; }
+      btn.disabled = true; msg.className = 'msg'; msg.textContent = 'Wird gesendet …';
+      var r = await call({ action: 'send', text: v });
+      if (!r.ok) { btn.disabled = false; msg.className = 'msg err'; msg.textContent = r.error || 'Senden fehlgeschlagen.'; return; }
+      t.replies = r.replies; render(t);
+      var m2 = document.getElementById('msg'); m2.className = 'msg ok'; m2.textContent = 'Gesendet an ' + t.email + '.';
+    };
+    var dl = document.getElementById('delt');
+    dl.onclick = async function () {
+      if (!dl.dataset.armed) { dl.dataset.armed = '1'; dl.textContent = 'Ja, Nachricht endgültig löschen'; return; }
+      dl.disabled = true;
+      var r = await call({ action: 'delete_ticket' });
+      if (!r.ok) { dl.disabled = false; msg.className = 'msg err'; msg.textContent = r.error || 'Löschen fehlgeschlagen.'; return; }
+      location.replace('/beta/answer/');
+    };
+  }
+
+  var isSup = false;
+  function tabs(cur) {
+    return '<nav class="tabs" aria-label="Bereich"><a href="/beta/answer/"' + (cur === 'msg' ? ' aria-current="page"' : '') + '>Nachrichten</a><a href="/beta/answer/#nutzer"' + (cur === 'usr' ? ' aria-current="page"' : '') + '>Nutzer</a><a href="/beta/answer/#sicherungen"' + (cur === 'bak' ? ' aria-current="page"' : '') + '>Sicherungen</a>' + '<a href="/beta/answer/#status"' + (cur === 'sta' ? ' aria-current="page"' : '') + '>Status</a><a href="/beta/answer/#statistik"' + (cur === 'stt' ? ' aria-current="page"' : '') + '>Statistik</a>' + (isSup ? '<a href="/beta/hist/">Protokoll</a>' : '') + '</nav>';
+  }
+
+  var users = [], me = '', q = '', panel = null, notes = {};
+  function dday(v) { try { return new Date(v).toLocaleString('de-DE', { dateStyle: 'medium', timeStyle: 'short' }); } catch (e) { return String(v); } }
+  function userRow(x) {
+    var i = esc(x.id);
+    var h = '<div class="card" data-uid="' + i + '"><div class="row"><b>' + esc(x.name || x.email) + '</b><span class="tags">' +
+      (x.admin ? '<span class="tag adm">Admin</span> ' : '') + (x.mfa ? '<span class="tag adm">2FA</span> ' : '') + (x.otp ? '<span class="tag adm">E-Mail-Code</span> ' : '') + (x.blocked ? '<span class="tag blk">Gesperrt' + (x.unlock_at ? ' bis ' + esc(dday(x.unlock_at)) : '') + '</span>' : '') + '</span></div>' +
+      '<div class="sub">' + esc(x.email) + '</div>' + '<div class="sub" style="user-select:all;-webkit-user-select:all">UID: ' + esc(x.id) + '</div>' + '<div class="sub">Registriert ' + esc(fmt(x.created_at)) + ' · Zuletzt aktiv ' + (x.last_sign_in_at ? esc(fmt(x.last_sign_in_at)) : 'nie') + '</div>' +
+      '<div class="acts"><button class="btn sec" data-a="msg" type="button">Nachricht schreiben</button>' +
+      '<button class="btn sec" data-a="rn" type="button">Name ändern</button><button class="btn sec" data-a="pw" type="button">Passwort-Link senden</button>' +
+      (x.mfa && !x.admin ? '<button class="btn sec" data-a="f2" type="button">2FA deaktivieren</button>' : '') + (x.otp && !x.admin ? '<button class="btn sec" data-a="ot" type="button">E-Mail-Code deaktivieren</button>' : '') + '<button class="btn sec" data-a="lo" type="button">Überall abmelden</button>' +
+      (x.admin ? '' : '<button class="btn sec' + (x.blocked ? '' : ' danger') + '" data-a="' + (x.blocked ? 'unblock' : 'block') + '" type="button">' + (x.blocked ? 'Entsperren' : 'Sperren') + '</button>' +
+        '<button class="btn sec danger" data-a="del" type="button">Konto löschen</button>') + '</div>';
+    var k = panel && panel.id === x.id ? panel.kind : '';
+    if (k === 'msg') {
+      h += '<div class="compose"><label for="ms-' + i + '">Betreff (optional)</label><input type="text" id="ms-' + i + '" maxlength="120" placeholder="Nachricht von Rätslio?">' +
+        '<label for="mt-' + i + '" style="margin-top:10px">Nachricht an ' + esc(x.name || x.email) + '</label><textarea id="mt-' + i + '" maxlength="5000" placeholder="Anrede und Gruß ergänzt die Mail automatisch. In der Mail steht nicht, dass sie vom Support kommt."></textarea>' +
+        '<p style="margin:12px 0 0"><button class="btn" data-a="send" type="button">Senden</button> <button class="btn sec" data-a="cancel" type="button">Abbrechen</button></p><p class="msg" role="status"></p></div>';
+    } else if (k === 'rn') {
+      h += '<div class="compose"><label for="rn-' + i + '">Neuer Nutzername für ' + esc(x.email) + '</label><input type="text" id="rn-' + i + '" maxlength="40" value="' + esc(x.name) + '">' +
+        '<p style="margin:12px 0 0"><button class="btn" data-a="dorn" type="button">Speichern</button> <button class="btn sec" data-a="cancel" type="button">Abbrechen</button></p><p class="msg" role="status"></p></div>';
+    } else if (k === 'pw' || k === 'f2' || k === 'ot' || k === 'lo') {
+      var tx = { pw: 'Link zum Zurücksetzen des Passworts per Mail an ' + x.email + ' senden?', f2: 'Zwei-Faktor-Anmeldung von ' + x.email + ' deaktivieren? Die Person wird per Mail informiert.', ot: 'Den Code per E-Mail bei der Anmeldung von ' + x.email + ' deaktivieren? Die Person wird per Mail informiert.', lo: x.email + ' auf allen Geräten abmelden? Laufende Sitzungen enden sofort bzw. spätestens nach ca. 1 Stunde.' }[k];
+      h += '<div class="compose"><b>' + esc(tx) + '</b><p style="margin:12px 0 0"><button class="btn' + (k === 'pw' ? '' : ' danger') + '" data-a="do' + k + '" type="button">Ja, ausführen</button> <button class="btn sec" data-a="cancel" type="button">Abbrechen</button></p><p class="msg" role="status"></p></div>';
+    } else if (k === 'block') {
+      h += '<div class="compose"><b>Konto sperren: ' + esc(x.email) + '</b>' +
+        '<label for="bd-' + i + '" style="margin-top:10px">Dauer in Tagen (leer lassen = dauerhaft)</label><input type="text" inputmode="numeric" id="bd-' + i + '" maxlength="4" placeholder="z. B. 7">' +
+        '<label for="br-' + i + '" style="margin-top:10px">Grund (optional, steht in der Sperr-Mail)</label><textarea id="br-' + i + '" maxlength="5000" placeholder="Leer = „Wir haben dein Konto gesperrt. Bei Fragen melde dich beim Support.“"></textarea>' +
+        '<label for="bu-' + i + '" style="margin-top:10px">Text der Entsperr-Mail (optional, nur bei Sperre auf Zeit)</label><textarea id="bu-' + i + '" maxlength="5000" placeholder="Leer = „Grund: die x Tage, in denen das Konto gesperrt war, sind vorbei.“"></textarea>' +
+        '<p class="sub" style="margin:8px 0 0">Eine laufende Sitzung endet spätestens nach ca. 1 Stunde. Nach Ablauf der Tage wird das Konto automatisch entsperrt (innerhalb von ca. 5 Minuten) und die Person bekommt eine Mail.</p>' +
+        '<p style="margin:12px 0 0"><button class="btn danger" data-a="doblock" type="button">Sperren</button> <button class="btn sec" data-a="cancel" type="button">Abbrechen</button></p><p class="msg" role="status"></p></div>';
+    } else if (k === 'unblock') {
+      h += '<div class="compose"><b>Konto entsperren: ' + esc(x.email) + '</b>' +
+        '<label for="ur-' + i + '" style="margin-top:10px">Nachricht in der Mail (optional)</label><textarea id="ur-' + i + '" maxlength="5000" placeholder="Leer = „Wir haben dein Konto wieder entsperrt. Du kannst dich wieder anmelden. Bei Fragen melde dich beim Support.“"></textarea>' +
+        '<p style="margin:12px 0 0"><button class="btn" data-a="dounblock" type="button">Entsperren</button> <button class="btn sec" data-a="cancel" type="button">Abbrechen</button></p><p class="msg" role="status"></p></div>';
+    } else if (k === 'del') {
+      h += '<div class="compose"><b>Konto löschen, samt allen Daten und Spielständen.</b> Eine Sicherung bleibt 100 Tage unter „Sicherungen“ erhalten.' +
+        '<label for="dt-' + i + '" style="margin-top:10px">Zur Bestätigung die E-Mail-Adresse eingeben: ' + esc(x.email) + '</label><input type="text" id="dt-' + i + '" autocomplete="off" autocapitalize="off" spellcheck="false">' +
+        '<label for="dr-' + i + '" style="margin-top:10px">Grund (optional, steht in der Mail)</label><textarea id="dr-' + i + '" maxlength="5000" placeholder="Leer = „Wir haben dein Konto gelöscht. Bei Fragen melde dich beim Support.“"></textarea>' +
+        '<p style="margin:12px 0 0"><button class="btn danger" data-a="dodel" type="button">Endgültig löschen</button> <button class="btn sec" data-a="cancel" type="button">Abbrechen</button></p><p class="msg" role="status"></p></div>';
+    }
+    if (notes[x.id] && !k) h += '<p class="msg ' + notes[x.id].cls + '" role="status">' + esc(notes[x.id].t) + '</p>';
+    return h + '</div>';
+  }
+  function renderUsers() {
+    app.onclick = null;
+    var needle = q.trim().toLowerCase();
+    var list = users.filter(function (x) { return !needle || (x.email + ' ' + x.name).toLowerCase().indexOf(needle) >= 0; });
+    var keep = document.getElementById('q'), pos = keep ? keep.selectionStart : 0, had = keep && document.activeElement === keep;
+    var h = tabs('usr') + '<div class="card"><h2>Alle Nutzer (' + users.length + (needle ? ', ' + list.length + ' Treffer' : '') + ')</h2><input type="search" id="q" placeholder="Suchen nach E-Mail oder Name" value="' + esc(q) + '" aria-label="Nutzer suchen"></div><div id="ulist">';
+    list.forEach(function (x) { h += userRow(x); });
+    app.innerHTML = h + '</div>';
+    var qi = document.getElementById('q');
+    qi.oninput = function () { q = qi.value; renderUsers(); };
+    if (had) { qi.focus(); try { qi.setSelectionRange(pos, pos); } catch (e) {} }
+    document.getElementById('ulist').onclick = onUserClick;
+  }
+  function find(id) { for (var i = 0; i < users.length; i++) if (users[i].id === id) return users[i]; }
+  async function onUserClick(e) {
+    var b = e.target.closest && e.target.closest('button[data-a]'); if (!b) return;
+    var card = b.closest('.card'), x = find(card.getAttribute('data-uid')), a = b.getAttribute('data-a'); if (!x) return;
+    var id = x.id;
+    function val(pre) { var el = document.getElementById(pre + '-' + id); return el ? el.value.trim() : ''; }
+    function say(t, cls) { var m = card.querySelector('.msg'); if (m) { m.className = 'msg ' + (cls || ''); m.textContent = t; } }
+    function done(t, cls) { panel = null; notes[id] = { t: t, cls: cls || 'ok' }; renderUsers(); }
+    if (a === 'msg' || a === 'block' || a === 'unblock' || a === 'del' || a === 'rn' || a === 'pw' || a === 'f2' || a === 'ot' || a === 'lo') {
+      panel = { id: id, kind: a }; renderUsers();
+      var f = document.querySelector('[data-uid="' + id + '"] .compose input, [data-uid="' + id + '"] .compose textarea'); if (f) f.focus(); return;
+    }
+    if (a === 'cancel') { panel = null; renderUsers(); return; }
+    if (a === 'send') {
+      var txt = val('mt'), subj = val('ms');
+      if (txt.length < 2) { say('Bitte schreibe eine Nachricht.', 'err'); return; }
+      if (!b.dataset.armed) { b.dataset.armed = '1'; b.textContent = 'Ja, jetzt senden'; say('Bitte bestätige: Die Mail geht sofort an ' + x.email + '.'); return; }
+      b.disabled = true; say('Wird gesendet …');
+      var r = await call({ action: 'message', user_id: id, subject: subj, text: txt });
+      if (!r.ok) { b.disabled = false; say(r.error || 'Senden fehlgeschlagen.', 'err'); return; }
+      done('Gesendet an ' + x.email + '.'); return;
+    }
+    if (a === 'dorn') {
+      var nn = val('rn'); if (!nn) { say('Bitte einen Namen eingeben.', 'err'); return; }
+      b.disabled = true; say('Wird gespeichert …');
+      var rr = await call({ action: 'rename', user_id: id, name: nn });
+      if (!rr.ok) { b.disabled = false; say(rr.error || 'Das hat nicht geklappt.', 'err'); return; }
+      x.name = rr.name || nn; done('Name geändert.'); return;
+    }
+    if (a === 'dopw' || a === 'dof2' || a === 'doot' || a === 'dolo') {
+      var act = { dopw: 'reset_pw', dof2: 'disable_2fa', doot: 'disable_otp', dolo: 'logout_all' }[a];
+      b.disabled = true; say('Wird ausgeführt …');
+      var r5 = await call({ action: act, user_id: id });
+      if (!r5.ok) { b.disabled = false; say(r5.error || 'Das hat nicht geklappt.', 'err'); return; }
+      if (act === 'disable_2fa') x.mfa = false;
+      if (act === 'disable_otp') x.otp = false;
+      done(act === 'reset_pw' ? 'Link per Mail gesendet.' : act === 'logout_all' ? 'Auf allen Geräten abgemeldet.' : (r5.removed ? (act === 'disable_otp' ? 'E-Mail-Code deaktiviert.' : '2FA deaktiviert.') : (act === 'disable_otp' ? 'Es war kein E-Mail-Code aktiv.' : 'Es war keine 2FA aktiv.'))); return;
+    }
+    if (a === 'dounblock') {
+      b.disabled = true; say('Wird entsperrt …');
+      var r2 = await call({ action: 'unblock', user_id: id, reason: val('ur') });
+      if (!r2.ok) { b.disabled = false; say(r2.error || 'Das hat nicht geklappt.', 'err'); return; }
+      x.blocked = false; x.unlock_at = null;
+      done(r2.mailed === false ? 'Konto entsperrt, aber die Mail an den Nutzer konnte nicht gesendet werden.' : 'Konto entsperrt, Mail gesendet.', r2.mailed === false ? 'err' : 'ok'); return;
+    }
+    if (a === 'doblock') {
+      var ds = val('bd'), days = null;
+      if (ds) { if (!/^\d{1,4}$/.test(ds) || +ds < 1 || +ds > 3650) { say('Bitte eine ganze Zahl von 1 bis 3650 eingeben oder das Feld leer lassen.', 'err'); return; } days = +ds; }
+      if (!b.dataset.armed) { b.dataset.armed = '1'; b.textContent = days ? 'Ja, ' + days + (days === 1 ? ' Tag' : ' Tage') + ' sperren' : 'Ja, dauerhaft sperren'; say('Bitte bestätige: ' + x.email + ' wird ' + (days ? 'für ' + days + (days === 1 ? ' Tag' : ' Tage') : 'dauerhaft') + ' gesperrt und per Mail informiert.'); return; }
+      b.disabled = true; say('Wird gesperrt …');
+      var r3b = await call({ action: 'block', user_id: id, reason: val('br'), days: days, unlock_text: val('bu') });
+      if (!r3b.ok) { b.disabled = false; say(r3b.error || 'Das hat nicht geklappt.', 'err'); return; }
+      x.blocked = true; x.unlock_at = r3b.unlock_at || null;
+      done(r3b.mailed === false ? 'Konto gesperrt, aber die Mail an den Nutzer konnte nicht gesendet werden.' : 'Konto gesperrt, Mail gesendet.', r3b.mailed === false ? 'err' : 'ok'); return;
+    }
+    if (a === 'dodel') {
+      if (val('dt').toLowerCase() !== String(x.email).toLowerCase()) { say('Die Adresse stimmt nicht überein. Es wurde nichts gelöscht.', 'err'); return; }
+      b.disabled = true; say('Wird gelöscht …');
+      var r4 = await call({ action: 'delete_user', user_id: id, reason: val('dr') });
+      if (!r4.ok) { b.disabled = false; say(r4.error || 'Löschen fehlgeschlagen.', 'err'); return; }
+      users = users.filter(function (u) { return u.id !== id; }); panel = null; renderUsers();
+      if (r4.mailed === false) { var top = document.querySelector('#app .card'); if (top) top.insertAdjacentHTML('afterend', '<p class="msg err" role="status">Konto gelöscht, aber die Mail an den Nutzer konnte nicht gesendet werden.</p>'); }
+    }
+  }
+  async function showUsers() {
+    card('Wird geladen …');
+    var r = await call({ action: 'users' });
+    if (r.denied) { toSite(); return; }
+    if (!r.ok) { app.innerHTML = tabs('usr') + '<div class="card"><p style="margin:0">' + esc(r.error || 'Die Nutzer konnten nicht geladen werden.') + '</p></div>'; return; }
+    users = r.users || []; me = r.me || ''; renderUsers();
+  }
+
+  /* Sicherungen gelöschter Konten (100 Tage): Anfragen von Nutzern mit Ja/Nein entscheiden oder selbst ein Konto daraus erstellen */
+  var baks = [], bpanel = null, bnotes = {};
+  function bakRow(x) {
+    var i = esc(x.id), left = Math.max(0, Math.ceil((new Date(x.expires_at) - Date.now()) / 864e5));
+    var h = '<div class="card" data-bid="' + i + '"><div class="row"><b>' + esc(x.name || x.email || '(ohne Adresse)') + '</b><span class="tags">' + (x.request ? '<span class="tag blk">Anfrage</span> ' : '') + '<span class="tag">' + (x.by === 'admin' ? 'vom Admin gelöscht' : 'selbst gelöscht') + '</span></span></div>' +
+      '<div class="sub">' + esc(x.email || '') + '</div><div class="sub">Gelöscht ' + esc(dday(x.created_at)) + ' · noch ' + left + (left === 1 ? ' Tag' : ' Tage') + ' (bis ' + esc(dday(x.expires_at)) + ')</div>';
+    if (x.request) {
+      h += '<div class="compose"><b>Der Nutzer möchte ein neues Konto</b><p class="sub" style="margin:6px 0">Neue Adresse: <b>' + esc(x.request.email) + '</b> · angefragt ' + esc(dday(x.request.at)) + '</p>' +
+        (x.request.message ? '<div class="sub" style="white-space:pre-wrap;border-left:3px solid var(--line);padding-left:10px">' + esc(x.request.message) + '</div>' : '') +
+        '<p style="margin:12px 0 0"><button class="btn" data-a="yes" type="button">Ja, Konto erstellen</button> <button class="btn sec danger" data-a="no" type="button">Nein, ablehnen</button></p><p class="msg" role="status"></p></div>';
+    }
+    h += '<div class="acts"><button class="btn sec" data-a="own" type="button">Konto selbst daraus erstellen</button><button class="btn sec danger" data-a="rm" type="button">Sicherung löschen</button></div>';
+    if (bpanel && bpanel.id === x.id && bpanel.kind === 'own') {
+      h += '<div class="compose"><label for="be-' + i + '">E-Mail-Adresse des neuen Kontos</label><input type="email" id="be-' + i + '" value="' + esc((x.request && x.request.email) || x.email || '') + '" autocomplete="off">' +
+        '<label for="bp-' + i + '" style="margin-top:10px">Passwort (mind. 8 Zeichen)</label><input type="text" id="bp-' + i + '" autocomplete="off">' +
+        '<p style="margin:12px 0 0"><button class="btn" data-a="doown" type="button">Konto erstellen</button> <button class="btn sec" data-a="cancel" type="button">Abbrechen</button></p><p class="msg" role="status"></p></div>';
+    } else if (bpanel && bpanel.id === x.id && bpanel.kind === 'rm') {
+      h += '<div class="compose"><b>Sicherung endgültig löschen? Das Konto kann danach nicht mehr wiederhergestellt werden.</b><p style="margin:12px 0 0"><button class="btn danger" data-a="dorm" type="button">Ja, löschen</button> <button class="btn sec" data-a="cancel" type="button">Abbrechen</button></p><p class="msg" role="status"></p></div>';
+    }
+    if (bnotes[x.id]) h += '<p class="msg ' + bnotes[x.id].cls + '" role="status">' + esc(bnotes[x.id].t) + '</p>';
+    return h + '</div>';
+  }
+  function renderBackups() {
+    var h = tabs('bak') + '<div class="card"><h2>Sicherungen gelöschter Konten (' + baks.length + ')</h2><p class="sub" style="margin:0">Jedes gelöschte Konto wird 100 Tage lang gesichert. Danach verschwindet die Sicherung automatisch.</p></div><div id="blist">';
+    if (!baks.length) h += '<div class="card"><p style="margin:0">Keine Sicherungen vorhanden.</p></div>';
+    baks.sort(function (a, b) { return (b.request ? 1 : 0) - (a.request ? 1 : 0); });
+    baks.forEach(function (x) { h += bakRow(x); });
+    app.innerHTML = h + '</div>';
+    document.getElementById('blist').onclick = onBakClick;
+  }
+  async function onBakClick(e) {
+    var b = e.target.closest && e.target.closest('button[data-a]'); if (!b) return;
+    var card = b.closest('.card'), id = card.getAttribute('data-bid'), a = b.getAttribute('data-a'), x = baks.filter(function (z) { return z.id === id; })[0]; if (!x) return;
+    function say(t, cls) { var m = card.querySelector('.compose .msg') || card.querySelector('.msg'); if (m) { m.className = 'msg ' + (cls || ''); m.textContent = t; } }
+    function fin(t, cls) { bpanel = null; bnotes[id] = { t: t, cls: cls || 'ok' }; renderBackups(); }
+    if (a === 'own' || a === 'rm') { bpanel = { id: id, kind: a }; renderBackups(); return; }
+    if (a === 'cancel') { bpanel = null; renderBackups(); return; }
+    var r;
+    if (a === 'yes' || a === 'doown') {
+      var em = '', pw = '';
+      if (a === 'doown') { em = (document.getElementById('be-' + id) || {}).value || ''; pw = (document.getElementById('bp-' + id) || {}).value || ''; }
+      if (!b.dataset.armed) { b.dataset.armed = '1'; b.textContent = 'Ja, wirklich erstellen'; if (a === 'yes') { var m0 = card.querySelector('.compose .sub'); } return; }
+      b.disabled = true;
+      r = await call({ action: 'backup_restore', backup_id: id, email: em.trim(), password: pw });
+      if (!r.ok) {
+        if (a === 'yes' && r.decrypt) { bpanel = { id: id, kind: 'own' }; bnotes[id] = { t: r.error, cls: 'err' }; renderBackups(); return; }
+        b.disabled = false; delete b.dataset.armed; b.textContent = a === 'yes' ? 'Ja, Konto erstellen' : 'Konto erstellen'; say(r.error || 'Das hat nicht geklappt.', 'err'); return;
+      }
+      baks = baks.filter(function (z) { return z.id !== id; }); notesDone(r.email + ' wurde erstellt (' + r.copied + ' Einträge übertragen).' + (r.mailed === false ? ' Die Mail konnte aber nicht gesendet werden.' : ' Mail gesendet.'), r.mailed === false ? 'err' : 'ok'); return;
+    }
+    if (a === 'no') {
+      if (!b.dataset.armed) { b.dataset.armed = '1'; b.textContent = 'Ja, ablehnen'; return; }
+      b.disabled = true; r = await call({ action: 'backup_reject', backup_id: id });
+      if (!r.ok) { b.disabled = false; say(r.error || 'Das hat nicht geklappt.', 'err'); return; }
+      x.request = null; fin('Anfrage abgelehnt, Nutzer per Mail informiert.'); return;
+    }
+    if (a === 'dorm') {
+      b.disabled = true; r = await call({ action: 'backup_delete', backup_id: id });
+      if (!r.ok) { b.disabled = false; say(r.error || 'Löschen fehlgeschlagen.', 'err'); return; }
+      baks = baks.filter(function (z) { return z.id !== id; }); notesDone('Sicherung gelöscht.'); return;
+    }
+    function notesDone(t, cls) { bpanel = null; renderBackups(); var top = document.querySelector('#blist'); if (top) top.insertAdjacentHTML('afterbegin', '<p class="msg ' + (cls || 'ok') + '" role="status">' + esc(t) + '</p>'); }
+  }
+  async function showBackups() {
+    card('Wird geladen …');
+    var r = await call({ action: 'backups' });
+    if (r.denied) { toSite(); return; }
+    if (!r.ok) { app.innerHTML = tabs('bak') + '<div class="card"><p style="margin:0">' + esc(r.error || 'Die Sicherungen konnten nicht geladen werden.') + '</p></div>'; return; }
+    baks = r.backups || []; renderBackups();
+  }
+  window.addEventListener('hashchange', function () { if (!id) route(); });
+
+  function renderList(list) {
+    var h = tabs('msg') + '<div class="card"><h2>Alle Support-Nachrichten (' + list.length + ')</h2>' + (list.length ? '' : '<p style="margin:0">Noch keine Nachrichten.</p>') + '</div>';
+    list.forEach(function (t) {
+      h += '<div class="card" data-tid="' + esc(t.id) + '"><a class="item" href="/beta/answer/' + encodeURIComponent(t.id) + '/"><div class="row"><b>' + esc(t.name || t.email) + '</b><span class="tags">' + (t.ato ? '<span class="tag ato">🔒 Code geprüft</span>' : '') + '<span class="tag' + (t.replies ? ' done' : '') + '">' + (t.replies ? 'Beantwortet' : 'Offen') + '</span></span></div>' +
+        '<div class="sub">' + esc(t.email) + ' · ' + esc(t.topic || '') + (t.version ? ' · v' + esc(t.version) : '') + ' · ' + esc(fmt(t.created_at)) + '</div><div class="snip">' + esc(t.snippet) + '</div></a>' +
+        '<div class="acts"><button class="btn sec danger" data-a="delt" type="button">Löschen</button></div></div>';
+    });
+    app.innerHTML = h;
+    app.onclick = async function (e) {
+      var b = e.target.closest && e.target.closest('button[data-a="delt"]'); if (!b) return;
+      if (!b.dataset.armed) { b.dataset.armed = '1'; b.textContent = 'Ja, endgültig löschen'; return; }
+      b.disabled = true;
+      var c = b.closest('.card'), r = await call({ action: 'delete_ticket', id: c.getAttribute('data-tid') });
+      if (!r.ok) { b.disabled = false; b.textContent = r.error || 'Fehlgeschlagen'; return; }
+      route();
+    };
+  }
+
+
+  /* ---- Status (Ausfälle, Wartungen, Hinweise) ---- */
+  async function showStatus(msgT, msgK) {
+    var r = await call({ action: 'status_list' });
+    if (r.denied) { toSite(); return; }
+    if (!r.ok) { app.innerHTML = tabs('sta') + '<div class="card"><p style="margin:0">' + esc(r.error || 'Der Status konnte nicht geladen werden.') + '</p></div>'; return; }
+    var CN = r.comps || {}, SD = { investigating: 'Wird untersucht', identified: 'Ursache gefunden', monitoring: 'Wird beobachtet', resolved: 'Behoben', scheduled: 'Geplant', in_progress: 'Läuft gerade', completed: 'Abgeschlossen', cancelled: 'Abgesagt' };
+    function opts(a) { return a.map(function (k) { return '<option value="' + k + '">' + SD[k] + '</option>'; }).join(''); }
+    var chk = Object.keys(CN).map(function (k) { return '<label style="display:inline-block;margin:4px 12px 4px 0"><input type="checkbox" class="sc" value="' + k + '"> ' + esc(CN[k]) + '</label>'; }).join('');
+    var PT = r.parts || {}, pts = Object.keys(PT).map(function (k) { return '<div class="spw" data-c="' + k + '" hidden><label>Unterpunkt bei ' + esc(CN[k] || k) + '</label><select class="sp" style="width:100%;padding:10px;border-radius:10px"><option value="">Kein bestimmter Unterpunkt</option>' + Object.keys(PT[k]).map(function (p) { return '<option value="' + p + '">' + esc(PT[k][p]) + '</option>'; }).join('') + '</select></div>'; }).join('');
+    var h = tabs('sta') + '<div class="card"><h2>Status</h2><p class="sub" style="margin:0 0 10px">Die öffentliche Statusseite ist aus. Die Prüfung läuft trotzdem automatisch und meldet dir Ausfälle per Mail und Mitteilung. Hier trägst du Dinge ein, die sie nicht erkennt: geplante Wartungen, Ausfälle, Updates.</p>' + (msgT ? '<p class="msg ' + (msgK || 'ok') + '">' + esc(msgT) + '</p>' : '') + '</div>' +
+      '<div class="card" id="stn"><h2>Neuer Eintrag</h2><label>Art</label><select id="sk" style="width:100%;padding:10px;border-radius:10px"><option value="incident">Ausfall / Störung</option><option value="maintenance">Geplante Wartung</option><option value="notice">Nur Hinweis per Mail (nicht auf der Seite)</option></select>' +
+      '<label>Titel</label><input type="text" id="st" maxlength="120"><label>Text (für Nutzer verständlich)</label><textarea id="sx" rows="3" style="width:100%;font:inherit;padding:10px;border-radius:10px"></textarea>' +
+      '<div id="sf"><label>Betrifft</label><div>' + chk + '</div>' + pts + '<label>Schwere (nur Ausfall)</label><select id="si" style="width:100%;padding:10px;border-radius:10px"><option value="minor">Teilweise Störung</option><option value="major">Kompletter Ausfall</option></select>' +
+      '<label>Beginn (leer = jetzt)</label><input type="datetime-local" id="sb"><label>Ende (bei Wartung)</label><input type="datetime-local" id="se"></div>' +
+      '<label style="display:block;margin:12px 0"><input type="checkbox" id="sm" checked> E-Mail an Abonnenten senden</label><button class="btn" id="sgo" type="button">Eintragen</button><p class="msg" id="smsg"></p></div>';
+    (r.items || []).forEach(function (i) {
+      var open = ['resolved', 'completed', 'cancelled'].indexOf(i.status) < 0, st = i.kind === 'maintenance' ? ['scheduled', 'in_progress', 'completed', 'cancelled'] : ['investigating', 'identified', 'monitoring', 'resolved'];
+      h += '<div class="card" data-sid="' + esc(i.id) + '"><div class="row"><b>' + esc(i.title) + '</b><span class="tags"><span class="tag">' + (i.kind === 'maintenance' ? 'Wartung' : i.auto ? 'Automatisch' : 'Ausfall') + '</span><span class="tag">' + esc(SD[i.status] || i.status) + '</span></span></div><div class="sub">' + esc(dday(i.start_at)) + (i.end_at ? ' – ' + esc(dday(i.end_at)) : '') + ' · ' + esc((i.comps || []).map(function (c) { return CN[c] || c; }).join(', ')) + (i.part ? ' · ' + esc(String(i.part).split(',').map(function (id) { for (var k = 0; k < (i.comps || []).length; k++) { var n = (PT[i.comps[k]] || {})[id]; if (n) return n; } return id; }).join(', ')) : '') + '</div>';
+      if (open) h += '<div class="compose"><label>Update / neuer Status</label><select class="us" style="width:100%;padding:10px;border-radius:10px">' + opts(st).replace('value="' + i.status + '"', 'value="' + i.status + '" selected') + '</select><textarea class="ux" rows="2" placeholder="Update-Text" style="width:100%;font:inherit;padding:10px;border-radius:10px;margin-top:6px"></textarea>' + (i.kind === 'maintenance' ? '<label>Neuer Beginn</label><input type="datetime-local" class="ub"><label>Neues Ende</label><input type="datetime-local" class="ue">' : '') + '<label style="display:block;margin:8px 0"><input type="checkbox" class="um" checked> E-Mail an Abonnenten</label><button class="btn sec" data-a="upd" type="button">Update senden</button></div>';
+      h += '<div class="acts"><button class="btn sec danger" data-a="del" type="button">Löschen</button></div></div>';
+    });
+    app.innerHTML = h;
+    var $ = function (x) { return document.getElementById(x); }, iso = function (v) { return v ? new Date(v).toISOString() : undefined; };
+    function pv() { [].slice.call(document.querySelectorAll('.spw')).forEach(function (w) { var on = document.querySelector('.sc[value="' + w.getAttribute('data-c') + '"]').checked; w.hidden = !on; if (!on) w.querySelector('select').value = ''; }); }
+    [].slice.call(document.querySelectorAll('.sc')).forEach(function (x) { x.onchange = pv; });
+    function vis() { $('sf').style.display = $('sk').value === 'notice' ? 'none' : ''; } $('sk').onchange = vis; vis();
+    $('sgo').onclick = async function () {
+      var k = $('sk').value, b = { action: k === 'notice' ? 'status_notice' : 'status_create', kind: k, title: $('st').value, message: $('sx').value, notify: $('sm').checked, impact: $('si').value, start_at: iso($('sb').value), end_at: iso($('se').value), comps: [].slice.call(document.querySelectorAll('.sc:checked')).map(function (c) { return c.value; }), part: [].slice.call(document.querySelectorAll('.spw:not([hidden]) .sp')).map(function (s) { return s.value; }).filter(Boolean).join(',') };
+      this.disabled = true; var a = await call(b); showStatus(a.ok ? 'Eingetragen. ' + (a.mails || 0) + ' E-Mail(s) gesendet.' : (a.error || 'Fehlgeschlagen.'), a.ok ? 'ok' : 'err');
+    };
+    app.onclick = async function (e) {
+      var bt = e.target.closest && e.target.closest('button[data-a]'); if (!bt) return; var c = bt.closest('.card'), sid = c.getAttribute('data-sid');
+      if (bt.dataset.a === 'del') { if (!bt.dataset.armed) { bt.dataset.armed = '1'; bt.textContent = 'Ja, endgültig löschen'; return; } await call({ action: 'status_delete', id: sid }); showStatus('Gelöscht.'); return; }
+      if (bt.dataset.a === 'upd') {
+        var q = function (x) { var el = c.querySelector(x); return el ? el.value : ''; };
+        bt.disabled = true; var a = await call({ action: 'status_update', id: sid, status: q('.us'), message: q('.ux'), start_at: iso(q('.ub')), end_at: iso(q('.ue')), notify: c.querySelector('.um').checked });
+        showStatus(a.ok ? 'Aktualisiert. ' + (a.mails || 0) + ' E-Mail(s) gesendet.' : (a.error || 'Fehlgeschlagen.'), a.ok ? 'ok' : 'err');
+      }
+    };
+  }
+
+
+  /* ===== Statistik (anonym, Tab „Statistik“) ===== */
+  var statDays = 30, statRes = null;
+  var LBL = { sudoku: 'Sudoku', raetslio: 'Rätslio', ws: 'Wortsuche', wortsuche: 'Wortsuche', binoxxo: 'Binoxxo', maze: 'Labyrinth', labyrinth: 'Labyrinth', hitori: 'Hitori', maue: 'Zahlenmauer', mauer: 'Zahlenmauer', magic: 'Magisches Quadrat', suchsel: 'Suchsel' };
+  function lb(x) { x = String(x == null ? '' : x); return LBL[x] || x || '–'; }
+  function cnt(rows, f) { var m = {}; rows.forEach(function (r) { var k = f(r); if (k === null) return; m[k] = (m[k] || 0) + 1; }); return Object.keys(m).map(function (k) { return [k, m[k]]; }).sort(function (a, b) { return b[1] - a[1]; }); }
+  function pc(a, b) { return b ? Math.round(a / b * 100) + ' %' : '–'; }
+  function buildStats(rows) {
+    var by = function (e) { return rows.filter(function (r) { return r.ev === e; }); };
+    var ses = by('ses'), pv = by('pv'), ps = by('ps'), pd = by('pd'), pl = by('pl'), st = by('st'), sv = by('sv'), er = by('er');
+    var sids = {}; rows.forEach(function (r) { if (r.sess) sids[r.sess] = 1; });
+    var K = [['Sitzungen', Object.keys(sids).length], ['Seitenaufrufe', pv.length], ['Rätsel gestartet', ps.length], ['Rätsel gelöst', pd.length], ['Nicht beendet', pl.length], ['Lösequote', pc(pd.length, ps.length)], ['Einstellungs-Änderungen', st.length], ['Fehler', er.length]];
+    var T = [];
+    var types = {}; [ps, pd, pl].forEach(function (a) { a.forEach(function (r) { types[(r.p || {}).t || '?'] = 1; }); });
+    T.push({ id: 'spiele', title: 'Rätselarten', head: ['Rätselart', 'Gestartet', 'Gelöst', 'Nicht beendet', 'Lösequote', 'Ø Lösezeit (Min.)', 'Ø Fortschritt der Abbrüche'], rows: Object.keys(types).map(function (t) {
+      var f = function (a) { return a.filter(function (r) { return ((r.p || {}).t || '?') === t; }); }, a = f(ps), d = f(pd), l = f(pl), tm = d.filter(function (r) { return +(r.p || {}).s > 0; }), pr = l.length ? Math.round(l.reduce(function (z, r) { return z + (+(r.p || {}).pct || 0); }, 0) / l.length) + ' %' : '–';
+      return [lb(t), a.length, d.length, l.length, pc(d.length, a.length), tm.length ? Math.round(tm.reduce(function (z, r) { return z + +r.p.s; }, 0) / tm.length / 6) / 10 : '–', pr];
+    }).sort(function (x, y) { return y[1] - x[1]; }) });
+    var dk = {}; [['a', ps], ['g', pd], ['n', pl]].forEach(function (z) { z[1].forEach(function (r) { var k = lb((r.p || {}).t) + ' · ' + ((r.p || {}).d === undefined || (r.p || {}).d === '' ? '–' : (r.p || {}).d); dk[k] = dk[k] || { a: 0, g: 0, n: 0 }; dk[k][z[0]]++; }); });
+    T.push({ id: 'schwierigkeit', title: 'Schwierigkeit / Größe', head: ['Rätsel · Stufe', 'Gestartet', 'Gelöst', 'Nicht beendet', 'Lösequote'], rows: Object.keys(dk).sort().map(function (k) { var o = dk[k]; return [k, o.a, o.g, o.n, pc(o.g, o.a)]; }) });
+    var pm = {}; pv.forEach(function (r) { var m = (r.p || {}).m || '?'; pm[m] = pm[m] || { n: 0, s: {} }; pm[m].n++; pm[m].s[r.sess] = 1; });
+    T.push({ id: 'aufrufe', title: 'Seitenaufrufe (Bereiche der App)', head: ['Bereich', 'Aufrufe', 'Sitzungen'], rows: Object.keys(pm).map(function (m) { return [lb(m), pm[m].n, Object.keys(pm[m].s).length]; }).sort(function (a, b) { return b[1] - a[1]; }) });
+    T.push({ id: 'einstellungen', title: 'Einstellungen: was wird geändert', head: ['Einstellung', 'Wert', 'Anzahl'], rows: cnt(st, function (r) { return ((r.p || {}).k || '?') + '\u0001' + ((r.p || {}).v || ''); }).map(function (x) { var a = x[0].split('\u0001'); return [a[0], a[1] || '–', x[1]]; }).slice(0, 60) });
+    T.push({ id: 'einstellungsseiten', title: 'Einstellungen: geöffnete Unterseiten', head: ['Unterseite', 'Aufrufe'], rows: cnt(sv, function (r) { return (r.p || {}).k || '?'; }) });
+    var dv = function (name, f) { return cnt(ses, f).map(function (x) { return [name, x[0], x[1], pc(x[1], ses.length)]; }); };
+    T.push({ id: 'geraete', title: 'Geräte und Darstellung', head: ['Merkmal', 'Wert', 'Sitzungen', 'Anteil'], rows: [].concat(dv('Gerät', function (r) { return (r.p || {}).dev || '?'; }), dv('Hell/Dunkel', function (r) { return (r.p || {}).th || '?'; }), dv('Als App installiert', function (r) { return (r.p || {}).pwa ? 'ja' : 'nein'; }), dv('Kräftigere Farben', function (r) { return (r.p || {}).viv ? 'ja' : 'nein'; })) });
+    T.push({ id: 'versionen', title: 'Versionen der Website', head: ['Version', 'Sitzungen', 'Anteil'], rows: cnt(ses, function (r) { return r.v || '?'; }).map(function (x) { return [x[0], x[1], pc(x[1], ses.length)]; }) });
+    T.push({ id: 'fehler', title: 'Fehler im Browser (häufigste)', head: ['Meldung', 'Datei', 'Anzahl'], rows: cnt(er, function (r) { return ((r.p || {}).msg || '?') + '\u0001' + ((r.p || {}).m || ''); }).slice(0, 30).map(function (x) { var a = x[0].split('\u0001'); return [a[0], a[1] || '–', x[1]]; }) });
+    var day = {}; rows.forEach(function (r) { var d = new Date(r.ts); var k = d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); day[k] = day[k] || { s: {}, pv: 0, a: 0, g: 0 }; if (r.sess) day[k].s[r.sess] = 1; if (r.ev === 'pv') day[k].pv++; if (r.ev === 'ps') day[k].a++; if (r.ev === 'pd') day[k].g++; });
+    T.push({ id: 'tage', title: 'Verlauf pro Tag', bar: 1, head: ['Tag', 'Sitzungen', 'Aufrufe', 'Gestartet', 'Gelöst'], rows: Object.keys(day).sort().reverse().map(function (k) { var o = day[k]; return [k, Object.keys(o.s).length, o.pv, o.a, o.g]; }) });
+    var hr = []; for (var h = 0; h < 24; h++) hr.push({ s: {}, a: 0, g: 0 }); rows.forEach(function (r) { var h2 = new Date(r.ts).getHours(); if (r.sess) hr[h2].s[r.sess] = 1; if (r.ev === 'ps') hr[h2].a++; if (r.ev === 'pd') hr[h2].g++; });
+    T.push({ id: 'stunden', title: 'Uhrzeiten (deine Zeitzone)', bar: 1, head: ['Stunde', 'Sitzungen', 'Gestartet', 'Gelöst'], rows: hr.map(function (o, i) { return [String(i).padStart(2, '0') + ':00', Object.keys(o.s).length, o.a, o.g]; }) });
+    return { K: K, T: T };
+  }
+  function tblHtml(t) {
+    var mx = 0; if (t.bar) t.rows.forEach(function (r) { mx = Math.max(mx, +r[1] || 0); });
+    return '<div class="card"><h2 style="margin:0 0 8px;font-size:1.05rem">' + esc(t.title) + '</h2><div class="st-w"><table class="st-t"><tr>' + t.head.map(function (h, i) { return '<th' + (i ? ' class="n"' : '') + '>' + esc(h) + '</th>'; }).join('') + (t.bar ? '<th></th>' : '') + '</tr>' +
+      (t.rows.length ? t.rows.map(function (r) { return '<tr>' + r.map(function (c, i) { return '<td' + (i ? ' class="n"' : '') + '>' + esc(String(c)) + '</td>'; }).join('') + (t.bar ? '<td><span class="st-b" style="width:' + (mx ? Math.round((+r[1] || 0) / mx * 120) : 0) + 'px"></span></td>' : '') + '</tr>'; }).join('') : '<tr><td colspan="' + t.head.length + '">Noch keine Daten.</td></tr>') + '</table></div></div>';
+  }
+  function csvCell(c) { c = String(c == null ? '' : c); return /[;"\n\r]/.test(c) ? '"' + c.replace(/"/g, '""') + '"' : c; }
+  function csvOf(head, rows) { return '\ufeff' + [head].concat(rows).map(function (r) { return r.map(csvCell).join(';'); }).join('\r\n') + '\r\n'; }
+  var CRC = null;
+  function crc32(u8) { if (!CRC) { CRC = []; for (var n = 0; n < 256; n++) { var c = n; for (var k = 0; k < 8; k++) c = c & 1 ? 0xEDB88320 ^ (c >>> 1) : c >>> 1; CRC[n] = c >>> 0; } } var x = 0xFFFFFFFF; for (var i = 0; i < u8.length; i++) x = CRC[(x ^ u8[i]) & 255] ^ (x >>> 8); return (x ^ 0xFFFFFFFF) >>> 0; }
+  function zipOf(files) {
+    var enc = new TextEncoder(), parts = [], cen = [], off = 0, now = new Date(), dt = ((now.getFullYear() - 1980) << 9 | (now.getMonth() + 1) << 5 | now.getDate()) & 0xFFFF, tm = (now.getHours() << 11 | now.getMinutes() << 5 | (now.getSeconds() >> 1)) & 0xFFFF;
+    files.forEach(function (f) {
+      var nm = enc.encode(f.name), d = enc.encode(f.data), c = crc32(d), h = new DataView(new ArrayBuffer(30));
+      h.setUint32(0, 0x04034b50, true); h.setUint16(4, 20, true); h.setUint16(6, 0x0800, true); h.setUint16(8, 0, true); h.setUint16(10, tm, true); h.setUint16(12, dt, true); h.setUint32(14, c, true); h.setUint32(18, d.length, true); h.setUint32(22, d.length, true); h.setUint16(26, nm.length, true); h.setUint16(28, 0, true);
+      parts.push(new Uint8Array(h.buffer), nm, d);
+      var g = new DataView(new ArrayBuffer(46));
+      g.setUint32(0, 0x02014b50, true); g.setUint16(4, 20, true); g.setUint16(6, 20, true); g.setUint16(8, 0x0800, true); g.setUint16(10, 0, true); g.setUint16(12, tm, true); g.setUint16(14, dt, true); g.setUint32(16, c, true); g.setUint32(20, d.length, true); g.setUint32(24, d.length, true); g.setUint16(28, nm.length, true); g.setUint32(42, off, true);
+      cen.push(new Uint8Array(g.buffer), nm); off += 30 + nm.length + d.length;
+    });
+    var cl = 0; cen.forEach(function (x) { cl += x.length; });
+    var e = new DataView(new ArrayBuffer(22)); e.setUint32(0, 0x06054b50, true); e.setUint16(8, files.length, true); e.setUint16(10, files.length, true); e.setUint32(12, cl, true); e.setUint32(16, off, true);
+    return new Blob(parts.concat(cen, [new Uint8Array(e.buffer)]), { type: 'application/zip' });
+  }
+  function statsZip() {
+    var R = statRes; if (!R) return;
+    var B = buildStats(R.rows), files = [], txt = 'Rätslio – anonyme Statistik\r\nZeitraum: letzte ' + R.days + ' Tage · erstellt ' + new Date().toLocaleString('de-DE') + (R.truncated ? '\r\nHinweis: Es wurden nur die neuesten 40.000 Ereignisse geladen.' : '') + '\r\n\r\nKennzahlen\r\n' + B.K.map(function (k) { return '- ' + k[0] + ': ' + k[1]; }).join('\r\n') + '\r\n';
+    B.T.forEach(function (t) { txt += '\r\n' + t.title + '\r\n' + t.head.join(' | ') + '\r\n' + t.rows.map(function (r) { return r.join(' | '); }).join('\r\n') + '\r\n'; files.push({ name: t.id + '.csv', data: csvOf(t.head, t.rows) }); });
+    files.unshift({ name: 'zusammenfassung.txt', data: txt });
+    files.push({ name: 'ereignisse_roh.csv', data: csvOf(['Zeit', 'Sitzung', 'Ereignis', 'Version', 'Daten'], R.rows.map(function (r) { return [r.ts, r.sess, r.ev, r.v, JSON.stringify(r.p || {})]; })) });
+    var a = document.createElement('a'); a.href = URL.createObjectURL(zipOf(files)); a.download = 'raetslio-statistik-' + new Date().toISOString().slice(0, 10) + '.zip'; document.body.appendChild(a); a.click(); setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 2000);
+  }
+  async function showStats() {
+    card('Wird geladen …');
+    var r = await call({ action: 'stats_rows', days: statDays });
+    if (r.denied) { toSite(); return; }
+    if (!r.ok) { app.innerHTML = tabs('stt') + '<div class="card"><p style="margin:0">' + esc(r.error || 'Die Statistik konnte nicht geladen werden.') + '</p></div>'; return; }
+    statRes = r; var B = buildStats(r.rows || []);
+    app.innerHTML = tabs('stt') + '<div class="card"><h2 style="margin:0 0 6px;font-size:1.05rem">Statistik (anonym)</h2><p class="sub" style="margin:0 0 10px">Keine Nutzer-ID, keine E-Mail, keine IP-Adresse. Rohdaten werden nach 90 Tagen gelöscht.' + (r.truncated ? ' Es werden nur die neuesten 40.000 Ereignisse gezeigt.' : '') + '</p><div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px">' +
+      [7, 30, 90].map(function (d) { return '<button type="button" class="btn st-d" data-d="' + d + '"' + (d === statDays ? ' aria-pressed="true" style="font-weight:700"' : '') + '>' + d + ' Tage</button>'; }).join('') + '<button type="button" class="btn" id="st-zip">Als ZIP herunterladen</button></div><div class="st-k">' + B.K.map(function (k) { return '<div><b>' + esc(String(k[1])) + '</b>' + esc(k[0]) + '</div>'; }).join('') + '</div></div>' + B.T.map(tblHtml).join('');
+    Array.prototype.forEach.call(app.querySelectorAll('.st-d'), function (b) { b.addEventListener('click', function () { statDays = +b.getAttribute('data-d'); showStats(); }); });
+    document.getElementById('st-zip').addEventListener('click', statsZip);
+  }
+
+  async function route() {
+    if (location.hash === '#nutzer') { await showUsers(); return; }
+    if (location.hash === '#sicherungen') { await showBackups(); return; }
+    if (location.hash === '#status') { await showStatus(); return; }
+    if (location.hash === '#statistik') { await showStats(); return; }
+    var l = await call({ action: 'list' });
+    if (l.denied) { toSite(); return; }
+    if (!l.ok) { app.innerHTML = tabs('msg') + '<div class="card"><p style="margin:0">' + esc(l.error || 'Die Nachrichten konnten nicht geladen werden.') + '</p></div>'; return; }
+    renderList(l.tickets || []);
+  }
+
+  /* Admin-Bereich: nur für den Oberadmin (Geheimnis SUPER_ADMIN_EMAILS in Supabase). Alle anderen sehen nichts davon. */
+  /* ---- Push-Benachrichtigungen (auch bei geschlossener App) ---- */
+  async function showPush() {
+    var box = document.getElementById('pushbox'); if (!box) return;
+    function u8(k) { var p = '='.repeat((4 - k.length % 4) % 4), s = atob((k + p).replace(/-/g, '+').replace(/_/g, '/')), o = new Uint8Array(s.length); for (var i = 0; i < s.length; i++) o[i] = s.charCodeAt(i); return o; }
+    function draw(txt, btns, cls) { box.innerHTML = '<div class="card"><h2 style="margin:0 0 6px;font-size:1.05rem">Benachrichtigungen</h2><p class="sub" style="margin:0 0 10px">' + txt + '</p>' + (cls ? '' : '') + (btns || '') + '<p class="msg" id="pmsg"></p></div>'; }
+    function pm(t, k) { var e = document.getElementById('pmsg'); if (e) { e.textContent = t; e.className = 'msg ' + (k || ''); } }
+    var standalone = (navigator.standalone === true) || (window.matchMedia && matchMedia('(display-mode: standalone)').matches);
+    if (!('serviceWorker' in navigator) || !('PushManager' in window) || !('Notification' in window)) {
+      draw(/iP(hone|ad)/.test(navigator.userAgent) && !standalone ? 'Auf dem iPhone gehen Benachrichtigungen nur, wenn diese Seite als App auf dem Home-Bildschirm liegt (Teilen, dann „Zum Home-Bildschirm“). Öffne sie danach über das Symbol dort.' : 'Dieser Browser unterstützt keine Push-Benachrichtigungen.'); return;
+    }
+    var reg; try { reg = await navigator.serviceWorker.register('/beta/sw.js'); await navigator.serviceWorker.ready; } catch (e) { draw('Der Hintergrunddienst konnte nicht gestartet werden.'); return; }
+    var sub = await reg.pushManager.getSubscription();
+    if (sub && Notification.permission === 'granted') {
+      var j = sub.toJSON(); call({ action: 'push_subscribe', endpoint: j.endpoint, p256dh: j.keys && j.keys.p256dh, auth: j.keys && j.keys.auth }); /* still auffrischen */
+      draw('An: Du bekommst eine Nachricht bei neuen Support-Nachrichten, Wiederherstellungs-Anfragen, Konto-Notfällen und Statusmeldungen, auch wenn die App geschlossen ist.', '<button class="btn" id="ptest" type="button">Test senden</button> <button class="btn sec" id="poff" type="button">Ausschalten</button>');
+      document.getElementById('ptest').onclick = async function () { this.disabled = true; var t = await call({ action: 'push_test' }); this.disabled = false; pm(t.ok ? (t.sent ? 'Test gesendet. Die Nachricht sollte gleich ankommen.' : 'Gesendet, aber nicht zugestellt: ' + esc((t.errors || []).join('; ') || 'unbekannt')) : (t.error || 'Fehlgeschlagen.'), t.ok && t.sent ? 'ok' : 'err'); };
+      document.getElementById('poff').onclick = async function () { this.disabled = true; try { await call({ action: 'push_unsubscribe', endpoint: sub.endpoint }); await sub.unsubscribe(); } catch (e) { } showPush(); };
+      return;
+    }
+    if (Notification.permission === 'denied') { draw('Benachrichtigungen sind für diese App blockiert. Erlaube sie in den iPhone-Einstellungen unter Mitteilungen, dann hier neu laden.'); return; }
+    draw('Aus. Schalte sie ein, um bei neuen Nachrichten und Statusmeldungen benachrichtigt zu werden, auch wenn die App geschlossen ist.', '<button class="btn" id="pon" type="button">Benachrichtigungen aktivieren</button>');
+    document.getElementById('pon').onclick = async function () {
+      var b = this; b.disabled = true;
+      try {
+        var perm = await Notification.requestPermission(); /* muss direkt beim Tippen passieren */
+        if (perm !== 'granted') { pm('Nicht erlaubt. Ohne Erlaubnis gibt es keine Benachrichtigungen.', 'err'); b.disabled = false; return; }
+        var k = await call({ action: 'push_key' }); if (!k.ok) { pm(k.error || 'Der Schlüssel konnte nicht geladen werden (Funktion push deployt?).', 'err'); b.disabled = false; return; }
+        var old = await reg.pushManager.getSubscription(); if (old) { try { await old.unsubscribe(); } catch (e) { } }
+        var s2 = await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: u8(k.key) }), j2 = s2.toJSON();
+        var sv = await call({ action: 'push_subscribe', endpoint: j2.endpoint, p256dh: j2.keys.p256dh, auth: j2.keys.auth });
+        if (!sv.ok) { pm(sv.error || 'Speichern fehlgeschlagen.', 'err'); b.disabled = false; return; }
+        showPush();
+      } catch (e) { pm('Das hat nicht geklappt: ' + esc(e && e.message || e), 'err'); b.disabled = false; }
+    };
+  }
+
+  async function showAdmins() {
+    var box = document.getElementById('adm'); if (!box) return;
+    var w = await call({ action: 'whoami' });
+    if (!w || !w.ok) { await new Promise(function (r) { setTimeout(r, 1500); }); w = await call({ action: 'whoami' }); } /* einmal wiederholen */
+    if (!w || !w.ok) { box.innerHTML = '<div class="card"><h2>Admins</h2><p class="msg err">Der Oberadmin-Bereich konnte nicht geladen werden: ' + esc((w && w.error) || 'keine Antwort') + '</p><button class="btn sec" type="button" id="admretry">Erneut versuchen</button></div>'; document.getElementById('admretry').onclick = showAdmins; return; }
+    if (w.role === 'support') { /* Support-Admin: nur Nachrichten lesen und beantworten */
+      var st = document.createElement('style'); st.textContent = '.tabs a:not([href="/beta/answer/"]),#pushbox,[data-a="delt"],#delt{display:none!important}'; document.head.appendChild(st);
+      var pb = document.getElementById('pushbox'); if (pb) pb.innerHTML = '';
+    }
+    if (!w.super) { box.innerHTML = ''; return; }
+    isSup = true; var tn = document.querySelector('.tabs'); if (tn && !tn.querySelector('a[href="/beta/hist/"]')) tn.insertAdjacentHTML('beforeend', '<a href="/beta/hist/">Protokoll</a>');
+    async function load(note, cls) {
+      var r = await call({ action: 'admins_list' });
+      if (!r.ok) { box.innerHTML = '<div class="card"><h2>Admins</h2><p class="msg err">' + esc(r.error || 'Fehler') + '</p></div>'; return; }
+      box.innerHTML = '<div class="card"><h2>Admins</h2><p class="sub" style="margin:0 0 10px">Die AID steht klein unten in allen Mails, die ein Admin auslöst („gesendet von Admin AID …“). Nur du als Oberadmin siehst diesen Bereich.</p>' +
+        r.admins.map(function (a) {
+          return '<div class="row" style="padding:8px 0;border-top:1px solid var(--line)"><span style="min-width:0;overflow-wrap:anywhere"><b>' + esc(a.email) + '</b>' + (a.super ? ' <span class="tag adm">Oberadmin</span>' : '') + (a.role === 'support' ? ' <span class="tag">Nur Support</span>' : '') + (a.fixed && !a.super ? ' <span class="tag">in Supabase</span>' : '') + '<br><span class="sub">AID <span style="user-select:all;-webkit-user-select:all;font-family:ui-monospace,monospace;letter-spacing:.05em">' + esc(a.aid) + '</span></span></span>' +
+            (a.fixed ? '' : '<button class="btn sec danger" data-rm="' + esc(a.email) + '" type="button">Entfernen</button>') + '</div>';
+        }).join('') +
+        '<div class="compose"><label for="adm-new">Neuen Admin hinzufügen (E-Mail seines Rätslio?-Kontos)</label><input type="text" id="adm-new" inputmode="email" autocomplete="off" maxlength="200" placeholder="name@beispiel.de">' +
+        '<label for="adm-role" style="margin-top:10px">Rolle</label><select id="adm-role"><option value="admin">Admin (voller Zugriff)</option><option value="support">Nur Support (Nachrichten lesen und beantworten, nichts löschen, keine Sicherheitsnachrichten)</option></select>' + '<p style="margin:12px 0 0"><button class="btn" id="adm-add" type="button">Hinzufügen</button></p><p class="msg ' + (cls || '') + '" id="adm-msg" role="status">' + esc(note || '') + '</p></div></div>';
+      document.getElementById('adm-add').onclick = async function () {
+        var em = document.getElementById('adm-new').value.trim();
+        var a = await call({ action: 'admin_add', email: em, role: document.getElementById('adm-role').value });
+        if (!a.ok) { var m = document.getElementById('adm-msg'); m.className = 'msg err'; m.textContent = a.error || 'Das hat nicht geklappt.'; return; }
+        load('Admin hinzugefügt. Seine AID steht oben in der Liste.', 'ok');
+      };
+      box.onclick = async function (e) {
+        var b = e.target.closest && e.target.closest('button[data-rm]'); if (!b) return;
+        if (!b.dataset.armed) { b.dataset.armed = '1'; b.textContent = 'Wirklich entfernen?'; return; }
+        b.disabled = true;
+        var a = await call({ action: 'admin_remove', email: b.getAttribute('data-rm') });
+        load(a.ok ? 'Admin entfernt.' : (a.error || 'Das hat nicht geklappt.'), a.ok ? 'ok' : 'err');
+      };
+    }
+    load();
+  }
+
+  (async function () {
+    var s = await sb.auth.getSession();
+    /* Nicht angemeldet: zur Rätslio?-Anmeldung (danach zurück hierher). Kein Admin: zu Rätslio?. */
+    if (!s.data || !s.data.session) { location.replace('/beta/login/?next=' + encodeURIComponent(id ? '/beta/answer/' + id + '/' : '/beta/answer/')); return; }
+    if (!id) { showPush(); showAdmins(); await route(); return; }
+    var r = await call({ action: 'get' });
+    if (r.denied) { toSite(); return; }
+    if (!r.ok) { card('<p style="margin:0 0 14px">' + esc(r.error || 'Kein Zugriff.') + '</p><a class="btn" href="/beta/answer/">Alle Nachrichten</a>'); return; }
+    render(r.ticket);
+    call({ action: 'whoami' }).then(function (w) { if (w && w.role === 'support') { var d = document.getElementById('delt'); if (d) d.style.display = 'none'; } });
+  })();
+})();
+</script>
+</body>
+</html>
