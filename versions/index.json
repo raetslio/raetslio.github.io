@@ -3,6 +3,11 @@
  "beta": "4.21.0",
  "versions": [
   {
+   "v": "27.0.0",
+   "note": "Version 27.0.0: KI-Support statt FAQ",
+   "added": "2026-12-13T07:35:00Z"
+  },
+  {
    "v": "4.21.0",
    "note": "Versionsverwaltung und geplantes Veröffentlichen",
    "added": "2026-12-13T07:06:55Z"
