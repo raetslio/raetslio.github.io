@@ -24,6 +24,8 @@ verify_jwt = false
 verify_jwt = true
 [functions.support]
 verify_jwt = true
+[functions.support-chat]
+verify_jwt = true
 [functions.support-admin]
 verify_jwt = false
 [functions.user-push]
