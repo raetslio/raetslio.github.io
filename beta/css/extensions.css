@@ -732,31 +732,3 @@ body.rs-numdev #sudoku-keypad,body.rs-numdev #sudoku-keypad-hint,body.rs-numdev 
 .faq-a{overflow:hidden}
 .faq-ai{padding:0 2px 18px;line-height:1.55}
 .faq-foot{margin-top:26px}
-
-/* KI-Support (Hilfe > Chat) */
-.sc-box{display:flex;flex-direction:column;gap:10px}
-.sc-head{display:flex;align-items:center;gap:12px}
-.sc-head small{display:block;color:var(--on-surface-variant,#5c6468);font-size:.8rem}
-.sc-av{flex:none;width:44px;height:44px;border-radius:50%;overflow:hidden;background:#e2e9ee}
-.sc-av img{width:100%;height:100%;display:block}
-.sc-av-d{display:none!important}
-html[data-theme="dark"] .sc-av-l{display:none!important}
-html[data-theme="dark"] .sc-av-d{display:block!important}
-.sc-log{display:flex;flex-direction:column;gap:8px;min-height:180px;max-height:55vh;overflow:auto;padding:4px 0;-webkit-overflow-scrolling:touch}
-.sc-m{max-width:86%;padding:10px 14px;border-radius:18px;line-height:1.4;white-space:pre-wrap;overflow-wrap:anywhere}
-.sc-bot{align-self:flex-start;background:var(--surface-container-low,#eef1ef);border-bottom-left-radius:6px}
-.sc-user{align-self:flex-end;background:var(--primary,#3c5a6e);color:var(--on-primary,#fff);border-bottom-right-radius:6px}
-.sc-wait{opacity:.6}
-.sc-ok{background:#dcebdc;color:#1f3a28}
-.sc-warn{background:#fdecc8;color:#23272a}
-html[data-theme="dark"] .sc-bot{background:#2d3137;color:#e8eaed}
-html[data-theme="dark"] .sc-ok{background:#274a32;color:#e3f3e6}
-html[data-theme="dark"] .sc-warn{background:#5a4a1c;color:#fff4d6}
-.sc-sendbtn{flex:none;width:44px;height:44px;border:0;border-radius:50%;display:flex;align-items:center;justify-content:center;background:var(--primary,#3c5a6e);color:var(--on-primary,#fff);cursor:pointer}
-.sc-sendbtn:disabled{opacity:.5}
-.sc-in{align-items:center}
-.sc-mail{display:flex;gap:8px;flex-wrap:wrap}
-.sc-mail input{flex:1;min-width:180px}
-.sc-in{display:flex;gap:8px;align-items:flex-end}
-.sc-in textarea{flex:1;resize:none;min-height:44px;max-height:120px}
-.sc-foot{margin:0}
