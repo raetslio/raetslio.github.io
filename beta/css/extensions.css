@@ -747,8 +747,14 @@ html[data-theme="dark"] .sc-av-d{display:block!important}
 .sc-bot{align-self:flex-start;background:var(--surface-container-low,#eef1ef);border-bottom-left-radius:6px}
 .sc-user{align-self:flex-end;background:var(--primary,#3c5a6e);color:var(--on-primary,#fff);border-bottom-right-radius:6px}
 .sc-wait{opacity:.6}
-.sc-ok{background:var(--secondary-container,#dcebdc)}
+.sc-ok{background:#dcebdc;color:#1f3a28}
 .sc-warn{background:#fdecc8;color:#23272a}
+html[data-theme="dark"] .sc-bot{background:#2d3137;color:#e8eaed}
+html[data-theme="dark"] .sc-ok{background:#274a32;color:#e3f3e6}
+html[data-theme="dark"] .sc-warn{background:#5a4a1c;color:#fff4d6}
+.sc-sendbtn{flex:none;width:44px;height:44px;border:0;border-radius:50%;display:flex;align-items:center;justify-content:center;background:var(--primary,#3c5a6e);color:var(--on-primary,#fff);cursor:pointer}
+.sc-sendbtn:disabled{opacity:.5}
+.sc-in{align-items:center}
 .sc-mail{display:flex;gap:8px;flex-wrap:wrap}
 .sc-mail input{flex:1;min-width:180px}
 .sc-in{display:flex;gap:8px;align-items:flex-end}
