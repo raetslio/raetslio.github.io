@@ -92,6 +92,21 @@
     vb.onclick = function () { panel(token); };
     b.appendChild(t); b.appendChild(vb);
     document.body.appendChild(b); document.documentElement.style.paddingTop = '34px';
+    /* Versionsnummer aus der Liste (nicht aus dem Zwischenspeicher). Zeigt die Seite noch alte Dateien, wird der Speicher einmal geleert und neu geladen. */
+    function fresh() {
+      var jobs = [];
+      try { if (navigator.serviceWorker) jobs.push(navigator.serviceWorker.getRegistrations().then(function (rs) { return Promise.all(rs.map(function (r) { return r.unregister(); })); })); } catch (e) {}
+      try { if (window.caches) jobs.push(caches.keys().then(function (ks) { return Promise.all(ks.map(function (k) { return caches.delete(k); })); })); } catch (e) {}
+      Promise.all(jobs).catch(function () {}).then(function () { location.reload(); });
+    }
+    fetch('/versions/index.json?t=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : null; }).then(function (j) {
+      if (!j || !j.beta) return;
+      var stale = window.RS_VERSION && window.RS_VERSION !== j.beta, fl = 'rs_beta_fresh_' + j.beta, tried = false;
+      try { tried = !!sessionStorage.getItem(fl); } catch (e) {}
+      if (stale && !tried) { try { sessionStorage.setItem(fl, '1'); } catch (e) {} t.textContent = 'BETA ' + j.beta + ' – lädt neu …'; fresh(); return; }
+      t.textContent = 'BETA ' + j.beta + ' – nur für dich sichtbar' + (stale ? ' (alte Dateien im Speicher)' : '');
+      if (stale) { t.style.textDecoration = 'underline'; t.onclick = fresh; }
+    }).catch(function () {});
   }
   function start() {
     load(async function () {
