@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" width="200" height="200">
+<title>Rätslio 27</title>
+<defs>
+<clipPath id="ct"><rect width="200" height="200" rx="46"/></clipPath>
+<linearGradient id="sk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3c5a6e"/><stop offset=".5" stop-color="#657d90"/><stop offset=".8" stop-color="#a9bfcd"/><stop offset="1" stop-color="#d9e6ee"/></linearGradient>
+<radialGradient id="gl" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#e9b08a" stop-opacity=".9"/><stop offset="1" stop-color="#e9b08a" stop-opacity="0"/></radialGradient>
+<radialGradient id="sun" cx=".4" cy=".35" r=".85"><stop offset="0" stop-color="#f2b48c"/><stop offset="1" stop-color="#d28a60"/></radialGradient>
+<linearGradient id="hl" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3c5a6e"/><stop offset="1" stop-color="#2a4151"/></linearGradient>
+<linearGradient id="top" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f6fafd"/><stop offset="1" stop-color="#cfe0ec"/></linearGradient>
+</defs>
+<g clip-path="url(#ct)"><rect width="200" height="200" fill="url(#sk)"/>
+<path d="M68 0V200M132 0V200M0 68H200M0 132H200" stroke="#d9e6ee" stroke-opacity=".12" stroke-width="2"/>
+<ellipse cx="100" cy="158" rx="96" ry="46" fill="url(#gl)"/>
+<circle cx="100" cy="160" r="26" fill="url(#sun)"/>
+<path d="M-10 166C34 150 74 168 116 160C150 154 178 152 210 160V210H-10Z" fill="url(#hl)"/>
+<path d="M-10 166C34 150 74 168 116 160C150 154 178 152 210 160" fill="none" stroke="#d9e6ee" stroke-opacity=".55" stroke-width="1.4"/></g>
+<g transform="translate(-9 -20)" fill="none" stroke-linejoin="round" stroke-linecap="round" stroke-width="17"><g stroke="#223645" transform="translate(11.0 13.0)"><path d="M42 84C42 63 56 52 72 52C89 52 100 63 100 80C100 93 91 102 80 111L42 144H104"/><path d="M114 54H166L134 144"/></g><g stroke="#273d4d" transform="translate(9.8 11.7)"><path d="M42 84C42 63 56 52 72 52C89 52 100 63 100 80C100 93 91 102 80 111L42 144H104"/><path d="M114 54H166L134 144"/></g><g stroke="#2c4556" transform="translate(8.6 10.4)"><path d="M42 84C42 63 56 52 72 52C89 52 100 63 100 80C100 93 91 102 80 111L42 144H104"/><path d="M114 54H166L134 144"/></g><g stroke="#324d60" transform="translate(7.4 9.1)"><path d="M42 84C42 63 56 52 72 52C89 52 100 63 100 80C100 93 91 102 80 111L42 144H104"/><path d="M114 54H166L134 144"/></g><g stroke="#3a5a6e" transform="translate(6.2 7.8)"><path d="M42 84C42 63 56 52 72 52C89 52 100 63 100 80C100 93 91 102 80 111L42 144H104"/><path d="M114 54H166L134 144"/></g><g stroke="#436578" transform="translate(5.0 6.5)"><path d="M42 84C42 63 56 52 72 52C89 52 100 63 100 80C100 93 91 102 80 111L42 144H104"/><path d="M114 54H166L134 144"/></g><g stroke="#4d7185" transform="translate(3.8 5.2)"><path d="M42 84C42 63 56 52 72 52C89 52 100 63 100 80C100 93 91 102 80 111L42 144H104"/><path d="M114 54H166L134 144"/></g><g stroke="#587d91" transform="translate(2.6 3.9)"><path d="M42 84C42 63 56 52 72 52C89 52 100 63 100 80C100 93 91 102 80 111L42 144H104"/><path d="M114 54H166L134 144"/></g><g stroke="#658a9e" transform="translate(1.4 2.6)"><path d="M42 84C42 63 56 52 72 52C89 52 100 63 100 80C100 93 91 102 80 111L42 144H104"/><path d="M114 54H166L134 144"/></g><g stroke="#7497ab" transform="translate(0.6 1.3)"><path d="M42 84C42 63 56 52 72 52C89 52 100 63 100 80C100 93 91 102 80 111L42 144H104"/><path d="M114 54H166L134 144"/></g><g stroke="url(#top)"><path d="M42 84C42 63 56 52 72 52C89 52 100 63 100 80C100 93 91 102 80 111L42 144H104"/><path d="M114 54H166L134 144"/></g></g>
+<rect x="1.5" y="1.5" width="197" height="197" rx="44.5" fill="none" stroke="#657d90" stroke-width="3.4"/>
+</svg>
