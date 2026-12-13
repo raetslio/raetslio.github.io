@@ -61,7 +61,7 @@ Deno.serve(async (req) => {
     if (action === 'check') return json({ ok: true });
     if (action === 'plans') {
       const r = await db.from('beta_plan').select('id,version,run_at,status,error').in('status', ['pending', 'failed']).order('run_at');
-      if (r.error) return json({ ok: false, error: 'Zeitplan-Tabelle fehlt (supabase/beta_plan.sql ausführen)' }, 500);
+      if (r.error) return json({ ok: false, error: 'Zeitplan-Tabelle nicht lesbar: ' + (r.error.message || r.error.code || 'unbekannt') + ' (supabase/beta_plan.sql ausgeführt?)' }, 500);
       return json({ ok: true, plans: r.data });
     }
     const version = String(body.version || '');
