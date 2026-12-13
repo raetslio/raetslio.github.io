@@ -59,7 +59,7 @@ def build_beta(v):
     subprocess.check_call([sys.executable, '.github/scripts/beta-build.py', zpath(v)])
 
 def newest(ix):
-    return ix['versions'][0]['v'] if ix['versions'] else None
+    return max((e['v'] for e in ix['versions']), key=key) if ix['versions'] else None
 
 cmd = sys.argv[1] if len(sys.argv) > 1 else ''
 ver = sys.argv[2] if len(sys.argv) > 2 else ''
