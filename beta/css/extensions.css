@@ -760,3 +760,9 @@ html[data-theme="dark"] .sc-warn{background:#5a4a1c;color:#fff4d6}
 .sc-in{display:flex;gap:8px;align-items:flex-end}
 .sc-in textarea{flex:1;resize:none;min-height:44px;max-height:120px}
 .sc-foot{margin:0}
+
+.sc-head>div{flex:1;min-width:0}
+.sc-clear{flex:none;width:38px;height:38px;border:0;border-radius:50%;background:transparent;color:var(--on-surface-variant,#5c6468);display:flex;align-items:center;justify-content:center;cursor:pointer}
+.sc-clear:hover{background:var(--surface-container-low,#eef1ef)}
+/* KI-Funktionen aus (Einstellungen > Darstellung > Personalisierung) */
+.rs-noai #hilfe-t-chat,.rs-noai #hilfe-chat,.rs-noai #ws-ai-box,.rs-noai #bk-ai-box{display:none!important}

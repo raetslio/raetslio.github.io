@@ -4,8 +4,8 @@
  "versions": [
   {
    "v": "27.0.0",
-   "note": "KI-Support: Antworten robuster, Senden-Symbol, lesbare Meldung",
-   "added": "2026-12-13T07:56:07Z"
+   "note": "Einstellungen: ruhiger Seitenwechsel",
+   "added": "2026-12-13T08:10:24Z"
   },
   {
    "v": "4.21.0",

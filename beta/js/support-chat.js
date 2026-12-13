@@ -51,6 +51,11 @@
       if (!/^[^\s@<>"',;]+@[^\s@<>"',;]+\.[^\s@<>"',;]{2,}$/.test(em)) { add('bot', 'Bitte gib eine gültige E-Mail-Adresse an.', 'warn'); return; }
       this.disabled = true; var b = this; forward(em).then(function () { b.disabled = false; });
     };
+    $('sc-clear').onclick = function () {
+      if (busy) return; msgs = []; pending = null; sent = false; save();
+      try { sessionStorage.removeItem(KEY); } catch (e) {}
+      $('sc-log').textContent = ''; $('sc-mail').classList.add('hidden'); $('sc-email').value = ''; add('bot', HELLO);
+    };
     $('sc-to-sup').onclick = function () { if (window.rsHilfeTab) window.rsHilfeTab('sup'); window.scrollTo(0, 0); };
   }
   document.addEventListener('DOMContentLoaded', init); setTimeout(init, 0); setTimeout(init, 800);
