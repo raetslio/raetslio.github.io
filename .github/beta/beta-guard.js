@@ -108,13 +108,29 @@
       if (stale) { t.style.textDecoration = 'underline'; t.onclick = fresh; }
     }).catch(function () {});
   }
+  /* Leiste im abgemeldeten Test-Modus der Beta */
+  function barOut() {
+    var b = document.createElement('div');
+    b.style.cssText = 'position:fixed;top:0;left:0;right:0;height:34px;z-index:2147483646;display:flex;align-items:center;gap:8px;padding:0 10px;background:#d9946e;color:#23272a;font:600 13px system-ui,sans-serif;box-sizing:border-box';
+    var t = document.createElement('span'); t.textContent = 'BETA – abgemeldet (Test-Ansicht)'; t.style.flex = '1'; t.style.whiteSpace = 'nowrap'; t.style.overflow = 'hidden'; t.style.textOverflow = 'ellipsis';
+    var x = document.createElement('button'); x.type = 'button'; x.textContent = 'Beta verlassen';
+    x.style.cssText = 'border:0;border-radius:6px;padding:5px 10px;font:600 13px system-ui,sans-serif;background:#23272a;color:#fff;cursor:pointer';
+    x.onclick = function () { try { localStorage.removeItem('rs_beta_ok'); } catch (e) {} location.replace('/start/'); };
+    b.appendChild(t); b.appendChild(x); document.body.appendChild(b); document.documentElement.style.paddingTop = '34px';
+  }
   function start() {
     load(async function () {
       var sb = window.supabase.createClient(URL_, KEY, { auth: { persistSession: true, autoRefreshToken: false } });
       var s = null; try { s = (await sb.auth.getSession()).data.session; } catch (e) {}
-      if (!s) return go('/login/?next=' + encodeURIComponent(location.pathname + location.search) + location.hash);
+      if (!s) {
+        /* Abgemeldet: Hat ein Oberadmin die Beta in den letzten 12 Stunden geöffnet, bleibt die Beta sichtbar (zum Testen der Anmeldeseite). Alle Aktionen brauchen weiter die Anmeldung. */
+        var ok = 0; try { ok = +localStorage.getItem('rs_beta_ok') || 0; } catch (e) {}
+        if (ok && Date.now() - ok < 12 * 36e5) { show(); barOut(); return; }
+        return go('/login/?next=' + encodeURIComponent(location.pathname + location.search) + location.hash);
+      }
       var j; try { j = await call(s.access_token, 'check'); } catch (e) { return msg('Beta nicht erreichbar', 'Keine Verbindung zum Server. Lade die Seite neu.'); }
       if (!j || !j.ok) return (j && j.status === 401 ? go('/login/?next=' + encodeURIComponent(location.pathname + location.search)) : msg('Kein Zugriff auf die Beta', 'Die Beta ist nur für Oberadmins sichtbar. Du bist mit einem Konto angemeldet, das dafür nicht freigeschaltet ist' + (j && j.status ? ' (Antwort ' + j.status + (j.error ? ': ' + String(j.error).replace(/[<>&]/g, '') : '') + ')' : '') + '.'));
+      try { localStorage.setItem('rs_beta_ok', String(Date.now())); } catch (e) {}
       show(); bar(s.access_token);
     });
   }
