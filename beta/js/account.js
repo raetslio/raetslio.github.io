@@ -604,7 +604,7 @@
       '<div style="display:flex;flex-wrap:wrap;gap:8px;justify-content:space-between">' +
       '<button type="button" class="btn btn-sm" onclick="RSAUTH.show(\'' + (reg ? 'login' : 'register') + '\')">' + (reg ? 'Schon ein Konto? Anmelden' : 'Neu hier? Registrieren') + '</button>' +
       (reg ? '' : '<button type="button" class="btn btn-sm" onclick="RSAUTH.show(\'forgot\')">Passwort vergessen?</button>') + '</div>' +
-      '<div style="text-align:center"><a class="btn btn-sm" href="/beta/support/">Hilfe &amp; FAQ</a></div>';
+      '<div style="text-align:center"><a class="btn btn-sm" href="/beta/support/">Hilfe &amp; Support</a></div>';
     var pw = $('acct-pw'); if (pw) pw.addEventListener('keydown', function (e) { if (e.key === 'Enter') (reg ? RSAUTH.register : RSAUTH.login)(); });
   }
   function val(id) { var e = $(id); return e ? e.value : ''; }
@@ -1243,6 +1243,14 @@
     /* Support-Nachricht senden (für die Seite /support/). Gibt { ok, kind, text } zurück, zeigt selbst nichts an. */
     remCall: async function (action, body) {
       try { var r = await sb.functions.invoke('user-push', { body: Object.assign({ action: action }, body || {}) }); if (r.error) return { ok: false, error: 'Keine Verbindung zum Server.' }; return r.data || { ok: false }; } catch (e) { return { ok: false, error: 'Keine Verbindung zum Server.' }; }
+    },
+    isLoggedIn: function () { return !!user; },
+    chatPost: async function (messages) {
+      try {
+        var r = await sb.functions.invoke('support-chat', { body: { messages: messages } });
+        if (r.error) { var st = r.error.context && r.error.context.status; return { ok: false, error: st === 404 ? 'Der KI-Support ist noch nicht eingerichtet. Du kannst dem Support direkt schreiben.' : 'Der KI-Support ist gerade nicht erreichbar. Bitte versuche es später erneut.' }; }
+        return r.data || { ok: false, error: 'Keine Antwort erhalten.' };
+      } catch (e) { return { ok: false, error: 'Der KI-Support ist gerade nicht erreichbar. Bitte versuche es später erneut.' }; }
     },
     supportPost: async function (topic, message, page, extra) {
       var m = String(message || '').trim(), t = topic || 'question', em = '';
