@@ -133,6 +133,7 @@
       try { r = await sb.auth.signInWithPassword({ email: e, password: p, options: capOpt() }); } finally { otpGate = false; }
       if (r.error) { capReset(); if (r.error.code === 'invalid_credentials' || /invalid login/i.test(r.error.message || '')) await lockFail(e); msg(err(r.error), 'error'); return; }
       lockClear(e);
+      try { localStorage.setItem('rs_pw_email', e.toLowerCase()); } catch (x) {}
       var umd = (r.data && r.data.user && r.data.user.user_metadata) || {};
       if (umd.otp_required) {
         /* Passwort stimmt, aber der Code per E-Mail fehlt noch: Sitzung sofort wieder beenden */
@@ -243,6 +244,17 @@
       try { var r = await sb.functions.invoke('user-push', { body: Object.assign({ action: action }, body || {}) }); if (r.error) return { ok: false, error: 'Keine Verbindung zum Server.' }; return r.data || { ok: false }; } catch (e) { return { ok: false, error: 'Keine Verbindung zum Server.' }; }
     },
     isLoggedIn: function () { return !!user; },
+    kaPick: function (i) { kaSel = i; msg(''); render(); },
+    kaBack: function () { kaSel = -1; msg(''); render(); },
+    kaOther: function () { kaSkip = true; kaSel = -1; kaEdit = false; msg(''); render(); },
+    kaShow: function () { kaSkip = false; kaSel = -1; view = 'login'; msg(''); render(); },
+    kaEditTog: function () { kaEdit = !kaEdit; render(); },
+    kaRow: function (i) { var el = $('rs-ka-r' + i), was = el && el.classList.contains('rs-ka-open'); Array.prototype.slice.call(document.querySelectorAll('.rs-ka-open')).forEach(function (x) { x.classList.remove('rs-ka-open'); }); if (el && !was) el.classList.add('rs-ka-open'); },
+    kaDel: function (i) {
+      var el = $('rs-ka-r' + i); if (el) { el.style.maxHeight = '0'; el.style.opacity = '0'; }
+      setTimeout(function () { var l = kaGet(); l.splice(i, 1); kaSet(l); if (!l.length) { kaEdit = false; kaSkip = false; } render(); }, 290);
+    },
+    kaForgot: function () { var a = kaGet()[kaSel], e = a ? a.e : ''; view = 'forgot'; msg(''); render(); var f = $('acct-email'); if (f) f.value = e; },
     chatPost: async function (messages) {
       try {
         var r = await sb.functions.invoke('support-chat', { body: { messages: messages } });
@@ -281,6 +293,17 @@
       if (!(await rsConfirm('Möchtest du dich wirklich abmelden?', { title: 'Abmelden?', ok: 'Abmelden', danger: true }))) return;
       clearTimeout(pushTimer); if (user) await sync();
       try { if (user) localStorage.removeItem(HK + '_' + user.id); } catch (e) {}
+      try {
+        var pe = (localStorage.getItem('rs_pw_email') || ''), ue = user && user.email ? user.email.toLowerCase() : '';
+        if (user && ue && pe === ue) {
+          var md = user.user_metadata || {}, nm = md.display_name || md.full_name || md.name || ue.split('@')[0], kl = kaGet(), ix = -1;
+          kl.forEach(function (x, j) { if (x.e.toLowerCase() === ue) ix = j; });
+          if (ix >= 0) { kl[ix].n = nm; kaSet(kl); }
+          else if (await rsConfirm('Soll dieses Konto auf diesem Gerät gemerkt werden? Beim nächsten Mal meldest du dich dann mit einem Tipp und deinem Passwort an. Gespeichert werden nur Name und E-Mail, nie dein Passwort.', { title: 'Konto merken?', ok: 'Merken', cancel: 'Nicht merken' })) { kl.push({ e: ue, n: nm }); kaSet(kl); }
+        }
+        localStorage.removeItem('rs_pw_email');
+      } catch (e) {}
+      kaSkip = false; kaSel = -1; kaEdit = false;
       noAutoPk(); await sb.auth.signOut(); loggedIn(null); view = 'login'; render(); msg('Abgemeldet.', 'info');
     },
     logoutAll: async function () {
@@ -311,6 +334,7 @@
       noAutoPk(); await sb.auth.signOut().catch(function () {}); loggedIn(null); view = 'login'; render(); msg('Dein Konto wurde gelöscht. Wir haben dir eine Mail geschickt.', 'success');
     },
     google: async function () {
+      try { localStorage.removeItem('rs_pw_email'); } catch (x) {}
       msg('Weiterleitung zu Google …', 'info'); markFresh(); try { sessionStorage.setItem('rs_oauth_prov', 'google'); } catch (e) {}
       var r = await sb.auth.signInWithOAuth({ provider: 'google', options: { redirectTo: location.origin + location.pathname } });
       if (r.error) { try { sessionStorage.removeItem('rs_fresh_login'); } catch (e) {} msg(err(r.error), 'error'); }
@@ -342,6 +366,7 @@
       render(); msg(provName(prov) + ' wurde getrennt.', 'success');
     },
     passkeyLogin: async function (auto) {
+      try { localStorage.removeItem('rs_pw_email'); } catch (x) {}
       /* auto === true: automatischer Versuch beim Öffnen der Anmeldeseite (erst wenn das Captcha gelöst ist, bei Abbruch ohne Fehlermeldung) */
       if (auto === true) { if (capOn() && !capToken) return; } else if (capNeed()) return;
       msg('Passkey wird abgefragt …', 'info');
@@ -367,7 +392,7 @@
       markFresh(); view = 'login'; loggedIn(r.data.session); msg('Angemeldet.', 'success'); sync();
     },
     otpAgain: function () { otpStage = 'send'; msg(''); render(); },
-    otpCancel: function () { otpEmail = ''; view = 'login'; msg(''); render(); },
+    otpCancel: function () { try { localStorage.removeItem('rs_pw_email'); } catch (x) {} otpEmail = ''; view = 'login'; msg(''); render(); },
     otpToggle: async function (on) {
       var r = await sb.auth.updateUser({ data: { otp_required: !!on } });
       if (r.error) { msg(err(r.error), 'error'); var cb = $('acct-otp-req'); if (cb) cb.checked = !on; return; }
@@ -427,6 +452,7 @@
       msg('Zugang gelöscht.', 'success'); loadPasskeys();
     },
     github: async function () {
+      try { localStorage.removeItem('rs_pw_email'); } catch (x) {}
       msg('Weiterleitung zu GitHub …', 'info'); markFresh(); try { sessionStorage.setItem('rs_oauth_prov', 'github'); } catch (e) {}
       var r = await sb.auth.signInWithOAuth({ provider: 'github', options: { redirectTo: location.origin + location.pathname } });
       if (r.error) { try { sessionStorage.removeItem('rs_fresh_login'); } catch (e) {} msg(err(r.error), 'error'); }

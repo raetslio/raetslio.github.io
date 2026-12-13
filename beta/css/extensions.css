@@ -766,3 +766,29 @@ html[data-theme="dark"] .sc-warn{background:#5a4a1c;color:#fff4d6}
 .sc-clear:hover{background:var(--surface-container-low,#eef1ef)}
 /* KI-Funktionen aus (Einstellungen > Darstellung > Personalisierung) */
 .rs-noai #hilfe-t-chat,.rs-noai #hilfe-chat,.rs-noai #ws-ai-box,.rs-noai #bk-ai-box{display:none!important}
+
+/* Gespeicherte Konten (Anmeldeseite) */
+.rs-ka-top{display:flex;justify-content:flex-end;min-height:0}
+.rs-ka-check{width:38px;height:38px;border:0;border-radius:50%;background:#0a84ff;color:#fff;display:flex;align-items:center;justify-content:center;cursor:pointer}
+.rs-ka-list{background:var(--surface-container-low,#eef1ef);border-radius:20px;overflow:hidden;width:100%}
+.rs-ka-row{position:relative;overflow:hidden;max-height:90px;transition:max-height .28s ease,opacity .28s ease;background:var(--surface-container-low,#eef1ef)}
+.rs-ka-row+.rs-ka-row::before{content:"";position:absolute;z-index:2;top:0;left:72px;right:0;height:1px;background:var(--outline-variant,rgba(0,0,0,.12))}
+.rs-ka-edit .rs-ka-row+.rs-ka-row::before{left:100px}
+.rs-ka-in{position:relative;z-index:1;display:flex;align-items:center;gap:12px;padding:12px 14px;background:var(--surface-container-low,#eef1ef);transition:transform .28s ease}
+.rs-ka-main{all:unset;box-sizing:border-box;display:flex;align-items:center;gap:12px;flex:1;min-width:0;cursor:pointer}
+.rs-ka-edit .rs-ka-main{cursor:default}
+.rs-ka-av{flex:none;border-radius:50%;color:#fff;display:inline-flex;align-items:center;justify-content:center;font-weight:600}
+.rs-ka-txt{flex:1;min-width:0;display:flex;flex-direction:column}
+.rs-ka-txt b{font-weight:500;font-size:1.05rem}
+.rs-ka-txt span{font-size:.85rem;color:var(--on-surface-variant,#5c6468);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rs-ka-chev{flex:none;color:var(--on-surface-variant,#5c6468)}
+.rs-ka-min{all:unset;cursor:pointer;display:flex;flex:none;transition:transform .25s}
+.rs-ka-del{position:absolute;z-index:0;right:12px;top:50%;transform:translateY(-50%);border:0;border-radius:999px;background:#ff453a;color:#fff;font:inherit;font-size:.9rem;font-weight:500;padding:8px 15px;cursor:pointer;opacity:0;pointer-events:none;transition:opacity .2s}
+.rs-ka-open .rs-ka-in{transform:translateX(-104px)}
+.rs-ka-open .rs-ka-min{transform:rotate(-90deg)}
+.rs-ka-open .rs-ka-del{opacity:1;pointer-events:auto}
+.rs-ka-back{all:unset;cursor:pointer;display:inline-flex;align-items:center;color:var(--primary);align-self:flex-start}
+.rs-ka-who{display:flex;flex-direction:column;align-items:center;gap:2px;text-align:center}
+.rs-ka-who b{font-size:1.25rem;font-weight:600;margin-top:8px}
+.rs-ka-who span.rs-ka-av{margin:0}
+.rs-ka-who>span:last-child{color:var(--on-surface-variant,#5c6468);font-size:.9rem}
