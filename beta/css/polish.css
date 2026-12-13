@@ -133,9 +133,3 @@ html[data-theme="dark"].rs-rot > #rs-turn#rs-turn#rs-turn, html[data-theme="dark
 @media (prefers-reduced-motion: reduce) { #rs-turn *, #rs-sleep * { animation: none !important; transition: none !important; } #rs-sleep .z { opacity: .8; } }
 html.rs-rot > body { display: none !important; }
 html.rs-rot > #rs-turn#rs-turn#rs-turn { position: fixed; display: flex !important; flex-direction: column; align-items: center; justify-content: center; text-align: center; z-index: 2147483647; visibility: visible !important; }
-
-/* Einstellungen: ruhiger Seitenwechsel (kein weiches Hochscrollen mehr, kein seitliches Überlaufen beim Hereingleiten) */
-@media (max-width: 759px) {
-  body.rs-konto .acct-layout { overflow-x: clip; }
-  .acct-pane.rs-slide-in, .acct-nav.rs-slide-back { will-change: transform, opacity; }
-}
