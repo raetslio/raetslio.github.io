@@ -53,7 +53,7 @@ Deno.serve(async (req) => {
         const x = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`, {
           method: 'POST', signal: AbortSignal.timeout(25000),
           headers: { 'Content-Type': 'application/json', 'x-goog-api-key': key },
-          body: JSON.stringify({ contents, generationConfig: { temperature: 0.3, maxOutputTokens: 700, thinkingConfig: { thinkingLevel: 'minimal' } } }),
+          body: JSON.stringify({ contents, generationConfig: { temperature: 0.3, maxOutputTokens: 700, thinkingConfig: { thinkingLevel: 'minimal' }, ...(model.startsWith('gemini') ? { responseMimeType: 'application/json' } : {}) } }),
         });
         if (!x.ok) { lastStatus = x.status; console.error('support-chat', model, x.status, (await x.text()).slice(0, 300)); continue; }
         const j = await x.json();
@@ -68,7 +68,12 @@ Deno.serve(async (req) => {
     try {
       const o = JSON.parse(text.slice(a, b + 1));
       antwort = String(o.antwort ?? '').trim(); weiter = o.weiterleiten === true; zus = String(o.zusammenfassung ?? '').trim();
-    } catch { antwort = ''; weiter = true; }
+    } catch {
+      // Keine saubere JSON-Antwort: Text trotzdem verwenden (ohne Code-Zäune), statt unnötig an den Support zu leiten.
+      const m = text.match(/"antwort"\s*:\s*"((?:[^"\\]|\\.)*)"/);
+      antwort = (m ? m[1].replace(/\\n/g, '\n').replace(/\\"/g, '"') : text.replace(/```(?:json)?/g, '').replace(/[{}]/g, '').trim());
+      weiter = /"weiterleiten"\s*:\s*true/.test(text);
+    }
     if (!antwort) { antwort = 'Da bin ich nicht sicher. Ich schreibe dem Support, damit er dir weiterhilft.'; weiter = true; }
     return reply({ ok: true, antwort: antwort.slice(0, 1500), weiterleiten: weiter, zusammenfassung: zus.slice(0, 400) });
   } catch (e) {
