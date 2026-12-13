@@ -20,7 +20,7 @@ root_pats = [
 ]
 HEAD = ('<meta name="robots" content="noindex, nofollow">'
         '<style id="beta-hide">html{visibility:hidden!important}</style>'
-        '<script src="/beta/beta-guard.js"></script>')
+        '<script src="/beta/beta-guard.js?v=' + str(int(__import__('time').time())) + '"></script>')
 
 for d, _, files in os.walk('beta'):
     for f in files:
