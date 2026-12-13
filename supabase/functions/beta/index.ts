@@ -1,7 +1,7 @@
 // Beta-Steuerung: nur für Oberadmins (E-Mail steht im Supabase-Geheimnis SUPER_ADMIN_EMAILS).
 // action: check | plans | plan (version, run_at) | unplan (id) | deploy (version) | delete (version) | preview (version)
-// run_due: nur für den Zeitplaner (pg_cron, Kopfzeile x-cron-secret = Geheimnis CRON_SECRET), startet fällige Veröffentlichungen.
-// Einmalig nötig: GH_DEPLOY_TOKEN (GitHub-Token, nur "Actions: Read and write"), CRON_SECRET; Tabelle aus supabase/beta_plan.sql.
+// run_due: nur für den Zeitplaner (pg_cron, Kopfzeile x-cron-secret = Geheimnis BETA_CRON_SECRET), startet fällige Veröffentlichungen.
+// Einmalig nötig: GH_DEPLOY_TOKEN (GitHub-Token, nur "Actions: Read and write"), BETA_CRON_SECRET; Tabelle aus supabase/beta_plan.sql.
 // Optional: GH_REPO (Standard raetslio/raetslio.github.io), GH_BRANCH (Standard main).
 // Die Funktion prüft die Anmeldung selbst (verify_jwt = false in config.toml, damit der Zeitplaner sie ohne Anmeldung aufrufen kann).
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
@@ -39,7 +39,7 @@ Deno.serve(async (req) => {
     const action = String(body.action || '');
 
     if (action === 'run_due') {  // Zeitplaner: pro Minute höchstens eine Veröffentlichung (GitHub reiht sonst nur eine wartende ein)
-      const sec = Deno.env.get('CRON_SECRET');
+      const sec = Deno.env.get('BETA_CRON_SECRET');
       if (!sec || req.headers.get('x-cron-secret') !== sec) return json({ ok: false, error: 'Kein Zugriff' }, 403);
       const { data } = await db.from('beta_plan').select('*').eq('status', 'pending').lte('run_at', new Date().toISOString()).order('run_at').limit(1);
       const p = data && data[0];
