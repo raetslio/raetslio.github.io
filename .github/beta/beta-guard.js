@@ -104,7 +104,7 @@
       var stale = window.RS_VERSION && window.RS_VERSION !== j.beta, fl = 'rs_beta_fresh_' + j.beta, tried = false;
       try { tried = !!sessionStorage.getItem(fl); } catch (e) {}
       if (stale && !tried) { try { sessionStorage.setItem(fl, '1'); } catch (e) {} t.textContent = 'BETA ' + j.beta + ' – lädt neu …'; fresh(); return; }
-      t.textContent = 'BETA ' + j.beta + ' – nur für dich sichtbar' + (stale ? ' (alte Dateien im Speicher)' : '');
+      t.textContent = 'BETA ' + j.beta + ' – nur für dich sichtbar · Abmelden erlaubt' + (stale ? ' (alte Dateien im Speicher)' : '');
       if (stale) { t.style.textDecoration = 'underline'; t.onclick = fresh; }
     }).catch(function () {});
   }
