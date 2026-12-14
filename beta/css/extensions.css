@@ -732,3 +732,63 @@ body.rs-numdev #sudoku-keypad,body.rs-numdev #sudoku-keypad-hint,body.rs-numdev 
 .faq-a{overflow:hidden}
 .faq-ai{padding:0 2px 18px;line-height:1.55}
 .faq-foot{margin-top:26px}
+
+/* KI-Support (Hilfe > Chat) */
+.sc-box{display:flex;flex-direction:column;gap:10px}
+.sc-head{display:flex;align-items:center;gap:12px}
+.sc-head small{display:block;color:var(--on-surface-variant,#5c6468);font-size:.8rem}
+.sc-av{flex:none;width:44px;height:44px;border-radius:50%;overflow:hidden;background:#e2e9ee}
+.sc-av img{width:100%;height:100%;display:block}
+.sc-av-d{display:none!important}
+html[data-theme="dark"] .sc-av-l{display:none!important}
+html[data-theme="dark"] .sc-av-d{display:block!important}
+.sc-log{display:flex;flex-direction:column;gap:8px;min-height:180px;max-height:55vh;overflow:auto;padding:4px 0;-webkit-overflow-scrolling:touch}
+.sc-m{max-width:86%;padding:10px 14px;border-radius:18px;line-height:1.4;white-space:pre-wrap;overflow-wrap:anywhere}
+.sc-bot{align-self:flex-start;background:var(--surface-container-low,#eef1ef);border-bottom-left-radius:6px}
+.sc-user{align-self:flex-end;background:var(--primary,#3c5a6e);color:var(--on-primary,#fff);border-bottom-right-radius:6px}
+.sc-wait{opacity:.6}
+.sc-ok{background:#dcebdc;color:#1f3a28}
+.sc-warn{background:#fdecc8;color:#23272a}
+html[data-theme="dark"] .sc-bot{background:#2d3137;color:#e8eaed}
+html[data-theme="dark"] .sc-ok{background:#274a32;color:#e3f3e6}
+html[data-theme="dark"] .sc-warn{background:#5a4a1c;color:#fff4d6}
+.sc-sendbtn{flex:none;width:44px;height:44px;border:0;border-radius:50%;display:flex;align-items:center;justify-content:center;background:var(--primary,#3c5a6e);color:var(--on-primary,#fff);cursor:pointer}
+.sc-sendbtn:disabled{opacity:.5}
+.sc-in{align-items:center}
+.sc-mail{display:flex;gap:8px;flex-wrap:wrap}
+.sc-mail input{flex:1;min-width:180px}
+.sc-in{display:flex;gap:8px;align-items:flex-end}
+.sc-in textarea{flex:1;resize:none;min-height:44px;max-height:120px}
+.sc-foot{margin:0}
+
+.sc-head>div{flex:1;min-width:0}
+.sc-clear{flex:none;width:38px;height:38px;border:0;border-radius:50%;background:transparent;color:var(--on-surface-variant,#5c6468);display:flex;align-items:center;justify-content:center;cursor:pointer}
+.sc-clear:hover{background:var(--surface-container-low,#eef1ef)}
+/* KI-Funktionen aus (Einstellungen > Darstellung > Personalisierung) */
+.rs-noai #hilfe-t-chat,.rs-noai #hilfe-chat,.rs-noai #ws-ai-box,.rs-noai #bk-ai-box{display:none!important}
+
+/* Gespeicherte Konten (Anmeldeseite) */
+.rs-ka-top{display:flex;justify-content:flex-end;min-height:0}
+.rs-ka-check{width:38px;height:38px;border:0;border-radius:50%;background:#0a84ff;color:#fff;display:flex;align-items:center;justify-content:center;cursor:pointer}
+.rs-ka-list{background:var(--surface-container-low,#eef1ef);border-radius:20px;overflow:hidden;width:100%}
+.rs-ka-row{position:relative;overflow:hidden;max-height:90px;transition:max-height .28s ease,opacity .28s ease;background:var(--surface-container-low,#eef1ef)}
+.rs-ka-row+.rs-ka-row::before{content:"";position:absolute;z-index:2;top:0;left:72px;right:0;height:1px;background:var(--outline-variant,rgba(0,0,0,.12))}
+.rs-ka-edit .rs-ka-row+.rs-ka-row::before{left:100px}
+.rs-ka-in{position:relative;z-index:1;display:flex;align-items:center;gap:12px;padding:12px 14px;background:var(--surface-container-low,#eef1ef);transition:transform .28s ease}
+.rs-ka-main{all:unset;box-sizing:border-box;display:flex;align-items:center;gap:12px;flex:1;min-width:0;cursor:pointer}
+.rs-ka-edit .rs-ka-main{cursor:default}
+.rs-ka-av{flex:none;border-radius:50%;color:#fff;display:inline-flex;align-items:center;justify-content:center;font-weight:600}
+.rs-ka-txt{flex:1;min-width:0;display:flex;flex-direction:column}
+.rs-ka-txt b{font-weight:500;font-size:1.05rem}
+.rs-ka-txt span{font-size:.85rem;color:var(--on-surface-variant,#5c6468);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rs-ka-chev{flex:none;color:var(--on-surface-variant,#5c6468)}
+.rs-ka-min{all:unset;cursor:pointer;display:flex;flex:none;transition:transform .25s}
+.rs-ka-del{position:absolute;z-index:0;right:12px;top:50%;transform:translateY(-50%);border:0;border-radius:999px;background:#ff453a;color:#fff;font:inherit;font-size:.9rem;font-weight:500;padding:8px 15px;cursor:pointer;opacity:0;pointer-events:none;transition:opacity .2s}
+.rs-ka-open .rs-ka-in{transform:translateX(-104px)}
+.rs-ka-open .rs-ka-min{transform:rotate(-90deg)}
+.rs-ka-open .rs-ka-del{opacity:1;pointer-events:auto}
+.rs-ka-back{all:unset;cursor:pointer;display:inline-flex;align-items:center;color:var(--primary);align-self:flex-start}
+.rs-ka-who{display:flex;flex-direction:column;align-items:center;gap:2px;text-align:center}
+.rs-ka-who b{font-size:1.25rem;font-weight:600;margin-top:8px}
+.rs-ka-who span.rs-ka-av{margin:0}
+.rs-ka-who>span:last-child{color:var(--on-surface-variant,#5c6468);font-size:.9rem}
