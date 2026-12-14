@@ -623,7 +623,6 @@ function wsAiWords(btn) {
   var t = (document.getElementById('ws-ai-theme').value || '').trim();
   if (!(n >= 1 && n <= 30)) { showWsFeedback('Bitte eine Anzahl von 1 bis 30 eingeben.', 'error'); return; }
   if (t.length < 1 || t.length > 30) { showWsFeedback('Das Thema braucht 1 bis 30 Buchstaben.', 'error'); return; }
-  if (window.rsViewPrefs && rsViewPrefs.get('noai')) { showWsFeedback('Die KI-Funktionen sind in den Einstellungen ausgeschaltet.', 'error'); return; }
   if (!window.RSAUTH || !RSAUTH.invoke) { showWsFeedback('Bitte melde dich an, um die KI zu nutzen.', 'error'); return; }
   var old = btn.textContent; btn.disabled = true; btn.textContent = 'Wörter werden erzeugt …';
   RSAUTH.invoke('suchsel-woerter', { anzahl: n, thema: t }).then(function (r) {
