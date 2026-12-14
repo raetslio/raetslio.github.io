@@ -782,11 +782,11 @@
     function o(v, t) { return '<option value="' + v + '"' + (f === v ? ' selected' : '') + '>' + t + '</option>'; }
     return '<div class="panel-subblock"><span class="label">Schrift</span><select class="select-control" aria-label="Schrift" onchange="RSAUTH.setFont(this.value)">' + o('sans', 'Rätslio Sans (Standard)') + o('classic', 'Outfit und Hanken Grotesk') + '</select><p class="muted-note">Nur die gewählte Schrift wird geladen. Gilt nur auf diesem Gerät.</p></div>';
   }
-  /* Startbildschirm-Icon: immer dasselbe (kein Auswahl-Menü mehr). Rätslio-Blau mit Raster, hellem Zeichen und orangem Pünktchen. Gilt für neu hinzugefügte Web-Apps. */
+  /* Startbildschirm-Icon: immer dasselbe (kein Auswahl-Menü mehr). Rätslio-Blau mit dezentem Raster, weißem Zeichen und orangem Pünktchen: iOS dunkelt es im Dunkelmodus selbst ab. Gilt für neu hinzugefügte Web-Apps. */
   function hiApply() {
     try {
       Array.prototype.slice.call(document.querySelectorAll('link[rel="apple-touch-icon"],link[rel="apple-touch-icon-precomposed"]')).forEach(function (l) { l.parentNode.removeChild(l); });
-      var a = document.createElement('link'); a.rel = 'apple-touch-icon'; a.setAttribute('sizes', '180x180'); a.href = '/beta/startbildschirm/icons/heim-180.png?v=6'; document.head.appendChild(a);
+      var a = document.createElement('link'); a.rel = 'apple-touch-icon'; a.setAttribute('sizes', '180x180'); a.href = '/beta/startbildschirm/icons/heim-180.png?v=7'; document.head.appendChild(a);
       var m = document.querySelector('link[rel="manifest"]');
       if (!m) { m = document.createElement('link'); m.rel = 'manifest'; document.head.appendChild(m); }
       m.href = '/beta/manifest.webmanifest';

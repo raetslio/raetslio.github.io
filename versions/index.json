@@ -4,8 +4,8 @@
  "versions": [
   {
    "v": "27.0.0",
-   "note": "Web-App-Icon mit Raster, Testrunde für automatisches Abdunkeln",
-   "added": "2026-12-14T12:27:09Z"
+   "note": "Web-App-Icon mit dezentem Raster, Hell/Dunkel wie bei Mistral",
+   "added": "2026-12-14T17:01:13Z"
   },
   {
    "v": "4.21.0",
