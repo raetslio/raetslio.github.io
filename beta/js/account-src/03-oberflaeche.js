@@ -119,39 +119,6 @@
   function capNeed() { if (capOn() && !capToken) { msg('Bitte bestätige zuerst das Captcha.', 'warning'); return true; } return false; }
   function capOpt() { return capOn() ? { captchaToken: capToken } : {}; }
 
-  /* Gespeicherte Konten (nur E-Mail und Name auf diesem Gerät, nie das Passwort) */
-  var KA = 'rs_known_accts', kaEdit = false, kaSel = -1, kaSkip = false;
-  function kaGet() { try { var a = JSON.parse(localStorage.getItem(KA) || '[]'); return Array.isArray(a) ? a.filter(function (x) { return x && typeof x.e === 'string' && x.e; }) : []; } catch (e) { return []; } }
-  function kaSet(a) { try { localStorage.setItem(KA, JSON.stringify(a)); } catch (e) {} }
-  function kaColor(e) { var cs = ['#6f93ab', '#d9946e', '#7a9b86', '#9b86b0', '#c97b84', '#8a9aa6'], h = 0; for (var i = 0; i < e.length; i++) h = (h * 31 + e.charCodeAt(i)) >>> 0; return cs[h % cs.length]; }
-  function kaAv(a, sz) { var n = (a.n || a.e).charAt(0).toUpperCase(); return '<span class="rs-ka-av" style="width:' + sz + 'px;height:' + sz + 'px;background:' + kaColor(a.e) + ';font-size:' + Math.round(sz * .42) + 'px">' + esc(n) + '</span>'; }
-  function renderPicker(body, t) {
-    var list = kaGet(); if (kaSel >= list.length) kaSel = -1;
-    if (kaSel >= 0) {
-      var a = list[kaSel]; t.textContent = 'Anmelden';
-      body.innerHTML = '<button type="button" class="rs-ka-back" onclick="RSAUTH.kaBack()"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg>Konten</button>' +
-        '<div class="rs-ka-who">' + kaAv(a, 72) + '<b>' + esc(a.n || a.e) + '</b><span>' + esc(a.e) + '</span></div>' +
-        '<input type="hidden" id="acct-email" value="' + esc(a.e) + '">' + field('acct-pw', 'Passwort', 'password', 'current-password') + capHtml() +
-        '<button type="button" class="btn btn-primary" onclick="RSAUTH.login()">Weiter</button>' +
-        '<div style="text-align:center"><button type="button" class="btn btn-sm" onclick="RSAUTH.kaForgot()">Passwort vergessen?</button></div>';
-      var pw = $('acct-pw'); if (pw) { pw.addEventListener('keydown', function (e) { if (e.key === 'Enter') RSAUTH.login(); }); try { pw.focus(); } catch (e) {} }
-      return;
-    }
-    t.textContent = 'Willkommen zurück';
-    var h = '<div class="rs-ka-top">' + (kaEdit ? '<button type="button" class="rs-ka-check" onclick="RSAUTH.kaEditTog()" aria-label="Fertig"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></button>' : '') + '</div>' +
-      '<p class="muted-note" style="text-align:center">Wähle ein Konto, um dich anzumelden.</p><div class="rs-ka-list' + (kaEdit ? ' rs-ka-edit' : '') + '">';
-    list.forEach(function (a, i) {
-      h += '<div class="rs-ka-row" id="rs-ka-r' + i + '"><div class="rs-ka-in">' +
-        (kaEdit ? '<button type="button" class="rs-ka-min" onclick="RSAUTH.kaRow(' + i + ')" aria-label="Entfernen"><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><circle cx="12" cy="12" r="11" fill="#ff453a"/><path d="M7 12h10" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/></svg></button>' : '') +
-        '<button type="button" class="rs-ka-main"' + (kaEdit ? ' tabindex="-1"' : ' onclick="RSAUTH.kaPick(' + i + ')"') + '>' + kaAv(a, 44) + '<span class="rs-ka-txt"><b>' + esc(a.n || a.e) + '</b><span>' + esc(a.e) + '</span></span>' +
-        (kaEdit ? '' : '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="rs-ka-chev"><path d="M9 6l6 6-6 6"/></svg>') + '</button></div>' +
-        (kaEdit ? '<button type="button" class="rs-ka-del" onclick="RSAUTH.kaDel(' + i + ')">Entfernen</button>' : '') + '</div>';
-    });
-    h += '</div><button type="button" class="btn" onclick="RSAUTH.kaEditTog()">' + (kaEdit ? 'Fertig' : 'Konten bearbeiten') + '</button>' +
-      '<button type="button" class="btn btn-primary" onclick="RSAUTH.kaOther()">Mit einem anderen Konto anmelden</button>' +
-      '<p class="muted-note" style="text-align:center;font-size:.8rem">Auf diesem Gerät werden nur Name und E-Mail gespeichert, nie dein Passwort.</p>';
-    body.innerHTML = h;
-  }
   function render() { renderBody(); if (!user || (user && $('acct-captcha'))) capInit(); if (user) { loadPasskeys(); atoLoad(); mfaLoad(); } }
   function renderBody() {
     var body = $('acct-body'), t = $('acct-title'); if (!body) return;
@@ -230,8 +197,7 @@
         '<div class="panel-subblock"><span class="label">Jemanden einladen</span><p class="muted-note">Wir senden eine E-Mail mit einem Link zur Anmeldung bei Rätslio?.</p>' + field('acct-invite', 'E-Mail der eingeladenen Person', 'email', 'off') + '<button type="button" class="btn" onclick="RSAUTH.invite()">Einladung senden</button></div>' + invitePreview();
       var supportBlock = '<div class=\"panel-subblock\" id=\"acct-support\"><p class=\"muted-note\">Frage, Fehler oder Idee? Schreib uns direkt.</p><div id=\"acct-sup-msg\" class=\"feedback-banner info hidden\" role=\"status\" aria-live=\"polite\"></div><div class=\"field-group\"><label class=\"field-label\" for=\"acct-sup-topic\">Worum geht es?</label><select id=\"acct-sup-topic\" class=\"input-control\"><option value=\"question\">Frage</option><option value=\"bug\">Fehler melden</option><option value=\"idea\">Idee / Wunsch</option><option value=\"other\">Sonstiges</option></select></div><div class=\"field-group\"><label class=\"field-label\" for=\"acct-sup-text\">Nachricht</label><textarea id=\"acct-sup-text\" class=\"input-control\" rows=\"7\" maxlength=\"4000\" placeholder=\"Beschreibe kurz, was du erlebt hast oder dir wünschst.\" style=\"resize:vertical\"></textarea></div><button type=\"button\" id=\"acct-sup-send\" class=\"btn btn-primary\" onclick=\"RSAUTH.supportSend()\">Nachricht senden</button></div>';
       flatMode = true;
-      var dUse = (numBlock() + viewBlock()).replace(/^\s+|\s+$/g, '');
-      var dPers = favBlock() + barPickBlock() + aiBlock();
+      var dUse = (barPickBlock() + numBlock() + viewBlock()).replace(/^\s+|\s+$/g, '');
       var panes = {
         profil: mailNotice + '<div class="panel-subblock">' + profileBlock() + '</div>' + '<div class="panel-subblock"><p id="acct-sync" class="muted-note">' + esc(lastMsg || 'Deine Rätselstände, Hefte und Arbeitsblatt-Einstellungen werden auf allen Geräten synchronisiert.') + '</p><button type="button" class="btn btn-primary" onclick="RSAUTH.syncNow()">Jetzt synchronisieren</button></div>',
         ab: abBlock(),
@@ -240,14 +206,14 @@
         m_extra: '<div id="acct-otpbox">' + (hasEmailLogin() ? '<div class="panel-subblock"><span class="label">Zusätzliche Sicherheit</span>' + otpToggleHtml() + '</div>' : '') + '</div><div id="acct-mfabox"></div><div class="panel-subblock" id="acct-atobox"></div>',
         m_dev: sessBlock,
         m_del: delBlock,
-        d_look: '<div class="acct-flat">' + themeBlock() + accentBlock() + fontBlock() + '</div>',
+        d_look: '<div class="acct-flat">' + themeBlock() + accentBlock() + fontBlock() + iconBlock() + '</div>',
         d_use: dUse ? '<div class="acct-flat">' + dUse + '</div>' : '',
-        d_pers: '<div class="acct-flat">' + dPers + '</div>',
+        d_fav: '<div class="acct-flat">' + favBlock() + '</div>',
         einl: inviteBlock,
         m_mails: mailsBlock(),
         erinnerung: '<div id="acct-rem"></div>',
         support: supportBlock,
-        version: (function () { var U = window.RSUPD; var mj = parseInt(window.RS_VERSION, 10) || 0; return '<div class="upd-hero">' + (mj ? '<img class="upd-logo" src="/beta/icons/version-' + mj + '.svg" alt="" width="140" height="140" onerror="this.remove()"><div class="upd-name">Rätslio ' + mj + '</div>' : '') + '<div class="upd-num">Version ' + esc(window.RS_VERSION || '') + '</div><div class="upd-st" id="upd-st">' + (U ? U.statusText() : '') + '</div></div><div class="upd-list"><button type="button" class="upd-btn" id="upd-b1" onclick="RSUPD.checkUi()"><span>Nach Update suchen</span><svg class="icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 11a8 8 0 0 0-14-4M4 5v4h4M4 13a8 8 0 0 0 14 4M20 19v-4h-4"/></svg></button><div class="upd-sep"></div><button type="button" class="upd-btn' + (U && U.isNewer() ? ' on' : '') + '" id="upd-b2" onclick="RSUPD.updateUi()"><span>Jetzt aktualisieren</span><svg class="icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7 11l5 5 5-5M5 20h14"/></svg></button></div><p class="upd-hint" id="upd-hint">' + (U ? U.hintText() : '') + '</p>'; })()
+        version: (function () { var U = window.RSUPD; return '<div class="upd-card"><div class="upd-lbl">Rätslio</div><div class="upd-num">' + esc(window.RS_VERSION || '') + '</div><div class="upd-st" id="upd-st">' + (U ? U.statusText() : '') + '</div></div><div class="upd-list"><button type="button" class="upd-btn" id="upd-b1" onclick="RSUPD.checkUi()"><span>Nach Update suchen</span><svg class="icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 11a8 8 0 0 0-14-4M4 5v4h4M4 13a8 8 0 0 0 14 4M20 19v-4h-4"/></svg></button><div class="upd-sep"></div><button type="button" class="upd-btn' + (U && U.isNewer() ? ' on' : '') + '" id="upd-b2" onclick="RSUPD.updateUi()"><span>Jetzt aktualisieren</span><svg class="icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7 11l5 5 5-5M5 20h14"/></svg></button></div><p class="upd-hint" id="upd-hint">' + (U ? U.hintText() : '') + '</p>'; })()
       };
       flatMode = false;
       var ico = function (d) { return '<svg class="icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + d + '</svg>'; };
@@ -265,7 +231,7 @@
       var remOk = !!(window.RSREM && RSREM.supported());
       var kids = {
         sich: [['m_methods', 'Anmeldemethoden', ico('<path d="M4 6h16v12H4z"/><path d="m4 7 8 6 8-6"/>')], ['m_pw', 'Passwort &amp; E-Mail', provIcon('key')], ['m_extra', 'Zusätzliche Sicherheit', ico('<path d="M12 3l8 3v6c0 4.5-3.2 7.8-8 9-4.8-1.2-8-4.5-8-9V6z"/>')], ['m_dev', 'Geräte', ico('<rect x="7" y="2.5" width="10" height="19" rx="2"/><path d="M11 18.5h2"/>')], ['m_del', 'Konto löschen', ico('<path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/>'), 1]],
-        design: [['d_look', 'Design &amp; Farbe', IC_DS], ['d_use', 'Bedienung', ico('<path d="M4 8h10M18 8h2M4 16h2M10 16h10"/><circle cx="16" cy="8" r="2"/><circle cx="8" cy="16" r="2"/>')], ['d_pers', 'Personalisierung', ico('<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-8 8-8s8 3.6 8 8"/><path d="M18 3l.8 1.7L20.5 5.5l-1.7.8L18 8l-.8-1.7-1.7-.8 1.7-.8z"/>')]],
+        design: [['d_look', 'Design &amp; Farbe', IC_DS], ['d_use', 'Bedienung', ico('<path d="M4 8h10M18 8h2M4 16h2M10 16h10"/><circle cx="16" cy="8" r="2"/><circle cx="8" cy="16" r="2"/>')], ['d_fav', 'Lieblingsrätsel', ico('<path d="M12 20s-7-4.5-7-10a4 4 0 0 1 7-2.5A4 4 0 0 1 19 10c0 5.5-7 10-7 10z"/>')]],
         mail: [['erinnerung', 'Erinnerungen', ico('<path d="M6 9a6 6 0 0 1 12 0c0 6 2 7 2 7H4s2-1 2-7"/><path d="M10 20a2 2 0 0 0 4 0"/>')], ['m_mails', 'E-Mails von Rätslio', ico('<path d="M4 6h16v12H4z"/><path d="m4 7 8 6 8-6"/>')]]
       };
       var chev = '<svg class="acct-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>';
@@ -330,7 +296,6 @@
         '<button type="button" class="btn btn-primary" onclick="RSAUTH.forgot()">Link senden</button><button type="button" class="btn btn-sm" onclick="RSAUTH.show(\'login\')">Zurück zur Anmeldung</button>';
       return;
     }
-    if (!user && view === 'login' && !kaSkip && kaGet().length) { renderPicker(body, t); return; }
     var reg = view === 'register';
     t.textContent = reg ? 'Registrieren' : 'Anmelden';
     body.innerHTML = '<p class="muted-note">' + (GATE ? 'Bitte melde dich an oder registriere dich, um Rätslio? zu nutzen. Deine Rätselstände, Hefte und Arbeitsblätter sind dann auf allen Geräten verfügbar.' : 'Freiwillig: Mit Konto sind deine Rätselstände, Hefte und Arbeitsblätter auf allen Geräten verfügbar.') + '</p>' + field('acct-email', 'E-Mail', 'email', 'email') + field('acct-pw', 'Passwort' + (reg ? ' (min. 8 Zeichen)' : ''), 'password', reg ? 'new-password' : 'current-password') + (reg ? '<label style="display:flex;gap:8px;align-items:flex-start;margin:10px 0"><input type="checkbox" id="acct-news-off" style="margin-top:3px"><span>Ich möchte keine E-Mails mit Neuigkeiten von Rätslio bekommen</span></label>' : '') + capHtml() +
@@ -342,8 +307,7 @@
       '<div style="display:flex;flex-wrap:wrap;gap:8px;justify-content:space-between">' +
       '<button type="button" class="btn btn-sm" onclick="RSAUTH.show(\'' + (reg ? 'login' : 'register') + '\')">' + (reg ? 'Schon ein Konto? Anmelden' : 'Neu hier? Registrieren') + '</button>' +
       (reg ? '' : '<button type="button" class="btn btn-sm" onclick="RSAUTH.show(\'forgot\')">Passwort vergessen?</button>') + '</div>' +
-      (!reg && kaGet().length ? '<div style="text-align:center"><button type="button" class="btn btn-sm" onclick="RSAUTH.kaShow()">Gespeicherte Konten</button></div>' : '') +
-      '<div style="text-align:center"><a class="btn btn-sm" href="/beta/support/">Hilfe &amp; Support</a></div>';
+      '<div style="text-align:center"><a class="btn btn-sm" href="/beta/support/">Hilfe &amp; FAQ</a></div>';
     var pw = $('acct-pw'); if (pw) pw.addEventListener('keydown', function (e) { if (e.key === 'Enter') (reg ? RSAUTH.register : RSAUTH.login)(); });
   }
   function val(id) { var e = $(id); return e ? e.value : ''; }
