@@ -87,7 +87,6 @@
     root.classList.toggle('rs-zoom', zoom);
     root.classList.toggle('rs-calm', get('calm'));
     root.classList.toggle('rs-vivid', get('vivid'));
-    root.classList.toggle('rs-noai', get('noai'));
     var fnt = fontGet();
     root.classList.toggle('rs-classic', fnt === 'classic');
     var m = document.querySelector('meta[name="viewport"]');
