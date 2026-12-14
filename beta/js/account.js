@@ -1283,6 +1283,7 @@
     },
     logout: async function () {
       if (!(await rsConfirm('Möchtest du dich wirklich abmelden?', { title: 'Abmelden?', ok: 'Abmelden', danger: true }))) return;
+      try { if (location.pathname.indexOf('/beta/') === 0) localStorage.setItem('rs_beta_ok', String(Date.now())); } catch (e) {} /* Beta: Abmelden zum Testen der Anmeldeseite bleibt 12 Stunden erlaubt */
       clearTimeout(pushTimer); if (user) await sync();
       try { if (user) localStorage.removeItem(HK + '_' + user.id); } catch (e) {}
       try {
@@ -1300,6 +1301,7 @@
     },
     logoutAll: async function () {
       if (!(await rsConfirm('Du wirst auf allen Geräten abgemeldet, auch auf diesem. Danach musst du dich überall neu anmelden.', { title: 'Auf allen Geräten abmelden', ok: 'Überall abmelden', danger: true }))) return;
+      try { if (location.pathname.indexOf('/beta/') === 0) localStorage.setItem('rs_beta_ok', String(Date.now())); } catch (e) {} /* Beta: Abmelden zum Testen der Anmeldeseite bleibt 12 Stunden erlaubt */
       clearTimeout(pushTimer); if (user) await sync();
       try { if (user) localStorage.removeItem(HK + '_' + user.id); } catch (e) {}
       noAutoPk(); var r = await sb.auth.signOut({ scope: 'global' });
