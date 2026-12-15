@@ -4,14 +4,17 @@
   function jahr() { var y = new Date().getFullYear(), s = 2027; return y > s ? s + '\u2013' + y : String(s); }
   function add(fallback) {
     if (document.getElementById('rs-copy') || !document.body) return true;
-    var host = document.querySelector('.app-shell');
-    if (!host && !fallback) return false;
+    var konto = document.body.classList.contains('rs-konto'), modal = document.getElementById('acct-modal');
+    var host = (konto || document.body.classList.contains('rs-login')) ? null : document.querySelector('.app-shell');
+    if (konto && !modal && !fallback) return false;
+    if (!konto && !host && !fallback && !document.body.classList.contains('rs-login')) return false;
     var d = document.createElement('div');
     d.id = 'rs-copy';
     d.textContent = '\u00a9 ' + jahr() + ' R\u00e4tslio\u2122 \u00b7 Alle Rechte vorbehalten';
     d.style.cssText = 'text-align:center;font:12px/1.4 system-ui,-apple-system,sans-serif;opacity:.6;padding:28px 12px 4px;color:inherit;clear:both;display:block';
     if (!host) d.style.paddingBottom = 'calc(18px + env(safe-area-inset-bottom,0px))';
-    (host || document.body).appendChild(d);
+    if (konto && modal && modal.parentNode) modal.parentNode.insertBefore(d, modal.nextSibling);
+    else (host || document.body).appendChild(d);
     return true;
   }
   function start() {

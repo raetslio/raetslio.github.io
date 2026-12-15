@@ -4,8 +4,8 @@
  "versions": [
   {
    "v": "27.0.0",
-   "note": "Copyright-Zeile: Platz unten und alle Seiten",
-   "added": "2026-12-15T12:35:12Z"
+   "note": "Aufräumen: alte App-Icons nicht mehr im Cache",
+   "added": "2026-12-15T12:41:42Z"
   },
   {
    "v": "4.21.0",
