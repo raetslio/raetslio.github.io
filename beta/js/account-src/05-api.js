@@ -147,8 +147,7 @@
       if (capNeed()) return;
       if (await pwBad(p)) return;
       msg('Konto wird erstellt …', 'info');
-      var nOff = !!($('acct-news-off') && $('acct-news-off').checked);
-      var r = await sb.auth.signUp({ email: e, password: p, options: Object.assign({ emailRedirectTo: location.origin + location.pathname, data: { news_optout: nOff, news_asked: true } }, capOpt()) });
+      var r = await sb.auth.signUp({ email: e, password: p, options: Object.assign({ emailRedirectTo: location.origin + location.pathname }, capOpt()) });
       if (r.error) { capReset(); msg(err(r.error), 'error'); return; }
       try { localStorage.setItem('rs_pk_new', e.toLowerCase()); localStorage.setItem('rs_prof_new', e.toLowerCase()); } catch (x) {} /* danach Profil und Passkey vorschlagen */
       if (r.data.session) { markFresh(); loggedIn(r.data.session); sync(); }

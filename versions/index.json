@@ -4,8 +4,8 @@
  "versions": [
   {
    "v": "27.0.0",
-   "note": "Aufräumen: alte App-Icons nicht mehr im Cache",
-   "added": "2026-12-15T12:43:43Z"
+   "note": "Registrierung ohne Neuigkeiten-Haken",
+   "added": "2026-12-15T12:57:02Z"
   },
   {
    "v": "4.21.0",

@@ -13,9 +13,26 @@
     d.textContent = '\u00a9 ' + jahr() + ' R\u00e4tslio\u2122 \u00b7 Alle Rechte vorbehalten';
     d.style.cssText = 'text-align:center;font:12px/1.4 system-ui,-apple-system,sans-serif;opacity:.6;padding:28px 12px 4px;color:inherit;clear:both;display:block';
     if (!host) d.style.paddingBottom = 'calc(18px + env(safe-area-inset-bottom,0px))';
-    if (konto && modal && modal.parentNode) modal.parentNode.insertBefore(d, modal.nextSibling);
+    if (konto) { d.style.paddingBottom = '12px'; keepKonto(d); }
     else (host || document.body).appendChild(d);
     return true;
+  }
+  /* Einstellungen: Der Inhalt scrollt im Bereich .acct-pane (wird beim Umschalten neu gezeichnet), die Zeile bleibt an dessen Ende. */
+  function keepKonto(d) {
+    var busy = false;
+    function fix() {
+      busy = false;
+      var pane = document.querySelector('.acct-pane') || document.querySelector('.acct-layout');
+      var modal = document.getElementById('acct-modal');
+      var target = pane || (modal && modal.parentNode);
+      if (!target) return;
+      if (d.parentNode !== target || d.nextSibling) {
+        if (pane) target.appendChild(d); else target.insertBefore(d, modal.nextSibling);
+      }
+    }
+    function plan() { if (!busy) { busy = true; requestAnimationFrame(fix); } }
+    fix();
+    new MutationObserver(plan).observe(document.body, { childList: true, subtree: true });
   }
   function start() {
     if (add(false)) return;
