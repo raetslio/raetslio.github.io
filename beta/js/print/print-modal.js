@@ -245,7 +245,7 @@ function buildA4SvgString(sheetType, includeGhostGuides) {
   if (instrLinesAll.length) curY += instrLinesAll.length * lineStep + 4.5;
 
   /* Available Puzzle Area */
-  var footerReserve = 7 + 22; /* 22 mm für QR-Code und Kurzcode (js/print/solution-link.js) */
+  var footerReserve = 7 + (window.rsQrReserve ? window.rsQrReserve() : 26); /* 26 mm (inkl. 7 mm Abstand) für QR-Code und Kurzcode (js/print/solution-link.js) */
   var availH = pageH - margin - footerReserve - curY;
 
   if (appState.mode === 'sudoku') {

@@ -142,6 +142,8 @@ function rsApplyAbDefaults(force) {
   ['title', 'titleDefault', 'subtitle', 'footerText'].forEach(function (k) { if (typeof p[k] !== 'string') p[k] = ''; });
   p.showTitleField = p.showTitleField === true;
   p.showInstr = p.showInstr !== false;
+  p.showLoesen = p.showLoesen !== false;
+  document.documentElement.classList.toggle('rs-no-loesen', !p.showLoesen);
   var tg = document.getElementById('print-title-group'), ti = document.getElementById('print-title');
   if (tg) tg.classList.toggle('hidden', !p.showTitleField);
   if (ti && ti.value !== p.title) ti.value = p.title;

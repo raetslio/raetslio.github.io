@@ -23,8 +23,22 @@
     for (var r = 0; r < n; r++) for (var c = 0; c < n; c++) if (q.isDark(r, c)) d += 'M' + (x + (c + 1) * cs).toFixed(3) + ' ' + (y + (r + 1) * cs).toFixed(3) + 'h' + cs.toFixed(3) + 'v' + cs.toFixed(3) + 'h-' + cs.toFixed(3) + 'z';
     return '<rect x="' + x + '" y="' + y + '" width="' + size + '" height="' + size + '" fill="#fff"/><path d="' + d + '" fill="#555555" shape-rendering="crispEdges"/>';
   }
+  var realN = 0;
+  function on() { return window.appState.print.showLoesen !== false; }
+  function real(fn) { realN++; try { return fn(); } finally { realN--; } }
+  window.rsQrReserve = function () { return on() ? 26 : 0; };
+  /* Vorschau: Platzhalter statt QR-Code, denn die Lösung wird erst beim Drucken/Speichern abgelegt */
+  function placeholder(c) {
+    var m = window.appState.print.marginMm, y0 = 297 - m - 26, S = 19, t = ['<g id="rs-loesen-block">'];
+    t.push('<rect x="' + m + '" y="' + y0 + '" width="' + S + '" height="' + S + '" fill="none" stroke="#999" stroke-width="0.35" stroke-dasharray="1.2,0.9"/>');
+    t.push('<g font-family="Hanken Grotesk, sans-serif" font-size="2.1" fill="#777" text-anchor="middle">' + ['Hier steht nach', 'dem Speichern', 'der QR-Code'].map(function (l, i) { return '<text x="' + (m + S / 2) + '" y="' + (y0 + 7.5 + i * 2.8).toFixed(2) + '">' + l + '</text>'; }).join('') + '</g>');
+    t.push('<text x="' + (m + S / 2) + '" y="' + (y0 + S + 3.2) + '" font-family="Outfit, sans-serif" font-size="3.2" font-weight="600" fill="#999" text-anchor="middle">Code</text>');
+    var L = ['Lösungen: QR-Code mit dem Handy scannen.', 'Klappt das nicht? Auf raetslio.github.io/loesen den Kurzcode eingeben (Anmeldung nötig).', 'Lösungen abrufbar bis ' + dmy(c.ablauf) + '.'];
+    t.push('<g font-family="Hanken Grotesk, sans-serif" font-size="2.9" fill="#555555">' + L.map(function (l, i) { return '<text x="' + (m + S + 4) + '" y="' + (y0 + 5 + i * 4.4).toFixed(2) + '">' + l + '</text>'; }).join('') + '</g></g>');
+    return t.join('');
+  }
   function block(c) {
-    var m = window.appState.print.marginMm, y0 = 297 - m - 29, S = 19, t = [];
+    var m = window.appState.print.marginMm, y0 = 297 - m - 26, S = 19, t = [];
     var url = BASE + 'ID-' + shortOf(c.id);
     t.push('<g id="rs-loesen-block">' + qrSvg(m, y0, S, url));
     t.push('<text x="' + (m + S / 2) + '" y="' + (y0 + S + 3.2) + '" font-family="Outfit, sans-serif" font-size="3.2" font-weight="600" letter-spacing="0.2" fill="#555555" text-anchor="middle">' + shortOf(c.id) + '</text>');
@@ -35,7 +49,7 @@
   var inner = window.buildA4SvgString;
   window.buildA4SvgString = function (sheetType, ghost) {
     var s = inner(sheetType, ghost);
-    if (sheetType === 'sheet1' && window.qrcode) s = s.replace(/<\/svg>\s*$/, function () { return block(cur()) + '</svg>'; });
+    if (sheetType === 'sheet1' && window.qrcode && on()) s = s.replace(/<\/svg>\s*$/, function () { return (realN ? block(cur()) : placeholder(cur())) + '</svg>'; });
     return s;
   };
   /* Lösung speichern; danach bekommt das nächste Blatt eine neue ID */
@@ -52,16 +66,16 @@
   function say(t, k) { if (typeof window.showPrintExportStatus === 'function') window.showPrintExportStatus(t, k); }
   var oExec = window.executePdfPrint;
   window.executePdfPrint = function (mode) {
-    var c = cur(), sol = inner('sheet2', false), r = oExec.apply(this, arguments);
-    save(c, [sol], say); return r;
+    var a = arguments, c = cur(), sol = inner('sheet2', false), r = real(function () { return oExec.apply(this, a); }.bind(this));
+    if (on()) save(c, [sol], say); return r;
   };
   var oPng = window.downloadSheetPng;
   window.downloadSheetPng = function (t) {
     if (t !== 'sheet1') return oPng.apply(this, arguments);
-    var c = cur(), sol = inner('sheet2', false), r = oPng.apply(this, arguments);
-    save(c, [sol], say); return r;
+    var a = arguments, c = cur(), sol = inner('sheet2', false), r = real(function () { return oPng.apply(this, a); }.bind(this));
+    if (on()) save(c, [sol], say); return r;
   };
   var oPrev = window.renderPrintPreview;
   window.renderPrintPreview = function () { var r = oPrev.apply(this, arguments), el = document.getElementById('loesen-ablauf'); if (el) el.textContent = dmy(cur().ablauf); return r; };
-  window.RSLOESEN = { cur: cur, save: save, shortOf: shortOf, ymd: ymd, dmy: dmy };
+  window.RSLOESEN = { real: real, on: on, cur: cur, save: save, shortOf: shortOf, ymd: ymd, dmy: dmy };
 })();

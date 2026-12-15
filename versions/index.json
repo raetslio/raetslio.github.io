@@ -4,8 +4,8 @@
  "versions": [
   {
    "v": "27.0.0",
-   "note": "Neue Funktion „Lösen“ (/loesen), Überdruck entfernt",
-   "added": "2026-12-15T21:08:21Z"
+   "note": "QR-Code abschaltbar, Platzhalter in der Vorschau",
+   "added": "2026-12-15T21:22:25Z"
   },
   {
    "v": "4.21.0",

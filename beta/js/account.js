@@ -843,6 +843,7 @@
       txt('titleDefault', 'Eigener Standardtitel', p.titleDefault, 'z. B. Rätselspaß (leer = Name des Rätsels)') +
       txt('subtitle', 'Untertitel / Kopfzeile', p.subtitle, 'z. B. Klasse 5b oder Hausaufgabe') +
       '<label style="display:flex;gap:8px;align-items:flex-start;margin:6px 0"><input type="checkbox" style="margin-top:3px"' + (p.showInstr !== false ? ' checked' : '') + ' onchange="RSAUTH.setAb(\'showInstr\',this.checked)"><span>Anleitung / Spielregeln auf dem Blatt anzeigen</span></label>' +
+      '<label style="display:flex;gap:8px;align-items:flex-start;margin:6px 0"><input type="checkbox" style="margin-top:3px"' + (p.showLoesen !== false ? ' checked' : '') + ' onchange="RSAUTH.setAb(\'showLoesen\',this.checked)"><span>QR-Code und Kurzcode für die Lösungen auf das Blatt drucken<span class="muted-note" style="display:block">Ausgeschaltet wird „Lösen“ auch im Menü, in der unteren Leiste und auf der Startseite ausgeblendet.</span></span></label>' +
       txt('footerText', 'Eigene Fußzeile', p.footerText, 'z. B. Erstellt von Frau Müller (ersetzt den Webseiten-Link)') +
       '<p class="muted-note">Gilt für das Druckfenster. Name und Datum kannst du dort weiterhin von Hand ändern.</p></div>';
     return details('ab', IC_AB, 'Arbeitsblätter', inner);

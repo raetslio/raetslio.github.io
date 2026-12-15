@@ -34,7 +34,7 @@ function buildNewSheet(sheetType, ghost) {
   }
   if (p.showInstr === false) lines = [];
   if (lines.length) y += lines.length * ls + 4.5;
-  var avail = Hh - m - 29 - y, multi = p.multiPrint || 1, cols = multi === 1 ? 1 : 2, rows = multi === 4 ? 2 : 1, gap = multi === 1 ? 0 : 8;
+  var avail = Hh - m - 7 - (window.rsQrReserve ? window.rsQrReserve() : 26) - y, multi = p.multiPrint || 1, cols = multi === 1 ? 1 : 2, rows = multi === 4 ? 2 : 1, gap = multi === 1 ? 0 : 8;
   var sw = (cw - (cols - 1) * gap) / cols, sh = (avail - (rows - 1) * gap) / rows, lr = multi > 1 ? 5.5 : 0, pad = type === 'maze' ? 9 : 0, bs = Math.min(sw, sh - lr - pad);
   var list = NXT[type] ? NXT[type].extras(multi) : extPuzzles(type, multi);
   for (var i = 0; i < multi; i++) {

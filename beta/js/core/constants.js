@@ -92,6 +92,7 @@ var appState = {
     title: '',          /* Titel für dieses Blatt (aus dem Druckfenster); leer = Standard */
     titleDefault: '',   /* eigener Standardtitel (Konto); leer = Name des Rätsels */
     subtitle: '',       /* Untertitel / Kopfzeile unter dem Titel */
+    showLoesen: true,   /* QR-Code und Kurzcode (Lösen) auf dem Blatt; aus = Lösen überall ausgeblendet */
     showInstr: true,    /* Anleitung auf dem Blatt anzeigen */
     footerText: '',     /* eigene Fußzeile statt „Arbeitsblatt · raetslio.github.io“ */
     marginMm: 15,
