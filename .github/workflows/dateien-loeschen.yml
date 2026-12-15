@@ -1,0 +1,55 @@
+# Löscht Dateien aus dem Repository. Manuell starten: Actions -> "Dateien löschen" -> Run workflow.
+# Eingabe "dateien": Pfade (z. B. icons/icon-192.png), getrennt durch Leerzeichen oder Zeilenumbruch.
+# Mit "trockenlauf" = true wird nur angezeigt, was gelöscht würde (nichts wird verändert).
+name: Dateien löschen
+on:
+  workflow_dispatch:
+    inputs:
+      dateien:
+        description: 'Dateipfade, getrennt durch Leerzeichen oder Zeilenumbruch'
+        required: true
+        type: string
+      trockenlauf:
+        description: 'Nur anzeigen, nichts löschen'
+        required: true
+        type: boolean
+        default: true
+permissions:
+  contents: write
+concurrency:
+  group: dateien-loeschen
+  cancel-in-progress: false
+jobs:
+  loeschen:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Prüfen und löschen
+        env:
+          DATEIEN: ${{ inputs.dateien }}
+          TROCKEN: ${{ inputs.trockenlauf }}
+        run: |
+          set -euo pipefail
+          geloescht=0
+          for f in $DATEIEN; do
+            case "$f" in
+              /*|*..*|.git*|.github*|CNAME|Anweisungen.md|index.html|sw.js|js/version.js|staging.zip)
+                echo "ÜBERSPRUNGEN (geschützt oder ungültig): $f"; continue ;;
+            esac
+            if ! git ls-files --error-unmatch -- "$f" >/dev/null 2>&1; then
+              echo "ÜBERSPRUNGEN (nicht im Repository oder ein Ordner): $f"; continue
+            fi
+            if [ "$TROCKEN" = "true" ]; then
+              echo "WÜRDE LÖSCHEN: $f"
+            else
+              git rm -q -- "$f"; echo "GELÖSCHT: $f"
+            fi
+            geloescht=$((geloescht+1))
+          done
+          echo "Treffer: $geloescht"
+          if [ "$TROCKEN" != "true" ] && ! git diff --cached --quiet; then
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git commit -q -m "Aufräumen: ungenutzte Dateien gelöscht"
+            git push
+          fi
