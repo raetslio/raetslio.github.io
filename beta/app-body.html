@@ -25,6 +25,7 @@
           <button type="button" id="tab-heft" class="nav-tab" aria-selected="false" onclick="switchMode('heft')"><svg class="icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M4 4h12a4 4 0 0 1 4 4v12H8a4 4 0 0 1-4-4zM8 8h8M8 12h8"/></svg> Rätselheft</button>
           <button type="button" id="tab-spiele" class="nav-tab" aria-selected="false" onclick="switchMode('spiele')"><svg class="icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M7 4l12 8-12 8z"/></svg> Spielverlauf</button>
           <button type="button" id="tab-verlauf" class="nav-tab" aria-selected="false" onclick="switchMode('verlauf')"><svg class="icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg> Druckverlauf</button>
+          <button type="button" id="tab-loesen" class="nav-tab" aria-selected="false" onclick="switchMode('loesen')"><svg class="icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><path d="M14 14h3v3h-3zM20 14v.01M17 20h3v-3"/></svg> Lösen</button>
         <button type="button" id="tab-support" class="nav-tab" aria-selected="false" onclick="switchMode('support')"><svg class="icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.6 9.4a2.5 2.5 0 1 1 3.6 2.2c-.8.4-1.2 1-1.2 1.9"/><circle cx="12" cy="16.8" r=".6" fill="currentColor"/></svg>Hilfe</button>
         </nav>
     </div>
@@ -39,7 +40,7 @@
     </div>
   </aside>
   <div class="app-shell">
-    <header class="site-header"><meta name="robots" content="noindex, nofollow"><style id="beta-hide">html{visibility:hidden!important}</style><script src="/beta/beta-guard.js?v=1797340304"></script>
+    <header class="site-header"><meta name="robots" content="noindex, nofollow"><style id="beta-hide">html{visibility:hidden!important}</style><script src="/beta/beta-guard.js?v=1797368901"></script>
       <button type="button" id="rs-menu-btn" class="rs-icon-btn" aria-label="Menü öffnen" aria-expanded="false" aria-controls="rs-drawer"><svg class="icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h10"/></svg></button>
       <div class="brand-block">
         <h1 class="headline" aria-label="Rätslio?">Rätslio<svg class="brand-mark" viewBox="0 0 512 512" aria-hidden="true" focusable="false"><rect width="512" height="512" rx="112" fill="#3c5a6e"/><g fill="none" stroke="#e2e9ee" stroke-opacity="0.28" stroke-width="6" stroke-linecap="round"><rect x="86" y="86" width="340" height="340" rx="26"/><path d="M199.3 86v340M312.7 86v340M86 199.3h340M86 312.7h340"/></g><path d="M190 204C190 150 226 120 262 120C300 120 330 146 330 184C330 226 288 240 270 264C262 276 262 290 262 308" fill="none" stroke="#ffffff" stroke-width="42" stroke-linecap="round" stroke-linejoin="round"/><circle cx="262" cy="376" r="30" fill="#d9946e"/></svg><span class="rs-tm" aria-hidden="true">™</span></h1>
@@ -82,6 +83,7 @@
           <div class="st-grid">
             <button type="button" class="st-tile" data-go="spiele" data-key="spiele" onclick="switchMode('spiele')"><span class="st-ico"><svg class="icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M7 4l12 8-12 8z"/></svg></span><span class="st-txt"><span class="st-name">Spielverlauf</span><span class="st-desc">Angefangene Rätsel weiterspielen</span></span><span class="st-badge hidden" aria-hidden="true"></span><svg class="st-arrow icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>
             <button type="button" class="st-tile" data-go="verlauf" data-key="verlauf" onclick="switchMode('verlauf')"><span class="st-ico"><svg class="icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></span><span class="st-txt"><span class="st-name">Druckverlauf</span><span class="st-desc">Gedruckte Blätter wieder öffnen</span></span><span class="st-badge hidden" aria-hidden="true"></span><svg class="st-arrow icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>
+            <button type="button" class="st-tile" data-go="loesen" data-key="loesen" onclick="switchMode('loesen')"><span class="st-ico"><svg class="icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><path d="M14 14h3v3h-3zM20 14v.01M17 20h3v-3"/></svg></span><span class="st-txt"><span class="st-name">Lösen</span><span class="st-desc">QR-Code scannen, Lösungen ansehen</span></span><span class="st-badge hidden" aria-hidden="true"></span><svg class="st-arrow icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>
             <button type="button" class="st-tile" data-go="heft" data-key="heft" onclick="switchMode('heft')"><span class="st-ico"><svg class="icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M4 4h12a4 4 0 0 1 4 4v12H8a4 4 0 0 1-4-4zM8 8h8M8 12h8"/></svg></span><span class="st-txt"><span class="st-name">Rätselheft</span><span class="st-desc">Eigene Hefte zusammenstellen</span></span><span class="st-badge hidden" aria-hidden="true"></span><svg class="st-arrow icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>
           </div>
         </section>
@@ -767,6 +769,41 @@
       </aside>
     </main>
 
+    <main id="view-loesen" class="page-grid hidden">
+      <div class="main-column">
+        <section id="ls-result" class="panel panel-stack hidden" aria-live="polite">
+          <h2 class="section-title">Deine <strong>Lösungen</strong></h2>
+          <p id="ls-result-note" class="muted-note"></p>
+          <div id="ls-sheets"></div>
+        </section>
+        <section class="panel panel-stack">
+          <h2 class="section-title">Lösungen <strong>scannen</strong></h2>
+          <ol class="rules-list">
+            <li>Nimm dein gedrucktes Rätselblatt. Unten links steht ein <strong>QR-Code</strong> mit einem Kurzcode darunter.</li>
+            <li>Tippe unten auf <strong>Kamera starten</strong> und halte den QR-Code ins Bild. Er wird direkt erkannt.</li>
+            <li>Sofort erscheinen die <strong>Lösungen aller Rätsel auf dem Blatt</strong>.</li>
+          </ol>
+          <p class="muted-note">Du kannst den QR-Code auch mit der normalen Kamera-App deines Handys scannen. Das geht ohne Anmeldung. Lösungen gibt es nur für Blätter mit QR-Code und nur <strong>einen Monat</strong> lang, das Datum steht auf dem Blatt.</p>
+        </section>
+        <section class="panel panel-stack">
+          <div id="ls-code-wrap" class="field-group">
+            <label class="field-label" for="ls-code">Klappt das Scannen nicht? Kurzcode eingeben (nur angemeldet)</label>
+            <div class="ls-row">
+              <input id="ls-code" class="input-control" type="text" inputmode="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="z. B. Q4h8-dT5s" maxlength="40">
+              <button type="button" id="ls-code-btn" class="btn btn-primary">Anzeigen</button>
+            </div>
+          </div>
+          <div id="ls-msg" class="feedback-banner info hidden" role="status" aria-live="polite"></div>
+          <div class="ls-cam">
+            <video id="ls-video" playsinline muted class="hidden"></video>
+            <canvas id="ls-canvas" class="hidden"></canvas>
+            <div id="ls-cam-idle" class="ls-cam-idle">Hier erscheint das Kamerabild.</div>
+          </div>
+          <div class="ls-row"><button type="button" id="ls-cam-btn" class="btn btn-primary">Kamera starten</button></div>
+        </section>
+      </div>
+    </main>
+
     <main id="view-heft" class="page-grid hidden">
       <div class="main-column">
         <section class="panel panel-stack">
@@ -930,7 +967,7 @@
       <div class="modal-header">
         <div>
           <h2 id="print-modal-title" class="section-title" style="margin: 0;">Druckvorschau &amp; <strong>DIN A4 Export</strong></h2>
-          <span id="print-modal-subtitle" class="label">Arbeitsblatt (Blatt 1) &amp; Lösungsblatt oder passgenauer Überdruck</span>
+          <span id="print-modal-subtitle" class="label">Arbeitsblatt (Blatt 1) mit QR-Code &amp; Lösungsblatt</span>
         </div>
         <button type="button" class="btn btn-sm" onclick="closePrintModal()" aria-label="Druckfenster schließen">
           <svg class="icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M18 6L6 18M6 6l12 12"/></svg>
@@ -984,38 +1021,16 @@
             </div>
           </div>
 
-          <div class="field-group" id="solution-option-group">
-            <span class="field-label">Lösungsoption (Blatt 2 / Überdruck)</span>
-            <div class="radio-card-list" role="radiogroup" aria-label="Lösungsmodus wählen">
-              <label class="radio-card" id="opt-card-standard" data-selected="true" onclick="setSolutionMode('standard')">
-                <input type="radio" name="solutionMode" value="standard" checked onchange="setSolutionMode('standard')">
-                <div>
-                  <span class="radio-card-title">Standard Lösungsblatt (Blatt 2)</span>
-                  <span class="radio-card-desc">Separates Blatt 2 mit vollständigem Gitter, Kopfzeile, Hinweisen und hervorgehobenen Lösungen.</span>
-                </div>
-              </label>
-              <label class="radio-card" id="opt-card-overprint" data-selected="false" onclick="setSolutionMode('overprint')">
-                <input type="radio" name="solutionMode" value="overprint" onchange="setSolutionMode('overprint')">
-                <div>
-                  <span class="radio-card-title">Überdruck-Lösung (Passgenauer Überdruck)</span>
-                  <span class="radio-card-desc">Druckt nur Lösungsziffern bzw. Markierungen an exakten Koordinaten — ohne Gitter, Hintergrund, Kopfzeile oder Text.</span>
-                </div>
-              </label>
-            </div>
-          </div>
-
-          <!-- Clear instructions for Overprinting prepared sheets (Requirement 4) -->
-          <div id="overprint-guide-box" class="overprint-guide">
-            <h3 class="overprint-guide-title">
+          <div id="loesen-guide-box" class="loesen-guide">
+            <h3 class="loesen-guide-title">
               <svg class="icon-svg-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></svg>
-              Anleitung zum Überdrucken vorbereiteter Blätter
+              Lösungen per QR-Code
             </h3>
-            <ol class="overprint-guide-list">
-              <li>Drucken Sie zuerst <strong>Blatt 1 (Arbeitsblatt)</strong> als Vorlage auf Papier aus.</li>
-              <li>Legen Sie das bedruckte Blatt passgenau (gleiche Oberkante) wieder in das Papierfach Ihres Druckers ein.</li>
-              <li>Wählen Sie im Druckdialog zwingend <strong>„Tatsächliche Größe“ (100 % Skalierung)</strong> ohne „An Seite anpassen“, damit die Lösung exakt in die Felder gedruckt wird.</li>
-              <li>Nutzen Sie die <strong>Blatt-1-Hilfslinien</strong> im Vorschaufenster zur visuellen Lagekontrolle — diese Hilfslinien werden nicht mitgedruckt.</li>
-            </ol>
+            <ul class="loesen-guide-list">
+              <li>Jedes Rätselblatt erhält unten einen <strong>QR-Code</strong>. Scannst du ihn, siehst du die <strong>Lösungen des ganzen Blatts</strong>.</li>
+              <li>Klappt das Scannen nicht, gib den <strong>Kurzcode</strong> unter dem QR-Code auf der Seite „Lösen“ ein.</li>
+              <li>Die Lösungen laufen <strong>einen Monat nach Erstellung</strong> ab. Das Datum steht auf dem Blatt: <strong id="loesen-ablauf">–</strong></li>
+            </ul>
           </div>
         </div>
 
@@ -1024,12 +1039,7 @@
             <div class="segmented" role="group" aria-label="Vorschauseite wählen">
               <button type="button" class="seg-btn" id="prev-btn-sheet1" aria-pressed="true" onclick="setPreviewSheet('sheet1')">Blatt 1 (Arbeitsblatt)</button>
               <button type="button" class="seg-btn" id="prev-btn-sheet2" aria-pressed="false" onclick="setPreviewSheet('sheet2')">Blatt 2 (Lösung)</button>
-              <button type="button" class="seg-btn" id="prev-btn-overprint" aria-pressed="false" onclick="setPreviewSheet('overprint')">Überdruck</button>
             </div>
-            <label id="preview-ghost-wrap" class="check-item hidden" style="min-height: 38px;">
-              <input type="checkbox" id="preview-ghost-check" checked onchange="renderPrintPreview()">
-              <span>Blatt-1-Hilfslinien (nur Vorschau)</span>
-            </label>
           </div>
 
           <div class="a4-preview-frame">
@@ -1051,15 +1061,6 @@
               <svg class="icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/></svg>
               Blatt 2 / Lösung (PNG)
             </button>
-            <div class="overprint-action-row">
-              <button type="button" class="btn btn-sage" style="flex: 1;" onclick="downloadSheetPng('overprint')">
-                <svg class="icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/></svg>
-                Überdruck (PNG)
-              </button>
-              <button type="button" class="btn" onclick="executePdfPrint('overprint')" title="Nur Überdruck-Lösung direkt drucken">
-                Drucken
-              </button>
-            </div>
           </div>
         </div>
       </div>
@@ -1093,6 +1094,8 @@
   <script src="js/heft/heft-ui.js"></script>
   <script src="js/heft/heft-polish.js"></script>
   <script src="js/print/print-extra.js"></script>
+  <script src="js/vendor/qrcode.js"></script>
+  <script src="js/print/solution-link.js"></script>
   <script src="js/puzzles/sudoku-notes.js"></script>
   <script src="js/print/pdf-export.js"></script>
   <script src="js/history/print-history.js"></script>
@@ -1142,6 +1145,7 @@
   <script src="js/pwa.js"></script>
   <script src="js/rs-home.js"></script>
   <script src="js/start.js"></script>
+  <script src="js/loesen.js"></script>
   <script src="js/version.js"></script>
   <script src="js/update-check.js"></script>
   <script src="js/reminders.js"></script>

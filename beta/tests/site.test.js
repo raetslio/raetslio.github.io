@@ -9,7 +9,7 @@ const { spawnSync } = require('node:child_process');
 const root = path.join(__dirname, '..');
 const read = (f) => fs.readFileSync(path.join(root, f), 'utf8');
 const exists = (f) => fs.existsSync(path.join(root, f));
-const ROUTES = ['start', 'raetslio', 'sudoku', 'suchsel', 'binoxxo', 'labyrinth', 'hitori', 'zahlenmauer', 'magisches-quadrat', 'heft', 'spiele', 'verlauf', 'support'];
+const ROUTES = ['start', 'raetslio', 'sudoku', 'suchsel', 'binoxxo', 'labyrinth', 'hitori', 'zahlenmauer', 'magisches-quadrat', 'heft', 'spiele', 'verlauf', 'loesen', 'support'];
 const PRIVATE = ['login', 'einstellungen'];
 
 test('jede Seite hat Titel, Beschreibung, Canonical und og-Tags passend zur Adresse', () => {
@@ -81,8 +81,8 @@ test('alle Dateien des Offline-Caches (sw.js) sind vorhanden', () => {
 
 test('Sitemap listet alle oeffentlichen Seiten und keine privaten', () => {
   const sm = read('sitemap.xml');
-  for (const r of ROUTES.filter((x) => !['start', 'spiele', 'verlauf', 'support'].includes(x))) assert.ok(sm.includes(`/${r}/`), r);
-  for (const r of [...PRIVATE, 'start', 'spiele', 'verlauf', 'support']) assert.ok(!sm.includes(`/${r}/`), r);
+  for (const r of ROUTES.filter((x) => !['start', 'spiele', 'verlauf', 'loesen', 'support'].includes(x))) assert.ok(sm.includes(`/${r}/`), r);
+  for (const r of [...PRIVATE, 'start', 'spiele', 'verlauf', 'loesen', 'support']) assert.ok(!sm.includes(`/${r}/`), r);
 });
 
 test('js/account.js ist aus js/account-src/ aktuell gebaut', () => {

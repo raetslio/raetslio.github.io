@@ -1,6 +1,6 @@
 /* ======================================================================
    Fenster und Druckansicht
-   Dialoge, Überdruck-Hilfe und die Seiten, die beim Drucken sichtbar sind.
+   Dialoge, Lösungs-Hinweis und die Seiten, die beim Drucken sichtbar sind.
    ====================================================================== */
 
 /* Modals */
@@ -96,11 +96,6 @@
   overflow: hidden;
   position: relative;
 }
-.a4-sheet-box.transparent-sheet {
-  background-color: transparent;
-  border: 2px dashed var(--primary);
-  box-shadow: none;
-}
 .a4-sheet-box svg {
   display: block;
   width: 100%;
@@ -172,8 +167,8 @@
   line-height: 1.35;
 }
 
-/* Overprint Guide Box (Requirement 4) */
-.overprint-guide {
+/* Hinweis zur Lösungsfunktion im Druckfenster */
+.loesen-guide {
   background-color: var(--surface-container);
   border: 1px solid var(--outline);
   border-radius: var(--rounded);
@@ -182,7 +177,7 @@
   flex-direction: column;
   gap: var(--space-xs);
 }
-.overprint-guide-title {
+.loesen-guide-title {
   font-family: var(--font-label);
   font-size: 0.85rem;
   font-weight: 600;
@@ -192,7 +187,7 @@
   gap: var(--space-xs);
   margin: 0;
 }
-.overprint-guide-list {
+.loesen-guide-list {
   margin: 0;
   padding-left: 1.15rem;
   font-size: 0.8rem;
@@ -202,10 +197,6 @@
   line-height: 1.4;
 }
 
-.overprint-action-row {
-  display: flex;
-  gap: var(--space-xs);
-}
 
 .hidden { display: none !important; }
 
@@ -332,3 +323,12 @@ body.rs-konto .rs-drawer .rs-account { background: var(--primary-container); col
 
 /* Copyright-Zeile auf der Anmeldeseite: unten fest, über dem Anmeldefenster */
 body.rs-login #rs-copy { position: fixed; left: 0; right: 0; bottom: 0; z-index: 100000; pointer-events: none; padding-bottom: calc(12px + env(safe-area-inset-bottom, 0px)) !important; }
+
+/* Seite /loesen (Lösungen per QR-Code) */
+.ls-row { display: flex; gap: var(--space-xs); align-items: center; flex-wrap: wrap; }
+.ls-row .input-control { flex: 1 1 12rem; min-width: 0; }
+.ls-cam { position: relative; width: 100%; max-width: 560px; aspect-ratio: 4 / 3; margin: var(--space-sm) auto; border-radius: var(--rounded); overflow: hidden; background: var(--surface-container); border: 1px solid var(--outline); display: flex; align-items: center; justify-content: center; }
+.ls-cam video { width: 100%; height: 100%; object-fit: cover; display: block; }
+.ls-cam-idle { color: var(--on-surface-variant); font-size: 0.9rem; padding: var(--space-md); text-align: center; }
+.ls-sheet { display: block; width: 100%; max-width: 620px; height: auto; margin: 0 auto var(--space-md); background: #fff; border: 1px solid var(--outline); border-radius: 6px; }
+html.rs-anon-loesen #rs-appnav, html.rs-anon-loesen #rs-appmore, html.rs-anon-loesen #rs-menu-btn, html.rs-anon-loesen .rs-drawer, html.rs-anon-loesen .rs-backdrop { display: none !important; }

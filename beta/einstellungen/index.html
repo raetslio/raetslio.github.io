@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="de">
-<head><meta name="robots" content="noindex, nofollow"><style id="beta-hide">html{visibility:hidden!important}</style><script src="/beta/beta-guard.js?v=1797340304"></script>
+<head><meta name="robots" content="noindex, nofollow"><style id="beta-hide">html{visibility:hidden!important}</style><script src="/beta/beta-guard.js?v=1797368901"></script>
   <base href="/beta/">
   <meta charset="UTF-8">
   <meta name="robots" content="noindex, nofollow">
@@ -17,10 +17,11 @@
   (function () {
     var onLogin = /^\/beta\/login\/?(index\.html)?$/.test(location.pathname);
     var onSupport = /^\/beta\/support\/?(index\.html)?$/.test(location.pathname); /* Support ist auch ohne Anmeldung erreichbar */
+    var onLoesen = /^\/beta\/loesen\/?(index\.html)?$/.test(location.pathname) && /[?&]id=/.test(location.search); /* QR-Link der Lösungsseite ist öffentlich */
     window.__rsGate = !onLogin;
     if (onLogin) return;
     var has = false; try { has = !!localStorage.getItem('sb-dnhjzlnbuqmyqgjxxygx-auth-token'); } catch (e) {}
-    if (!has && onSupport) { document.documentElement.classList.add('rs-anon-support'); return; }
+    if (!has && (onSupport || onLoesen)) { document.documentElement.classList.add('rs-anon-support'); if (onLoesen) document.documentElement.classList.add('rs-anon-loesen'); return; }
     if (!has) {
       var next = location.pathname + location.search;
       location.replace('/beta/login/?next=' + encodeURIComponent(next) + location.hash);

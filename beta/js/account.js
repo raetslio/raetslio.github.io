@@ -93,6 +93,7 @@
   var ON_LOGIN = /^\/beta\/login\/?(index\.html)?$/.test(location.pathname);
   var ON_KONTO = /^\/beta\/einstellungen\/?(index\.html)?$/.test(location.pathname); /* eigene Konto-Seite */
   var ON_SUPPORT = /^\/beta\/support\/?(index\.html)?$/.test(location.pathname); /* Support auch ohne Anmeldung */
+  var ON_LOESEN = /^\/beta\/loesen\/?(index\.html)?$/.test(location.pathname) && /[?&]id=/.test(location.search); /* QR-Link: Lösungen auch ohne Anmeldung */
   function anonSupport(on) { try { document.documentElement.classList.toggle('rs-anon-support', !!on); } catch (e) {} }
   var GATE = true; /* true = ohne Anmeldung kein Zugriff auf die Rätselseiten */
   function nextUrl() {
@@ -103,6 +104,7 @@
   }
   function toLogin() {
     if (!GATE || ON_LOGIN) return;
+    if (ON_LOESEN) { anonSupport(true); try { document.documentElement.classList.add('rs-anon-loesen'); } catch (e) {} reveal(); return; }
     if (ON_SUPPORT) { anonSupport(true); reveal(); return; } /* Support bleibt ohne Anmeldung offen */
     location.replace('/beta/login/?next=' + encodeURIComponent(location.pathname + location.search) + location.hash);
   }
@@ -977,7 +979,7 @@
     try { if (user) localStorage.setItem('rs_cloud_on', '1'); else localStorage.removeItem('rs_cloud_on'); } catch (e) {}
     renderBtn(); render();
     if (!user) { toLogin(); return; }
-    anonSupport(false); try { sessionStorage.removeItem('rs_no_autopk'); } catch (e) {}
+    anonSupport(false); try { document.documentElement.classList.remove('rs-anon-loesen'); } catch (e) {} try { sessionStorage.removeItem('rs_no_autopk'); } catch (e) {}
     reveal();
     if (ON_LOGIN) { if (view !== 'recovery' && !(needWelcome() && !inviteShown)) toApp(); return; }
     oauthNote();
@@ -1105,6 +1107,7 @@
 
   /* ---------- Öffentliche API ---------- */
   window.RSAUTH = {
+    rpc: function (name, args) { return sb ? sb.rpc(name, args) : Promise.reject(new Error('offline')); },
     invoke: function (name, body) { return sb ? sb.functions.invoke(name, { body: body }) : Promise.reject(new Error('offline')); },
     open: function () {
       var m = $('acct-modal'); if (!m) return;

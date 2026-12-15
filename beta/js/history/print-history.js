@@ -27,7 +27,7 @@ function hvMerge(a, b, max) {
 function djb(s) { var h = 5381; for (var i = 0; i < s.length; i++) h = ((h << 5) + h + s.charCodeAt(i)) | 0; return (h >>> 0).toString(36); }
 function hvSnapshot() {
   var A = window.appState, md = A.mode, p = A.print, multi = p.multiPrint || 1, type, size, diff, data, key;
-  var pr = { name: p.name, date: p.date, marginMm: p.marginMm, instrPt: p.instrPt, multiPrint: multi, solutionMode: p.solutionMode };
+  var pr = { name: p.name, date: p.date, marginMm: p.marginMm, instrPt: p.instrPt, multiPrint: multi };
   if (md === 'sudoku') {
     var s = A.sudoku; if (!s.solution || !s.solution.length) return null;
     if (multi > 1) window.ensureSudokuExtraPuzzles(multi);
@@ -100,10 +100,10 @@ function hvPng(it, which) {
   var svg = hvSheet(it, which), w = 1654, h = 2339, img = new Image();
   img.onload = function () {
     var cv = document.createElement('canvas'); cv.width = w; cv.height = h; var cx = cv.getContext('2d');
-    if (which !== 'overprint') { cx.fillStyle = '#ffffff'; cx.fillRect(0, 0, w, h); }
+    cx.fillStyle = '#ffffff'; cx.fillRect(0, 0, w, h);
     cx.drawImage(img, 0, 0, w, h);
     var a = document.createElement('a'); a.href = cv.toDataURL('image/png');
-    a.download = it.type + '_' + it.size + 'x' + it.size + '_' + (which === 'sheet1' ? 'arbeitsblatt' : which === 'sheet2' ? 'loesung' : 'ueberdruck') + '.png';
+    a.download = it.type + '_' + it.size + 'x' + it.size + '_' + (which === 'sheet1' ? 'arbeitsblatt' : 'loesung') + '.png';
     document.body.appendChild(a); a.click(); a.remove();
   };
   img.onerror = function () { hvMsg('PNG konnte nicht erzeugt werden.', 'error'); };
@@ -118,7 +118,7 @@ function hvRender() {
     var multi = it.print.multiPrint > 1 ? ' · ' + it.print.multiPrint + ' pro Blatt' : '';
     var b = function (a, l, cls) { return '<button type="button" class="btn btn-sm' + (cls ? ' ' + cls : '') + '" data-id="' + esc(it.id) + '" data-a="' + a + '">' + l + '</button>'; };
     return '<div class="hv-item"><div><strong>' + TYPE_LABEL[it.type] + ' ' + sizeTxt(it.type, it.size) + '</strong> · ' + DIFFS[it.diff] + multi + '<br><span class="label">' + dt + ' Uhr' + (it.print.name ? ' · ' + esc(it.print.name) : '') + (it.prints > 1 ? ' · ' + it.prints + '× gedruckt' : '') + '</span></div><div class="hv-act">' +
-      b('sol', 'Lösung drucken', 'btn-primary') + (it.type === 'maze' || it.type === 'hitori' ? '' : b('ovp', 'Überdruck')) + b('ab', 'Arbeitsblatt erneut') + b('play', 'Online spielen', 'btn-sage') + b('png', 'Lösung als PNG') + b('del', 'Entfernen') + '</div></div>';
+      b('sol', 'Lösung drucken', 'btn-primary') + b('ab', 'Arbeitsblatt erneut') + b('play', 'Online spielen', 'btn-sage') + b('png', 'Lösung als PNG') + b('del', 'Entfernen') + '</div></div>';
   }).join('') : '<div class="bk-empty">Noch nichts im Verlauf. Sobald du ein Arbeitsblatt über „Druckfenster &amp; Export“ druckst oder als PNG speicherst, erscheint es hier.</div>';
 }
 function hvInit() {
@@ -129,8 +129,7 @@ function hvInit() {
     var a = btn.dataset.a;
     try {
       if (a === 'sol') { printSvgs([hvSheet(it, 'sheet2')]); hvMsg('Druckdialog für das Lösungsblatt geöffnet.', 'info'); }
-      else if (a === 'ovp' && it.type !== 'maze' && it.type !== 'hitori') { printSvgs([hvSheet(it, 'overprint')]); hvMsg('Überdruck: im Druckdialog bitte „Tatsächliche Größe“ (100 %) wählen und das bedruckte Blatt passgenau einlegen.', 'info'); }
-      else if (a === 'ab') { printSvgs([hvSheet(it, 'sheet1')]); hvMsg('Druckdialog für das Arbeitsblatt geöffnet.', 'info'); }
+      else if (a === 'ab') { var lc = window.RSLOESEN.cur(), lsol = hvSheet(it, 'sheet2'); printSvgs([hvSheet(it, 'sheet1')]); window.RSLOESEN.save(lc, [lsol], function (t, k) { hvMsg(t, k); }); hvMsg('Druckdialog für das Arbeitsblatt geöffnet.', 'info'); }
       else if (a === 'play') { hvPlay(it); }
       else if (a === 'png') hvPng(it, 'sheet2');
       else if (a === 'del') { d.items = d.items.filter(function (x) { return x.id !== it.id; }); d.del[it.id] = Date.now(); hvSave(d); hvRender(); }
@@ -146,6 +145,6 @@ function hvInit() {
 }
 window.HV = { render: hvRender, merge: hvMerge, record: hvRecord };
 var origExecPrint = window.executePdfPrint;
-window.executePdfPrint = function (mode) { if (mode !== 'overprint') hvRecord(); return origExecPrint.apply(this, arguments); };
+window.executePdfPrint = function (mode) { hvRecord(); return origExecPrint.apply(this, arguments); };
 var origDownloadPng = window.downloadSheetPng;
 window.downloadSheetPng = function (t) { if (t === 'sheet1') hvRecord(); return origDownloadPng.apply(this, arguments); };

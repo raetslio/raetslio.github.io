@@ -7,13 +7,13 @@
   'use strict';
   var KEY = 'rs_nav', MAXBAR = 5, MENUIDS = ['m0', 'm1', 'm2', 'm3'];
   var PUZ = ['raetslio', 'sudoku', 'binoxxo', 'mauer', 'labyrinth', 'magic', 'wortsuche', 'hitori'];
-  var LBL = { start: 'Start', raetslio: 'Rätslio', sudoku: 'Sudoku', binoxxo: 'Binoxxo', mauer: 'Zahlenmauer', labyrinth: 'Labyrinth', magic: 'Magisches Quadrat', wortsuche: 'Suchsel', hitori: 'Hitori', hidden: 'Ausgeblendet', heft: 'Rätselheft', spiele: 'Spielverlauf', verlauf: 'Druckverlauf', konto: 'Einstellungen', support: 'Hilfe', logout: 'Abmelden', theme: 'Darstellung' };
+  var LBL = { start: 'Start', raetslio: 'Rätslio', sudoku: 'Sudoku', binoxxo: 'Binoxxo', mauer: 'Zahlenmauer', labyrinth: 'Labyrinth', magic: 'Magisches Quadrat', wortsuche: 'Suchsel', hitori: 'Hitori', hidden: 'Ausgeblendet', heft: 'Rätselheft', spiele: 'Spielverlauf', verlauf: 'Druckverlauf', loesen: 'Lösen', konto: 'Einstellungen', support: 'Hilfe', logout: 'Abmelden', theme: 'Darstellung' };
   var SECS = {};
-  var SHORT = { magic: 'Magisch', heft: 'Heft', spiele: 'Spiele', verlauf: 'Druck', mauer: 'Mauer', konto: 'Einst.', wortsuche: 'Suchsel' };
+  var SHORT = { magic: 'Magisch', heft: 'Heft', spiele: 'Spiele', verlauf: 'Druck', loesen: 'Lösen', mauer: 'Mauer', konto: 'Einst.', wortsuche: 'Suchsel' };
   var HIDE = PUZ.concat(['heft', 'spiele', 'verlauf']); /* ausblendbar – Einstellungen niemals */
   var SIDE_ALL = ['konto', 'logout', 'theme'], START_ALL = ['konto', 'logout', 'theme', 'support'], DEF_SIDE = ['konto', 'logout'];
-  var PAGES = ['start'].concat(PUZ, ['hidden', 'heft', 'spiele', 'verlauf', 'konto', 'support']);
-  var DEF_BAR = ['start', 'raetslio', 'konto', 'm0'], DEF_M0 = ['theme', 'support', 'logout'];
+  var PAGES = ['start'].concat(PUZ, ['hidden', 'heft', 'spiele', 'verlauf', 'loesen', 'konto', 'support']);
+  var DEF_BAR = ['start', 'raetslio', 'konto', 'm0'], DEF_M0 = ['theme', 'loesen', 'support', 'logout'];
   var $ = function (id) { return document.getElementById(id); };
   var esc = function (s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); };
   var DOTS = '<svg class="icon-svg" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="1.9"/><circle cx="12" cy="12" r="1.9"/><circle cx="19" cy="12" r="1.9"/></svg>';

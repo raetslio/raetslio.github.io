@@ -1,30 +1,16 @@
 /* ======================================================================
    Druckfenster für Binoxxo, Labyrinth und die neuen Rätselarten
-   Blattaufbau (Arbeitsblatt, Lösungsblatt, Überdruck), Mehrfachdruck und Dateinamen.
+   Blattaufbau (Arbeitsblatt, Lösungsblatt), Mehrfachdruck und Dateinamen.
    ====================================================================== */
 'use strict';
 
-function bxGlyphs(gx, gy, size, d) {
-  var n = d.n, cs = size / n, p = [], rr = cs * 0.27, sw = Math.max(0.35, cs * 0.075);
-  for (var r = 0; r < n; r++) for (var c = 0; c < n; c++) {
-    if (d.givens[r][c] >= 0) continue;
-    var v = d.solution[r][c], cx = gx + (c + 0.5) * cs, cy = gy + (r + 0.5) * cs;
-    if (v === 0) p.push('<circle cx="' + cx.toFixed(2) + '" cy="' + cy.toFixed(2) + '" r="' + rr.toFixed(2) + '" fill="none" stroke="' + SOLINK + '" stroke-width="' + sw.toFixed(2) + '"/>');
-    else p.push('<path d="M' + (cx - rr).toFixed(2) + ' ' + (cy - rr).toFixed(2) + 'L' + (cx + rr).toFixed(2) + ' ' + (cy + rr).toFixed(2) + 'M' + (cx + rr).toFixed(2) + ' ' + (cy - rr).toFixed(2) + 'L' + (cx - rr).toFixed(2) + ' ' + (cy + rr).toFixed(2) + '" stroke="' + SOLINK + '" stroke-width="' + sw.toFixed(2) + '" stroke-linecap="round"/>');
-  }
-  return p.join('');
-}
-function mazePathOnly(gx, gy, size, d) {
-  var cs = size / d.n;
-  return '<polyline points="' + mazePathPts(d, gx, gy, cs, d.path) + '" fill="none" stroke="#b86b4b" stroke-opacity=".85" stroke-width="' + Math.max(0.4, cs * 0.18).toFixed(2) + '" stroke-linejoin="round" stroke-linecap="round"/>';
-}
 function extPuzzles(type, count) {
   if (type === 'binoxxo') { bx.extras = bx.extras || []; while (bx.extras.length < count - 1) bx.extras.push(bxCreate(bx.n, bx.diff)); return [bx.data].concat(bx.extras); }
   mz.extras = mz.extras || []; while (mz.extras.length < count - 1) mz.extras.push(mazeCreate(mz.n)); return [mz.data].concat(mz.extras);
 }
 function buildNewSheet(sheetType, ghost) {
   var A = window.appState, p = A.print, m = p.marginMm, W = 210, Hh = 297, cw = W - 2 * m, type = NXT[A.mode] ? A.mode : (A.mode === 'binoxxo' ? 'binoxxo' : 'maze');
-  var over = sheetType === 'overprint', sol = sheetType === 'sheet2' || over, base = !over, gh = over && ghost, PP = window.PRINT_PALETTE;
+  var over = false, sol = sheetType === 'sheet2', base = true, gh = false, PP = window.PRINT_PALETTE;
   var o = ['<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ' + W + ' ' + Hh + '" width="100%" height="100%">'];
   if (!over) o.push('<rect width="' + W + '" height="' + Hh + '" fill="#fff"/>');
   var n = type === 'binoxxo' ? bx.n : mz.n, dl = type === 'binoxxo' ? bx.diff : mazeDiff(mz.n, mz.hard);
@@ -48,7 +34,7 @@ function buildNewSheet(sheetType, ghost) {
   }
   if (p.showInstr === false) lines = [];
   if (lines.length) y += lines.length * ls + 4.5;
-  var avail = Hh - m - 7 - y, multi = p.multiPrint || 1, cols = multi === 1 ? 1 : 2, rows = multi === 4 ? 2 : 1, gap = multi === 1 ? 0 : 8;
+  var avail = Hh - m - 29 - y, multi = p.multiPrint || 1, cols = multi === 1 ? 1 : 2, rows = multi === 4 ? 2 : 1, gap = multi === 1 ? 0 : 8;
   var sw = (cw - (cols - 1) * gap) / cols, sh = (avail - (rows - 1) * gap) / rows, lr = multi > 1 ? 5.5 : 0, pad = type === 'maze' ? 9 : 0, bs = Math.min(sw, sh - lr - pad);
   var list = NXT[type] ? NXT[type].extras(multi) : extPuzzles(type, multi);
   for (var i = 0; i < multi; i++) {
@@ -56,17 +42,14 @@ function buildNewSheet(sheetType, ghost) {
     if (multi > 1 && (base || gh)) o.push('<text x="' + sx + '" y="' + (sy + 3.2).toFixed(2) + '" font-family="Outfit, sans-serif" font-size="3.2" font-weight="600" fill="' + (gh ? PP.ghostBold : PP.muted) + '">Rätsel ' + (i + 1) + '</text>');
     if (NXT[type]) {
       var nx0 = m + (i % cols) * (sw + gap), ny0 = sy + lr;
-      if (over) o.push((gh ? '<g opacity="0.45">' + NXT[type].draw(nx0, ny0, sw, sh - lr, list[i], false) + '</g>' : '') + NXT[type].draw(nx0, ny0, sw, sh - lr, list[i], true, true));
-      else o.push(NXT[type].draw(nx0, ny0, sw, sh - lr, list[i], sol));
+      o.push(NXT[type].draw(nx0, ny0, sw, sh - lr, list[i], sol));
       continue;
     }
     var gy = sy + lr + pad / 2, d = list[i], bd = { n: d.n, solution: d.solution, givens: d.givens };
     if (type === 'binoxxo') {
-      if (over) o.push((gh ? '<g opacity="0.45">' + bxGridSvg(sx, gy, bs, bd, false) + '</g>' : '') + bxGlyphs(sx, gy, bs, bd));
-      else o.push(bxGridSvg(sx, gy, bs, bd, sol));
+      o.push(bxGridSvg(sx, gy, bs, bd, sol));
     } else {
-      if (over) o.push((gh ? '<g opacity="0.45">' + mazeSvg(sx, gy, bs, d, false) + '</g>' : '') + mazePathOnly(sx, gy, bs, d));
-      else o.push(mazeSvg(sx, gy, bs, d, sol));
+      o.push(mazeSvg(sx, gy, bs, d, sol));
     }
   }
   if (base) o.push('<text x="' + (W / 2) + '" y="' + (Hh - m + 2).toFixed(2) + '" font-family="Outfit, sans-serif" font-size="2.7" fill="' + PP.muted + '" text-anchor="middle">' + esc(rsSheetFooter(sheetType === 'sheet2' ? 'Lösungsblatt' : 'Arbeitsblatt')) + '</text>');

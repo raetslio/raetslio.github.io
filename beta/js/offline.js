@@ -2,7 +2,7 @@
    Oben erscheint die schmale Leiste (.rs-offline-bar); das Pünktchen bleibt unverändert. */
 (function () {
   var root = document.documentElement, compact = false;
-  var LOCKSEL = '.btn-logout,#rs-dw-logout,#rs-am-logout,#rs-am-support,#tab-support,#acct-support button,#view-support button,a[href="/beta/support/"],[onclick*="switchMode(\'support\')"]';
+  var LOCKSEL = '.btn-logout,#rs-dw-logout,#rs-am-logout,#rs-am-support,#tab-support,#tab-loesen,.st-tile[data-key="loesen"],.rs-am-item[data-page="loesen"],#btn-open-print,#print-modal .export-grid button,#view-loesen button,#view-loesen input,#acct-support button,#view-support button,a[href="/beta/support/"],[onclick*="switchMode(\'support\')"]';
   /* Gesperrte Elemente zusätzlich markieren (Stil sicher, auch wenn andere Regeln die Deckkraft setzen) */
   function mark() {
     var off = navigator.onLine === false, list = document.querySelectorAll(LOCKSEL);
@@ -18,13 +18,13 @@
     root.classList.toggle('rs-ob-compact', compact);
   }
   /* Offline gesperrt: Abmelden und Support überall, auf der Anmeldeseite zusätzlich alle Anmelde-Knöpfe (auch per Enter-Taste) */
-  var LOCK = '.btn-logout,#rs-dw-logout,#rs-am-logout,#rs-am-support,#tab-support,#acct-support button,#view-support button,#view-support input[type=submit]';
+  var LOCK = '.btn-logout,#rs-dw-logout,#rs-am-logout,#rs-am-support,#tab-support,#tab-loesen,.st-tile[data-key="loesen"],.rs-am-item[data-page="loesen"],#btn-open-print,#print-modal .export-grid button,#view-loesen button,#view-loesen input,#acct-support button,#view-support button,#view-support input[type=submit]';
   function blocked(t) {
     if (!root.classList.contains('rs-offline') || !document.body || !t || !t.closest) return false;
     var el = t.closest('button,a,[onclick],input[type=submit]');
     if (!el) return false;
     var oc = el.getAttribute('onclick') || '', href = el.getAttribute('href') || '';
-    if (el.matches(LOCK) || /RSAUTH\.logout|switchMode\('support'\)/.test(oc) || /\/support\//.test(href)) return true;
+    if (el.matches(LOCK) || /RSAUTH\.logout|switchMode\('(support|loesen)'\)|openPrintModal/.test(oc) || /\/support\//.test(href)) return true;
     if (document.body.classList.contains('rs-login') && el.closest('#acct-modal') && el.tagName === 'BUTTON') return !/RSAUTH\.show\(|toggle/.test(oc);
     return false;
   }

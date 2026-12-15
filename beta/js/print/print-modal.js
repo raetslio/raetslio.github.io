@@ -1,6 +1,6 @@
 /* ======================================================================
    Druckfenster und A4-Vektorlayout
-   Arbeitsblatt, Lösungsblatt, Überdruck und PNG-Export für Sudoku und Suchsel.
+   Arbeitsblatt, Lösungsblatt und PNG-Export für Sudoku und Suchsel.
    ====================================================================== */
 
 function openPrintModal() {
@@ -84,70 +84,18 @@ function setMultiPrint(count) {
   schedulePersist();
 }
 
-function setSolutionMode(mode) {
-  appState.print.solutionMode = mode === 'overprint' ? 'overprint' : 'standard';
-  var cStd = document.getElementById('opt-card-standard');
-  var cOvp = document.getElementById('opt-card-overprint');
-  if (cStd) cStd.setAttribute('data-selected', appState.print.solutionMode === 'standard' ? 'true' : 'false');
-  if (cOvp) cOvp.setAttribute('data-selected', appState.print.solutionMode === 'overprint' ? 'true' : 'false');
-
-  var radios = document.querySelectorAll('input[name="solutionMode"]');
-  radios.forEach(function (r) {
-    r.checked = r.value === appState.print.solutionMode;
-  });
-
-  if (appState.print.solutionMode === 'overprint' && appState.print.previewSheet === 'sheet2') {
-    appState.print.previewSheet = 'overprint';
-  } else if (appState.print.solutionMode === 'standard' && appState.print.previewSheet === 'overprint') {
-    appState.print.previewSheet = 'sheet2';
-  }
-
-  updatePreviewToolbarUI();
-  renderPrintPreview();
-  schedulePersist();
-}
-
 function setPreviewSheet(sheet) {
   appState.print.previewSheet = sheet;
   updatePreviewToolbarUI();
   renderPrintPreview();
 }
 
-/* Labyrinth: keine Überdruck-Lösung (bei allen anderen Rätseln bleibt sie) */
-function noOvpMode() { return ['labyrinth', 'hitori'].indexOf(appState.mode) >= 0; }
-function applyOverprintAvailability() {
-  var noOvp = noOvpMode();
-  if (noOvp) {
-    if (appState.print.solutionMode === 'overprint') appState.print.solutionMode = 'standard';
-    if (appState.print.previewSheet === 'overprint') appState.print.previewSheet = 'sheet2';
-    var cS = document.getElementById('opt-card-standard'), cO = document.getElementById('opt-card-overprint');
-    if (cS) cS.setAttribute('data-selected', 'true');
-    if (cO) cO.setAttribute('data-selected', 'false');
-    document.querySelectorAll('input[name="solutionMode"]').forEach(function (r) { r.checked = r.value === 'standard'; });
-  }
-  var sel = ['#solution-option-group', '#opt-card-overprint', '#overprint-guide-box', '#prev-btn-overprint', '.overprint-action-row'];
-  sel.forEach(function (q) { document.querySelectorAll(q).forEach(function (el) { el.style.display = noOvp ? 'none' : ''; }); });
-}
-
 function updatePreviewToolbarUI() {
-  applyOverprintAvailability();
   var cur = appState.print.previewSheet;
   var b1 = document.getElementById('prev-btn-sheet1');
   var b2 = document.getElementById('prev-btn-sheet2');
-  var b3 = document.getElementById('prev-btn-overprint');
   if (b1) b1.setAttribute('aria-pressed', cur === 'sheet1' ? 'true' : 'false');
   if (b2) b2.setAttribute('aria-pressed', cur === 'sheet2' ? 'true' : 'false');
-  if (b3) b3.setAttribute('aria-pressed', cur === 'overprint' ? 'true' : 'false');
-
-  var ghostWrap = document.getElementById('preview-ghost-wrap');
-  if (ghostWrap) {
-    ghostWrap.classList.toggle('hidden', cur !== 'overprint');
-  }
-
-  var sheetBox = document.getElementById('a4-sheet-box');
-  if (sheetBox) {
-    sheetBox.classList.toggle('transparent-sheet', cur === 'overprint');
-  }
 }
 
 /* Word wrapping helper for SVG text */
@@ -186,10 +134,10 @@ function buildA4SvgString(sheetType, includeGhostGuides) {
   var contentW = pageW - 2 * margin;
   var contentH = pageH - 2 * margin;
 
-  var isOverprint = sheetType === 'overprint';
-  var isSolution = sheetType === 'sheet2' || isOverprint;
-  var drawBaseElements = !isOverprint;
-  var drawGhost = isOverprint && includeGhostGuides;
+  var isOverprint = false;
+  var isSolution = sheetType === 'sheet2';
+  var drawBaseElements = true;
+  var drawGhost = false;
 
   var svgParts = [];
   svgParts.push(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${pageW} ${pageH}" width="100%" height="100%">`);
@@ -297,7 +245,7 @@ function buildA4SvgString(sheetType, includeGhostGuides) {
   if (instrLinesAll.length) curY += instrLinesAll.length * lineStep + 4.5;
 
   /* Available Puzzle Area */
-  var footerReserve = 7;
+  var footerReserve = 7 + 22; /* 22 mm für QR-Code und Kurzcode (js/print/solution-link.js) */
   var availH = pageH - margin - footerReserve - curY;
 
   if (appState.mode === 'sudoku') {
@@ -535,18 +483,11 @@ function showPrintExportStatus(msg, kind) {
 }
 
 function executePdfPrint(mode) {
-  if (mode === 'overprint' && noOvpMode()) return;
   var container = document.getElementById('print-output-container');
   if (!container) return;
   container.innerHTML = '';
 
-  var sheetsToPrint = [];
-  if (mode === 'overprint') {
-    sheetsToPrint.push('overprint');
-  } else {
-    sheetsToPrint.push('sheet1');
-    sheetsToPrint.push(appState.print.solutionMode === 'overprint' ? 'overprint' : 'sheet2');
-  }
+  var sheetsToPrint = ['sheet1', 'sheet2'];
 
   sheetsToPrint.forEach(function (st) {
     var pageDiv = document.createElement('div');
@@ -558,14 +499,13 @@ function executePdfPrint(mode) {
 
   try {
     window.print();
-    showPrintExportStatus('Druckdialog wurde geöffnet. Für den Überdruck bitte „Tatsächliche Größe“ (100 %) wählen.', 'info');
+    showPrintExportStatus('Druckdialog wurde geöffnet. Der QR-Code auf Blatt 1 führt zu den Lösungen.', 'info');
   } catch (e) {
     showPrintExportStatus('Direktdruck wird in dieser Vorschauumgebung blockiert — nutzen Sie stattdessen den PNG-Export.', 'warning');
   }
 }
 
 function downloadSheetPng(sheetType) {
-  if (sheetType === 'overprint' && noOvpMode()) return;
   /* Render crisp 300-DPI-proportion A4 PNG (1654 x 2339 px) */
   var w = 1654;
   var h = 2339;
@@ -578,17 +518,13 @@ function downloadSheetPng(sheetType) {
     canvas.width = w;
     canvas.height = h;
     var ctx = canvas.getContext('2d');
-    if (sheetType !== 'overprint') {
-      ctx.fillStyle = '#ffffff';
-      ctx.fillRect(0, 0, w, h);
-    } else {
-      ctx.clearRect(0, 0, w, h);
-    }
+    ctx.fillStyle = '#ffffff';
+    ctx.fillRect(0, 0, w, h);
     ctx.drawImage(img, 0, 0, w, h);
     var pngUrl = canvas.toDataURL('image/png');
     var base64Data = pngUrl.split(',')[1];
     var prefix = (window.extPrintPrefix && window.extPrintPrefix()) || (appState.mode === 'sudoku' ? `sudoku_${appState.sudoku.size}x${appState.sudoku.size}` : `suchsel_${appState.ws.size}x${appState.ws.size}`);
-    var suffix = sheetType === 'sheet1' ? 'arbeitsblatt' : (sheetType === 'sheet2' ? 'loesung' : 'ueberdruck');
+    var suffix = sheetType === 'sheet1' ? 'arbeitsblatt' : 'loesung';
     var filename = `${prefix}_${suffix}.png`;
 
     if (window.notebookAppApi && typeof window.notebookAppApi.triggerFileDownload === 'function') {

@@ -28,7 +28,6 @@ async function initApp() {
       var iv = document.getElementById('print-instr-val');
       if (iv) iv.textContent = `${appState.print.instrPt || 9.5} pt`;
       setMultiPrint(appState.print.multiPrint || 1);
-      setSolutionMode(appState.print.solutionMode || 'standard');
     }
 
     if (saved.sudoku && Array.isArray(saved.sudoku.solution) && saved.sudoku.solution.length >= 4 &&

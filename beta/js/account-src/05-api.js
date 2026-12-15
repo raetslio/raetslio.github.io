@@ -113,6 +113,7 @@
 
   /* ---------- Öffentliche API ---------- */
   window.RSAUTH = {
+    rpc: function (name, args) { return sb ? sb.rpc(name, args) : Promise.reject(new Error('offline')); },
     invoke: function (name, body) { return sb ? sb.functions.invoke(name, { body: body }) : Promise.reject(new Error('offline')); },
     open: function () {
       var m = $('acct-modal'); if (!m) return;

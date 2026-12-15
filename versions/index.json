@@ -4,8 +4,8 @@
  "versions": [
   {
    "v": "27.0.0",
-   "note": "Offline: Pünktchen bleibt normal",
-   "added": "2026-12-15T13:11:44Z"
+   "note": "Neue Funktion „Lösen“ (/loesen), Überdruck entfernt",
+   "added": "2026-12-15T21:08:21Z"
   },
   {
    "v": "4.21.0",
