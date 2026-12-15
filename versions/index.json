@@ -4,8 +4,8 @@
  "versions": [
   {
    "v": "27.0.0",
-   "note": "QR-Code abschaltbar, Platzhalter in der Vorschau",
-   "added": "2026-12-15T21:22:25Z"
+   "note": "Logo und Link eigenständig",
+   "added": "2026-12-15T21:32:14Z"
   },
   {
    "v": "4.21.0",

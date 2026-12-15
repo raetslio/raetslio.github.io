@@ -86,7 +86,7 @@ var appState = {
     name: '',
     date: '',
     nameMode: 'line',   /* 'line' = Schreiblinie, 'account' = Name aus dem Konto */
-    showLink: true,     /* Webseiten-Link unten auf dem Blatt */
+    showLink: true,     /* Logo und Link unten auf dem Blatt */
     dateMode: 'today',  /* 'today' = Datum des Tages, 'line' = Schreiblinie */
     showTitleField: false, /* Titel-Feld im Druckfenster anzeigen */
     title: '',          /* Titel für dieses Blatt (aus dem Druckfenster); leer = Standard */

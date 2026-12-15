@@ -131,6 +131,7 @@ function rsSheetTitle(defTitle, isSol) {
 }
 function rsSheetFooter(label) {
   var p = (window.appState && appState.print) || {}, f = String(p.footerText || '').trim();
+  if (!f && label === 'Arbeitsblatt' && p.showLink !== false) return ''; /* Logo mit Link steht als eigener Block auf Blatt 1 */
   return f || (label + (p.showLink === false ? '' : ' · raetslio.github.io'));
 }
 function rsApplyAbDefaults(force) {

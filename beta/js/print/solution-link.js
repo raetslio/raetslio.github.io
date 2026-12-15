@@ -26,15 +26,33 @@
   var realN = 0;
   function on() { return window.appState.print.showLoesen !== false; }
   function real(fn) { realN++; try { return fn(); } finally { realN--; } }
-  window.rsQrReserve = function () { return on() ? 26 : 0; };
+  window.rsQrReserve = function () { return on() ? 26 : (link() ? 18 : 0); };
+  /* Text neben dem QR-Code, Trennlinie, Logo (tintensparend) mit Link darunter */
+  function link() { return window.appState.print.showLink !== false; }
+  /* Logo (tintensparend: graues Raster, schwarzes Fragezeichen) mit Link darunter; Mitte bei cx, Oberkante y0 */
+  function logo(cx, y0, size) {
+    var k = size / 340;
+    return '<g transform="translate(' + (cx - size / 2 - 86 * k).toFixed(3) + ' ' + (y0 - 86 * k).toFixed(3) + ') scale(' + k.toFixed(5) + ')"><g fill="none" stroke="#bdbdbd" stroke-width="6" stroke-linecap="round"><rect x="86" y="86" width="340" height="340" rx="26"/><path d="M199.3 86v340M312.7 86v340M86 199.3h340M86 312.7h340"/></g><path d="M190 204C190 150 226 120 262 120C300 120 330 146 330 184C330 226 288 240 270 264C262 276 262 290 262 308" fill="none" stroke="#000" stroke-width="42" stroke-linecap="round" stroke-linejoin="round"/><circle cx="262" cy="376" r="30" fill="#3d3d3d"/></g>'
+      + '<text x="' + cx + '" y="' + (y0 + size + 4.2).toFixed(2) + '" font-family="Hanken Grotesk, sans-serif" font-size="2.7" fill="#555555" text-anchor="middle">raetslio.github.io</text>';
+  }
+  /* Text neben dem QR-Code; wenn der Link eingeschaltet ist: Trennlinie, Logo und Link rechts daneben */
+  function side(m, y0, S, c, ph) {
+    var L = ['Lösungen: QR-Code mit dem', 'Handy scannen.', 'Klappt das nicht? Kurzcode auf', 'raetslio.github.io/loesen eingeben', '(Anmeldung nötig).', 'Lösungen abrufbar bis ' + (ph ? 'Datum' : dmy(c.ablauf)) + '.'];
+    var x = m + S + 4, sx = m + 92, o = [];
+    o.push('<g font-family="Hanken Grotesk, sans-serif" font-size="2.7" fill="#555555">' + L.map(function (l, i) { return '<text x="' + x + '" y="' + (y0 + 3.2 + i * 3.7).toFixed(2) + '">' + l + '</text>'; }).join('') + '</g>');
+    if (link()) {
+      o.push('<line x1="' + sx + '" y1="' + y0 + '" x2="' + sx + '" y2="' + (y0 + S + 3) + '" stroke="#bdbdbd" stroke-width="0.3"/>');
+      o.push(logo(sx + 17, y0, 16));
+    }
+    return o.join('');
+  }
   /* Vorschau: Platzhalter statt QR-Code, denn die Lösung wird erst beim Drucken/Speichern abgelegt */
   function placeholder(c) {
     var m = window.appState.print.marginMm, y0 = 297 - m - 26, S = 19, t = ['<g id="rs-loesen-block">'];
     t.push('<rect x="' + m + '" y="' + y0 + '" width="' + S + '" height="' + S + '" fill="none" stroke="#999" stroke-width="0.35" stroke-dasharray="1.2,0.9"/>');
     t.push('<g font-family="Hanken Grotesk, sans-serif" font-size="2.1" fill="#777" text-anchor="middle">' + ['Hier steht nach', 'dem Speichern', 'der QR-Code'].map(function (l, i) { return '<text x="' + (m + S / 2) + '" y="' + (y0 + 7.5 + i * 2.8).toFixed(2) + '">' + l + '</text>'; }).join('') + '</g>');
     t.push('<text x="' + (m + S / 2) + '" y="' + (y0 + S + 3.2) + '" font-family="Outfit, sans-serif" font-size="3.2" font-weight="600" fill="#999" text-anchor="middle">Code</text>');
-    var L = ['Lösungen: QR-Code mit dem Handy scannen.', 'Klappt das nicht? Auf raetslio.github.io/loesen den Kurzcode eingeben (Anmeldung nötig).', 'Lösungen abrufbar bis ' + dmy(c.ablauf) + '.'];
-    t.push('<g font-family="Hanken Grotesk, sans-serif" font-size="2.9" fill="#555555">' + L.map(function (l, i) { return '<text x="' + (m + S + 4) + '" y="' + (y0 + 5 + i * 4.4).toFixed(2) + '">' + l + '</text>'; }).join('') + '</g></g>');
+    t.push(side(m, y0, S, c, true) + '</g>');
     return t.join('');
   }
   function block(c) {
@@ -42,14 +60,18 @@
     var url = BASE + 'ID-' + shortOf(c.id);
     t.push('<g id="rs-loesen-block">' + qrSvg(m, y0, S, url));
     t.push('<text x="' + (m + S / 2) + '" y="' + (y0 + S + 3.2) + '" font-family="Outfit, sans-serif" font-size="3.2" font-weight="600" letter-spacing="0.2" fill="#555555" text-anchor="middle">' + shortOf(c.id) + '</text>');
-    var L = ['Lösungen: QR-Code mit dem Handy scannen.', 'Klappt das nicht? Auf raetslio.github.io/loesen den Kurzcode eingeben (Anmeldung nötig).', 'Lösungen abrufbar bis ' + dmy(c.ablauf) + '.'];
-    t.push('<g font-family="Hanken Grotesk, sans-serif" font-size="2.9" fill="#555555">' + L.map(function (l, i) { return '<text x="' + (m + S + 4) + '" y="' + (y0 + 5 + i * 4.4).toFixed(2) + '">' + l + '</text>'; }).join('') + '</g></g>');
+    t.push(side(m, y0, S, c) + '</g>');
     return t.join('');
   }
   var inner = window.buildA4SvgString;
   window.buildA4SvgString = function (sheetType, ghost) {
     var s = inner(sheetType, ghost);
-    if (sheetType === 'sheet1' && window.qrcode && on()) s = s.replace(/<\/svg>\s*$/, function () { return (realN ? block(cur()) : placeholder(cur())) + '</svg>'; });
+    if (sheetType === 'sheet1') {
+      var add = '';
+      if (on() && window.qrcode) add = realN ? block(cur()) : placeholder(cur());
+      else if (link()) add = '<g id="rs-logo-block">' + logo(105, 297 - window.appState.print.marginMm - 18, 13) + '</g>'; /* nur Logo und Link, mittig unten */
+      if (add) s = s.replace(/<\/svg>\s*$/, function () { return add + '</svg>'; });
+    }
     return s;
   };
   /* Lösung speichern; danach bekommt das nächste Blatt eine neue ID */
