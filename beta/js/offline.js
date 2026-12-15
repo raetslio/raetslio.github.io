@@ -1,6 +1,5 @@
 /* Offline-Hinweis: setzt die Klasse rs-offline am <html>, solange keine Verbindung besteht.
-   Die Leiste (.rs-offline-bar) ersetzt dann die Maskottchen-Karte oben: ganz oben groß mit Pünktchen,
-   nach dem Runterscrollen schmal (Klasse rs-ob-compact) ohne Maskottchen, und bleibt dabei sichtbar. */
+   Oben erscheint die schmale Leiste (.rs-offline-bar); das Pünktchen bleibt unverändert. */
 (function () {
   var root = document.documentElement, compact = false;
   var LOCKSEL = '.btn-logout,#rs-dw-logout,#rs-am-logout,#rs-am-support,#tab-support,#acct-support button,#view-support button,a[href="/beta/support/"],[onclick*="switchMode(\'support\')"]';

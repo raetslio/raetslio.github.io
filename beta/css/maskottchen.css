@@ -65,10 +65,8 @@ body.rs-konto .rs-mascot-konto{display:flex}
 /* Offline-Leiste: ganz oben groß mit Maskottchen, beim Runterscrollen schmal ohne Maskottchen; bleibt unter der Kopfzeile stehen und ersetzt die Karte oben */
 .rs-offline-bar{display:none;position:sticky;top:var(--rs-hdr,64px);z-index:20;height:9rem;border-radius:24px;background:var(--rs-card-bg,#3c5a6e);align-items:center;justify-content:center;gap:14px;color:#fff;margin:0 0 var(--space-sm,8px);overflow:hidden;transition:height .25s ease,border-radius .25s ease}
 html.rs-offline .rs-offline-bar{display:flex}
-html.rs-offline .rs-mascot-top{display:none}
 body.rs-login .rs-offline-bar:not(.rs-ob-login){display:none!important}
 .rs-ob-login{top:var(--space-sm,8px)}
-html.rs-offline body.rs-login .rs-mascot-card{display:none}
 /* Anmeldeseite offline: Knöpfe zum Anmelden sperren (Umschalten der Ansicht und Passwort anzeigen bleiben) */
 html.rs-offline body.rs-login #acct-modal button:not([onclick*="RSAUTH.show("]):not([onclick*="toggle"]){opacity:.45;pointer-events:none}
 .rs-ob-m{height:8rem;width:auto;overflow:visible;flex:none}
@@ -81,7 +79,6 @@ html.rs-ob-compact .rs-ob-t svg{height:1.4rem}
 /* Konto-Seite: Offline-Leiste im Konto-Fenster (die Leiste der Seite ist dort ausgeblendet) */
 .rs-ob-konto{display:none!important}
 html.rs-offline body.rs-konto .rs-ob-konto{display:flex!important;top:calc(var(--rs-hdr,64px) + var(--space-sm,8px))}
-html.rs-offline body.rs-konto .rs-mascot-konto{display:none}
 @media (max-width:759px){html.rs-offline body.rs-konto .rs-ob-konto{margin-top:calc(56px + var(--space-sm,8px));top:calc(var(--rs-hdr,64px) + 56px + var(--space-sm,8px))}}
 /* Offline gesperrt: Abmelden und Support (überall) */
 html.rs-offline body .btn-logout,html.rs-offline body #rs-dw-logout,html.rs-offline body #rs-am-logout,html.rs-offline body #rs-am-support,html.rs-offline body #tab-support,html.rs-offline body #acct-support button,html.rs-offline body #view-support button,html.rs-offline body a[href="/beta/support/"],html.rs-offline body [onclick*="switchMode('support')"],html.rs-offline body [data-rs-lock]{opacity:.4!important;filter:grayscale(1)!important;cursor:not-allowed!important}
@@ -135,3 +132,9 @@ html input[type="checkbox"]:checked{animation:none}
 .rs-native-row .rs-native-select{flex:1 1 0;min-width:0;width:auto}
 .rs-am-row{gap:8px}.rs-am-row .rs-native-row{flex:1 1 0;min-width:0;justify-content:flex-end;padding-right:8px}
 .rs-am-row .rs-native-select{max-width:190px}
+
+/* Offline: Pünktchen bleibt wie immer; oben steht nur die schmale Offline-Leiste (ohne Maskottchen), auch ganz oben auf der Seite */
+.rs-offline-bar{height:2.6rem;border-radius:16px;box-shadow:0 2px 8px rgba(0,0,0,.18)}
+.rs-ob-m{display:none}
+.rs-ob-t{flex-direction:row;align-items:center;gap:8px;font-size:.95rem}
+.rs-ob-t svg{height:1.4rem}

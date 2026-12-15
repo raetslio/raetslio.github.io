@@ -4,8 +4,8 @@
  "versions": [
   {
    "v": "27.0.0",
-   "note": "Registrierung ohne Neuigkeiten-Haken",
-   "added": "2026-12-15T12:57:02Z"
+   "note": "Offline: Pünktchen bleibt normal",
+   "added": "2026-12-15T13:11:44Z"
   },
   {
    "v": "4.21.0",
