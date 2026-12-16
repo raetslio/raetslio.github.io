@@ -90,7 +90,7 @@ var appState = {
     name: '',
     date: '',
     nameMode: 'line',   /* 'line' = Schreiblinie, 'account' = Name aus dem Konto */
-    showLink: true,     /* Logo und Link unten auf dem Blatt */
+    showLink: true,     /* Link unten auf dem Blatt (Fußzeile) */
     dateMode: 'today',  /* 'today' = Datum des Tages, 'line' = Schreiblinie */
     showTitleField: false, /* Titel-Feld im Druckfenster anzeigen */
     title: '',          /* Titel für dieses Blatt (aus dem Druckfenster); leer = Standard */
@@ -99,7 +99,6 @@ var appState = {
     withSolution: false, /* Lösungsblatt mitdrucken: nur auf Wunsch, wird bei jedem Öffnen des Druckfensters zurückgesetzt */
     showLoesen: true,   /* QR-Code und Kurzcode (Lösen) auf dem Blatt; aus = Lösen überall ausgeblendet */
     showInstr: true,    /* Anleitung auf dem Blatt anzeigen */
-    footerText: '',     /* eigene Fußzeile statt „Arbeitsblatt · raetslio.github.io“ */
     marginMm: 15,
     instrPt: 9.5,
     multiPrint: 1,

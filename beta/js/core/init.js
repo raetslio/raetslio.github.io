@@ -122,10 +122,9 @@ function rsSheetTitle(defTitle, isSol) {
   var p = (window.appState && appState.print) || {}, c = String((p.showTitleField && p.title) || '').trim() || String(p.titleDefault || '').trim();
   return c ? c + (isSol ? ' — Lösungsblatt' : '') : defTitle;
 }
-function rsSheetFooter(label) {
-  var p = (window.appState && appState.print) || {}, f = String(p.footerText || '').trim();
-  if (!f && label === 'Arbeitsblatt' && p.showLink !== false) return ''; /* Logo mit Link steht als eigener Block auf Blatt 1 */
-  return f || (label + (p.showLink === false ? '' : ' · raetslio.github.io'));
+function rsSheetFooter() {
+  var p = (window.appState && appState.print) || {};
+  return p.showLink === false ? '' : 'raetslio.github.io';
 }
 function rsApplyAbDefaults(force) {
   if (typeof appState === 'undefined' || !appState.print) return;
@@ -133,7 +132,7 @@ function rsApplyAbDefaults(force) {
   if (force) { rsAbTouched.name = false; rsAbTouched.date = false; }
   if (p.nameMode !== 'account') p.nameMode = 'line';
   if (p.dateMode !== 'line') p.dateMode = 'today';
-  ['title', 'titleDefault', 'subtitle', 'footerText'].forEach(function (k) { if (typeof p[k] !== 'string') p[k] = ''; });
+  ['title', 'titleDefault', 'subtitle'].forEach(function (k) { if (typeof p[k] !== 'string') p[k] = ''; });
   p.showTitleField = p.showTitleField === true;
   p.showInstr = p.showInstr !== false;
   p.showLoesen = p.showLoesen !== false;

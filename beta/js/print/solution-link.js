@@ -28,27 +28,14 @@
   var realN = 0;
   function on() { return window.appState.print.showLoesen !== false; }
   function real(fn) { realN++; try { return fn(); } finally { realN--; } }
-  window.rsQrReserve = function () { return on() ? 26 : (link() ? 18 : 0); };
-  /* Text neben dem QR-Code, Trennlinie, Logo (tintensparend) mit Link darunter */
-  /* Der ganze Block (QR-Code, Text, evtl. Trennlinie und Logo) steht waagerecht mittig auf dem Blatt */
-  var TXT_W = 46, GAP = 9, LOGO_W = 22, QR_S = 19;
-  function x0() { var w = QR_S + 4 + TXT_W + (link() ? GAP + GAP + LOGO_W : 0); return (210 - w) / 2; }
-  function link() { return window.appState.print.showLink !== false; }
-  /* Logo (tintensparend: graues Raster, schwarzes Fragezeichen) mit Link darunter; Mitte bei cx, Oberkante y0 */
-  function logo(cx, y0, size) {
-    var k = size / 340;
-    return '<g transform="translate(' + (cx - size / 2 - 86 * k).toFixed(3) + ' ' + (y0 - 86 * k).toFixed(3) + ') scale(' + k.toFixed(5) + ')"><g fill="none" stroke="#bdbdbd" stroke-width="6" stroke-linecap="round"><rect x="86" y="86" width="340" height="340" rx="26"/><path d="M199.3 86v340M312.7 86v340M86 199.3h340M86 312.7h340"/></g><path d="M190 204C190 150 226 120 262 120C300 120 330 146 330 184C330 226 288 240 270 264C262 276 262 290 262 308" fill="none" stroke="#000" stroke-width="42" stroke-linecap="round" stroke-linejoin="round"/><circle cx="262" cy="376" r="30" fill="#3d3d3d"/></g>'
-      + '<text x="' + cx + '" y="' + (y0 + size + 4.2).toFixed(2) + '" font-family="Hanken Grotesk, sans-serif" font-size="2.7" fill="#555555" text-anchor="middle">raetslio.github.io</text>';
-  }
-  /* Text neben dem QR-Code; wenn der Link eingeschaltet ist: Trennlinie, Logo und Link rechts daneben */
+  window.rsQrReserve = function () { return on() ? 26 : 0; };
+  /* QR-Code mit Text daneben, als Gruppe waagerecht mittig auf dem Blatt. Der Link steht in der Fußzeile (rsSheetFooter). */
+  var TXT_W = 46, QR_S = 19;
+  function x0() { return (210 - (QR_S + 4 + TXT_W)) / 2; }
   function side(m, y0, S, c, ph) {
     var L = ['Lösungen: QR-Code mit dem', 'Handy scannen.', 'Klappt das nicht? Kurzcode auf', 'raetslio.github.io/loesen eingeben', '(Anmeldung nötig).', 'Lösungen abrufbar bis ' + (ph ? 'Datum' : dmy(c.ablauf)) + '.'];
-    var x = m + S + 4, sx = x + TXT_W + GAP, o = [];
+    var x = m + S + 4, o = [];
     o.push('<g font-family="Hanken Grotesk, sans-serif" font-size="2.7" fill="#555555">' + L.map(function (l, i) { return '<text x="' + x + '" y="' + (y0 + 3.2 + i * 3.7).toFixed(2) + '">' + l + '</text>'; }).join('') + '</g>');
-    if (link()) {
-      o.push('<line x1="' + sx + '" y1="' + y0 + '" x2="' + sx + '" y2="' + (y0 + S + 3) + '" stroke="#bdbdbd" stroke-width="0.3"/>');
-      o.push(logo(sx + GAP + LOGO_W / 2, y0, 16));
-    }
     return o.join('');
   }
   /* Vorschau: Platzhalter statt QR-Code, denn die Lösung wird erst beim Drucken/Speichern abgelegt */
@@ -74,7 +61,6 @@
     if (sheetType === 'sheet1') {
       var add = '';
       if (on() && window.qrcode) add = realN ? block(cur()) : placeholder(cur());
-      else if (link()) add = '<g id="rs-logo-block">' + logo(105, 297 - window.appState.print.marginMm - 18, 13) + '</g>'; /* nur Logo und Link, mittig unten */
       if (add) s = s.replace(/<\/svg>\s*$/, function () { return add + '</svg>'; });
     }
     return s;
