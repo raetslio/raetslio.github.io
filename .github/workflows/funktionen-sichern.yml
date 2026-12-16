@@ -1,7 +1,9 @@
 # Lädt ALLE aktuell in Supabase laufenden Edge-Funktionen herunter und packt sie in eine ZIP-Datei.
 # Es wird nichts im Repo geändert und nichts in Supabase verändert (nur lesen).
 # Starten: GitHub -> Actions -> "Funktionen sichern" -> Run workflow.
-# Danach im fertigen Lauf unten bei "Artifacts" die Datei "supabase-funktionen" herunterladen.
+# Danach gibt es zwei Wege: (1) im fertigen Lauf unten bei "Artifacts" die Datei "supabase-funktionen" laden, oder
+# (2) am iPhone einfacher: den neuen Branch "funktionen-export" als ZIP laden (Code -> Branch wählen -> Download ZIP).
+# Der Branch wird bei jedem Lauf neu überschrieben und kann danach gelöscht werden.
 # Braucht das vorhandene Secret SUPABASE_ACCESS_TOKEN (dasselbe wie für "Edge-Funktionen deployen").
 name: Funktionen sichern
 
@@ -9,7 +11,7 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: read
+  contents: write   # nur um den Export in einen eigenen Branch zu legen
 
 env:
   PROJECT_REF: dnhjzlnbuqmyqgjxxygx
@@ -46,6 +48,17 @@ jobs:
           cd export
           zip -r ../supabase-funktionen.zip supabase funktionen-liste.json ergebnis.txt
           ls -la ../supabase-funktionen.zip
+
+      - name: Export in eigenen Branch legen (Download wie bei Code -> Download ZIP)
+        run: |
+          cd export
+          git init -q -b funktionen-export
+          git config user.name "github-actions"
+          git config user.email "actions@users.noreply.github.com"
+          git add -A
+          git commit -q -m "Export der Supabase-Funktionen"
+          git remote add origin "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git"
+          git push -f origin funktionen-export
 
       - uses: actions/upload-artifact@v4
         with:
