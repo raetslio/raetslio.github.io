@@ -6,9 +6,10 @@
 'use strict';
 (function () {
   var ALPHA = '23456789ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnpqrstuvwxyz', ctx = null, BASE = 'https://raetslio.github.io/loesen/';
+  var LIM = 256 - (256 % ALPHA.length); /* gleichmäßig verteilt, nie außerhalb des Alphabets */
   function rnd(n) {
     var s = '';
-    while (s.length < n) { var a = new Uint8Array(16); crypto.getRandomValues(a); for (var i = 0; i < a.length && s.length < n; i++) if (a[i] < 228) s += ALPHA.charAt(a[i] % 57); }
+    while (s.length < n) { var a = new Uint8Array(16); crypto.getRandomValues(a); for (var i = 0; i < a.length && s.length < n; i++) if (a[i] < LIM) s += ALPHA.charAt(a[i] % ALPHA.length); }
     return s;
   }
   function plusMonth(d) { var x = new Date(d.getFullYear(), d.getMonth() + 1, d.getDate()); if (x.getDate() !== d.getDate()) x = new Date(d.getFullYear(), d.getMonth() + 2, 0); return x; }
@@ -28,6 +29,9 @@
   function real(fn) { realN++; try { return fn(); } finally { realN--; } }
   window.rsQrReserve = function () { return on() ? 26 : (link() ? 18 : 0); };
   /* Text neben dem QR-Code, Trennlinie, Logo (tintensparend) mit Link darunter */
+  /* Der ganze Block (QR-Code, Text, evtl. Trennlinie und Logo) steht waagerecht mittig auf dem Blatt */
+  var TXT_W = 46, GAP = 9, LOGO_W = 22, QR_S = 19;
+  function x0() { var w = QR_S + 4 + TXT_W + (link() ? GAP + GAP + LOGO_W : 0); return (210 - w) / 2; }
   function link() { return window.appState.print.showLink !== false; }
   /* Logo (tintensparend: graues Raster, schwarzes Fragezeichen) mit Link darunter; Mitte bei cx, Oberkante y0 */
   function logo(cx, y0, size) {
@@ -38,17 +42,17 @@
   /* Text neben dem QR-Code; wenn der Link eingeschaltet ist: Trennlinie, Logo und Link rechts daneben */
   function side(m, y0, S, c, ph) {
     var L = ['Lösungen: QR-Code mit dem', 'Handy scannen.', 'Klappt das nicht? Kurzcode auf', 'raetslio.github.io/loesen eingeben', '(Anmeldung nötig).', 'Lösungen abrufbar bis ' + (ph ? 'Datum' : dmy(c.ablauf)) + '.'];
-    var x = m + S + 4, sx = m + 92, o = [];
+    var x = m + S + 4, sx = x + TXT_W + GAP, o = [];
     o.push('<g font-family="Hanken Grotesk, sans-serif" font-size="2.7" fill="#555555">' + L.map(function (l, i) { return '<text x="' + x + '" y="' + (y0 + 3.2 + i * 3.7).toFixed(2) + '">' + l + '</text>'; }).join('') + '</g>');
     if (link()) {
       o.push('<line x1="' + sx + '" y1="' + y0 + '" x2="' + sx + '" y2="' + (y0 + S + 3) + '" stroke="#bdbdbd" stroke-width="0.3"/>');
-      o.push(logo(sx + 17, y0, 16));
+      o.push(logo(sx + GAP + LOGO_W / 2, y0, 16));
     }
     return o.join('');
   }
   /* Vorschau: Platzhalter statt QR-Code, denn die Lösung wird erst beim Drucken/Speichern abgelegt */
   function placeholder(c) {
-    var m = window.appState.print.marginMm, y0 = 297 - m - 26, S = 19, t = ['<g id="rs-loesen-block">'];
+    var m = x0(), y0 = 297 - window.appState.print.marginMm - 26, S = 19, t = ['<g id="rs-loesen-block">'];
     t.push('<rect x="' + m + '" y="' + y0 + '" width="' + S + '" height="' + S + '" fill="none" stroke="#999" stroke-width="0.35" stroke-dasharray="1.2,0.9"/>');
     t.push('<g font-family="Hanken Grotesk, sans-serif" font-size="2.1" fill="#777" text-anchor="middle">' + ['Hier steht nach', 'dem Speichern', 'der QR-Code'].map(function (l, i) { return '<text x="' + (m + S / 2) + '" y="' + (y0 + 7.5 + i * 2.8).toFixed(2) + '">' + l + '</text>'; }).join('') + '</g>');
     t.push('<text x="' + (m + S / 2) + '" y="' + (y0 + S + 3.2) + '" font-family="Outfit, sans-serif" font-size="3.2" font-weight="600" fill="#999" text-anchor="middle">Code</text>');
@@ -56,7 +60,7 @@
     return t.join('');
   }
   function block(c) {
-    var m = window.appState.print.marginMm, y0 = 297 - m - 26, S = 19, t = [];
+    var m = x0(), y0 = 297 - window.appState.print.marginMm - 26, S = 19, t = [];
     var url = BASE + 'ID-' + shortOf(c.id);
     t.push('<g id="rs-loesen-block">' + qrSvg(m, y0, S, url));
     t.push('<text x="' + (m + S / 2) + '" y="' + (y0 + S + 3.2) + '" font-family="Outfit, sans-serif" font-size="3.2" font-weight="600" letter-spacing="0.2" fill="#555555" text-anchor="middle">' + shortOf(c.id) + '</text>');
@@ -75,29 +79,39 @@
     return s;
   };
   /* Lösung speichern; danach bekommt das nächste Blatt eine neue ID */
+  function retire(c) { if (ctx === c) ctx = null; }
   function save(c, svgs, say) {
-    if (ctx === c) ctx = null;
     var A = window.RSAUTH;
     if (!A || !A.rpc) { if (say) say('Die Lösung konnte nicht gespeichert werden (nicht angemeldet).', 'warning'); return Promise.resolve(false); }
-    return A.rpc('loesung_speichern', { p_id: c.id, p_svgs: svgs, p_ablauf: ymd(c.ablauf) }).then(function (r) {
-      if (r && r.error) throw r.error;
+    if (!/^[2-9A-HJ-NP-Za-km-z]{8}$/.test(c.id)) { if (say) say('Interner Fehler: ungültige Blatt-ID (' + c.id + ').', 'error'); return Promise.resolve(false); }
+    function once() {
+      return Promise.resolve(A.rpc('loesung_speichern', { p_id: c.id, p_svgs: svgs, p_ablauf: ymd(c.ablauf) })).then(function (r) { if (r && r.error) throw r.error; return true; });
+    }
+    return once().catch(function () { return new Promise(function (ok) { setTimeout(ok, 1500); }).then(once); }).then(function () {
       if (typeof window.renderPrintPreview === 'function') { try { window.renderPrintPreview(); } catch (e) {} }
       return true;
-    }).catch(function () { if (say) say('Die Lösung zum QR-Code konnte nicht gespeichert werden. Bitte prüfe die Verbindung und drucke das Blatt erneut.', 'error'); return false; });
+    }).catch(function (e) {
+      try { console.error('loesung_speichern', e); } catch (x) {}
+      var d = e ? ' (' + [e.code, e.message || e.details || e.hint, e.status].filter(Boolean).join(' / ').slice(0, 160) + ')' : ' (unbekannt)';
+      if (say) say('Die Lösung zum QR-Code konnte nicht gespeichert werden' + d + '. Bitte prüfe die Verbindung und drucke das Blatt erneut.', 'error');
+      return false;
+    });
   }
   function say(t, k) { if (typeof window.showPrintExportStatus === 'function') window.showPrintExportStatus(t, k); }
   var oExec = window.executePdfPrint;
   window.executePdfPrint = function (mode) {
-    var a = arguments, c = cur(), sol = inner('sheet2', false), r = real(function () { return oExec.apply(this, a); }.bind(this));
-    if (on()) save(c, [sol], say); return r;
+    var a = arguments, c = cur(), sol = inner('sheet2', false);
+    if (on()) save(c, [sol], say); /* Speichern startet schon vor dem Druckdialog */
+    var r = real(function () { return oExec.apply(this, a); }.bind(this)); retire(c); return r;
   };
   var oPng = window.downloadSheetPng;
   window.downloadSheetPng = function (t) {
     if (t !== 'sheet1') return oPng.apply(this, arguments);
-    var a = arguments, c = cur(), sol = inner('sheet2', false), r = real(function () { return oPng.apply(this, a); }.bind(this));
-    if (on()) save(c, [sol], say); return r;
+    var a = arguments, c = cur(), sol = inner('sheet2', false);
+    if (on()) save(c, [sol], say);
+    var r = real(function () { return oPng.apply(this, a); }.bind(this)); retire(c); return r;
   };
   var oPrev = window.renderPrintPreview;
   window.renderPrintPreview = function () { var r = oPrev.apply(this, arguments), el = document.getElementById('loesen-ablauf'); if (el) el.textContent = dmy(cur().ablauf); return r; };
-  window.RSLOESEN = { real: real, on: on, cur: cur, save: save, shortOf: shortOf, ymd: ymd, dmy: dmy };
+  window.RSLOESEN = { retire: retire, real: real, on: on, cur: cur, save: save, shortOf: shortOf, ymd: ymd, dmy: dmy };
 })();

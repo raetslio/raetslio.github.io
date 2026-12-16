@@ -129,7 +129,7 @@ function hvInit() {
     var a = btn.dataset.a;
     try {
       if (a === 'sol') { printSvgs([hvSheet(it, 'sheet2')]); hvMsg('Druckdialog für das Lösungsblatt geöffnet.', 'info'); }
-      else if (a === 'ab') { var lc = window.RSLOESEN.cur(), lsol = hvSheet(it, 'sheet2'); var lab = window.RSLOESEN.real(function () { return hvSheet(it, 'sheet1'); }); printSvgs([lab]); if (window.RSLOESEN.on()) window.RSLOESEN.save(lc, [lsol], function (t, k) { hvMsg(t, k); }); hvMsg('Druckdialog für das Arbeitsblatt geöffnet.', 'info'); }
+      else if (a === 'ab') { var lc = window.RSLOESEN.cur(), lsol = hvSheet(it, 'sheet2'); var lab = window.RSLOESEN.real(function () { return hvSheet(it, 'sheet1'); }); if (window.RSLOESEN.on()) window.RSLOESEN.save(lc, [lsol], function (t, k) { hvMsg(t, k); }); printSvgs([lab]); window.RSLOESEN.retire(lc); hvMsg('Druckdialog für das Arbeitsblatt geöffnet.', 'info'); }
       else if (a === 'play') { hvPlay(it); }
       else if (a === 'png') hvPng(it, 'sheet2');
       else if (a === 'del') { d.items = d.items.filter(function (x) { return x.id !== it.id; }); d.del[it.id] = Date.now(); hvSave(d); hvRender(); }
