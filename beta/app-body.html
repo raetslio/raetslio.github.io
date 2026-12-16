@@ -40,7 +40,7 @@
     </div>
   </aside>
   <div class="app-shell">
-    <header class="site-header"><meta name="robots" content="noindex, nofollow"><style id="beta-hide">html{visibility:hidden!important}</style><script src="/beta/beta-guard.js?v=1797422443"></script>
+    <header class="site-header"><meta name="robots" content="noindex, nofollow"><style id="beta-hide">html{visibility:hidden!important}</style><script src="/beta/beta-guard.js?v=1797431225"></script>
       <button type="button" id="rs-menu-btn" class="rs-icon-btn" aria-label="Menü öffnen" aria-expanded="false" aria-controls="rs-drawer"><svg class="icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h10"/></svg></button>
       <div class="brand-block">
         <h1 class="headline" aria-label="Rätslio?">Rätslio<svg class="brand-mark" viewBox="0 0 512 512" aria-hidden="true" focusable="false"><rect width="512" height="512" rx="112" fill="#3c5a6e"/><g fill="none" stroke="#e2e9ee" stroke-opacity="0.28" stroke-width="6" stroke-linecap="round"><rect x="86" y="86" width="340" height="340" rx="26"/><path d="M199.3 86v340M312.7 86v340M86 199.3h340M86 312.7h340"/></g><path d="M190 204C190 150 226 120 262 120C300 120 330 146 330 184C330 226 288 240 270 264C262 276 262 290 262 308" fill="none" stroke="#ffffff" stroke-width="42" stroke-linecap="round" stroke-linejoin="round"/><circle cx="262" cy="376" r="30" fill="#d9946e"/></svg><span class="rs-tm" aria-hidden="true">™</span></h1>
@@ -783,7 +783,7 @@
             <li>Tippe unten auf <strong>Kamera starten</strong> und halte den QR-Code ins Bild. Er wird direkt erkannt.</li>
             <li>Sofort erscheinen die <strong>Lösungen aller Rätsel auf dem Blatt</strong>.</li>
           </ol>
-          <p class="muted-note">Du kannst den QR-Code auch mit der normalen Kamera-App deines Handys scannen. Das geht ohne Anmeldung. Lösungen gibt es nur für Blätter mit QR-Code und nur <strong>einen Monat</strong> lang, das Datum steht auf dem Blatt.</p>
+          <p class="muted-note">Du kannst den QR-Code auch mit der normalen Kamera-App deines Handys scannen. Das geht ohne Anmeldung. Lösungen gibt es nur für Blätter mit QR-Code und nur <strong>ein Jahr</strong> lang, das Datum steht auf dem Blatt.</p>
         </section>
         <section class="panel panel-stack">
           <div id="ls-code-wrap" class="field-group">
@@ -1023,14 +1023,22 @@
 
           <div id="loesen-guide-box" class="loesen-guide">
             <h3 class="loesen-guide-title">
-              <svg class="icon-svg-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></svg>
+              <svg class="icon-svg-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></svg>
               Lösungen per QR-Code
             </h3>
             <ul class="loesen-guide-list">
               <li>Jedes Rätselblatt erhält unten einen <strong>QR-Code</strong>. Scannst du ihn, siehst du die <strong>Lösungen des ganzen Blatts</strong>.</li>
               <li>Klappt das Scannen nicht, gib den <strong>Kurzcode</strong> unter dem QR-Code auf der Seite „Lösen“ ein.</li>
-              <li>Die Lösungen laufen <strong>einen Monat nach Erstellung</strong> ab. Das Datum steht auf dem Blatt: <strong id="loesen-ablauf">–</strong></li>
+              <li>Die Lösungen laufen <strong>ein Jahr nach Erstellung</strong> ab. Das Datum steht auf dem Blatt: <strong id="loesen-ablauf">–</strong></li>
             </ul>
+          </div>
+          <div id="print-with-solution-wrap" class="field-group">
+            <label style="display:flex;gap:8px;align-items:flex-start;cursor:pointer">
+              <input type="checkbox" id="print-with-solution" style="margin-top:3px" onchange="appState.print.withSolution = this.checked">
+              <span><strong>Lösungsblatt mitdrucken</strong>
+                <span class="muted-note" style="display:block">Nicht empfohlen: Die Lösungen sind jederzeit per QR-Code abrufbar. Das Lösungsblatt kostet zusätzlich Papier und Toner, und die Lösungen liegen offen neben dem Rätsel, zum Beispiel für Kinder verlockend. Wird nur gedruckt, wenn du das hier aktivierst.</span>
+              </span>
+            </label>
           </div>
         </div>
 

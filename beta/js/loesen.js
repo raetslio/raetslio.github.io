@@ -29,8 +29,10 @@
     if (busy) return; busy = true; msg('Lösungen werden geladen …', 'info');
     fetchSheets(id).then(function (rows) {
       busy = false;
-      if (!rows || !rows.length || !rows[0].svgs || !rows[0].svgs.length) { render(null); msg(ERR, 'warning'); return; }
-      msg(''); render(rows[0]);
+      if (!rows || !rows.length || !rows[0].daten) { render(null); msg(ERR, 'warning'); return; }
+      var svg = null; try { svg = window.hvSheet(rows[0].daten, 'sheet2'); } catch (e) {}
+      if (!svg) { render(null); msg('Die Lösungen konnten nicht angezeigt werden.', 'error'); return; }
+      msg(''); render({ svgs: [svg], ablauf: rows[0].ablauf });
     }).catch(function () { busy = false; render(null); msg(navigator.onLine === false ? 'Keine Verbindung. Zum Anzeigen der Lösungen brauchst du Internet.' : 'Die Lösungen konnten nicht geladen werden. Bitte versuche es gleich noch einmal.', 'error'); });
   }
   function render(row) {

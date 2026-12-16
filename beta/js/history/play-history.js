@@ -6,11 +6,11 @@
 
 var GV_KEY = 'raetsel_heft_spiele', GV_MAX = 60, gvSuppress = {};
 function gvLoad() {
-  try { var d = JSON.parse(localStorage.getItem(GV_KEY) || 'null'); if (d && Array.isArray(d.items)) { if (!d.del || Array.isArray(d.del)) d.del = {}; return d; } } catch (e) {}
+  try { var d = JSON.parse(localStorage.getItem(GV_KEY) || 'null'); if (d && Array.isArray(d.items)) { if (!d.del || Array.isArray(d.del)) d.del = {}; d.items = d.items.filter(histFresh); return d; } } catch (e) {}
   return { items: [], del: {} };
 }
 function gvSave(d) {
-  d.items.sort(function (a, b) { return b.t - a.t; }); d.items = d.items.slice(0, GV_MAX);
+  d.items = d.items.filter(histFresh); d.items.sort(function (a, b) { return b.t - a.t; }); d.items = d.items.slice(0, GV_MAX);
   var ids = Object.keys(d.del).sort(function (a, b) { return d.del[b] - d.del[a]; }).slice(0, 200), nd = {}; ids.forEach(function (i) { nd[i] = d.del[i]; }); d.del = nd;
   for (var i = 0; i < 40; i++) {
     try { localStorage.setItem(GV_KEY, JSON.stringify(d)); return true; } catch (e) { if (d.items.length <= 1) return false; d.items.pop(); }

@@ -9,6 +9,8 @@ function openPrintModal() {
   printModalOpener = document.activeElement || null;
   modal.setAttribute('data-open', 'true');
   if (typeof rsApplyAbDefaults === 'function') rsApplyAbDefaults();
+  appState.print.withSolution = false;
+  var wsc = document.getElementById('print-with-solution'); if (wsc) wsc.checked = false;
   updatePrintModalModeUI();
   renderPrintPreview();
   var closeBtn = modal.querySelector('.modal-header .btn');
@@ -487,7 +489,9 @@ function executePdfPrint(mode) {
   if (!container) return;
   container.innerHTML = '';
 
-  var sheetsToPrint = ['sheet1', 'sheet2'];
+  /* Das Lösungsblatt wird nur auf Wunsch mitgedruckt (die Lösungen gibt es per QR-Code); ohne QR-Code wie bisher immer */
+  var sheetsToPrint = ['sheet1'];
+  if (appState.print.showLoesen === false || appState.print.withSolution) sheetsToPrint.push('sheet2');
 
   sheetsToPrint.forEach(function (st) {
     var pageDiv = document.createElement('div');

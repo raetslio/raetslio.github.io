@@ -6,11 +6,11 @@
 
 var HV_KEY = 'raetsel_heft_verlauf', HV_MAX = 50;
 function hvLoad() {
-  try { var d = JSON.parse(localStorage.getItem(HV_KEY) || 'null'); if (d && Array.isArray(d.items)) { if (!d.del || Array.isArray(d.del)) d.del = {}; return d; } } catch (e) {}
+  try { var d = JSON.parse(localStorage.getItem(HV_KEY) || 'null'); if (d && Array.isArray(d.items)) { if (!d.del || Array.isArray(d.del)) d.del = {}; d.items = d.items.filter(histFresh); return d; } } catch (e) {}
   return { items: [], del: {} };
 }
 function hvSave(d) {
-  d.items.sort(function (a, b) { return b.t - a.t; }); d.items = d.items.slice(0, HV_MAX);
+  d.items = d.items.filter(histFresh); d.items.sort(function (a, b) { return b.t - a.t; }); d.items = d.items.slice(0, HV_MAX);
   var ids = Object.keys(d.del).sort(function (a, b) { return d.del[b] - d.del[a]; }).slice(0, 200), nd = {}; ids.forEach(function (i) { nd[i] = d.del[i]; }); d.del = nd;
   for (var i = 0; i < 30; i++) {
     try { localStorage.setItem(HV_KEY, JSON.stringify(d)); return true; } catch (e) { if (d.items.length <= 1) return false; d.items.pop(); }
@@ -21,7 +21,7 @@ function hvMerge(a, b, max) {
   var del = {}; [a, b].forEach(function (x) { var m = (x && x.del && !Array.isArray(x.del)) ? x.del : {}; Object.keys(m).forEach(function (id) { del[id] = Math.max(del[id] || 0, m[id]); }); });
   var map = {};
   [a, b].forEach(function (x) { ((x && x.items) || []).forEach(function (it) { if (del[it.id] && del[it.id] >= it.t) return; var o = map[it.id]; if (!o || it.t > o.t) map[it.id] = it; }); });
-  var items = Object.keys(map).map(function (k) { return map[k]; }).sort(function (x, y) { return y.t - x.t; }).slice(0, max || HV_MAX);
+  var items = Object.keys(map).map(function (k) { return map[k]; }).filter(histFresh).sort(function (x, y) { return y.t - x.t; }).slice(0, max || HV_MAX);
   return { items: items, del: del };
 }
 function djb(s) { var h = 5381; for (var i = 0; i < s.length; i++) h = ((h << 5) + h + s.charCodeAt(i)) | 0; return (h >>> 0).toString(36); }
@@ -129,7 +129,7 @@ function hvInit() {
     var a = btn.dataset.a;
     try {
       if (a === 'sol') { printSvgs([hvSheet(it, 'sheet2')]); hvMsg('Druckdialog für das Lösungsblatt geöffnet.', 'info'); }
-      else if (a === 'ab') { var lc = window.RSLOESEN.cur(), lsol = hvSheet(it, 'sheet2'); var lab = window.RSLOESEN.real(function () { return hvSheet(it, 'sheet1'); }); if (window.RSLOESEN.on()) window.RSLOESEN.save(lc, [lsol], function (t, k) { hvMsg(t, k); }); printSvgs([lab]); window.RSLOESEN.retire(lc); hvMsg('Druckdialog für das Arbeitsblatt geöffnet.', 'info'); }
+      else if (a === 'ab') { var lc = window.RSLOESEN.cur(), lsol = { type: it.type, size: it.size, diff: it.diff, print: it.print, data: it.data }; var lab = window.RSLOESEN.real(function () { return hvSheet(it, 'sheet1'); }); if (window.RSLOESEN.on()) window.RSLOESEN.save(lc, [lsol], function (t, k) { hvMsg(t, k); }); printSvgs([lab]); window.RSLOESEN.retire(lc); hvMsg('Druckdialog für das Arbeitsblatt geöffnet.', 'info'); }
       else if (a === 'play') { hvPlay(it); }
       else if (a === 'png') hvPng(it, 'sheet2');
       else if (a === 'del') { d.items = d.items.filter(function (x) { return x.id !== it.id; }); d.del[it.id] = Date.now(); hvSave(d); hvRender(); }

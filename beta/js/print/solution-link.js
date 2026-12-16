@@ -1,7 +1,8 @@
 /* ======================================================================
    Lösungs-Link auf dem Rätselblatt: QR-Code (grau), Kurzcode, Ablaufdatum.
    Blatt 1 bekommt den Block unten, Blatt 2 reserviert denselben Platz (gleiche Lage des Rätsels).
-   Die Lösungsblätter (Blatt 2 als SVG) werden beim Drucken/Speichern in Supabase abgelegt (supabase/loesungen.sql).
+   Beim Drucken/Speichern werden nur die kompakten Rätseldaten (wie im Druckverlauf) in Supabase abgelegt (supabase/loesungen.sql);
+   die Lösungsseite zeichnet das Lösungsblatt daraus im Browser. So bleibt der Speicherbedarf klein.
    ====================================================================== */
 'use strict';
 (function () {
@@ -12,11 +13,11 @@
     while (s.length < n) { var a = new Uint8Array(16); crypto.getRandomValues(a); for (var i = 0; i < a.length && s.length < n; i++) if (a[i] < LIM) s += ALPHA.charAt(a[i] % ALPHA.length); }
     return s;
   }
-  function plusMonth(d) { var x = new Date(d.getFullYear(), d.getMonth() + 1, d.getDate()); if (x.getDate() !== d.getDate()) x = new Date(d.getFullYear(), d.getMonth() + 2, 0); return x; }
+  function plusYear(d) { var x = new Date(d.getFullYear() + 1, d.getMonth(), d.getDate()); if (x.getMonth() !== d.getMonth()) x = new Date(d.getFullYear() + 1, d.getMonth() + 1, 0); return x; } /* 12 Monate; 29.02. -> 28.02. */
   function p2(n) { return (n < 10 ? '0' : '') + n; }
   function ymd(d) { return d.getFullYear() + '-' + p2(d.getMonth() + 1) + '-' + p2(d.getDate()); }
   function dmy(d) { return p2(d.getDate()) + '.' + p2(d.getMonth() + 1) + '.' + d.getFullYear(); }
-  function cur() { if (!ctx || Date.now() - ctx.t > 6 * 3600 * 1000) ctx = { id: rnd(8), ablauf: plusMonth(new Date()), t: Date.now() }; return ctx; }
+  function cur() { if (!ctx || Date.now() - ctx.t > 6 * 3600 * 1000) ctx = { id: rnd(8), ablauf: plusYear(new Date()), t: Date.now() }; return ctx; }
   function shortOf(id) { return id.slice(0, 4) + '-' + id.slice(4); }
   function qrSvg(x, y, size, text) {
     var q = window.qrcode(0, 'M'); q.addData(text); q.make();
@@ -80,12 +81,21 @@
   };
   /* Lösung speichern; danach bekommt das nächste Blatt eine neue ID */
   function retire(c) { if (ctx === c) ctx = null; }
-  function save(c, svgs, say) {
+  /* Rätseldaten des aktuellen Rätsels (gleiches Format wie im Druckverlauf) */
+  function snap() {
+    try {
+      var e = window.hvSnapshot(); if (!e) return null;
+      var A = window.appState.print;
+      return { type: e.type, size: e.size, diff: e.diff, print: Object.assign({}, e.print, { showLoesen: A.showLoesen, showLink: A.showLink }), data: e.data };
+    } catch (x) { return null; }
+  }
+  function save(c, daten, say) {
+    if (!daten) { if (say) say('Die Lösung zum QR-Code konnte nicht gespeichert werden (Rätsel nicht erkannt).', 'error'); return Promise.resolve(false); }
     var A = window.RSAUTH;
     if (!A || !A.rpc) { if (say) say('Die Lösung konnte nicht gespeichert werden (nicht angemeldet).', 'warning'); return Promise.resolve(false); }
     if (!/^[2-9A-HJ-NP-Za-km-z]{8}$/.test(c.id)) { if (say) say('Interner Fehler: ungültige Blatt-ID (' + c.id + ').', 'error'); return Promise.resolve(false); }
     function once() {
-      return Promise.resolve(A.rpc('loesung_speichern', { p_id: c.id, p_svgs: svgs, p_ablauf: ymd(c.ablauf) })).then(function (r) { if (r && r.error) throw r.error; return true; });
+      return Promise.resolve(A.rpc('loesung_speichern', { p_id: c.id, p_daten: daten, p_ablauf: ymd(c.ablauf) })).then(function (r) { if (r && r.error) throw r.error; return true; });
     }
     return once().catch(function () { return new Promise(function (ok) { setTimeout(ok, 1500); }).then(once); }).then(function () {
       if (typeof window.renderPrintPreview === 'function') { try { window.renderPrintPreview(); } catch (e) {} }
@@ -100,18 +110,18 @@
   function say(t, k) { if (typeof window.showPrintExportStatus === 'function') window.showPrintExportStatus(t, k); }
   var oExec = window.executePdfPrint;
   window.executePdfPrint = function (mode) {
-    var a = arguments, c = cur(), sol = inner('sheet2', false);
-    if (on()) save(c, [sol], say); /* Speichern startet schon vor dem Druckdialog */
+    var a = arguments, c = cur(), sol = snap();
+    if (on()) save(c, sol, say); /* Speichern startet schon vor dem Druckdialog */
     var r = real(function () { return oExec.apply(this, a); }.bind(this)); retire(c); return r;
   };
   var oPng = window.downloadSheetPng;
   window.downloadSheetPng = function (t) {
     if (t !== 'sheet1') return oPng.apply(this, arguments);
-    var a = arguments, c = cur(), sol = inner('sheet2', false);
-    if (on()) save(c, [sol], say);
+    var a = arguments, c = cur(), sol = snap();
+    if (on()) save(c, sol, say);
     var r = real(function () { return oPng.apply(this, a); }.bind(this)); retire(c); return r;
   };
   var oPrev = window.renderPrintPreview;
   window.renderPrintPreview = function () { var r = oPrev.apply(this, arguments), el = document.getElementById('loesen-ablauf'); if (el) el.textContent = dmy(cur().ablauf); return r; };
-  window.RSLOESEN = { retire: retire, real: real, on: on, cur: cur, save: save, shortOf: shortOf, ymd: ymd, dmy: dmy };
+  window.RSLOESEN = { snap: snap, retire: retire, real: real, on: on, cur: cur, save: save, shortOf: shortOf, ymd: ymd, dmy: dmy };
 })();
