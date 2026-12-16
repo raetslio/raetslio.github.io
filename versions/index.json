@@ -4,8 +4,8 @@
  "versions": [
   {
    "v": "27.0.0",
-   "note": "Beta-Tester (neue Rolle neben Admin)",
-   "added": "2026-12-16T17:31:16Z"
+   "note": "Druckfenster: Regler für Seitenränder und Anweisungsgröße entfernt",
+   "added": "2026-12-16T20:20:45Z"
   },
   {
    "v": "4.21.0",

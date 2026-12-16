@@ -56,19 +56,10 @@ function onPrintSettingChange() {
   var nameIn = document.getElementById('print-name');
   var dateIn = document.getElementById('print-date');
   var titleIn = document.getElementById('print-title');
-  var marginIn = document.getElementById('print-margin');
-  var instrIn = document.getElementById('print-instr-size');
 
   if (nameIn) { if (nameIn.value !== appState.print.name) rsAbTouched.name = true; appState.print.name = nameIn.value; }
   if (dateIn) { if (dateIn.value !== appState.print.date) rsAbTouched.date = true; appState.print.date = dateIn.value; }
   if (titleIn) appState.print.title = titleIn.value;
-  if (marginIn) appState.print.marginMm = parseFloat(marginIn.value);
-  if (instrIn) appState.print.instrPt = parseFloat(instrIn.value);
-
-  var mVal = document.getElementById('print-margin-val');
-  if (mVal) mVal.textContent = `${appState.print.marginMm} mm`;
-  var iVal = document.getElementById('print-instr-val');
-  if (iVal) iVal.textContent = `${appState.print.instrPt} pt`;
 
   renderPrintPreview();
   schedulePersist();

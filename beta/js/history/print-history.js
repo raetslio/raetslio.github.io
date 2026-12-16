@@ -27,7 +27,7 @@ function hvMerge(a, b, max) {
 function djb(s) { var h = 5381; for (var i = 0; i < s.length; i++) h = ((h << 5) + h + s.charCodeAt(i)) | 0; return (h >>> 0).toString(36); }
 function hvSnapshot() {
   var A = window.appState, md = A.mode, p = A.print, multi = p.multiPrint || 1, type, size, diff, data, key;
-  var pr = { name: p.name, date: p.date, marginMm: p.marginMm, instrPt: p.instrPt, multiPrint: multi };
+  var pr = { name: p.name, date: p.date, multiPrint: multi };
   if (md === 'sudoku') {
     var s = A.sudoku; if (!s.solution || !s.solution.length) return null;
     if (multi > 1) window.ensureSudokuExtraPuzzles(multi);
@@ -68,7 +68,7 @@ function hvWith(it, fn) {
   var A = window.appState, o = { mode: A.mode, print: A.print, sudoku: A.sudoku, ws: A.ws },
     ob = { n: bx.n, diff: bx.diff, data: bx.data, extras: bx.extras }, om = { n: mz.n, hard: mz.hard, data: mz.data, extras: mz.extras }, onx = nxSave();
   try {
-    A.print = Object.assign({}, A.print, it.print);
+    A.print = Object.assign({}, A.print, it.print, { marginMm: A.print.marginMm, instrPt: A.print.instrPt });
     var d = it.data;
     if (it.type === 'sudoku') { A.mode = 'sudoku'; A.sudoku = Object.assign({}, o.sudoku, { size: d.size, subR: d.subR, subC: d.subC, difficulty: d.difficulty, solution: d.solution, givens: d.givens, extraPuzzles: d.extras || [] }); }
     else if (it.type === 'ws') { A.mode = 'wortsuche'; A.ws = Object.assign({}, o.ws, { size: d.size, grid: d.grid, placements: d.placements, umlautDirect: d.umlautDirect, dirs: d.dirs, unplaced: d.unplaced || [] }); }

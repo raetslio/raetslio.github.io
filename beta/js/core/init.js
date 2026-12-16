@@ -14,19 +14,12 @@ async function initApp() {
     if (saved.accent) appState.accent = saved.accent;
     if (saved.theme) applyTheme(saved.theme); else applyAccent(appState.accent);
     if (saved.print) {
-      Object.assign(appState.print, saved.print);
+      /* Seitenränder und Schriftgröße der Anweisungen sind fest; früher gespeicherte Werte zählen nicht mehr */
+      Object.assign(appState.print, saved.print, { marginMm: appState.print.marginMm, instrPt: appState.print.instrPt });
       var pn = document.getElementById('print-name');
       var pd = document.getElementById('print-date');
-      var pm = document.getElementById('print-margin');
-      var pi = document.getElementById('print-instr-size');
       if (pn) pn.value = appState.print.name || '';
       if (pd) pd.value = appState.print.date || '';
-      if (pm) pm.value = String(appState.print.marginMm || 15);
-      if (pi) pi.value = String(appState.print.instrPt || 9.5);
-      var mv = document.getElementById('print-margin-val');
-      if (mv) mv.textContent = `${appState.print.marginMm || 15} mm`;
-      var iv = document.getElementById('print-instr-val');
-      if (iv) iv.textContent = `${appState.print.instrPt || 9.5} pt`;
       setMultiPrint(appState.print.multiPrint || 1);
     }
 
