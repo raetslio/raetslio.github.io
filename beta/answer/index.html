@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="de">
-<head><meta name="robots" content="noindex, nofollow"><style id="beta-hide">html{visibility:hidden!important}</style><script src="/beta/beta-guard.js?v=1797441403"></script>
+<head><meta name="robots" content="noindex, nofollow"><style id="beta-hide">html{visibility:hidden!important}</style><script src="/beta/beta-guard.js?v=1797442276"></script>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
   <meta name="robots" content="noindex, nofollow">
@@ -79,6 +79,7 @@
   <header><img src="/beta/apple-touch-icon.png" alt=""><div><h1>Admin</h1><div class="sub">Rätslio?</div></div><button type="button" id="rs-logout" class="btn" style="margin-left:auto;padding:8px 14px;background:transparent;color:inherit;border:1px solid currentColor;opacity:.8">Abmelden</button></header>
   <div id="pushbox"></div>
   <div id="adm"></div>
+  <div id="tst"></div>
   <div id="app"><div class="card">Wird geladen …</div></div>
 </main>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -538,6 +539,47 @@
     };
   }
 
+  /* Beta-Tester (nur Oberadmin): sehen die Beta, sind keine Admins. Beim Hinzufügen geht eine bearbeitbare Mail raus. */
+  async function showTesters() {
+    var box = document.getElementById('tst'); if (!box) return;
+    var defs = null;
+    async function load(note, cls) {
+      var r = await call({ action: 'testers_list' });
+      if (!r.ok) { box.innerHTML = '<div class="card"><h2>Beta-Tester</h2><p class="msg err">' + esc(r.error || 'Fehler') + '</p></div>'; return; }
+      if (!defs) { var d = await call({ action: 'tester_defaults' }); defs = d && d.ok ? d : { subject: '', text: '' }; }
+      box.innerHTML = '<div class="card"><h2>Beta-Tester</h2><p class="sub" style="margin:0 0 10px">Beta-Tester sehen die Beta-Seite mit der BETA-Leiste oben, können aber nichts veröffentlichen, planen oder löschen und sind keine Admins. Sie müssen mit ihrer Rätslio?-Adresse angemeldet sein.</p>' +
+        (r.testers.length ? r.testers.map(function (t) {
+          return '<div class="row" style="padding:8px 0;border-top:1px solid var(--line)"><span style="min-width:0;overflow-wrap:anywhere"><b>' + esc(t.email) + '</b> <span class="tag">Tester</span></span><button class="btn sec danger" data-trm="' + esc(t.email) + '" type="button">Entfernen</button></div>';
+        }).join('') : '<p class="sub" style="margin:0 0 6px">Noch keine Beta-Tester.</p>') +
+        '<div class="compose"><label for="tst-new">Neuen Beta-Tester hinzufügen (E-Mail seines Rätslio?-Kontos)</label><input type="text" id="tst-new" inputmode="email" autocomplete="off" maxlength="200" placeholder="name@beispiel.de">' +
+        '<label style="margin-top:10px;display:flex;gap:8px;align-items:center"><input type="checkbox" id="tst-mail" checked style="width:auto"> E-Mail an den Tester senden</label>' +
+        '<div id="tst-mailbox"><label for="tst-sub" style="margin-top:10px">Betreff</label><input type="text" id="tst-sub" maxlength="150">' +
+        '<label for="tst-txt" style="margin-top:10px">Text (die Anrede „Hallo,“ und der Knopf „Beta öffnen“ kommen automatisch dazu)</label><textarea id="tst-txt" rows="14" maxlength="5000"></textarea>' +
+        '<p class="sub" style="margin:6px 0 0"><button class="btn sec" id="tst-reset" type="button">Standardtext wiederherstellen</button></p></div>' +
+        '<p style="margin:12px 0 0"><button class="btn" id="tst-add" type="button">Hinzufügen</button></p><p class="msg ' + (cls || '') + '" id="tst-msg" role="status">' + esc(note || '') + '</p></div></div>';
+      var sub = document.getElementById('tst-sub'), txt = document.getElementById('tst-txt'), mb = document.getElementById('tst-mailbox'), cb = document.getElementById('tst-mail');
+      sub.value = defs.subject; txt.value = defs.text;
+      cb.onchange = function () { mb.style.display = cb.checked ? '' : 'none'; };
+      document.getElementById('tst-reset').onclick = function () { sub.value = defs.subject; txt.value = defs.text; };
+      document.getElementById('tst-add').onclick = async function () {
+        var m = document.getElementById('tst-msg'), btn = this; btn.disabled = true;
+        var a = await call({ action: 'tester_add', email: document.getElementById('tst-new').value.trim(), send_mail: cb.checked, subject: sub.value, text: txt.value });
+        btn.disabled = false;
+        if (!a.ok) { m.className = 'msg err'; m.textContent = a.error || 'Das hat nicht geklappt.'; return; }
+        if (a.note) { load(a.note, 'err'); return; }
+        load(a.mailed === null ? 'Beta-Tester hinzugefügt (ohne Mail).' : a.mailed ? 'Beta-Tester hinzugefügt, die Mail wurde gesendet.' : 'Beta-Tester hinzugefügt, aber die Mail konnte nicht gesendet werden.', a.mailed === false ? 'err' : 'ok');
+      };
+      box.onclick = async function (e) {
+        var b = e.target.closest && e.target.closest('button[data-trm]'); if (!b) return;
+        if (!b.dataset.armed) { b.dataset.armed = '1'; b.textContent = 'Wirklich entfernen?'; return; }
+        b.disabled = true;
+        var a = await call({ action: 'tester_remove', email: b.getAttribute('data-trm') });
+        load(a.ok ? 'Beta-Tester entfernt.' : (a.error || 'Das hat nicht geklappt.'), a.ok ? 'ok' : 'err');
+      };
+    }
+    load();
+  }
+
   async function showAdmins() {
     var box = document.getElementById('adm'); if (!box) return;
     var w = await call({ action: 'whoami' });
@@ -549,6 +591,7 @@
     }
     if (!w.super) { box.innerHTML = ''; return; }
     isSup = true; var tn = document.querySelector('.tabs'); if (tn && !tn.querySelector('a[href="/beta/hist/"]')) tn.insertAdjacentHTML('beforeend', '<a href="/beta/hist/">Protokoll</a>');
+    showTesters();
     async function load(note, cls) {
       var r = await call({ action: 'admins_list' });
       if (!r.ok) { box.innerHTML = '<div class="card"><h2>Admins</h2><p class="msg err">' + esc(r.error || 'Fehler') + '</p></div>'; return; }
