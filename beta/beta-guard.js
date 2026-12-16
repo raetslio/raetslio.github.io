@@ -83,14 +83,14 @@
     });
     document.body.appendChild(o); document.documentElement.style.overflow = 'hidden'; load();
   }
-  function bar(token) {
+  function bar(token, tester) {
     var b = document.createElement('div');
     b.style.cssText = 'position:fixed;top:0;left:0;right:0;height:34px;z-index:2147483646;display:flex;align-items:center;gap:8px;padding:0 10px;background:#d9946e;color:#23272a;font:600 13px system-ui,sans-serif;box-sizing:border-box';
-    var t = document.createElement('span'); t.textContent = 'BETA' + (window.RS_VERSION ? ' ' + window.RS_VERSION : '') + ' – nur für dich sichtbar'; t.style.flex = '1'; t.style.whiteSpace = 'nowrap'; t.style.overflow = 'hidden'; t.style.textOverflow = 'ellipsis';
+    var t = document.createElement('span'); t.textContent = 'BETA' + (window.RS_VERSION ? ' ' + window.RS_VERSION : '') + (tester ? ' – Testversion' : ' – nur für dich sichtbar'); t.style.flex = '1'; t.style.whiteSpace = 'nowrap'; t.style.overflow = 'hidden'; t.style.textOverflow = 'ellipsis';
     var vb = document.createElement('button'); vb.type = 'button'; vb.textContent = 'Versionen';
     vb.style.cssText = 'border:0;border-radius:6px;padding:5px 10px;font:600 13px system-ui,sans-serif;background:#23272a;color:#fff;cursor:pointer';
     vb.onclick = function () { panel(token); };
-    b.appendChild(t); b.appendChild(vb);
+    b.appendChild(t); if (!tester) b.appendChild(vb); /* Tester sehen keinen Versionen-Knopf (kein Veröffentlichen) */
     document.body.appendChild(b); document.documentElement.style.paddingTop = '34px';
     /* Versionsnummer aus der Liste (nicht aus dem Zwischenspeicher). Zeigt die Seite noch alte Dateien, wird der Speicher einmal geleert und neu geladen. */
     function fresh() {
@@ -104,7 +104,7 @@
       var stale = window.RS_VERSION && window.RS_VERSION !== j.beta, fl = 'rs_beta_fresh_' + j.beta, tried = false;
       try { tried = !!sessionStorage.getItem(fl); } catch (e) {}
       if (stale && !tried) { try { sessionStorage.setItem(fl, '1'); } catch (e) {} t.textContent = 'BETA ' + j.beta + ' – lädt neu …'; fresh(); return; }
-      t.textContent = 'BETA ' + j.beta + ' – nur für dich sichtbar · Abmelden erlaubt' + (stale ? ' (alte Dateien im Speicher)' : '');
+      t.textContent = 'BETA ' + j.beta + (tester ? ' – Testversion · Abmelden erlaubt' : ' – nur für dich sichtbar · Abmelden erlaubt') + (stale ? ' (alte Dateien im Speicher)' : '');
       if (stale) { t.style.textDecoration = 'underline'; t.onclick = fresh; }
     }).catch(function () {});
   }
@@ -129,9 +129,9 @@
         return go('/login/?next=' + encodeURIComponent(location.pathname + location.search) + location.hash);
       }
       var j; try { j = await call(s.access_token, 'check'); } catch (e) { return msg('Beta nicht erreichbar', 'Keine Verbindung zum Server. Lade die Seite neu.'); }
-      if (!j || !j.ok) return (j && j.status === 401 ? go('/login/?next=' + encodeURIComponent(location.pathname + location.search)) : msg('Kein Zugriff auf die Beta', 'Die Beta ist nur für Oberadmins sichtbar. Du bist mit einem Konto angemeldet, das dafür nicht freigeschaltet ist' + (j && j.status ? ' (Antwort ' + j.status + (j.error ? ': ' + String(j.error).replace(/[<>&]/g, '') : '') + ')' : '') + '.'));
+      if (!j || !j.ok) return (j && j.status === 401 ? go('/login/?next=' + encodeURIComponent(location.pathname + location.search)) : msg('Kein Zugriff auf die Beta', 'Die Beta ist nur für Oberadmins und Beta-Tester sichtbar. Du bist mit einem Konto angemeldet, das dafür nicht freigeschaltet ist' + (j && j.status ? ' (Antwort ' + j.status + (j.error ? ': ' + String(j.error).replace(/[<>&]/g, '') : '') + ')' : '') + '.'));
       try { localStorage.setItem('rs_beta_ok', String(Date.now())); } catch (e) {}
-      show(); bar(s.access_token);
+      show(); bar(s.access_token, j.role === 'tester');
     });
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else start();
