@@ -1,0 +1,42 @@
+# Von Hand starten: deployt NUR die Funktionen "beta" und "support-admin" aus einer gespeicherten Version,
+# damit man Beta-Tester schon vor dem Veröffentlichen testen kann. Die Live-Seite bleibt unverändert.
+# Ablegen als .github/workflows/beta-funktionen.yml
+name: Beta-Funktionen deployen
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'Gespeicherte Version'
+        required: true
+        default: '27.0.0'
+        type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  group: deploy-functions
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: supabase/setup-cli@v1
+        with:
+          version: 2.20.5
+
+      - name: Funktionen aus der Version holen und deployen
+        env:
+          VERSION: ${{ github.event.inputs.version }}
+          SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+        run: |
+          [[ "$VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]] || { echo "::error::Ungültige Versionsnummer"; exit 1; }
+          unzip -q "versions/$VERSION.zip" 'supabase/functions/beta/*' 'supabase/functions/support-admin/*' supabase/config.toml -d "$RUNNER_TEMP/v"
+          cd "$RUNNER_TEMP/v"
+          for f in beta support-admin; do
+            supabase functions deploy "$f" --project-ref dnhjzlnbuqmyqgjxxygx --no-verify-jwt --use-api
+          done
