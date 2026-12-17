@@ -311,7 +311,7 @@
           if (s2[3]) navHtml += '<div class="acct-nav-group">' + s2[3] + '</div>';
           navHtml += '<div class="acct-nav-card' + (s2[4] ? ' acct-nav-' + s2[4] : '') + '">';
         }
-        navHtml += '<button type="button" class="acct-nav-btn" aria-current="' + (s2[0] === acctTab || s2[0] === parTab) + '" onclick="' + (s2[0] === 'support' ? 'location.href=\'/beta/support/\'' : 'RSAUTH.tab(\'' + s2[0] + '\')') + '">' + s2[2] + '<span class="acct-nav-lbl">' + s2[1] + '</span>' + (s2[5] ? '<span class="acct-nav-val">' + esc(s2[5]) + '</span>' : '') + chev + '</button>';
+        navHtml += '<button type="button" class="acct-nav-btn" aria-current="' + (s2[0] === acctTab || s2[0] === parTab) + '" onclick="' + 'RSAUTH.tab(\'' + s2[0] + '\')' + '">' + s2[2] + '<span class="acct-nav-lbl">' + s2[1] + '</span>' + (s2[5] ? '<span class="acct-nav-val">' + esc(s2[5]) + '</span>' : '') + chev + '</button>';
       });
       navHtml += '</div><div class="acct-nav-out"><button type="button" class="btn btn-logout" onclick="RSAUTH.logout()">' + provIcon('logout') + '<span>Abmelden</span></button></div>';
       var topbar = '<div class="acct-topbar">' +

@@ -4,8 +4,8 @@
  "versions": [
   {
    "v": "27.0.0",
-   "note": "Hilfe als Unterpunkt der Einstellungen",
-   "added": "2026-12-17T17:54:00Z"
+   "note": "Hilfe in den Einstellungen: Knopf lud die Seite neu",
+   "added": "2026-12-17T18:17:40Z"
   },
   {
    "v": "4.21.0",
