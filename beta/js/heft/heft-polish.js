@@ -102,3 +102,42 @@
   /* Zoom: Escape schließt */
   document.addEventListener('keydown', function (e) { if (e.key === 'Escape') { var z = document.querySelector('.bk-zoom'); if (z) z.remove(); } });
 })();
+
+/* Rätselheft: Reiter, Heft-Menü, Rätselart-Kacheln, Einstellungsgruppen */
+(function () {
+  var v = document.getElementById('view-heft'), tiles = document.getElementById('bk-tiles');
+  if (!v || !tiles) return;
+  function $(id) { return document.getElementById(id); }
+  function tab(n) {
+    v.setAttribute('data-bk-tab', n);
+    v.querySelectorAll('.bk-tabs [role="tab"]').forEach(function (b) { b.setAttribute('aria-selected', b.getAttribute('data-bk-tab') === String(n) ? 'true' : 'false'); });
+  }
+  tab(1);
+  v.querySelectorAll('.bk-tabs [role="tab"]').forEach(function (b) { b.addEventListener('click', function () { tab(b.getAttribute('data-bk-tab')); }); });
+
+  var menu = $('bk-menu'), mbtn = $('bk-more-btn');
+  function menuOpen(o) { menu.classList.toggle('hidden', !o); mbtn.setAttribute('aria-expanded', o ? 'true' : 'false'); }
+  mbtn.addEventListener('click', function () { menuOpen(menu.classList.contains('hidden')); });
+  menu.addEventListener('click', function (e) { if (e.target.closest('button')) menuOpen(false); });
+  menu.addEventListener('change', function () { menuOpen(false); });
+
+  var sel = $('bk-gen-type'), sec = $('bk-add-sec'), tg = $('bk-add-toggle'), touched = false;
+  function syncTiles() { tiles.querySelectorAll('button').forEach(function (b) { b.setAttribute('aria-pressed', b.getAttribute('data-k') === sel.value ? 'true' : 'false'); }); }
+  function addOpen(o) { sec.classList.toggle('hidden', !o); tg.setAttribute('aria-expanded', o ? 'true' : 'false'); tg.textContent = o ? 'Auswahl schließen' : 'Rätsel hinzufügen'; if (o) syncTiles(); }
+  tg.addEventListener('click', function () { touched = true; addOpen(sec.classList.contains('hidden')); });
+  tiles.querySelectorAll('button').forEach(function (b) { b.addEventListener('click', function () { sel.value = b.getAttribute('data-k'); BK.onGenType(); syncTiles(); }); });
+  syncTiles();
+
+  function sum() {
+    var c = $('bk-count').textContent, p = $('bk-pages').textContent;
+    $('bk-sum').textContent = c + (c === '1' ? ' Rätsel · ' : ' Rätsel · ') + p;
+    if (!touched && c === '0') addOpen(true);
+  }
+  var mo = new MutationObserver(sum);
+  mo.observe($('bk-count'), { childList: true, characterData: true, subtree: true });
+  mo.observe($('bk-pages'), { childList: true, characterData: true, subtree: true });
+  sum();
+
+  var groups = v.querySelectorAll('details.bk-group');
+  groups.forEach(function (g) { g.addEventListener('toggle', function () { if (g.open) groups.forEach(function (o) { if (o !== g) o.open = false; }); }); });
+})();

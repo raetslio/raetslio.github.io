@@ -81,3 +81,27 @@
   #bk-sort { flex-direction: column; flex-wrap: nowrap; border-radius: 22px; }
   #bk-sort .seg-btn { width: 100%; }
 }
+
+/* Rätselheft neu geordnet: drei Reiter (Inhalt, Gestalten, Drucken) */
+#view-heft { grid-template-columns: minmax(0, 820px) !important; justify-content: center; }
+#view-heft .side-column { order: 0; position: static; }
+#view-heft[data-bk-tab="1"] [data-t="2"], #view-heft[data-bk-tab="1"] [data-t="3"],
+#view-heft[data-bk-tab="2"] [data-t="1"], #view-heft[data-bk-tab="2"] [data-t="3"],
+#view-heft[data-bk-tab="3"] [data-t="1"], #view-heft[data-bk-tab="3"] [data-t="2"] { display: none !important; }
+.bk-tabs { display: flex; gap: 4px; padding: 4px; border-radius: 16px; background: var(--surface-container); }
+.bk-tabs button { flex: 1; min-height: 44px; border: 0; border-radius: 12px; background: transparent; color: var(--on-surface); font: inherit; font-weight: 600; cursor: pointer; }
+.bk-tabs button[aria-selected="true"] { background: var(--primary); color: var(--on-primary); }
+.bk-headrow { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.bk-menu { display: flex; flex-wrap: wrap; gap: 8px; }
+.bk-menu .bk-del { color: var(--error, #b3261e); }
+.bk-tiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); gap: 8px; }
+.bk-tiles button { min-height: 48px; padding: 10px 12px; border: 1.5px solid var(--outline-variant); border-radius: 12px; background: transparent; color: var(--on-surface); font: inherit; text-align: left; cursor: pointer; }
+.bk-tiles button[aria-pressed="true"] { border-color: var(--primary); background: color-mix(in srgb, var(--primary) 12%, transparent); font-weight: 600; }
+.bk-extras .btn-sm { border-radius: 999px; }
+.bk-group > summary { list-style: none; justify-content: space-between; }
+.bk-group > summary::-webkit-details-marker { display: none; }
+.bk-group > summary::after { content: ""; width: 8px; height: 8px; border-right: 2px solid currentColor; border-bottom: 2px solid currentColor; transform: rotate(-45deg); opacity: .5; transition: transform .2s ease; }
+.bk-group[open] > summary::after { transform: rotate(45deg); }
+.bk-more { padding-top: 4px; }
+.bk-more > summary { cursor: pointer; min-height: 44px; display: flex; align-items: center; color: var(--primary); font-weight: 600; }
+.bk-more > .grp { display: flex; flex-direction: column; gap: 10px; padding-top: 4px; }
