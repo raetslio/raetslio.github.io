@@ -1,0 +1,5 @@
+Warning: --project-ref is deprecated and will be removed in v4. Use --remote=<ref> instead
+Target: project dnhjzlnbuqmyqgjxxygx
+Downloading Function: support-admin
+Extracting file: /home/runner/work/raetslio.github.io/raetslio.github.io/export/supabase/functions/support-admin/index.ts
+Downloaded Function support-admin from project dnhjzlnbuqmyqgjxxygx.

@@ -1,0 +1,5 @@
+Warning: --project-ref is deprecated and will be removed in v4. Use --remote=<ref> instead
+Target: project dnhjzlnbuqmyqgjxxygx
+Downloading Function: beta
+Extracting file: /home/runner/work/raetslio.github.io/raetslio.github.io/export/supabase/functions/beta/index.ts
+Downloaded Function beta from project dnhjzlnbuqmyqgjxxygx.

@@ -1,0 +1,6 @@
+Warning: --project-ref is deprecated and will be removed in v4. Use --remote=<ref> instead
+Target: project dnhjzlnbuqmyqgjxxygx
+Downloading Function: support-chat
+Extracting file: /home/runner/work/raetslio.github.io/raetslio.github.io/export/supabase/functions/support-chat/index.ts
+Extracting file: /home/runner/work/raetslio.github.io/raetslio.github.io/export/supabase/functions/support-chat/wissen.ts
+Downloaded Function support-chat from project dnhjzlnbuqmyqgjxxygx.
