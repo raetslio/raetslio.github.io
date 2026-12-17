@@ -161,7 +161,6 @@ window.BK = {
     var n = parseInt($('bk-ai-count').value, 10), t = ($('bk-ai-theme').value || '').trim();
     if (!(n >= 1 && n <= 30)) { bkStatus('Bitte eine Anzahl von 1 bis 30 eingeben.', 'error'); return; }
     if (t.length < 1 || t.length > 30) { bkStatus('Das Thema braucht 1 bis 30 Buchstaben.', 'error'); return; }
-    if (window.rsViewPrefs && rsViewPrefs.get('noai')) { bkStatus('Die KI-Funktionen sind in den Einstellungen ausgeschaltet.', 'error'); return; }
   if (!window.RSAUTH || !RSAUTH.invoke) { bkStatus('Bitte melde dich an, um die KI zu nutzen.', 'error'); return; }
     var old = btn.textContent; btn.disabled = true; btn.textContent = 'Wörter werden erzeugt …';
     RSAUTH.invoke('suchsel-woerter', { anzahl: n, thema: t }).then(function (r) {

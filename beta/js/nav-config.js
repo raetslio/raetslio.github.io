@@ -105,7 +105,7 @@
     });
     var lbl = document.querySelector('#rs-drawer .rs-drawer-label:nth-of-type(2)');
     Array.prototype.forEach.call(document.querySelectorAll('#rs-drawer .rs-drawer-label'), function (l) {
-      if (l.textContent.trim() !== 'Sammlungen') return;
+      if (l.textContent.trim() !== 'Sonstiges') return;
       l.classList.toggle('rsnav-hid', ['heft', 'spiele', 'verlauf'].every(function (k) { return isHid(k, 'side'); }));
     });
     var ex = document.querySelector('.st-tile[data-key="hidden"]'), want = cfg && cfg.startBtn;

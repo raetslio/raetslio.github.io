@@ -230,7 +230,7 @@
 
 /* Hilfe: Tabs Chat (KI-Support) / Support */
 (function(){function $(i){return document.getElementById(i)}
-function tab(w){if(document.documentElement.classList.contains('rs-noai'))w='sup';var c=w==='chat';['chat','sup'].forEach(function(k){var p=$('hilfe-'+k),b=$('hilfe-t-'+k);if(p)p.classList.toggle('hidden',(k==='chat')!==c);if(b)b.setAttribute('aria-selected',(k==='chat')===c?'true':'false')})}
+function tab(w){var c=w==='chat';['chat','sup'].forEach(function(k){var p=$('hilfe-'+k),b=$('hilfe-t-'+k);if(p)p.classList.toggle('hidden',(k==='chat')!==c);if(b)b.setAttribute('aria-selected',(k==='chat')===c?'true':'false')})}
 window.rsHilfeTab=tab;
 function init(){var a=$('hilfe-t-chat');if(!a||a._i)return;a._i=1;a.onclick=function(){tab('chat')};$('hilfe-t-sup').onclick=function(){tab('sup')}}
 document.addEventListener('DOMContentLoaded',init);setTimeout(init,0);setTimeout(init,800);

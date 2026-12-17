@@ -245,7 +245,7 @@
       var supportBlock = '<div id="acct-help"></div>'; /* hier wird die Hilfe (Chat und Formular) eingehängt */
       flatMode = true;
       var dUse = (numBlock() + viewBlock()).replace(/^\s+|\s+$/g, '');
-      var dPers = favBlock() + barPickBlock() + aiBlock();
+      var dPers = favBlock() + barPickBlock();
       var panes = {
         profil: mailNotice + '<div class="panel-subblock">' + profileBlock() + '</div>' + '<div class="panel-subblock"><p id="acct-sync" class="muted-note">' + esc(lastMsg || 'Deine Rätselstände, Hefte und Arbeitsblatt-Einstellungen werden auf allen Geräten synchronisiert.') + '</p><button type="button" class="btn btn-primary" onclick="RSAUTH.syncNow()">Jetzt synchronisieren</button></div>',
         ab: abBlock(),

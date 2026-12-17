@@ -544,7 +544,7 @@
       var supportBlock = '<div id="acct-help"></div>'; /* hier wird die Hilfe (Chat und Formular) eingehängt */
       flatMode = true;
       var dUse = (numBlock() + viewBlock()).replace(/^\s+|\s+$/g, '');
-      var dPers = favBlock() + barPickBlock() + aiBlock();
+      var dPers = favBlock() + barPickBlock();
       var panes = {
         profil: mailNotice + '<div class="panel-subblock">' + profileBlock() + '</div>' + '<div class="panel-subblock"><p id="acct-sync" class="muted-note">' + esc(lastMsg || 'Deine Rätselstände, Hefte und Arbeitsblatt-Einstellungen werden auf allen Geräten synchronisiert.') + '</p><button type="button" class="btn btn-primary" onclick="RSAUTH.syncNow()">Jetzt synchronisieren</button></div>',
         ab: abBlock(),
@@ -810,12 +810,6 @@
     } catch (e) {}
   }
   hiApply();
-  function aiBlock() {
-    var P = window.rsViewPrefs; if (!P) return '';
-    return '<div class="panel-subblock"><span class="label">KI-Funktionen</span>' +
-      '<label style="display:flex;gap:8px;align-items:flex-start;margin:6px 0"><input type="checkbox" style="margin-top:3px"' + (P.get('noai') ? '' : ' checked') + ' onchange="RSAUTH.setView(\'noai\',!this.checked)"><span>KI-Funktionen verwenden<span class="muted-note" style="display:block">KI-Support (Chat mit Pünktchen) und „Wörter per KI erzeugen“ beim Suchsel. Aus: alle KI-Funktionen sind ausgeblendet.</span></span></label>' +
-      '<p class="muted-note">Gilt nur auf diesem Gerät.</p></div>';
-  }
   function viewBlock() {
     var P = window.rsViewPrefs; if (!P) return '';
     function row(k, label, hint) {
