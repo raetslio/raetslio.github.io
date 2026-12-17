@@ -4,8 +4,8 @@
  "versions": [
   {
    "v": "27.0.0",
-   "note": "Pünktchen: Weiterleiten-Regeln klarer, Gültigkeit der Lösungen korrigiert",
-   "added": "2026-12-17T14:22:20Z"
+   "note": "Pünktchen: Weiterleitung nur nach Erlaubnis",
+   "added": "2026-12-17T17:20:55Z"
   },
   {
    "v": "4.21.0",

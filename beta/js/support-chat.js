@@ -18,7 +18,7 @@
     if (!window.RSAUTH || !RSAUTH.supportPost) { add('bot', 'Der Support ist gerade nicht erreichbar. Bitte nutze das Support-Formular.', 'warn'); return; }
     var body = 'Weitergeleitet vom KI-Support.\n\nZusammenfassung: ' + ((pending && pending.zus) || 'Die KI konnte nicht weiterhelfen.') + '\n\nVerlauf:\n' + transcript();
     var r = await RSAUTH.supportPost('question', body, 'KI-Support', { email: email || '', hp: '' });
-    if (r.ok) { sent = true; pending = null; $('sc-mail').classList.add('hidden'); add('bot', '✓ Ich habe dem Support geschrieben. Die Antwort kommt per E-Mail' + (email ? ' an ' + email : '') + '.', 'ok'); }
+    if (r.ok) { sent = true; pending = null; $('sc-mail').classList.add('hidden'); add('bot', '✓ Ich habe deine Nachricht an den Support weitergeleitet.', 'ok'); }
     else add('bot', r.text || 'Das Senden hat nicht geklappt. Bitte nutze das Support-Formular.', 'warn');
   }
   async function ask(text) {
@@ -31,12 +31,28 @@
     if (wait) wait.remove(); busy = false; $('sc-send').disabled = false;
     if (!r || !r.ok) { msgs.pop(); var log = $('sc-log'); if (log && log.lastChild) log.lastChild.remove(); add('bot', (r && r.error) || 'Das hat nicht geklappt. Bitte versuche es erneut.', 'warn'); $('sc-text').value = text; return; }
     msgs.push({ role: 'assistant', content: r.antwort }); add('bot', r.antwort); save();
-    if (r.weiterleiten) {
-      pending = { zus: r.zusammenfassung || '' };
+    if (r.weiterleiten) { pending = { zus: r.zusammenfassung || '' }; askConsent(); }
+  }
+  /* Vor jeder Weiterleitung kommt eine Anklick-Frage: Erlauben oder Ablehnen. */
+  function askConsent() {
+    var log = $('sc-log'); if (!log) return;
+    var d = add('bot', 'Soll ich deine Nachricht an den Support weiterleiten?', 'info');
+    var row = document.createElement('div'); row.className = 'sc-consent';
+    function mk(label, cls, fn) {
+      var b = document.createElement('button'); b.type = 'button'; b.className = 'btn btn-sm ' + cls; b.textContent = label;
+      b.onclick = function () { row.remove(); fn(); }; row.appendChild(b);
+    }
+    mk('Erlauben', 'sc-yes', function () {
+      add('user', 'Erlauben');
       var authed = !!(window.RSAUTH && RSAUTH.isLoggedIn && RSAUTH.isLoggedIn());
       if (authed) forward('');
       else { $('sc-mail').classList.remove('hidden'); add('bot', 'Damit der Support dir antworten kann, gib bitte deine E-Mail-Adresse an.', 'info'); }
-    }
+    });
+    mk('Ablehnen', 'sc-no', function () {
+      add('user', 'Ablehnen'); pending = null; $('sc-mail').classList.add('hidden');
+      add('bot', 'Ich habe deine Nachricht nicht an den Support weitergeleitet. Brauchst du sonst noch Hilfe?');
+    });
+    d.appendChild(row); log.scrollTop = log.scrollHeight;
   }
   function grow() { var t = $('sc-text'); if (!t) return; t.style.height = 'auto'; t.style.height = Math.min(120, t.scrollHeight) + 'px'; }
   function init() {

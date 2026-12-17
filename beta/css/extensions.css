@@ -792,3 +792,5 @@ html[data-theme="dark"] .sc-warn{background:#5a4a1c;color:#fff4d6}
 .rs-ka-who b{font-size:1.25rem;font-weight:600;margin-top:8px}
 .rs-ka-who span.rs-ka-av{margin:0}
 .rs-ka-who>span:last-child{color:var(--on-surface-variant,#5c6468);font-size:.9rem}
+.sc-consent{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
+.sc-consent .btn{min-height:40px}
