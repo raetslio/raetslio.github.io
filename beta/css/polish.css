@@ -95,11 +95,12 @@ html.rs-vivid .rs-version { color: #000; opacity: 1; }
 html.rs-vivid[data-theme="dark"] .rs-version { color: #fff; }
 
 /* Einstellungen: Unterseite gleitet von rechts herein, beim Zurück von links (nur Handy-Ansicht) */
-@keyframes rs-slide-in { from { transform: translateX(32%); opacity: 0; } to { transform: none; opacity: 1; } }
-@keyframes rs-slide-back { from { transform: translateX(-24%); opacity: 0; } to { transform: none; opacity: 1; } }
+/* Nur Einblenden, keine seitliche Bewegung (die Verschiebung ließ die Seite auf dem Handy wackeln) */
+@keyframes rs-slide-in { from { opacity: 0; } to { opacity: 1; } }
+@keyframes rs-slide-back { from { opacity: 0; } to { opacity: 1; } }
 @media (max-width: 759px) {
-  .acct-pane.rs-slide-in { animation: rs-slide-in .32s cubic-bezier(.2,.8,.2,1) both; }
-  .acct-nav.rs-slide-back { animation: rs-slide-back .3s cubic-bezier(.2,.8,.2,1) both; }
+  .acct-pane.rs-slide-in { animation: rs-slide-in .18s ease-out; }
+  .acct-nav.rs-slide-back { animation: rs-slide-back .18s ease-out; }
 }
 
 /* Update-Hinweis: schlafendes Pünktchen deckt die Seite ab (js/update-check.js) */
@@ -137,5 +138,4 @@ html.rs-rot > #rs-turn#rs-turn#rs-turn { position: fixed; display: flex !importa
 /* Einstellungen: ruhiger Seitenwechsel (kein weiches Hochscrollen mehr, kein seitliches Überlaufen beim Hereingleiten) */
 @media (max-width: 759px) {
   body.rs-konto .acct-layout { overflow-x: clip; }
-  .acct-pane.rs-slide-in, .acct-nav.rs-slide-back { will-change: transform, opacity; }
 }
