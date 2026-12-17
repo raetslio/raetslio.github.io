@@ -29,11 +29,11 @@ jobs:
         run: |
           mkdir -p export/supabase && cd export
           printf 'project_id = "export"\n' > supabase/config.toml
-          # Liste aller Funktionen (mit Datum der letzten Änderung und Versionsnummer)
-          supabase functions list --project-ref "$PROJECT_REF" -o json > funktionen-liste.json
-          cat funktionen-liste.json
+          # Liste zur Kontrolle (Tabelle mit Datum der letzten Änderung)
+          supabase functions list --project-ref "$PROJECT_REF" > funktionen-liste.json || true
           : > ergebnis.txt
-          for f in $(jq -r '.[].slug' funktionen-liste.json); do
+          # Nur die Funktionen, die in Supabase neuer sind als im Repo
+          for f in beta support-admin support-chat; do
             if supabase functions download "$f" --project-ref "$PROJECT_REF" --use-api; then
               echo "OK      $f" >> ergebnis.txt
             else
@@ -41,7 +41,7 @@ jobs:
             fi
           done
           echo "---- Ergebnis ----"; cat ergebnis.txt
-          find supabase/functions -type f | sort
+          find supabase -type f | sort || true
 
       - name: ZIP packen
         run: |
