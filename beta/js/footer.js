@@ -24,15 +24,19 @@
       busy = false;
       var pane = document.querySelector('.acct-pane') || document.querySelector('.acct-layout');
       var modal = document.getElementById('acct-modal');
-      var target = pane || (modal && modal.parentNode);
+      var layout = document.querySelector('.acct-layout');
+      /* Handy, Menüliste: Der Bereich .acct-pane ist dort ausgeblendet (display:none), also steht die Zeile am Ende der Liste */
+      var shown = pane && pane.getClientRects().length > 0;
+      var target = shown ? pane : (layout || pane || (modal && modal.parentNode));
       if (!target) return;
       if (d.parentNode !== target || d.nextSibling) {
-        if (pane) target.appendChild(d); else target.insertBefore(d, modal.nextSibling);
+        if (target === (modal && modal.parentNode) && target !== pane && target !== layout) target.insertBefore(d, modal.nextSibling); else target.appendChild(d);
       }
     }
     function plan() { if (!busy) { busy = true; requestAnimationFrame(fix); } }
     fix();
-    new MutationObserver(plan).observe(document.body, { childList: true, subtree: true });
+    new MutationObserver(plan).observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ['data-tab'] });
+    window.addEventListener('resize', plan);
   }
   function start() {
     if (add(false)) return;

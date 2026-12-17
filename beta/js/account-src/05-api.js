@@ -257,7 +257,7 @@
     kaForgot: function () { var a = kaGet()[kaSel], e = a ? a.e : ''; view = 'forgot'; msg(''); render(); var f = $('acct-email'); if (f) f.value = e; },
     chatPost: async function (messages) {
       try {
-        var r = await sb.functions.invoke('support-chat', { body: { messages: messages } });
+        var r = await sb.functions.invoke('beta-support-chat', { body: { messages: messages } });
         if (r.error) { var st = r.error.context && r.error.context.status; return { ok: false, error: st === 404 ? 'Der KI-Support ist noch nicht eingerichtet. Du kannst dem Support direkt schreiben.' : 'Der KI-Support ist gerade nicht erreichbar. Bitte versuche es später erneut.' }; }
         return r.data || { ok: false, error: 'Keine Antwort erhalten.' };
       } catch (e) { return { ok: false, error: 'Der KI-Support ist gerade nicht erreichbar. Bitte versuche es später erneut.' }; }
@@ -328,7 +328,7 @@
       if (val('acct-del').trim().toUpperCase() !== 'LÖSCHEN') { msg('Bitte gib zur Bestätigung LÖSCHEN ein.', 'warning'); return; }
       if (!(await reauth('Zum endgültigen Löschen deines Kontos brauchen wir noch einmal deine Bestätigung.'))) return;
       clearTimeout(pushTimer);
-      try { await sb.functions.invoke('support-admin', { body: { action: 'self_delete_mail' } }); } catch (x) {}
+      try { await sb.functions.invoke('beta-support-admin', { body: { action: 'self_delete_mail' } }); } catch (x) {}
       var r = await sb.rpc('delete_my_account');
       if (r.error) { msg('Konto konnte nicht gelöscht werden: ' + err(r.error), 'error'); return; }
       try { Object.keys(localStorage).forEach(function (k) { if (k.indexOf(HK) === 0) localStorage.removeItem(k); }); } catch (e) {}
