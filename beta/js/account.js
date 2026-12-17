@@ -556,7 +556,7 @@
         ['ab', 'Arbeitsblätter', IC_AB, 'Website'],
         ['sich', 'Anmeldung &amp; Sicherheit', ico('<path d="M12 3l8 3v6c0 4.5-3.2 7.8-8 9-4.8-1.2-8-4.5-8-9V6z"/><path d="m9 12 2 2 4-4"/>'), 'Anmeldung &amp; Sicherheit'],
         ['mail', 'Erinnerungen &amp; E-Mails', ico('<path d="M6 9a6 6 0 0 1 12 0c0 6 2 7 2 7H4s2-1 2-7"/><path d="M10 20a2 2 0 0 0 4 0"/>'), 'Anmeldung &amp; Sicherheit'],
-        ['einl', 'Einladen', ico('<circle cx="10" cy="8" r="4"/><path d="M2 21c0-4 3.5-7 8-7M18 8v6M15 11h6"/>'), 'Sonstiges'],
+        ['einl', 'Einladen', ico('<circle cx="10" cy="8" r="4"/><path d="M3 21c0-3.9 3.1-7 7-7s7 3.1 7 7M18 8v6M15 11h6"/>'), 'Sonstiges'],
         ['support', 'Hilfe', ico('<circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.7.4-1 .9-1 1.7M12 17h.01"/>'), 'Sonstiges'],
         ['version', 'Version', ico('<circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/>'), 'Sonstiges', '', window.RS_VERSION || '']
       ];
@@ -564,7 +564,7 @@
       var remOk = !!(window.RSREM && RSREM.supported());
       var kids = {
         sich: [['m_methods', 'Anmeldemethoden', ico('<path d="M4 6h16v12H4z"/><path d="m4 7 8 6 8-6"/>')], ['m_pw', 'Passwort &amp; E-Mail', provIcon('key')], ['m_extra', 'Zusätzliche Sicherheit', ico('<path d="M12 3l8 3v6c0 4.5-3.2 7.8-8 9-4.8-1.2-8-4.5-8-9V6z"/>')], ['m_dev', 'Geräte', ico('<rect x="7" y="2.5" width="10" height="19" rx="2"/><path d="M11 18.5h2"/>')], ['m_del', 'Konto löschen', ico('<path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/>'), 1]],
-        design: [['d_look', 'Design &amp; Farbe', IC_DS], ['d_use', 'Bedienung', ico('<path d="M4 8h10M18 8h2M4 16h2M10 16h10"/><circle cx="16" cy="8" r="2"/><circle cx="8" cy="16" r="2"/>')], ['d_pers', 'Personalisierung', ico('<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-8 8-8s8 3.6 8 8"/><path d="M18 3l.8 1.7L20.5 5.5l-1.7.8L18 8l-.8-1.7-1.7-.8 1.7-.8z"/>')]],
+        design: [['d_look', 'Design &amp; Farbe', IC_DS], ['d_use', 'Bedienung', ico('<path d="M4 8h10M18 8h2M4 16h2M10 16h10"/><circle cx="16" cy="8" r="2"/><circle cx="8" cy="16" r="2"/>')], ['d_pers', 'Personalisierung', ico('<path d="M4 20h4L19.5 8.5a2.1 2.1 0 0 0-3-3L5 17z"/><path d="M14.5 7.5l3 3"/>')]],
         mail: [['erinnerung', 'Erinnerungen', ico('<path d="M6 9a6 6 0 0 1 12 0c0 6 2 7 2 7H4s2-1 2-7"/><path d="M10 20a2 2 0 0 0 4 0"/>')], ['m_mails', 'E-Mails von Rätslio', ico('<path d="M4 6h16v12H4z"/><path d="m4 7 8 6 8-6"/>')]]
       };
       var chev = '<svg class="acct-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>';
