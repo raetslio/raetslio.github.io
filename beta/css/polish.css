@@ -94,13 +94,11 @@ html body :focus:not(:focus-visible) { outline: 0; }
 html.rs-vivid .rs-version { color: #000; opacity: 1; }
 html.rs-vivid[data-theme="dark"] .rs-version { color: #fff; }
 
-/* Einstellungen: Unterseite gleitet von rechts herein, beim Zurück von links (nur Handy-Ansicht) */
-/* Nur Einblenden, keine seitliche Bewegung (die Verschiebung ließ die Seite auf dem Handy wackeln) */
-@keyframes rs-slide-in { from { opacity: 0; } to { opacity: 1; } }
-@keyframes rs-slide-back { from { opacity: 0; } to { opacity: 1; } }
+/* Einstellungen am Handy: Beim Wechsel der Unterseite wird alles neu gezeichnet. Ohne Einblend-Animationen, sonst blinkt und ruckelt es. */
 @media (max-width: 759px) {
-  .acct-pane.rs-slide-in { animation: rs-slide-in .18s ease-out; }
-  .acct-nav.rs-slide-back { animation: rs-slide-back .18s ease-out; }
+  html .acct-layout,
+  html .acct-layout :is(.acct-pane, .acct-nav, .card, .panel, .band, .msg, .st-tile, .rs-settings-body, .grp, .feedback-banner:not(.success), .rules-list li, .acct-swatch, input[type="checkbox"], input[type="radio"], .chip-btn),
+  html .acct-layout details[open] > * { animation: none !important; }
 }
 
 /* Update-Hinweis: schlafendes Pünktchen deckt die Seite ab (js/update-check.js) */

@@ -4,8 +4,8 @@
  "versions": [
   {
    "v": "27.0.0",
-   "note": "Einstellungen am Handy: Wackeln beim Seitenwechsel behoben",
-   "added": "2026-12-17T17:37:52Z"
+   "note": "Einstellungen am Handy: kein Aus- und Einblenden mehr beim Unterseiten-Wechsel",
+   "added": "2026-12-17T17:45:23Z"
   },
   {
    "v": "4.21.0",
