@@ -1,15 +1,23 @@
-# Von Hand starten: deployt NUR die Funktionen "beta" und "support-admin" aus einer gespeicherten Version,
-# damit man Beta-Tester schon vor dem Veröffentlichen testen kann. Die Live-Seite bleibt unverändert.
-# Ablegen als .github/workflows/beta-funktionen.yml
+# Sicherheitsmaßnahme für Beta-Versionen: Die Funktionen einer Beta-Version gehen NICHT direkt live.
+#  - "beta" (nur von der Beta-Seite genutzt) wird unter seinem Namen deployt.
+#  - "support-admin" und "support-chat" (auch von der Live-Seite genutzt) werden als Kopien "beta-support-admin" und
+#    "beta-support-chat" deployt. Die Beta-Seiten rufen diese Kopien auf (macht .github/scripts/beta-build.py).
+#  - Die echten Funktionen (support-admin, support-chat, alle anderen) werden erst beim Veröffentlichen der Version
+#    deployt (Workflow "Edge-Funktionen deployen", wie bisher).
+# Läuft automatisch nach "ZIP entpacken" und lässt sich von Hand starten (Version leer = aktuelle Beta).
+# Ablegen als .github/workflows/beta-funktionen.yml (ersetzt die bisherige Datei).
 name: Beta-Funktionen deployen
 
 on:
+  workflow_run:
+    workflows: ['ZIP entpacken']
+    types: [completed]
   workflow_dispatch:
     inputs:
       version:
-        description: 'Gespeicherte Version'
-        required: true
-        default: '27.0.0'
+        description: 'Gespeicherte Version (leer = aktuelle Beta)'
+        required: false
+        default: ''
         type: string
 
 permissions:
@@ -21,6 +29,7 @@ concurrency:
 
 jobs:
   deploy:
+    if: github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -29,14 +38,29 @@ jobs:
         with:
           version: 2.20.5
 
-      - name: Funktionen aus der Version holen und deployen
+      - name: Beta-Funktionen aus der Version holen und deployen
         env:
-          VERSION: ${{ github.event.inputs.version }}
+          INPUT_VERSION: ${{ github.event.inputs.version }}
           SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+          PROJECT_REF: dnhjzlnbuqmyqgjxxygx
         run: |
-          [[ "$VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]] || { echo "::error::Ungültige Versionsnummer"; exit 1; }
-          unzip -q "versions/$VERSION.zip" 'supabase/functions/beta/*' 'supabase/functions/support-admin/*' supabase/config.toml -d "$RUNNER_TEMP/v"
+          VERSION="${INPUT_VERSION:-$(jq -r '.beta // empty' versions/index.json)}"
+          [[ "$VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]] || { echo "::error::Keine Beta-Version gefunden ($VERSION)"; exit 1; }
+          [ -f "versions/$VERSION.zip" ] || { echo "::error::versions/$VERSION.zip fehlt"; exit 1; }
+          [ -n "$SUPABASE_ACCESS_TOKEN" ] || { echo "::error::Secret SUPABASE_ACCESS_TOKEN fehlt."; exit 1; }
+          mkdir -p "$RUNNER_TEMP/v" && unzip -q -o "versions/$VERSION.zip" 'supabase/*' -d "$RUNNER_TEMP/v"
           cd "$RUNNER_TEMP/v"
-          for f in beta support-admin; do
-            supabase functions deploy "$f" --project-ref dnhjzlnbuqmyqgjxxygx --no-verify-jwt --use-api
+          fehler=0
+          flag_fuer() { v=$(awk -v s="[functions.$1]" '$0==s{a=1;next} /^\[/{a=0} a&&/verify_jwt/{print $3}' supabase/config.toml); [ "$v" = "false" ] && echo "--no-verify-jwt" || echo ""; }
+          # 1) "beta": nur die Beta-Seite nutzt sie
+          if [ -f supabase/functions/beta/index.ts ]; then
+            echo "== beta"; supabase functions deploy beta --project-ref "$PROJECT_REF" $(flag_fuer beta) --use-api || fehler=1
+          fi
+          # 2) Gemeinsam genutzte Funktionen nur als Beta-Kopie
+          for f in support-admin support-chat; do
+            [ -f "supabase/functions/$f/index.ts" ] || continue
+            mkdir -p "supabase/functions/beta-$f" && cp -r "supabase/functions/$f/." "supabase/functions/beta-$f/"
+            echo "== beta-$f"; supabase functions deploy "beta-$f" --project-ref "$PROJECT_REF" $(flag_fuer "$f") --use-api || fehler=1
           done
+          echo "Beta-Funktionen aus Version $VERSION fertig (Live-Funktionen unverändert)."
+          exit $fehler
