@@ -4,8 +4,8 @@
  "versions": [
   {
    "v": "27.0.0",
-   "note": "Vorschau der 404-Seite unter /404/",
-   "added": "2026-12-17T17:24:57Z"
+   "note": "404-Vorschau: kein „Keine Beta-Version“-Hinweis mehr auf /beta/404/",
+   "added": "2026-12-17T17:27:18Z"
   },
   {
    "v": "4.21.0",

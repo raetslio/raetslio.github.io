@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="de">
-<head><meta name="robots" content="noindex, nofollow"><style id="beta-hide">html{visibility:hidden!important}</style><script src="/beta/beta-guard.js?v=1797528297"></script>
+<head><meta name="robots" content="noindex, nofollow"><style id="beta-hide">html{visibility:hidden!important}</style><script src="/beta/beta-guard.js?v=1797528438"></script>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="robots" content="noindex">
@@ -67,7 +67,7 @@
     ['pointerup', 'pointercancel'].forEach(function (n) { window.addEventListener(n, function () { down = false; }); });
   })();
   /* Beta-Adresse ohne laufende Beta: freundlicher Hinweis statt Fehlerseite */
-  if (location.pathname.indexOf('/beta') === 0) {
+  if (location.pathname.indexOf('/beta') === 0 && location.pathname.indexOf('/beta/404') === -1) { /* /beta/404/ = Vorschau der echten 404-Seite */
     document.title = 'Keine Beta-Version — Rätslio';
     document.querySelector('h1').textContent = 'Gerade gibt es keine Beta-Version';
     document.querySelector('.wrap p').textContent = 'Aktuell wird nichts getestet: Alle Änderungen sind schon öffentlich. Du siehst die aktuelle Seite unter dem normalen Link.';
