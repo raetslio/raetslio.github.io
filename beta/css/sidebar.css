@@ -567,7 +567,10 @@ button.acct-profilecard .acct-chev { margin-left: auto; width: 20px; height: 20p
 .upd-hero .upd-num { font-size: 1rem; font-weight: 400; margin-top: 2px; color: var(--on-surface-variant); user-select: all; }
 .upd-hero .upd-st { margin-top: 10px; }
 
-/* Einstellungen: zusätzliche Elemente über den Gruppen (Darstellung: Hell/Dunkel/Gerät, Sicherheit: Abmelden) */
-.acct-pre { margin-bottom: var(--space-lg); }
+/* Einstellungen: zusätzliche Elemente (Darstellung: Hell/Dunkel/Gerät oben, Sicherheit: Abmelden unten). Alle Abstände 12px wie zwischen den Gruppen der Start-Seite */
+.acct-pane:has(> .acct-nav-card) { gap: 12px; }
+.acct-pane > .acct-nav-card + .acct-nav-card { margin-top: 0; }
 .acct-pre > .panel-subblock { margin: 0; }
-.acct-pre-out .btn-logout { width: 100%; min-height: 52px; }
+.acct-post .btn-logout { width: 100%; min-height: 52px; }
+/* Start-Seite: Abstand Profilkarte zu den Gruppen ebenfalls 12px (Layout-Abstand ist 16px) */
+.acct-profilecard { margin-bottom: calc(12px - var(--space-md)); }
