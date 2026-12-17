@@ -38,6 +38,10 @@ for d, _, files in os.walk('beta'):
         s = re.sub(r'''(content\s*=\s*["']\d+;\s*url=)/''', lambda m: m.group(1) + '/beta/', s)
         s = s.replace('^\\/', '^\\/beta\\/')
         s = re.sub(r'''scope\s*:\s*(["'])/\1''', "scope:'/beta/'", s)
+        # Sicherheit: Beta-Seiten rufen die Beta-Kopien der gemeinsam genutzten Funktionen auf (beta-support-admin, beta-support-chat, siehe beta-funktionen.yml).
+        # Die Live-Funktionen bleiben bis zum Veröffentlichen der Version unverändert.
+        s = re.sub(r'''(invoke\(\s*["'])(support-admin|support-chat)(["'])''', r'\1beta-\2\3', s)
+        s = re.sub(r'''(/functions/v1/)(support-admin|support-chat)\b''', r'\1beta-\2', s)
         if p == os.path.join('beta', 'sw.js'):
             s = re.sub(r"const VERSION = '([^']+)'", lambda m: "const VERSION = 'beta-" + m.group(1) + "'", s)
         if f.endswith('.html') and re.search(r'<head[^>]*>', s, re.I):
