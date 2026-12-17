@@ -299,8 +299,8 @@
         if (user && ue && pe === ue) {
           var md = user.user_metadata || {}, nm = md.display_name || md.full_name || md.name || ue.split('@')[0], kl = kaGet(), ix = -1;
           kl.forEach(function (x, j) { if (x.e.toLowerCase() === ue) ix = j; });
-          if (ix >= 0) { kl[ix].n = nm; kaSet(kl); }
-          else if (await rsConfirm('Soll dieses Konto auf diesem Gerät gemerkt werden? Beim nächsten Mal meldest du dich dann mit einem Tipp und deinem Passwort an. Gespeichert werden nur Name und E-Mail, nie dein Passwort.', { title: 'Konto merken?', ok: 'Merken', cancel: 'Nicht merken' })) { kl.push({ e: ue, n: nm }); kaSet(kl); }
+          var pic = avatarUrl(); if (ix >= 0) { kl[ix].n = nm; if (pic) kl[ix].p = pic; else delete kl[ix].p; kaSet(kl); }
+          else if (await rsConfirm('Soll dieses Konto auf diesem Gerät gemerkt werden? Beim nächsten Mal meldest du dich dann mit einem Tipp und deinem Passwort an (und wenn aktiviert 2FA / Code per Email). Gespeichert werden nur Name, E-Mail und Profilbild, nie dein Passwort.', { title: 'Konto merken?', ok: 'Merken', cancel: 'Nicht merken' })) { var ne = { e: ue, n: nm }; if (pic) ne.p = pic; kl.push(ne); kaSet(kl); }
         }
         localStorage.removeItem('rs_pw_email');
       } catch (e) {}

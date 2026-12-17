@@ -124,7 +124,7 @@
   function kaGet() { try { var a = JSON.parse(localStorage.getItem(KA) || '[]'); return Array.isArray(a) ? a.filter(function (x) { return x && typeof x.e === 'string' && x.e; }) : []; } catch (e) { return []; } }
   function kaSet(a) { try { localStorage.setItem(KA, JSON.stringify(a)); } catch (e) {} }
   function kaColor(e) { var cs = ['#6f93ab', '#d9946e', '#7a9b86', '#9b86b0', '#c97b84', '#8a9aa6'], h = 0; for (var i = 0; i < e.length; i++) h = (h * 31 + e.charCodeAt(i)) >>> 0; return cs[h % cs.length]; }
-  function kaAv(a, sz) { var n = (a.n || a.e).charAt(0).toUpperCase(); return '<span class="rs-ka-av" style="width:' + sz + 'px;height:' + sz + 'px;background:' + kaColor(a.e) + ';font-size:' + Math.round(sz * .42) + 'px">' + esc(n) + '</span>'; }
+  function kaAv(a, sz) { if (a.p && /^(data:image\/|https:\/\/)/.test(a.p)) return '<img class="rs-ka-av" src="' + esc(a.p) + '" alt="" referrerpolicy="no-referrer" style="width:' + sz + 'px;height:' + sz + 'px;object-fit:cover;background:' + kaColor(a.e) + '">'; var n = (a.n || a.e).charAt(0).toUpperCase(); return '<span class="rs-ka-av" style="width:' + sz + 'px;height:' + sz + 'px;background:' + kaColor(a.e) + ';font-size:' + Math.round(sz * .42) + 'px">' + esc(n) + '</span>'; }
   function renderPicker(body, t) {
     var list = kaGet(); if (kaSel >= list.length) kaSel = -1;
     if (kaSel >= 0) {
@@ -149,7 +149,7 @@
     });
     h += '</div><button type="button" class="btn" onclick="RSAUTH.kaEditTog()">' + (kaEdit ? 'Fertig' : 'Konten bearbeiten') + '</button>' +
       '<button type="button" class="btn btn-primary" onclick="RSAUTH.kaOther()">Mit einem anderen Konto anmelden</button>' +
-      '<p class="muted-note" style="text-align:center;font-size:.8rem">Auf diesem Gerät werden nur Name und E-Mail gespeichert, nie dein Passwort.</p>';
+      '<p class="muted-note" style="text-align:center;font-size:.8rem">Auf diesem Gerät werden nur Name, E-Mail und Profilbild gespeichert, nie dein Passwort.</p>';
     body.innerHTML = h;
   }
   function render() { renderBody(); if (!user || (user && $('acct-captcha'))) capInit(); if (user) { loadPasskeys(); atoLoad(); mfaLoad(); } }
