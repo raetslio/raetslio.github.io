@@ -141,3 +141,36 @@
   var groups = v.querySelectorAll('details.bk-group');
   groups.forEach(function (g) { g.addEventListener('toggle', function () { if (g.open) groups.forEach(function (o) { if (o !== g) o.open = false; }); }); });
 })();
+
+/* Gestalten: Liste mit aktuellem Wert, Antippen öffnet nur diese Gruppe */
+(function () {
+  var aside = document.querySelector('#view-heft aside[data-t="2"]'); if (!aside) return;
+  var groups = [].slice.call(aside.querySelectorAll('details.bk-group')); if (!groups.length) return;
+  function el(id) { return document.getElementById(id); }
+  function txt(id) { var s = el(id); return s && s.options[s.selectedIndex] ? s.options[s.selectedIndex].text : ''; }
+  var vals = {
+    'Titelseite': function () { return el('bk-o-cover').checked ? txt('bk-o-covstyle').replace(/ \(.*\)/, '') : 'Aus'; },
+    'Seiten & Layout': function () { return el('bk-o-format').value === 'a5' ? 'A5-Heft' : 'A4'; },
+    'Anleitungen & Inhalt': function () { return ['bk-o-intro', 'bk-o-rules', 'bk-o-toc'].filter(function (i) { return el(i).checked; }).length + ' von 3 an'; },
+    'Lösungen': function () { return el('bk-o-sol').checked ? el('bk-o-solper').value + ' pro Seite' : 'Aus'; },
+    'Reihenfolge': function () { var b = aside.querySelector('#bk-sort [aria-pressed="true"]'); return b ? b.textContent.replace('Nach ', '') : ''; }
+  };
+  groups.forEach(function (g) {
+    var s = g.querySelector(':scope > summary'); g.setAttribute('data-n', s.textContent);
+    var sp = document.createElement('span'); sp.className = 'bk-val'; s.appendChild(sp);
+  });
+  function upd() { groups.forEach(function (g) { var f = vals[g.getAttribute('data-n')], sp = g.querySelector(':scope > summary > .bk-val'); try { sp.textContent = f ? f() : ''; } catch (e) {} }); }
+  var back = document.createElement('button'); back.type = 'button'; back.className = 'bk-back hidden'; back.textContent = '‹ Alle Einstellungen';
+  groups[0].parentNode.insertBefore(back, groups[0]);
+  groups.forEach(function (g) {
+    g.addEventListener('toggle', function () {
+      if (g.open) { aside.setAttribute('data-drill', '1'); back.classList.remove('hidden'); try { aside.scrollIntoView({ block: 'start' }); } catch (e) {} }
+      else if (!groups.some(function (o) { return o.open; })) { aside.removeAttribute('data-drill'); back.classList.add('hidden'); upd(); }
+    });
+  });
+  back.addEventListener('click', function () { groups.forEach(function (o) { o.open = false; }); });
+  aside.addEventListener('change', upd);
+  aside.addEventListener('click', function () { setTimeout(upd, 0); });
+  document.querySelectorAll('#view-heft .bk-tabs [role="tab"]').forEach(function (b) { b.addEventListener('click', function () { setTimeout(upd, 0); }); });
+  setTimeout(upd, 300); setTimeout(upd, 1500);
+})();

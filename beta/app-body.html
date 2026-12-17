@@ -40,7 +40,7 @@
     </div>
   </aside>
   <div class="app-shell">
-    <header class="site-header"><meta name="robots" content="noindex, nofollow"><style id="beta-hide">html{visibility:hidden!important}</style><script src="/beta/beta-guard.js?v=1797541980"></script>
+    <header class="site-header"><meta name="robots" content="noindex, nofollow"><style id="beta-hide">html{visibility:hidden!important}</style><script src="/beta/beta-guard.js?v=1797542314"></script>
       <button type="button" id="rs-menu-btn" class="rs-icon-btn" aria-label="Menü öffnen" aria-expanded="false" aria-controls="rs-drawer"><svg class="icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h10"/></svg></button>
       <div class="brand-block">
         <h1 class="headline" aria-label="Rätslio?">Rätslio<svg class="brand-mark" viewBox="0 0 512 512" aria-hidden="true" focusable="false"><rect width="512" height="512" rx="112" fill="#3c5a6e"/><g fill="none" stroke="#e2e9ee" stroke-opacity="0.28" stroke-width="6" stroke-linecap="round"><rect x="86" y="86" width="340" height="340" rx="26"/><path d="M199.3 86v340M312.7 86v340M86 199.3h340M86 312.7h340"/></g><path d="M190 204C190 150 226 120 262 120C300 120 330 146 330 184C330 226 288 240 270 264C262 276 262 290 262 308" fill="none" stroke="#ffffff" stroke-width="42" stroke-linecap="round" stroke-linejoin="round"/><circle cx="262" cy="376" r="30" fill="#d9946e"/></svg><span class="rs-tm" aria-hidden="true">™</span></h1>
@@ -924,15 +924,15 @@
       <aside class="side-column" data-t="2" aria-label="Heft-Einstellungen">
         <section class="panel panel-stack">
           <h2 class="section-title">Heft <strong>gestalten</strong></h2>
-          <details class="bk-group" open><summary>Titelseite</summary><div class="grp">
+          <details class="bk-group"><summary>Titelseite</summary><div class="grp">
             <label class="check-item"><input type="checkbox" id="bk-o-cover" onchange="BK.setOpt('cover',this.checked)"><span>Titelseite anzeigen</span></label>
             <div class="field-group"><label class="field-label" for="bk-o-covstyle">Cover-Stil</label><select id="bk-o-covstyle" class="select-control" onchange="BK.setOpt('coverStyle',this.value)"><option value="magazin">Rätselmagazin (bunt)</option><option value="bold">Farbig (Vollfläche)</option><option value="light">Hell &amp; schlicht</option></select></div>
             <div class="field-group"><label class="field-label" for="bk-title">Titel</label><input id="bk-title" class="input-control" type="text" maxlength="60" oninput="BK.setOpt('title',this.value)"></div>
+          
+            <details class="bk-more"><summary>Weitere Optionen</summary><div class="grp">
             <div class="field-group"><label class="field-label" for="bk-subtitle">Untertitel</label><input id="bk-subtitle" class="input-control" type="text" maxlength="80" oninput="BK.setOpt('subtitle',this.value)"></div>
             <div class="field-group"><label class="field-label" for="bk-owner">Dieses Heft gehört … (Name)</label><input id="bk-owner" class="input-control" type="text" maxlength="40" oninput="BK.setOpt('owner',this.value)" placeholder="optional"></div>
             <div class="field-group"><span class="field-label">Akzentfarbe</span><div id="bk-accent" class="bk-swatches"></div></div>
-          
-            <details class="bk-more"><summary>Mehr zum Cover</summary><div class="grp">
             <label class="check-item"><input type="checkbox" id="bk-o-art" onchange="BK.setOpt('coverArt',this.checked)"><span>Bild auf der Titelseite</span></label>
             <label class="check-item"><input type="checkbox" id="bk-o-csud" onchange="BK.setOpt('coverSudoku',this.checked)"><span>9×9-Sudoku auf dem Cover (Lösung im Lösungsteil)</span></label>
             <button type="button" class="btn btn-sm" onclick="BK.newCoverSudoku()">Anderes Cover-Sudoku</button>
@@ -948,25 +948,29 @@
           <details class="bk-group"><summary>Seiten &amp; Layout</summary><div class="grp">
             <div class="field-group"><label class="field-label" for="bk-o-format">Heftformat</label><select id="bk-o-format" class="select-control" onchange="BK.setOpt('format',this.value)"><option value="a4">DIN A4 (einzelne Seiten)</option><option value="a5">DIN A5-Heft (A4 drucken, in der Mitte falten)</option></select><span id="bk-format-hint" class="feedback-banner warning hidden" style="font-size:.85rem"><b>Beim Drucken wichtig:</b> A4 quer, beidseitig drucken und <b>„An der kurzen Seite wenden“</b> aktivieren – sonst stehen die Rückseiten auf dem Kopf. Druck auf A4 quer, beidseitig, Wenden an der kurzen Kante. Blätter ineinanderlegen und in der Mitte falten. Seitenzahl wird auf Vielfache von 4 aufgefüllt, Rätsel pro Seite werden halbiert.</span></div>
             <label class="check-item"><input type="checkbox" id="bk-o-pn" onchange="BK.setOpt('pageNumbers',this.checked)"><span>Seitenzahlen anzeigen</span></label>
+            <details class="bk-more"><summary>Weitere Optionen</summary><div class="grp">
             <div class="field-group"><label class="field-label" for="bk-o-pnpos">Position der Seitenzahl</label><select id="bk-o-pnpos" class="select-control" onchange="BK.setOpt('pageNumPos',this.value)"><option value="center">Mittig unten</option><option value="outer">Außen unten (Buchstil)</option></select></div>
             <label class="check-item"><input type="checkbox" id="bk-o-run" onchange="BK.setOpt('runHeader',this.checked)"><span>Kopfzeile mit Heftitel</span></label>
             <label class="check-item"><input type="checkbox" id="bk-o-meta" onchange="BK.setOpt('showMeta',this.checked)"><span>Art, Größe und Schwierigkeit bei jedem Rätsel zeigen</span></label>
             <div class="field-group"><label class="field-label" for="bk-o-notes">Zusätzliche Notizseiten (0–10)</label><input id="bk-o-notes" class="input-control" type="number" min="0" max="10" onchange="BK.setOpt('notes',Math.max(0,Math.min(10,+this.value||0)))"></div>
             <label class="check-item"><input type="checkbox" id="bk-o-pad" onchange="BK.setOpt('pad',this.checked)"><span>Auf Vielfaches von 4 Seiten auffüllen</span></label>
           </div></details>
+          </div></details>
           <details class="bk-group"><summary>Anleitungen &amp; Inhalt</summary><div class="grp">
             <label class="check-item"><input type="checkbox" id="bk-o-intro" onchange="BK.setOpt('intro',this.checked)"><span>Anleitung zum Heft</span></label>
+            <details class="bk-more"><summary>Text der Anleitung bearbeiten</summary><div class="grp">
             <textarea id="bk-introText" class="textarea-control" rows="7" oninput="BK.setOpt('introText',this.value)" aria-label="Text der Anleitung zum Heft"></textarea>
             <button type="button" class="btn btn-sm" onclick="BK.resetIntro()">Standardtext wiederherstellen</button>
+            </div></details>
             <label class="check-item"><input type="checkbox" id="bk-o-rules" onchange="BK.setOpt('rules',this.checked)"><span>Spielregeln der Rätselarten</span></label>
-            <div id="bk-rules-ui" style="display:flex;flex-direction:column;gap:10px"></div>
+            <details class="bk-more"><summary>Spielregeln anpassen</summary><div class="grp"><div id="bk-rules-ui" style="display:flex;flex-direction:column;gap:10px"></div></div></details>
             <label class="check-item"><input type="checkbox" id="bk-o-toc" onchange="BK.setOpt('toc',this.checked)"><span>Inhaltsverzeichnis</span></label>
           </div></details>
           <details class="bk-group"><summary>Lösungen</summary><div class="grp">
             <label class="check-item"><input type="checkbox" id="bk-o-sol" onchange="BK.setOpt('solutions',this.checked)"><span>Lösungen am Ende</span></label>
             <div class="field-group"><label class="field-label" for="bk-o-solper">Lösungen pro Seite</label><select id="bk-o-solper" class="select-control" onchange="BK.setOpt('solPer',+this.value)"><option value="4">4 pro Seite</option><option value="2">2 pro Seite</option><option value="1">1 pro Seite</option></select></div>
           </div></details>
-          <details class="bk-group" open><summary>Reihenfolge</summary><div class="grp">
+          <details class="bk-group"><summary>Reihenfolge</summary><div class="grp">
             <div class="segmented" id="bk-sort">
               <button type="button" class="seg-btn" data-s="type" onclick="BK.setSort('type')">Nach Art</button>
               <button type="button" class="seg-btn" data-s="diff" onclick="BK.setSort('diff')">Nach Schwierigkeit</button>

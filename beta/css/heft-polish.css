@@ -105,3 +105,14 @@
 .bk-more { padding-top: 4px; }
 .bk-more > summary { cursor: pointer; min-height: 44px; display: flex; align-items: center; color: var(--primary); font-weight: 600; }
 .bk-more > .grp { display: flex; flex-direction: column; gap: 10px; padding-top: 4px; }
+
+/* Gestalten: Liste mit Werten, je Gruppe eigene Ansicht */
+#view-heft aside .bk-group { border: 0; border-bottom: 1px solid var(--outline-variant); padding: 0; }
+#view-heft aside .bk-group:last-child { border-bottom: 0; }
+#view-heft aside .bk-group > summary { min-height: 58px; gap: 8px; }
+#view-heft aside .bk-group > summary .bk-val { margin-left: auto; margin-right: 6px; font-weight: 400; font-size: .9rem; opacity: .7; }
+#view-heft aside[data-drill] .bk-group:not([open]) { display: none; }
+#view-heft aside[data-drill] .section-title { display: none; }
+#view-heft aside[data-drill] .bk-group[open] > summary { pointer-events: none; font-size: 1.25rem; min-height: 48px; }
+#view-heft aside[data-drill] .bk-group[open] > summary::after, #view-heft aside[data-drill] .bk-group[open] > summary .bk-val { display: none; }
+.bk-back { align-self: flex-start; min-height: 44px; padding: 0 8px 0 0; border: 0; background: transparent; color: var(--primary); font: inherit; font-weight: 600; cursor: pointer; }
