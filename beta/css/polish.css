@@ -137,3 +137,6 @@ html.rs-rot > #rs-turn#rs-turn#rs-turn { position: fixed; display: flex !importa
 @media (max-width: 759px) {
   body.rs-konto .acct-layout { overflow-x: clip; }
 }
+
+/* Hilfe als Unterpunkt der Einstellungen: Titel steht schon oben */
+#acct-help #hilfe-sup .section-title { display: none; }

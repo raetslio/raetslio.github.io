@@ -153,7 +153,21 @@
     body.innerHTML = h;
   }
   function render() { renderBody(); if (!user || (user && $('acct-captcha'))) capInit(); if (user) { loadPasskeys(); atoLoad(); mfaLoad(); } }
+  /* Die Hilfe gibt es nur einmal (in #view-support). In den Einstellungen wird sie dorthin verschoben und vor jedem Neuzeichnen zurückgelegt. */
+  var helpEl = null;
+  function helpHome() {
+    var home = document.getElementById('view-support');
+    if (helpEl && home && helpEl.parentNode !== home) home.appendChild(helpEl);
+  }
+  function helpMount() {
+    var slot = document.getElementById('acct-help');
+    if (!slot || !document.body.classList.contains('rs-konto')) return;
+    if (!helpEl) helpEl = document.querySelector('#view-support > .main-column');
+    if (helpEl) slot.appendChild(helpEl);
+  }
+  window.rsHelpHome = helpHome;
   function renderBody() {
+    helpHome();
     var body = $('acct-body'), t = $('acct-title'); if (!body) return;
     if (ON_LOGIN) { /* Logo oben auf der Anmeldeseite (Kopie aus der Kopfzeile) */
       var lc = body.closest('.modal-card');
@@ -228,7 +242,7 @@
         '<label style="display:flex;gap:8px;align-items:flex-start;margin:6px 0"><input type="checkbox" style="margin-top:3px"' + (inviteCustom() ? ' checked' : '') + ' onchange="RSAUTH.inviteCustom(this.checked)"><span>Eigene Nachricht statt des Standardtexts senden<span class="muted-note" style="display:block">Ohne Haken geht die Einladung mit dem Standardtext raus.</span></span></label>' +
         (inviteCustom() ? '<div class="field-group"><textarea id="acct-invite-msg" class="input-control" rows="3" maxlength="300" oninput="RSAUTH.inviteMsg(this.value)">' + esc(inviteMsgGet()) + '</textarea></div>' : '') + '</div>' +
         '<div class="panel-subblock"><span class="label">Jemanden einladen</span><p class="muted-note">Wir senden eine E-Mail mit einem Link zur Anmeldung bei Rätslio?.</p>' + field('acct-invite', 'E-Mail der eingeladenen Person', 'email', 'off') + '<button type="button" class="btn" onclick="RSAUTH.invite()">Einladung senden</button></div>' + invitePreview();
-      var supportBlock = '<div class=\"panel-subblock\" id=\"acct-support\"><p class=\"muted-note\">Frage, Fehler oder Idee? Schreib uns direkt.</p><div id=\"acct-sup-msg\" class=\"feedback-banner info hidden\" role=\"status\" aria-live=\"polite\"></div><div class=\"field-group\"><label class=\"field-label\" for=\"acct-sup-topic\">Worum geht es?</label><select id=\"acct-sup-topic\" class=\"input-control\"><option value=\"question\">Frage</option><option value=\"bug\">Fehler melden</option><option value=\"idea\">Idee / Wunsch</option><option value=\"other\">Sonstiges</option></select></div><div class=\"field-group\"><label class=\"field-label\" for=\"acct-sup-text\">Nachricht</label><textarea id=\"acct-sup-text\" class=\"input-control\" rows=\"7\" maxlength=\"4000\" placeholder=\"Beschreibe kurz, was du erlebt hast oder dir wünschst.\" style=\"resize:vertical\"></textarea></div><button type=\"button\" id=\"acct-sup-send\" class=\"btn btn-primary\" onclick=\"RSAUTH.supportSend()\">Nachricht senden</button></div>';
+      var supportBlock = '<div id="acct-help"></div>'; /* hier wird die Hilfe (Chat und Formular) eingehängt */
       flatMode = true;
       var dUse = (numBlock() + viewBlock()).replace(/^\s+|\s+$/g, '');
       var dPers = favBlock() + barPickBlock() + aiBlock();
@@ -310,6 +324,7 @@
       body.innerHTML = '<div class="acct-layout" data-tab="' + acctTab + '">' + topbar + pcard + '<nav class="acct-nav" aria-label="Kontobereiche">' + navHtml + '</nav>' +
         '<div class="acct-pane">' + (parTab ? '<button type="button" class="acct-subback" onclick="RSAUTH.tab(\'' + parTab + '\')">‹ ' + parTtl + '</button>' : '') + '<h3 class="acct-pane-title">' + ttl + '</h3>' + (panes[acctTab] || '') + '</div></div>';
       if (acctTab === 'erinnerung' && window.RSREM) RSREM.mount();
+      if (acctTab === 'support') helpMount();
       try { var hd0 = document.querySelector('.site-header'); if (hd0) document.documentElement.style.setProperty('--rs-hdr', hd0.offsetHeight + 'px'); } catch (x) {}
       return;
     }
