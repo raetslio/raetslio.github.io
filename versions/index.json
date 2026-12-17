@@ -4,8 +4,8 @@
  "versions": [
   {
    "v": "27.0.0",
-   "note": "Pünktchen: Weiterleitung nur nach Erlaubnis",
-   "added": "2026-12-17T17:20:55Z"
+   "note": "Vorschau der 404-Seite unter /404/",
+   "added": "2026-12-17T17:24:57Z"
   },
   {
    "v": "4.21.0",
