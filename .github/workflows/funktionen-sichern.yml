@@ -23,7 +23,7 @@ jobs:
     steps:
       - uses: supabase/setup-cli@v1
         with:
-          version: 2.20.5
+          version: latest
 
       - name: Funktionen aus Supabase herunterladen
         run: |
@@ -32,12 +32,24 @@ jobs:
           # Liste zur Kontrolle (Tabelle mit Datum der letzten Änderung)
           supabase functions list --project-ref "$PROJECT_REF" > funktionen-liste.json || true
           : > ergebnis.txt
-          # Nur die Funktionen, die in Supabase neuer sind als im Repo
+          mkdir -p logs
+          # Nur die Funktionen, die in Supabase neuer sind als im Repo.
+          # Pro Funktion mehrere Wege nacheinander, Fehlermeldungen landen in logs/.
           for f in beta support-admin support-chat; do
-            if supabase functions download "$f" --project-ref "$PROJECT_REF" --use-api; then
-              echo "OK      $f" >> ergebnis.txt
-            else
-              echo "FEHLER  $f" >> ergebnis.txt
+            ok=0
+            for modus in "--use-api" "--use-docker" ""; do
+              if supabase functions download "$f" --project-ref "$PROJECT_REF" $modus > "logs/$f.log" 2>&1 \
+                 && [ -f "supabase/functions/$f/index.ts" ]; then
+                echo "OK      $f ($modus)" >> ergebnis.txt; ok=1; break
+              fi
+              echo "--- Versuch '$modus' fehlgeschlagen ---" >> "logs/$f.alle.log"; cat "logs/$f.log" >> "logs/$f.alle.log"
+            done
+            # Letzter Weg: direkt über die Management-API (liefert den Quelltext der Funktion)
+            if [ "$ok" = 0 ]; then
+              curl -sS -o "logs/$f.api-body.txt" -D "logs/$f.api-header.txt" \
+                -H "Authorization: Bearer $SUPABASE_ACCESS_TOKEN" \
+                "https://api.supabase.com/v1/projects/$PROJECT_REF/functions/$f/body" || true
+              echo "FEHLER  $f (siehe logs/)" >> ergebnis.txt
             fi
           done
           echo "---- Ergebnis ----"; cat ergebnis.txt
@@ -46,7 +58,7 @@ jobs:
       - name: ZIP packen
         run: |
           cd export
-          zip -r ../supabase-funktionen.zip supabase funktionen-liste.json ergebnis.txt
+          zip -r ../supabase-funktionen.zip supabase funktionen-liste.json ergebnis.txt logs
           ls -la ../supabase-funktionen.zip
 
       - name: Export in eigenen Branch legen (Download wie bei Code -> Download ZIP)
