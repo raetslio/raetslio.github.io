@@ -4,8 +4,8 @@
  "versions": [
   {
    "v": "27.0.0",
-   "note": "Hilfe in den Einstellungen: Knopf lud die Seite neu",
-   "added": "2026-12-17T18:17:40Z"
+   "note": "Einstellungen: Darstellung mit Hell/Dunkel/Gerät, Sicherheit mit Abmelden",
+   "added": "2026-12-17T18:27:11Z"
   },
   {
    "v": "4.21.0",

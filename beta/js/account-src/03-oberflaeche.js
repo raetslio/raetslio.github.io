@@ -286,7 +286,7 @@
       var parentOf = {}, kidTitle = {};
       Object.keys(kids).forEach(function (pk) {
         kids[pk] = kids[pk].filter(function (k) { return k[0] === 'erinnerung' ? remOk : !!String(k[0] === 'm_pw' ? mailBlock + pwBlock : (panes[k[0]] || '')).replace(/\s+/g, ''); });
-        var h = '<div class="acct-nav-card">';
+        var h = (pk === 'design' ? '<div class="acct-pre">' + themeBlock() + '</div>' : pk === 'sich' ? '<div class="acct-pre acct-pre-out"><button type="button" class="btn btn-logout" onclick="RSAUTH.logout()">' + provIcon('logout') + '<span>Abmelden</span></button></div>' : '') + '<div class="acct-nav-card">';
         kids[pk].forEach(function (k, i) {
           if (k[3] && i) h += '</div><div class="acct-nav-card">';
           parentOf[k[0]] = pk; kidTitle[k[0]] = k[1];

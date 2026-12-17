@@ -566,3 +566,8 @@ button.acct-profilecard .acct-chev { margin-left: auto; width: 20px; height: 20p
 .upd-name { font-size: 1.7rem; font-weight: 600; letter-spacing: -.02em; }
 .upd-hero .upd-num { font-size: 1rem; font-weight: 400; margin-top: 2px; color: var(--on-surface-variant); user-select: all; }
 .upd-hero .upd-st { margin-top: 10px; }
+
+/* Einstellungen: zusätzliche Elemente über den Gruppen (Darstellung: Hell/Dunkel/Gerät, Sicherheit: Abmelden) */
+.acct-pre { margin-bottom: var(--space-lg); }
+.acct-pre > .panel-subblock { margin: 0; }
+.acct-pre-out .btn-logout { width: 100%; min-height: 52px; }
