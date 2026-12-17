@@ -270,7 +270,7 @@
         ['design', 'Darstellung', IC_DS, 'Website'],
         ['ab', 'Arbeitsblätter', IC_AB, 'Website'],
         ['sich', 'Anmeldung &amp; Sicherheit', ico('<path d="M12 3l8 3v6c0 4.5-3.2 7.8-8 9-4.8-1.2-8-4.5-8-9V6z"/><path d="m9 12 2 2 4-4"/>'), 'Anmeldung &amp; Sicherheit'],
-        ['mail', 'Erinnerungen &amp; E-Mails', ico('<path d="M6 9a6 6 0 0 1 12 0c0 6 2 7 2 7H4s2-1 2-7"/><path d="M10 20a2 2 0 0 0 4 0"/>'), 'Anmeldung &amp; Sicherheit'],
+        ['mail', adventVorbei() ? 'Erinnerungen' : 'Erinnerungen &amp; E-Mails', ico('<path d="M6 9a6 6 0 0 1 12 0c0 6 2 7 2 7H4s2-1 2-7"/><path d="M10 20a2 2 0 0 0 4 0"/>'), 'Anmeldung &amp; Sicherheit'],
         ['einl', 'Einladen', ico('<circle cx="10" cy="8" r="4"/><path d="M3 21c0-3.9 3.1-7 7-7s7 3.1 7 7M18 8v6M15 11h6"/>'), 'Sonstiges'],
         ['support', 'Hilfe', ico('<circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.7.4-1 .9-1 1.7M12 17h.01"/>'), 'Sonstiges'],
         ['version', 'Version', ico('<circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/>'), 'Sonstiges', '', window.RS_VERSION || '']
@@ -282,6 +282,8 @@
         design: [['d_look', 'Design &amp; Farbe', IC_DS], ['d_use', 'Bedienung', ico('<path d="M4 8h10M18 8h2M4 16h2M10 16h10"/><circle cx="16" cy="8" r="2"/><circle cx="8" cy="16" r="2"/>')], ['d_pers', 'Personalisierung', ico('<path d="M4 20h4L19.5 8.5a2.1 2.1 0 0 0-3-3L5 17z"/><path d="M14.5 7.5l3 3"/>')]],
         mail: [['erinnerung', 'Erinnerungen', ico('<path d="M6 9a6 6 0 0 1 12 0c0 6 2 7 2 7H4s2-1 2-7"/><path d="M10 20a2 2 0 0 0 4 0"/>')], ['m_mails', 'E-Mails von Rätslio', ico('<path d="M4 6h16v12H4z"/><path d="m4 7 8 6 8-6"/>')]]
       };
+      /* Nach dem Adventskalender gibt es keine E-Mail-Einstellungen mehr: „Erinnerungen“ zeigt direkt die Erinnerungen */
+      if (adventVorbei()) { delete kids.mail; panes.mail = remOk ? panes.erinnerung : ''; if (!remOk) secs = secs.filter(function (s2) { return s2[0] !== 'mail'; }); }
       var chev = '<svg class="acct-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>';
       var parentOf = {}, kidTitle = {};
       Object.keys(kids).forEach(function (pk) {
@@ -295,6 +297,7 @@
         panes[pk] = h + '</div>' + (pk === 'sich' ? '<div class="acct-post"><button type="button" class="btn btn-logout" onclick="RSAUTH.logout()">' + provIcon('logout') + '<span>Abmelden</span></button></div>' : '');
       });
       var desk = !!(window.matchMedia && matchMedia('(min-width: 760px)').matches);
+      if (acctTab === 'erinnerung' && adventVorbei()) acctTab = 'mail';
       if (acctTab === 'erinnerung' && !(window.RSREM && RSREM.supported())) acctTab = '';
       if (acctTab && !panes[acctTab]) acctTab = '';
       if (!acctTab && desk) acctTab = 'profil';
@@ -323,7 +326,7 @@
         '</div>';
       body.innerHTML = '<div class="acct-layout" data-tab="' + acctTab + '">' + topbar + pcard + '<nav class="acct-nav" aria-label="Kontobereiche">' + navHtml + '</nav>' +
         '<div class="acct-pane">' + (parTab ? '<button type="button" class="acct-subback" onclick="RSAUTH.tab(\'' + parTab + '\')">‹ ' + parTtl + '</button>' : '') + '<h3 class="acct-pane-title">' + ttl + '</h3>' + (panes[acctTab] || '') + '</div></div>';
-      if (acctTab === 'erinnerung' && window.RSREM) RSREM.mount();
+      if ((acctTab === 'erinnerung' || (acctTab === 'mail' && adventVorbei())) && window.RSREM) RSREM.mount();
       if (acctTab === 'support') helpMount();
       try { var hd0 = document.querySelector('.site-header'); if (hd0) document.documentElement.style.setProperty('--rs-hdr', hd0.offsetHeight + 'px'); } catch (x) {}
       return;
