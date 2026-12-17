@@ -27,3 +27,28 @@ if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
   window.addEventListener('resize', upd);
   window.addEventListener('orientationchange', function () { setTimeout(upd, 120); });
 })();
+
+
+/* Computer (Maus/Trackpad): Hinweis, dass Rätslio für Handys gemacht ist, mit Knopf „Trotzdem fortfahren“ (pro Sitzung einmal) */
+(function () {
+  var KEY = 'rs_desktop_ok';
+  function ok() { try { return sessionStorage.getItem(KEY) === '1'; } catch (e) { return false; } }
+  function isDesktop() {
+    try { return matchMedia('(hover: hover) and (pointer: fine)').matches && !matchMedia('(pointer: coarse)').matches && Math.max(screen.width, screen.height) > 700; } catch (e) { return false; }
+  }
+  function show() {
+    if (document.getElementById('rs-desktop') || ok() || !isDesktop()) return;
+    var dark = document.documentElement.getAttribute('data-theme') === 'dark' || (document.documentElement.getAttribute('data-theme') !== 'light' && window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches);
+    var d = document.createElement('div'); d.id = 'rs-desktop'; d.setAttribute('role', 'dialog'); d.setAttribute('aria-modal', 'true'); d.setAttribute('aria-labelledby', 'rs-desktop-h');
+    d.style.cssText = 'position:fixed;top:0;left:0;right:0;bottom:0;z-index:2147483647;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:24px;font-family:inherit;background:' + (dark ? '#1c2023' : '#f5f6f5') + ';color:' + (dark ? '#e3e6e8' : '#23272a');
+    d.innerHTML = '<img src="/beta/logo-icon.svg" alt="" width="72" height="72" style="margin-bottom:20px">' +
+      '<h1 id="rs-desktop-h" style="margin:0 0 10px;font-size:1.5rem;line-height:1.25">Rätslio ist nicht für Computer optimiert</h1>' +
+      '<p style="margin:0 0 24px;max-width:420px;line-height:1.5;opacity:.85">Rätslio ist für Handys gemacht. Am Computer können Inhalte abgeschnitten werden oder anders aussehen.</p>' +
+      '<button type="button" id="rs-desktop-go" style="min-height:44px;padding:0 24px;border:0;border-radius:999px;background:#3c5a6e;color:#fff;font:inherit;font-weight:600;cursor:pointer">Trotzdem fortfahren</button>';
+    document.documentElement.appendChild(d);
+    var b = d.querySelector('button');
+    b.onclick = function () { try { sessionStorage.setItem(KEY, '1'); } catch (e) {} d.remove(); };
+    try { b.focus(); } catch (e) {}
+  }
+  show(); document.addEventListener('DOMContentLoaded', show);
+})();
