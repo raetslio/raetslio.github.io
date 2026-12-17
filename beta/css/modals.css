@@ -323,8 +323,8 @@ body.rs-konto .rs-drawer .rs-account { background: var(--primary-container); col
 
 /* Copyright-Zeile auf der Anmeldeseite: unten fest, über dem Anmeldefenster */
 body.rs-login { display: flex; flex-direction: column; min-height: 100vh; min-height: 100dvh; }
-body.rs-login #acct-modal { flex: none; }
-body.rs-login #rs-copy { position: static; margin-top: auto; flex: none; padding-top: 28px; padding-bottom: calc(12px + env(safe-area-inset-bottom, 0px)) !important; }
+body.rs-login #acct-modal { flex: none; padding-bottom: 0 !important; }
+body.rs-login #rs-copy { position: static; margin-top: auto; flex: none; padding-top: 12px !important; padding-bottom: calc(12px + env(safe-area-inset-bottom, 0px)) !important; }
 
 /* Seite /loesen (Lösungen per QR-Code) */
 .ls-row { display: flex; gap: var(--space-xs); align-items: center; flex-wrap: wrap; }

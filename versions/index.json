@@ -4,8 +4,8 @@
  "versions": [
   {
    "v": "27.0.0",
-   "note": "Anmeldeseite: Copyright-Zeile nur am Seitenende",
-   "added": "2026-12-17T19:09:28Z"
+   "note": "Anmeldeseite: weniger Leerraum über der Copyright-Zeile",
+   "added": "2026-12-17T19:19:50Z"
   },
   {
    "v": "4.21.0",
