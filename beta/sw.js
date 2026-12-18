@@ -1,7 +1,7 @@
 /* Rätslio? – Service Worker (Offline-Nutzung)
    Diese Datei muss im Hauptordner neben index.html liegen und "sw.js" heißen.
    Bei Änderungen an der App die Versionsnummer erhöhen, dann wird der Zwischenspeicher erneuert. */
-const VERSION = 'beta-raetslio-v474';
+const VERSION = 'beta-raetslio-v475';
 
 /* Alle Dateien der App: werden bei der Installation geladen, damit sie offline bereitstehen. */
 const APP_FILES = [
@@ -16,7 +16,7 @@ const APP_FILES = [
   'js/puzzles/sudoku.js', 'js/puzzles/wortsuche.js', 'js/print/print-modal.js', 'js/core/init.js', 'js/sidebar.js',
   'js/common.js',
   'js/puzzles/binoxxo-logic.js', 'js/puzzles/labyrinth-logic.js', 'js/puzzles/binoxxo-online.js', 'js/puzzles/labyrinth-online.js',
-  'js/heft/heft-data.js', 'js/heft/heft-texts.js', 'js/heft/svg-helpers.js', 'js/heft/heft-build.js', 'js/heft/heft-ui.js', 'js/heft/heft-polish.js',
+  'js/heft/heft-data.js', 'js/heft/heft-texts.js', 'js/heft/svg-helpers.js', 'js/heft/heft-build.js', 'js/heft/heft-ui.js', 'js/heft/heft-polish.js', 'js/wartung.js',
   'js/print/print-extra.js', 'js/print/solution-link.js', 'js/vendor/qrcode.js', 'js/loesen.js', 'js/puzzles/sudoku-notes.js', 'js/print/pdf-export.js',
   'js/history/print-history.js', 'js/history/play-history.js', 'js/history/share.js', 'js/history/extras.js',
   'js/puzzles/new-puzzles-logic.js', 'js/puzzles/new-puzzles-online.js', 'js/puzzles/new-puzzles-print.js', 'js/puzzles/raetslio-logic.js', 'js/puzzles/raetslio-online.js', 'js/puzzles/new-puzzles-registry.js', 'js/rs-zoom.js',
