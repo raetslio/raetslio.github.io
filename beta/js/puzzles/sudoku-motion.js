@@ -61,7 +61,9 @@
   function tilt(b, g) {
     var rb = b * Math.PI / 180, rg = g * Math.PI / 180;
     var ax = -Math.cos(rb) * Math.sin(rg), ay = Math.sin(rb), az = Math.cos(rb) * Math.cos(rg);
-    return { p: Math.atan2(ay, az) * 180 / Math.PI, r: Math.atan2(-ax, Math.sqrt(ay * ay + az * az)) * 180 / Math.PI };
+    /* Beide Winkel durch az teilen: so bleibt seitliches Neigen auch bei schräg gehaltenem Handy voll messbar (vorher schrumpfte es mit cos(beta)). */
+    if (az < 0.08) return null;
+    return { p: Math.atan2(ay, az) * 180 / Math.PI, r: Math.atan2(-ax, az) * 180 / Math.PI };
   }
   function wrap(d) { return ((d + 540) % 360) - 180; }
   var sm = null;
@@ -70,7 +72,7 @@
     var b = e.beta, g = e.gamma; if (b == null || g == null) return;
     var now = Date.now();
     if (angle() !== 0) { base = null; since = 0; sm = null; return; } /* nur im Hochformat */
-    var t = tilt(b, g);
+    var t = tilt(b, g); if (!t) return;
     if (!sm) sm = t; else { sm.p += wrap(t.p - sm.p) * 0.3; sm.r += (t.r - sm.r) * 0.3; } /* glätten gegen Zittern */
     var p = sm.p, r = sm.r;
     if (!base) { base = { b: p, g: r }; prev = { b: p, g: r }; stableSince = now; return; }

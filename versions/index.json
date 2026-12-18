@@ -4,8 +4,8 @@
  "versions": [
   {
    "v": "27.0.0",
-   "note": "Sudoku-Neigung: weniger ungewollte Wechsel, sauberere Richtung",
-   "added": "2026-12-18T21:09:00Z"
+   "note": "Sudoku-Neigung: rechts/links geht wieder",
+   "added": "2026-12-18T21:13:04Z"
   },
   {
    "v": "4.21.0",
