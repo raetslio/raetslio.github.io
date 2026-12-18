@@ -4,8 +4,8 @@
  "versions": [
   {
    "v": "27.0.0",
-   "note": "Binoxxo: Prüfen nennt den Regelverstoß",
-   "added": "2026-12-18T17:18:06Z"
+   "note": "Hitori: Fehlerfelder beim Prüfen wirklich rot markiert",
+   "added": "2026-12-18T17:24:18Z"
   },
   {
    "v": "4.21.0",

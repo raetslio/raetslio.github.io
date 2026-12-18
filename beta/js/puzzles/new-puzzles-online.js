@@ -69,7 +69,7 @@ window.HT = {
   setSize: function (s) { ht.n = s; HT.newPuzzle(); },
   setDiff: function (d) { ht.diff = d; HT.newPuzzle(); },
   newPuzzle: function () {
-    ht.data = htCreate(ht.n, ht.diff); ht.extras = []; ht.st = nRange(ht.n).map(function () { return new Array(ht.n).fill(0); }); ht.revealed = false;
+    ht.data = htCreate(ht.n, ht.diff); ht.extras = []; ht.st = nRange(ht.n).map(function () { return new Array(ht.n).fill(0); }); ht.revealed = false; ht.conf = null;
     banner($('ht-feedback'), ''); HT.render();
   },
   render: function () {
@@ -77,19 +77,19 @@ window.HT = {
     g.style.setProperty('--nxn', n);
     for (var r = 0; r < n; r++) for (var c = 0; c < n; c++) {
       var sv = ht.revealed ? (ht.data.solution[r][c] ? 1 : 0) : (ht.st[r][c] === 1 ? 1 : 0), v = ht.data.grid[r][c];
-      h += '<button type="button" class="nx-cell' + (sv === 1 ? ' sh' : '') + '" data-r="' + r + '" data-c="' + c + '" aria-label="Zeile ' + (r + 1) + ' Spalte ' + (c + 1) + ': Zahl ' + v + (sv === 1 ? ', geschwärzt' : '') + '">' + v + '</button>';
+      h += '<button type="button" class="nx-cell' + (sv === 1 ? ' sh' : '') + (!ht.revealed && ht.conf && ht.conf[r + ',' + c] ? ' conflict' : '') + '" data-r="' + r + '" data-c="' + c + '" aria-label="Zeile ' + (r + 1) + ' Spalte ' + (c + 1) + ': Zahl ' + v + (sv === 1 ? ', geschwärzt' : '') + '">' + v + '</button>';
     }
     g.innerHTML = h; $('ht-badge').textContent = n + '×' + n + ' · ' + DIFFS[ht.diff];
     nxChips('ht-sizes', 'data-v', n); nxChips('ht-diffs', 'data-v', ht.diff); nxPersist();
   },
   set: function (r, c, v) {
-    if (ht.revealed) return; ht.st[r][c] = v; HT.render();
+    if (ht.revealed) return; ht.st[r][c] = v; ht.conf = null; HT.render();
     var cell = $('ht-grid').querySelector('[data-r="' + r + '"][data-c="' + c + '"]'); if (cell) cell.focus();
     var a = htAnalyze(ht.data.grid, ht.st, ht.n);
     banner($('ht-feedback'), a.solved ? 'Alle Einträge sind korrekt. Das Rätsel ist gelöst!' : '', 'success');
   },
   check: function () {
-    if (ht.revealed) return; var a = htAnalyze(ht.data.grid, ht.st, ht.n);
+    if (ht.revealed) return; var a = htAnalyze(ht.data.grid, ht.st, ht.n); ht.conf = a.nConf ? a.conf : null; HT.render();
     rsCheck('ht-feedback', a.nConf, 0, a.solved, 'Bisher kein Fehler – die sichtbaren Felder hängen aber noch nicht alle zusammen.', a.nConf ? 'Doppelte sichtbare Zahlen oder sich berührende schwarze Felder.' : '');
   },
   hint: function () {
@@ -99,8 +99,8 @@ window.HT = {
     var p = opts[rnd(opts.length)], sh = !!ht.data.solution[p[0]][p[1]]; HT.set(p[0], p[1], sh ? 1 : 0);
     banner($('ht-feedback'), 'Tipp: Zeile ' + (p[0] + 1) + ', Spalte ' + (p[1] + 1) + (sh ? ' wird geschwärzt.' : ' bleibt sichtbar.'), 'info');
   },
-  reveal: function () { ht.revealed = !ht.revealed; HT.render(); banner($('ht-feedback'), ht.revealed ? 'Lösung wird angezeigt (eine mögliche Lösung).' : '', 'info'); },
-  clear: function () { ht.st = nRange(ht.n).map(function () { return new Array(ht.n).fill(0); }); ht.revealed = false; banner($('ht-feedback'), ''); HT.render(); }
+  reveal: function () { ht.revealed = !ht.revealed; ht.conf = null; HT.render(); banner($('ht-feedback'), ht.revealed ? 'Lösung wird angezeigt (eine mögliche Lösung).' : '', 'info'); },
+  clear: function () { ht.st = nRange(ht.n).map(function () { return new Array(ht.n).fill(0); }); ht.revealed = false; ht.conf = null; banner($('ht-feedback'), ''); HT.render(); }
 };
 
 /* --- Magisches Quadrat --- */
