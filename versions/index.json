@@ -4,8 +4,8 @@
  "versions": [
   {
    "v": "27.0.0",
-   "note": "Sudoku-Neigung: Messung aus der Schwerkraft-Richtung (Auswertung Bildschirmaufnahme)",
-   "added": "2026-12-18T21:49:51Z"
+   "note": "Sudoku-Neigung: links/rechts als echte Drehung um die Handy-Achse gemessen",
+   "added": "2026-12-18T21:58:59Z"
   },
   {
    "v": "4.21.0",
