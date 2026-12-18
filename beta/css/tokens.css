@@ -116,6 +116,8 @@
 
 html[data-theme="dark"] {
   color-scheme: dark;
+  --glass-line: rgba(255, 255, 255, .09);
+  --glass-peak: rgba(255, 255, 255, .95);
   --background: #1c2023;
   --surface-container-low: #24292d;
   --surface-container: #2b3033;
