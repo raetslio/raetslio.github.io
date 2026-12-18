@@ -7,13 +7,16 @@
    ====================================================================== */
 (function () {
   'use strict';
-  var KEY = 'rs_motion', TH = 35, THV = 22, REST_N = 0.5, DWELL = 200, REPEAT = 700, REPEAT_V = 450;
+  var KEY = 'rs_motion', DKEY = 'rs_motion_denied', TH = 35, THV = 22, REST_N = 0.5, DWELL = 200, REPEAT = 700, REPEAT_V = 450;
   var needsPerm = typeof window.DeviceOrientationEvent !== 'undefined' && typeof window.DeviceOrientationEvent.requestPermission === 'function';
   var supported = null; /* null = noch unbekannt, true/false */
   var listening = false, base = null, armed = true, since = 0, lastDir = '', lastMove = 0, stableSince = 0, prev = null;
 
   function get() { try { return localStorage.getItem(KEY) === '1'; } catch (e) { return false; } }
   function put(on) { try { if (on) localStorage.setItem(KEY, '1'); else localStorage.removeItem(KEY); } catch (e) {} }
+  /* Merker "Erlaubnis abgelehnt": die Einstellungen zeigen dazu dauerhaft einen Hinweis unter dem Schalter (kein kurzer Toast auf der falschen Seite). */
+  function denied() { try { return localStorage.getItem(DKEY) === '1'; } catch (e) { return false; } }
+  function setDenied(on) { try { if (on) localStorage.setItem(DKEY, '1'); else localStorage.removeItem(DKEY); } catch (e) {} }
   function angle() {
     try { if (window.screen && screen.orientation && typeof screen.orientation.angle === 'number') return screen.orientation.angle; } catch (e) {}
     return typeof window.orientation === 'number' ? window.orientation : 0;
@@ -80,15 +83,20 @@
   function enable(cb) {
     /* Jeder Versuch fragt die Erlaubnis neu ab (auch nach einer Ablehnung), nie stillschweigend nichts tun. */
     stop(); base = null; prev = null; armed = true; since = 0;
-    function fail() { put(false); stop(); toast(DENIED); cb(false); }
+    function fail() { put(false); stop(); setDenied(true); cb(false); }
     function ok() {
       var got = false;
-      function h(e) { if (e.beta != null && e.gamma != null) { got = true; window.removeEventListener('deviceorientation', h); put(true); start(); cb(true); } }
+      function h(e) { if (e.beta != null && e.gamma != null) { got = true; window.removeEventListener('deviceorientation', h); put(true); setDenied(false); start(); cb(true); } }
       window.addEventListener('deviceorientation', h);
       setTimeout(function () { if (!got) { window.removeEventListener('deviceorientation', h); fail(); } }, 1500);
     }
     if (needsPerm) {
-      try { DeviceOrientationEvent.requestPermission().then(function (r) { if (r === 'granted') ok(); else fail(); }, fail); } catch (e) { fail(); }
+      /* Zweiter Versuch über DeviceMotionEvent (gleiche Erlaubnis, aber manchmal anderer Weg), bevor aufgegeben wird. */
+      var again = function () {
+        try { if (typeof DeviceMotionEvent !== 'undefined' && typeof DeviceMotionEvent.requestPermission === 'function') { DeviceMotionEvent.requestPermission().then(function (r) { if (r === 'granted') ok(); else fail(); }, fail); return; } } catch (e) {}
+        fail();
+      };
+      try { DeviceOrientationEvent.requestPermission().then(function (r) { if (r === 'granted') ok(); else again(); }, again); } catch (e) { again(); }
     } else ok();
   }
   function disable() { put(false); stop(); }
@@ -96,11 +104,12 @@
   window.rsMotion = {
     supported: function () { return supported === true; },
     get: get,
+    denied: denied,
     set: function (on, cb) { cb = cb || function () {}; if (on) enable(cb); else { disable(); cb(false); } }
   };
 
   /* Ist die Funktion schon an: Listener starten. Unter iOS gilt die Erlaubnis nur für die laufende Sitzung,
-     deshalb beim ersten Tippen im Sudoku erneut anfragen (meist ohne neue Abfrage). Abgelehnt = aus + Fehlermeldung. */
+     deshalb beim ersten Tippen im Sudoku erneut anfragen (meist ohne neue Abfrage). Abgelehnt = aus + Hinweis in den Einstellungen (keine Meldung im Sudoku). */
   function resume() {
     if (!get() || supported === false) return;
     if (!needsPerm) { start(); return; }
@@ -108,8 +117,8 @@
       if (!window.appState || window.appState.mode !== 'sudoku') return;
       document.removeEventListener('click', onTap, true);
       try {
-        DeviceOrientationEvent.requestPermission().then(function (r) { if (r === 'granted') start(); else { disable(); toast(DENIED); } }, function () { disable(); toast(DENIED); });
-      } catch (e) { disable(); toast(DENIED); }
+        DeviceOrientationEvent.requestPermission().then(function (r) { if (r === 'granted') start(); else { disable(); setDenied(true); } }, function () { disable(); setDenied(true); });
+      } catch (e) { disable(); setDenied(true); }
     }
     document.addEventListener('click', onTap, true);
   }

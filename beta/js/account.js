@@ -831,7 +831,7 @@
   }
   function motionBlock() {
     if (!window.rsMotion || !rsMotion.supported()) return '';
-    return '<div class="panel-subblock"><span class="label">Sudoku mit Bewegung</span><label style="display:flex;gap:8px;align-items:flex-start;margin:6px 0"><input type="checkbox" style="margin-top:3px"' + (rsMotion.get() ? ' checked' : '') + ' onchange="RSAUTH.setMotion(this)"><span>Felder durch Neigen wechseln<span class="muted-note" style="display:block">Das Handy neigen und kurz halten: nach rechts oder links für das Feld daneben, mit der Oberkante vom Körper weg für das Feld darüber, zur Brust hin für das Feld darunter (hoch und runter braucht weniger Neigung). Nur im Hochformat. Gilt nur auf diesem Gerät.</span></span></label></div>';
+    return '<div class="panel-subblock"><span class="label">Sudoku mit Bewegung</span><label style="display:flex;gap:8px;align-items:flex-start;margin:6px 0"><input type="checkbox" style="margin-top:3px"' + (rsMotion.get() ? ' checked' : '') + ' onchange="RSAUTH.setMotion(this)"><span>Felder durch Neigen wechseln<span class="muted-note" style="display:block">Das Handy neigen und kurz halten: nach rechts oder links für das Feld daneben, mit der Oberkante vom Körper weg für das Feld darüber, zur Brust hin für das Feld darunter (hoch und runter braucht weniger Neigung). Nur im Hochformat. Gilt nur auf diesem Gerät.</span></span></label>' + (rsMotion.denied && rsMotion.denied() ? '<span style="display:block;margin:6px 0;padding:10px 12px;border-radius:10px;background:#b3261e;color:#fff;font-size:.9rem;line-height:1.35" role="alert">Der Zugriff auf Bewegung und Ausrichtung wurde abgelehnt. iPhone: Safari bzw. die App ganz beenden (im App-Wechsler nach oben wegwischen), neu öffnen, den Schalter erneut einschalten und „Erlauben“ wählen. Nur Website-Daten löschen reicht oft nicht. Android: in den Website-Einstellungen des Browsers „Bewegungssensoren“ erlauben.</span>' : '') + '</div>';
   }
   function favBlock() {
     var F = window.rsFav; if (!F) return '';
@@ -1243,7 +1243,7 @@
     setFont: function (v) { if (window.rsViewPrefs && rsViewPrefs.setFont) rsViewPrefs.setFont(v); },
     setNum: function (v) { if (window.rsNumSet) rsNumSet(v); },
     motionReady: function () { try { render(); } catch (e) {} },
-    setMotion: function (el) { if (!window.rsMotion) return; var want = !!el.checked; rsMotion.set(want, function (ok) { el.checked = want ? !!ok : false; }); },
+    setMotion: function (el) { if (!window.rsMotion) return; var want = !!el.checked; rsMotion.set(want, function (ok) { el.checked = want ? !!ok : false; try { window.RSAUTH.motionReady(); } catch (e) {} }); },
     setView: function (k, on) { if (window.rsViewPrefs) window.rsViewPrefs.set(k, !!on); },
     setAccentCustom: function (hex, done) {
       if (typeof applyAccent !== 'function' || !/^#[0-9a-fA-F]{6}$/.test(hex)) return;
