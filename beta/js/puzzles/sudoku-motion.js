@@ -1,13 +1,13 @@
 /* ======================================================================
    Sudoku: Feldwechsel durch Neigen des Handys (Gyro-/Lagesensor)
    Nur wenn in den Einstellungen eingeschaltet (localStorage 'rs_motion', gilt nur auf diesem Gerät).
-   Das Handy muss geneigt werden (seitlich ca. 35 Grad, hoch/runter nur ca. 25 Grad, weil das Kippen nach vorn/hinten schwerer fällt) und 0,2 s gehalten werden:
+   Das Handy muss geneigt werden (seitlich ca. 22 Grad, hoch/runter ca. 25 Grad, gemessen über die Schwerkraft-Richtung) und 0,2 s gehalten werden:
    nach rechts/links = Feld rechts/links, Oberkante vom Körper weg = Feld darüber, zur Brust hin = Feld darunter.
    Kein Sensor: Einstellung bleibt ausgeblendet. Nicht erlaubt: Fehlermeldung.
    ====================================================================== */
 (function () {
   'use strict';
-  var KEY = 'rs_motion', DKEY = 'rs_motion_denied', TH = 35, THV = 25, REST_N = 0.5, DWELL = 200, REPEAT = 700, REPEAT_V = 550;
+  var KEY = 'rs_motion', DKEY = 'rs_motion_denied', TH = 22, THV = 25, REST_N = 0.5, DWELL = 200, REPEAT = 700, REPEAT_V = 550;
   var needsPerm = typeof window.DeviceOrientationEvent !== 'undefined' && typeof window.DeviceOrientationEvent.requestPermission === 'function';
   var supported = null; /* null = noch unbekannt, true/false */
   var listening = false, base = null, armed = true, since = 0, lastDir = '', lastMove = 0, stableSince = 0, prev = null;
@@ -59,12 +59,13 @@
   /* Messwerte: wieder die rohen Winkel beta (vor/zurück) und gamma (rechts/links), geglättet. Die Gravitations-Umrechnung aus v483/v484
      hat rechts/links verschlechtert und wurde zurückgenommen. Die Ruhelage folgt der Haltung langsam (auch zwischen Ruhe- und
      Auslöse-Bereich), damit langsames Wegkippen der Haltung nichts auslöst. */
+  function wrap(d) { return ((d + 540) % 360) - 180; }
   var sm = null, dbg = null, reps = 0, oldBase = null;
   /* Neue Ruhelage setzen, alte merken: Kehrt das Handy zur alten Ruhelage zurück, gilt sie wieder (sonst würde das Zurückkippen als Gegenrichtung zählen). */
   function rebase(p, r) { oldBase = { b: base.b, g: base.g }; base = { b: p, g: r }; reps = 0; since = 0; }
   function debugOn() { try { if (/[?&]motiondebug=1/.test(location.search)) localStorage.setItem('rs_motion_debug', '1'); if (/[?&]motiondebug=0/.test(location.search)) localStorage.removeItem('rs_motion_debug'); return localStorage.getItem('rs_motion_debug') === '1'; } catch (e) { return false; } }
   function show(txt) {
-    if (!dbg) { if (!debugOn()) { dbg = false; return; } dbg = document.createElement('div'); dbg.style.cssText = 'position:fixed;left:4px;top:4px;z-index:99999;background:rgba(0,0,0,.75);color:#0f0;font:11px/1.3 monospace;padding:4px 6px;border-radius:6px;pointer-events:none;white-space:pre'; document.body.appendChild(dbg); }
+    if (!dbg) { if (!debugOn()) { dbg = false; return; } dbg = document.createElement('div'); dbg.style.cssText = 'position:fixed;left:4px;top:130px;z-index:99999;background:rgba(0,0,0,.75);color:#0f0;font:11px/1.3 monospace;padding:4px 6px;border-radius:6px;pointer-events:none;white-space:pre'; document.body.appendChild(dbg); }
     if (dbg) dbg.textContent = txt;
   }
 
@@ -72,16 +73,22 @@
     var b = e.beta, g = e.gamma; if (b == null || g == null) return;
     var now = Date.now();
     if (angle() !== 0) { base = null; since = 0; sm = null; return; } /* nur im Hochformat */
-    if (!sm) sm = { b: b, g: g }; else { sm.b += (b - sm.b) * 0.35; sm.g += (g - sm.g) * 0.35; } /* glätten gegen Zittern */
+    /* Neigung aus der Schwerkraft-Richtung statt aus beta/gamma: Bei fast senkrecht gehaltenem Handy springen beta/gamma gegenseitig
+       (das Video zeigte: beim Hoch/Runter-Neigen schlug auch "seitlich" stark aus). Die Seitenkomponente der Schwerkraft ist dagegen
+       immer eindeutig: r = Handy nach rechts (+) oder links (-) kippen, p = Oberkante zur Brust hin (+) oder weg (-). */
+    var rb = b * Math.PI / 180, rg = g * Math.PI / 180;
+    var gx = Math.cos(rb) * Math.sin(rg), gy = Math.sin(rb), gz = Math.cos(rb) * Math.cos(rg);
+    var tp = Math.atan2(gy, gz) * 180 / Math.PI, tr = Math.asin(Math.max(-1, Math.min(1, gx))) * 180 / Math.PI;
+    if (!sm) sm = { b: tp, g: tr }; else { sm.b += wrap(tp - sm.b) * 0.35; sm.g += (tr - sm.g) * 0.35; } /* glätten gegen Zittern */
     var p = sm.b, r = sm.g;
     if (!base) { base = { b: p, g: r }; prev = { b: p, g: r }; stableSince = now; return; }
-    if (Math.abs(p - prev.b) + Math.abs(r - prev.g) > 1.2) stableSince = now;
+    if (Math.abs(wrap(p - prev.b)) + Math.abs(r - prev.g) > 1.2) stableSince = now;
     prev = { b: p, g: r };
-    if (oldBase && Math.max(Math.abs(p - oldBase.b) / THV, Math.abs(r - oldBase.g) / TH) < REST_N) { base = oldBase; oldBase = null; armed = true; reps = 0; since = 0; return; }
-    var db = p - base.b, dg = r - base.g;
+    if (oldBase && Math.max(Math.abs(wrap(p - oldBase.b)) / THV, Math.abs(r - oldBase.g) / TH) < REST_N) { base = oldBase; oldBase = null; armed = true; reps = 0; since = 0; return; }
+    var db = wrap(p - base.b), dg = r - base.g;
     /* Abstände in Schwellen-Einheiten: 1 = Auslösung. Hoch/runter hat eine kleinere Schwelle als rechts/links. */
     var nb = Math.abs(db) / THV, ng = Math.abs(dg) / TH, mx = Math.max(nb, ng);
-    if (dbg !== false) show('b ' + p.toFixed(0) + ' g ' + r.toFixed(0) + '\nbase ' + base.b.toFixed(0) + ' ' + base.g.toFixed(0) + '\nnb ' + nb.toFixed(2) + ' ng ' + ng.toFixed(2) + (armed ? ' A' : ' -'));
+    if (dbg !== false) show('hoch/runter ' + db.toFixed(0) + '  links/rechts ' + dg.toFixed(0) + '\nnb ' + nb.toFixed(2) + ' ng ' + ng.toFixed(2) + (armed ? ' A' : ' -'));
     if (mx < REST_N) { base.b += db * 0.02; base.g += dg * 0.02; armed = true; reps = 0; since = 0; return; }
     if (mx < 1) { since = 0; base.b += db * 0.004; base.g += dg * 0.004; if (now - stableSince > 2500 && now - lastMove > 2500) rebase(p, r); return; }
     /* Richtung muss eindeutig sein (sonst kein Wechsel): verhindert "oben" mit Ausschlag zur Seite. */
