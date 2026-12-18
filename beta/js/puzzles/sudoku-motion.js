@@ -39,7 +39,7 @@
   }
   if (typeof window.DeviceOrientationEvent === 'undefined') supported = false;
   else if (needsPerm) supported = true;
-  else probe(function (ok) { supported = ok; if (!ok) stop(); }, 2000);
+  else probe(function (ok) { supported = ok; if (!ok) stop(); else if (window.RSAUTH && RSAUTH.motionReady) RSAUTH.motionReady(); }, 2000);
 
   function modalOpen() { var m = document.getElementById('print-modal'); return !!(m && m.getAttribute('data-open') === 'true'); }
 

@@ -244,7 +244,7 @@
         '<div class="panel-subblock"><span class="label">Jemanden einladen</span><p class="muted-note">Wir senden eine E-Mail mit einem Link zur Anmeldung bei Rätslio?.</p>' + field('acct-invite', 'E-Mail der eingeladenen Person', 'email', 'off') + '<button type="button" class="btn" onclick="RSAUTH.invite()">Einladung senden</button></div>' + invitePreview();
       var supportBlock = '<div id="acct-help"></div>'; /* hier wird die Hilfe (Chat und Formular) eingehängt */
       flatMode = true;
-      var dUse = (numBlock() + viewBlock()).replace(/^\s+|\s+$/g, '');
+      var dUse = (numBlock() + motionBlock() + viewBlock()).replace(/^\s+|\s+$/g, '');
       var dPers = favBlock() + barPickBlock();
       var panes = {
         profil: mailNotice + '<div class="panel-subblock">' + profileBlock() + '</div>' + '<div class="panel-subblock"><p id="acct-sync" class="muted-note">' + esc(lastMsg || 'Deine Rätselstände, Hefte und Arbeitsblatt-Einstellungen werden auf allen Geräten synchronisiert.') + '</p><button type="button" class="btn btn-primary" onclick="RSAUTH.syncNow()">Jetzt synchronisieren</button></div>',

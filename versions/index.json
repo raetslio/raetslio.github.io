@@ -4,8 +4,8 @@
  "versions": [
   {
    "v": "27.0.0",
-   "note": "Sudoku: Feld wechseln durch Neigen des Handys (Einstellung)",
-   "added": "2026-12-18T19:45:47Z"
+   "note": "Sudoku-Neigung: Schalter fehlte in den Einstellungen",
+   "added": "2026-12-18T19:52:32Z"
   },
   {
    "v": "4.21.0",
