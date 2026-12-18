@@ -1,7 +1,12 @@
 {
  "live": "4.20.1",
- "beta": "27.0.0",
+ "beta": "27.0.2",
  "versions": [
+  {
+   "v": "27.0.2",
+   "note": "Meldungen oben: Überlappung behoben",
+   "added": "2026-12-18T15:45:33Z"
+  },
   {
    "v": "27.0.0",
    "note": "Rätselheft: Neugestaltung in drei Schritten",

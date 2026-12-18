@@ -153,23 +153,32 @@ function rsCheck(id, wrong, empty, solved, hint, detail) {
   document.addEventListener('click', remember, true);
   document.addEventListener('change', remember, true);
   function place(el) {
-    var r = anc && anc.isConnected && Date.now() - ancT < 30000 ? anc.getBoundingClientRect() : (Date.now() - ancT < 30000 ? ancRect : el._rsHome);
+    /* Wie iPhone-Mitteilungen: immer oben am Bildschirm, nicht mehr am Knopf */
     var w = Math.min(440, window.innerWidth - 24); el.style.width = w + 'px';
-    if (!r) { el.style.left = '12px'; el.style.top = '80px'; return; }
-    var h = el.offsetHeight, limit = window.innerHeight - 96, left = r.left + r.width / 2 - w / 2;
-    left = Math.max(12, Math.min(window.innerWidth - w - 12, left));
-    var top = r.bottom + 8; if (top + h > limit) top = r.top - h - 8;
-    top = Math.max(8, Math.min(top, Math.max(8, limit - h)));
-    el.style.left = left + 'px'; el.style.top = top + 'px';
+    el.style.left = Math.max(12, (window.innerWidth - w) / 2) + 'px';
+    el.style.top = 'calc(env(safe-area-inset-top, 0px) + 10px)';
   }
-  function hide(el) { el.classList.remove('rs-float'); el.classList.add('hidden'); el.style.width = el.style.left = el.style.top = ''; }
+  function swipe(el) {
+    var sx = 0, sy = 0, dx = 0, dy = 0, drag = false;
+    function out() { el.style.transition = 'transform .2s, opacity .2s'; el.style.opacity = '0'; setTimeout(function () { hide(el); el.style.transform = el.style.opacity = el.style.transition = ''; }, 200); }
+    el.addEventListener('pointerdown', function (e) { drag = true; sx = e.clientX; sy = e.clientY; dx = dy = 0; clearTimeout(el._rsF); el.style.transition = 'none'; try { el.setPointerCapture(e.pointerId); } catch (x) {} });
+    el.addEventListener('pointermove', function (e) { if (!drag) return; dx = e.clientX - sx; dy = Math.min(0, e.clientY - sy); el.style.transform = 'translate(' + dx + 'px,' + dy + 'px)'; el.style.opacity = String(Math.max(.2, 1 - Math.max(Math.abs(dx) / 220, Math.abs(dy) / 90))); });
+    function end() {
+      if (!drag) return; drag = false;
+      if (Math.abs(dx) > 70 || dy < -35 || (Math.abs(dx) < 4 && dy > -4)) { if (Math.abs(dx) > 70) el.style.transform = 'translate(' + (dx > 0 ? 400 : -400) + 'px,' + dy + 'px)'; else if (dy < -35) el.style.transform = 'translate(' + dx + 'px,-120px)'; out(); }
+      else { el.style.transition = 'transform .2s, opacity .2s'; el.style.transform = 'none'; el.style.opacity = '1'; el._rsF = setTimeout(function () { hide(el); }, 10000); }
+    }
+    el.addEventListener('pointerup', end); el.addEventListener('pointercancel', end);
+  }
+  function hide(el) { el.classList.remove('rs-float'); el.classList.add('hidden'); el.style.width = el.style.left = el.style.top = el.style.transform = el.style.opacity = ''; }
   function float(el) {
     if (el.classList.contains('hidden')) return;
     if (!el.classList.contains('rs-float')) { var h = el.getBoundingClientRect(); el._rsHome = { top: h.top, bottom: h.bottom, left: h.left, width: h.width }; }
+    var tt = document.getElementById('rs-toast'); if (tt) tt.remove();
     busy = true; el.classList.add('rs-float'); busy = false;
     place(el);
     clearTimeout(el._rsF); el._rsF = setTimeout(function () { hide(el); }, 10000);
-    if (!el._rsB) { el._rsB = 1; el.addEventListener('click', function () { hide(el); }); }
+    if (!el._rsB) { el._rsB = 1; swipe(el); }
     if (list.indexOf(el) < 0) list.push(el);
   }
   function eligible(el) { var v = el.closest && el.closest('main[id^="view-"]'); return !!v && v.id !== 'view-support' && v.id !== 'view-start' && !el.classList.contains('feedback-banner-compact'); }
@@ -189,6 +198,7 @@ function rsCheck(id, wrong, empty, solved, hint, detail) {
 /* Hinweis oben am Bildschirm (z. B. „zum Rätselheft hinzugefügt“): per Wischen wegschieben, verschwindet nach 10 s */
 function rsTopToast(msg, kind) {
   var old = document.getElementById('rs-toast'); if (old) old.remove();
+  document.querySelectorAll('.feedback-banner.rs-float').forEach(function (b) { b.classList.remove('rs-float'); b.classList.add('hidden'); });
   var d = document.createElement('div'); d.id = 'rs-toast'; d.className = 'feedback-banner ' + (kind || 'success') + ' rs-toast'; d.setAttribute('role', 'status'); d.setAttribute('aria-live', 'polite');
   d.textContent = msg;
   document.body.appendChild(d);
