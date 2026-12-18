@@ -4,8 +4,8 @@
  "versions": [
   {
    "v": "27.0.0",
-   "note": "Sudoku-Neigung: rechts/links geht wieder",
-   "added": "2026-12-18T21:13:04Z"
+   "note": "Sudoku-Neigung: zurück zu rohen Winkeln, Drift-Schutz, Testanzeige",
+   "added": "2026-12-18T21:18:59Z"
   },
   {
    "v": "4.21.0",

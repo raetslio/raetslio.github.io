@@ -56,33 +56,31 @@
     if (typeof window.renderSudokuGrid === 'function') window.renderSudokuGrid();
   }
 
-  /* Neigung aus der Schwerkraft statt aus beta/gamma: beta und gamma beeinflussen sich (Kardan-Effekt), deshalb löste
-     "nach oben" teils seitlich aus. p = Neigung vor/zurück, r = Neigung rechts/links (jeweils in Grad, gleiche Vorzeichen wie beta/gamma). */
-  function tilt(b, g) {
-    var rb = b * Math.PI / 180, rg = g * Math.PI / 180;
-    var ax = -Math.cos(rb) * Math.sin(rg), ay = Math.sin(rb), az = Math.cos(rb) * Math.cos(rg);
-    /* Beide Winkel durch az teilen: so bleibt seitliches Neigen auch bei schräg gehaltenem Handy voll messbar (vorher schrumpfte es mit cos(beta)). */
-    if (az < 0.08) return null;
-    return { p: Math.atan2(ay, az) * 180 / Math.PI, r: Math.atan2(-ax, az) * 180 / Math.PI };
+  /* Messwerte: wieder die rohen Winkel beta (vor/zurück) und gamma (rechts/links), geglättet. Die Gravitations-Umrechnung aus v483/v484
+     hat rechts/links verschlechtert und wurde zurückgenommen. Die Ruhelage folgt der Haltung langsam (auch zwischen Ruhe- und
+     Auslöse-Bereich), damit langsames Wegkippen der Haltung nichts auslöst. */
+  var sm = null, dbg = null;
+  function debugOn() { try { if (/[?&]motiondebug=1/.test(location.search)) localStorage.setItem('rs_motion_debug', '1'); if (/[?&]motiondebug=0/.test(location.search)) localStorage.removeItem('rs_motion_debug'); return localStorage.getItem('rs_motion_debug') === '1'; } catch (e) { return false; } }
+  function show(txt) {
+    if (!dbg) { if (!debugOn()) { dbg = false; return; } dbg = document.createElement('div'); dbg.style.cssText = 'position:fixed;left:4px;top:4px;z-index:99999;background:rgba(0,0,0,.75);color:#0f0;font:11px/1.3 monospace;padding:4px 6px;border-radius:6px;pointer-events:none;white-space:pre'; document.body.appendChild(dbg); }
+    if (dbg) dbg.textContent = txt;
   }
-  function wrap(d) { return ((d + 540) % 360) - 180; }
-  var sm = null;
 
   function onOri(e) {
     var b = e.beta, g = e.gamma; if (b == null || g == null) return;
     var now = Date.now();
     if (angle() !== 0) { base = null; since = 0; sm = null; return; } /* nur im Hochformat */
-    var t = tilt(b, g); if (!t) return;
-    if (!sm) sm = t; else { sm.p += wrap(t.p - sm.p) * 0.3; sm.r += (t.r - sm.r) * 0.3; } /* glätten gegen Zittern */
-    var p = sm.p, r = sm.r;
+    if (!sm) sm = { b: b, g: g }; else { sm.b += (b - sm.b) * 0.35; sm.g += (g - sm.g) * 0.35; } /* glätten gegen Zittern */
+    var p = sm.b, r = sm.g;
     if (!base) { base = { b: p, g: r }; prev = { b: p, g: r }; stableSince = now; return; }
-    if (Math.abs(wrap(p - prev.b)) + Math.abs(r - prev.g) > 1.2) stableSince = now;
+    if (Math.abs(p - prev.b) + Math.abs(r - prev.g) > 1.2) stableSince = now;
     prev = { b: p, g: r };
-    var db = wrap(p - base.b), dg = r - base.g;
+    var db = p - base.b, dg = r - base.g;
     /* Abstände in Schwellen-Einheiten: 1 = Auslösung. Hoch/runter hat eine kleinere Schwelle als rechts/links. */
     var nb = Math.abs(db) / THV, ng = Math.abs(dg) / TH, mx = Math.max(nb, ng);
+    if (dbg !== false) show('b ' + p.toFixed(0) + ' g ' + r.toFixed(0) + '\nbase ' + base.b.toFixed(0) + ' ' + base.g.toFixed(0) + '\nnb ' + nb.toFixed(2) + ' ng ' + ng.toFixed(2) + (armed ? ' A' : ' -'));
     if (mx < REST_N) { base.b += db * 0.02; base.g += dg * 0.02; armed = true; since = 0; return; }
-    if (mx < 1) { since = 0; if (now - stableSince > 2500 && now - lastMove > 2500) base = { b: p, g: r }; return; }
+    if (mx < 1) { since = 0; base.b += db * 0.004; base.g += dg * 0.004; if (now - stableSince > 2500 && now - lastMove > 2500) base = { b: p, g: r }; return; }
     /* Richtung muss eindeutig sein (sonst kein Wechsel): verhindert "oben" mit Ausschlag zur Seite. */
     if (mx < Math.min(nb, ng) * 1.6) { since = 0; return; }
     var dir = ng >= nb ? (dg > 0 ? 'right' : 'left') : (db > 0 ? 'down' : 'up');
