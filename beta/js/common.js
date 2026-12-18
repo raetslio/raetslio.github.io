@@ -188,14 +188,13 @@ function rsCheck(id, wrong, empty, solved, hint, detail) {
     }
     el.addEventListener('pointerup', end); el.addEventListener('pointercancel', end);
   }
+  /* Meldung wird als eigener Hinweis direkt unter <body> gezeigt (nie abgeschnitten, wegwischbar); die Zeile im Rätsel bleibt versteckt */
   function float(el) {
     if (el.classList.contains('hidden')) return;
-    busy = true; el.classList.add('rs-float'); busy = false;
-    if (list.indexOf(el) < 0) list.push(el);
-    el.style.transform = el.style.opacity = el.style.transition = '';
-    place(el);
-    clearTimeout(el._rsF); el._rsF = setTimeout(function () { hide(el, 'up'); }, 10000);
-    if (!el._rsB) { el._rsB = 1; swipe(el); }
+    var msg = (el.textContent || '').trim(); if (!msg) return;
+    var kind = 'info'; ['success', 'error', 'warning', 'info'].some(function (k) { if (el.classList.contains(k)) { kind = k; return true; } });
+    busy = true; el.classList.add('hidden'); busy = false;
+    if (window.rsTopToast) rsTopToast(msg, kind);
   }
   function eligible(el) { var v = el.closest && el.closest('main[id^="view-"]'); return !!v && v.id !== 'view-support' && v.id !== 'view-start' && !el.classList.contains('feedback-banner-compact'); }
   function onMut(muts) {

@@ -4,8 +4,8 @@
  "versions": [
   {
    "v": "27.0.0",
-   "note": "Mitteilungen oben und wegwischbar",
-   "added": "2026-12-18T16:11:53Z"
+   "note": "Mitteilungen oben: nicht mehr abgeschnitten, wirklich wegwischbar",
+   "added": "2026-12-18T16:23:50Z"
   },
   {
    "v": "4.21.0",
