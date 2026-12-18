@@ -162,6 +162,10 @@
     function o(k, x) { return '<option value="' + k + '"' + (v === k ? ' selected' : '') + '>' + x + '</option>'; }
     return '<div class="panel-subblock"><span class="label">Zahlen eingeben (Handy und Tablet)</span><select class="select-control" aria-label="Zahlen eingeben" onchange="RSAUTH.setNum(this.value)">' + o('device', 'Tastatur meines Geräts (Standard)') + o('site', 'Zahlenfeld der Website') + '</select><p class="sub" style="margin:6px 0 0;font-size:.85rem">Bei Zahlenmauer, Magischem Quadrat und Hitori gilt die Änderung nach dem nächsten Öffnen des Rätsels.</p></div>';
   }
+  function motionBlock() {
+    if (!window.rsMotion || !rsMotion.supported()) return '';
+    return '<div class="panel-subblock"><span class="label">Sudoku mit Bewegung</span><label style="display:flex;gap:8px;align-items:flex-start;margin:6px 0"><input type="checkbox" style="margin-top:3px"' + (rsMotion.get() ? ' checked' : '') + ' onchange="RSAUTH.setMotion(this)"><span>Felder durch Neigen wechseln<span class="muted-note" style="display:block">Das Handy weit neigen (etwa 35 Grad): nach rechts oder links für das Feld daneben, mit der Oberkante vom Körper weg für das Feld darüber, zur Brust hin für das Feld darunter. Nur im Hochformat. Gilt nur auf diesem Gerät.</span></span></label></div>';
+  }
   function favBlock() {
     var F = window.rsFav; if (!F) return '';
     var c = F.get();
@@ -169,7 +173,7 @@
     return '<div class="panel-subblock"><span class="label">Lieblingsrätsel</span><select class="select-control" aria-label="Lieblingsrätsel" onchange="RSAUTH.setFav(this.value)">' + o + '</select><p class="muted-note">Deine Lieblingsrätselart steht am Handy unten in der Leiste statt „Rätslio“ und ist im Menü und auf der Startseite die erste. Gilt nur auf diesem Gerät.</p></div>';
   }
   function barPickBlock() { try { return window.rsNav && rsNav.pickHtml ? rsNav.pickHtml() : ''; } catch (e) { return ''; } }
-  function designSection() { return details('des', IC_DS, 'Design', themeBlock() + favBlock() + barPickBlock() + accentBlock() + fontBlock() + numBlock() + viewBlock()); }
+  function designSection() { return details('des', IC_DS, 'Design', themeBlock() + favBlock() + barPickBlock() + accentBlock() + fontBlock() + numBlock() + motionBlock() + viewBlock()); }
   function abBlock() {
     var p = (window.appState && appState.print) || {}, nm = p.nameMode === 'account' ? 'account' : 'line', dm = p.dateMode === 'line' ? 'line' : 'today', sl = p.showLink !== false;
     function row(key, label, cur, opts) {

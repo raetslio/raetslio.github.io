@@ -1,0 +1,113 @@
+/* ======================================================================
+   Sudoku: Feldwechsel durch Neigen des Handys (Gyro-/Lagesensor)
+   Nur wenn in den Einstellungen eingeschaltet (localStorage 'rs_motion', gilt nur auf diesem Gerät).
+   Das Handy muss weit geneigt werden (ca. 35 Grad), damit es nicht versehentlich passiert:
+   nach rechts/links = Feld rechts/links, Oberkante vom Körper weg = Feld darüber, zur Brust hin = Feld darunter.
+   Kein Sensor: Einstellung bleibt ausgeblendet. Nicht erlaubt: Fehlermeldung.
+   ====================================================================== */
+(function () {
+  'use strict';
+  var KEY = 'rs_motion', TH = 35, REST = 18, DWELL = 300, REPEAT = 700;
+  var needsPerm = typeof window.DeviceOrientationEvent !== 'undefined' && typeof window.DeviceOrientationEvent.requestPermission === 'function';
+  var supported = null; /* null = noch unbekannt, true/false */
+  var listening = false, base = null, armed = true, since = 0, lastDir = '', lastMove = 0, stableSince = 0, prev = null;
+
+  function get() { try { return localStorage.getItem(KEY) === '1'; } catch (e) { return false; } }
+  function put(on) { try { if (on) localStorage.setItem(KEY, '1'); else localStorage.removeItem(KEY); } catch (e) {} }
+  function angle() {
+    try { if (window.screen && screen.orientation && typeof screen.orientation.angle === 'number') return screen.orientation.angle; } catch (e) {}
+    return typeof window.orientation === 'number' ? window.orientation : 0;
+  }
+  function toast(msg) {
+    var t = document.getElementById('rs-motion-toast');
+    if (!t) {
+      t = document.createElement('div'); t.id = 'rs-motion-toast'; t.setAttribute('role', 'alert');
+      t.style.cssText = 'position:fixed;left:12px;right:12px;bottom:84px;z-index:99999;max-width:420px;margin:0 auto;padding:12px 14px;border-radius:12px;background:#b3261e;color:#fff;font:500 .92rem/1.35 system-ui,sans-serif;box-shadow:0 6px 24px rgba(0,0,0,.25)';
+      document.body.appendChild(t);
+    }
+    t.textContent = msg; t.style.display = 'block';
+    clearTimeout(toast.t); toast.t = setTimeout(function () { t.style.display = 'none'; }, 7000);
+  }
+  var DENIED = 'Der Bewegungssensor ist nicht erlaubt. Erlaube den Zugriff auf Bewegung und Ausrichtung in den Einstellungen deines Browsers oder Geräts und schalte die Option danach erneut ein.';
+
+  /* Sensor vorhanden? Unter iOS gibt es ihn auf Handys und iPads, sonst muss ein Ereignis mit echten Werten ankommen. */
+  function probe(done, ms) {
+    var got = false;
+    function h(e) { if (e.beta != null && e.gamma != null) { got = true; window.removeEventListener('deviceorientation', h); done(true); } }
+    window.addEventListener('deviceorientation', h);
+    setTimeout(function () { if (!got) { window.removeEventListener('deviceorientation', h); done(false); } }, ms);
+  }
+  if (typeof window.DeviceOrientationEvent === 'undefined') supported = false;
+  else if (needsPerm) supported = true;
+  else probe(function (ok) { supported = ok; if (!ok) stop(); }, 2000);
+
+  function modalOpen() { var m = document.getElementById('print-modal'); return !!(m && m.getAttribute('data-open') === 'true'); }
+
+  function step(dir) {
+    var A = window.appState; if (!A || A.mode !== 'sudoku' || modalOpen() || document.hidden) return;
+    var s = A.sudoku; if (!s || !s.selected) return;
+    var n = s.size, r = s.selected.r, c = s.selected.c;
+    if (dir === 'up') r = (r - 1 + n) % n; else if (dir === 'down') r = (r + 1) % n;
+    else if (dir === 'left') c = (c - 1 + n) % n; else c = (c + 1) % n;
+    s.selected = { r: r, c: c }; window.digitBuffer = ''; try { digitBuffer = ''; } catch (e) {}
+    if (typeof window.renderSudokuGrid === 'function') window.renderSudokuGrid();
+  }
+
+  function onOri(e) {
+    var b = e.beta, g = e.gamma; if (b == null || g == null) return;
+    var now = Date.now();
+    if (angle() !== 0) { base = null; since = 0; return; } /* nur im Hochformat */
+    if (!base) { base = { b: b, g: g }; prev = { b: b, g: g }; stableSince = now; return; }
+    if (Math.abs(b - prev.b) + Math.abs(g - prev.g) > 2) stableSince = now;
+    prev = { b: b, g: g };
+    var db = b - base.b, dg = g - base.g, mx = Math.max(Math.abs(db), Math.abs(dg));
+    if (mx < REST) { base.b += db * 0.02; base.g += dg * 0.02; armed = true; since = 0; return; }
+    if (mx < TH) { since = 0; if (now - stableSince > 4000 && now - lastMove > 4000) base = { b: b, g: g }; return; }
+    var dir = Math.abs(dg) >= Math.abs(db) ? (dg > 0 ? 'right' : 'left') : (db > 0 ? 'down' : 'up');
+    if (!since || dir !== lastDir) { since = now; lastDir = dir; return; }
+    if (now - since >= DWELL && (armed || now - lastMove >= REPEAT)) {
+      if (!armed && now - stableSince > 4000 && now - lastMove > 4000) { base = { b: b, g: g }; return; }
+      armed = false; lastMove = now; step(dir);
+    }
+  }
+
+  function start() { if (listening) return; listening = true; base = null; armed = true; since = 0; window.addEventListener('deviceorientation', onOri); }
+  function stop() { listening = false; window.removeEventListener('deviceorientation', onOri); }
+
+  /* Einschalten: unter iOS muss die Erlaubnis aus einem Tippen heraus erfragt werden. cb(true/false) */
+  function enable(cb) {
+    function fail() { put(false); stop(); toast(DENIED); cb(false); }
+    function ok() {
+      var got = false;
+      function h(e) { if (e.beta != null && e.gamma != null) { got = true; window.removeEventListener('deviceorientation', h); put(true); start(); cb(true); } }
+      window.addEventListener('deviceorientation', h);
+      setTimeout(function () { if (!got) { window.removeEventListener('deviceorientation', h); fail(); } }, 1500);
+    }
+    if (needsPerm) {
+      try { DeviceOrientationEvent.requestPermission().then(function (r) { if (r === 'granted') ok(); else fail(); }, fail); } catch (e) { fail(); }
+    } else ok();
+  }
+  function disable() { put(false); stop(); }
+
+  window.rsMotion = {
+    supported: function () { return supported === true; },
+    get: get,
+    set: function (on, cb) { cb = cb || function () {}; if (on) enable(cb); else { disable(); cb(false); } }
+  };
+
+  /* Ist die Funktion schon an: Listener starten. Unter iOS gilt die Erlaubnis nur für die laufende Sitzung,
+     deshalb beim ersten Tippen im Sudoku erneut anfragen (meist ohne neue Abfrage). Abgelehnt = aus + Fehlermeldung. */
+  function resume() {
+    if (!get() || supported === false) return;
+    if (!needsPerm) { start(); return; }
+    function onTap() {
+      if (!window.appState || window.appState.mode !== 'sudoku') return;
+      document.removeEventListener('click', onTap, true);
+      try {
+        DeviceOrientationEvent.requestPermission().then(function (r) { if (r === 'granted') start(); else { disable(); toast(DENIED); } }, function () { disable(); toast(DENIED); });
+      } catch (e) { disable(); toast(DENIED); }
+    }
+    document.addEventListener('click', onTap, true);
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', resume); else resume();
+})();
