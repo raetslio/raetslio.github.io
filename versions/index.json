@@ -4,8 +4,8 @@
  "versions": [
   {
    "v": "27.0.0",
-   "note": "Sudoku-Neigung: Notbremse gegen „hängt dauerhaft nach rechts“",
-   "added": "2026-12-18T21:27:18Z"
+   "note": "Sudoku-Neigung: Notbremse zurückgenommen, bremst nicht mehr dauernd",
+   "added": "2026-12-18T21:32:57Z"
   },
   {
    "v": "4.21.0",
