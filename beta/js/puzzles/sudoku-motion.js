@@ -1,13 +1,13 @@
 /* ======================================================================
    Sudoku: Feldwechsel durch Neigen des Handys (Gyro-/Lagesensor)
    Nur wenn in den Einstellungen eingeschaltet (localStorage 'rs_motion', gilt nur auf diesem Gerät).
-   Das Handy muss weit geneigt werden (ca. 35 Grad), damit es nicht versehentlich passiert:
+   Das Handy muss geneigt werden (seitlich ca. 35 Grad, hoch/runter nur ca. 22 Grad, weil das Kippen nach vorn/hinten schwerer fällt) und 0,2 s gehalten werden:
    nach rechts/links = Feld rechts/links, Oberkante vom Körper weg = Feld darüber, zur Brust hin = Feld darunter.
    Kein Sensor: Einstellung bleibt ausgeblendet. Nicht erlaubt: Fehlermeldung.
    ====================================================================== */
 (function () {
   'use strict';
-  var KEY = 'rs_motion', TH = 35, REST = 18, DWELL = 300, REPEAT = 700;
+  var KEY = 'rs_motion', TH = 35, THV = 22, REST_N = 0.5, DWELL = 200, REPEAT = 700, REPEAT_V = 450;
   var needsPerm = typeof window.DeviceOrientationEvent !== 'undefined' && typeof window.DeviceOrientationEvent.requestPermission === 'function';
   var supported = null; /* null = noch unbekannt, true/false */
   var listening = false, base = null, armed = true, since = 0, lastDir = '', lastMove = 0, stableSince = 0, prev = null;
@@ -28,7 +28,7 @@
     t.textContent = msg; t.style.display = 'block';
     clearTimeout(toast.t); toast.t = setTimeout(function () { t.style.display = 'none'; }, 7000);
   }
-  var DENIED = 'Der Bewegungssensor ist nicht erlaubt. Erlaube den Zugriff auf Bewegung und Ausrichtung in den Einstellungen deines Browsers oder Geräts und schalte die Option danach erneut ein.';
+  var DENIED = 'Der Bewegungssensor ist nicht erlaubt. Erlaube den Zugriff auf Bewegung und Ausrichtung in den Einstellungen deines Browsers oder Geräts (iPhone: Safari ganz schließen und neu öffnen) und schalte die Option danach erneut ein.';
 
   /* Sensor vorhanden? Unter iOS gibt es ihn auf Handys und iPads, sonst muss ein Ereignis mit echten Werten ankommen. */
   function probe(done, ms) {
@@ -60,12 +60,14 @@
     if (!base) { base = { b: b, g: g }; prev = { b: b, g: g }; stableSince = now; return; }
     if (Math.abs(b - prev.b) + Math.abs(g - prev.g) > 2) stableSince = now;
     prev = { b: b, g: g };
-    var db = b - base.b, dg = g - base.g, mx = Math.max(Math.abs(db), Math.abs(dg));
-    if (mx < REST) { base.b += db * 0.02; base.g += dg * 0.02; armed = true; since = 0; return; }
-    if (mx < TH) { since = 0; if (now - stableSince > 4000 && now - lastMove > 4000) base = { b: b, g: g }; return; }
-    var dir = Math.abs(dg) >= Math.abs(db) ? (dg > 0 ? 'right' : 'left') : (db > 0 ? 'down' : 'up');
+    var db = b - base.b, dg = g - base.g;
+    /* Abstände in Schwellen-Einheiten: 1 = Auslösung. Hoch/runter hat eine kleinere Schwelle als rechts/links. */
+    var nb = Math.abs(db) / THV, ng = Math.abs(dg) / TH, mx = Math.max(nb, ng);
+    if (mx < REST_N) { base.b += db * 0.02; base.g += dg * 0.02; armed = true; since = 0; return; }
+    if (mx < 1) { since = 0; if (now - stableSince > 4000 && now - lastMove > 4000) base = { b: b, g: g }; return; }
+    var dir = ng >= nb ? (dg > 0 ? 'right' : 'left') : (db > 0 ? 'down' : 'up');
     if (!since || dir !== lastDir) { since = now; lastDir = dir; return; }
-    if (now - since >= DWELL && (armed || now - lastMove >= REPEAT)) {
+    if (now - since >= DWELL && (armed || now - lastMove >= (dir === 'up' || dir === 'down' ? REPEAT_V : REPEAT))) {
       if (!armed && now - stableSince > 4000 && now - lastMove > 4000) { base = { b: b, g: g }; return; }
       armed = false; lastMove = now; step(dir);
     }
@@ -76,6 +78,8 @@
 
   /* Einschalten: unter iOS muss die Erlaubnis aus einem Tippen heraus erfragt werden. cb(true/false) */
   function enable(cb) {
+    /* Jeder Versuch fragt die Erlaubnis neu ab (auch nach einer Ablehnung), nie stillschweigend nichts tun. */
+    stop(); base = null; prev = null; armed = true; since = 0;
     function fail() { put(false); stop(); toast(DENIED); cb(false); }
     function ok() {
       var got = false;
