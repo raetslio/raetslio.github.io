@@ -121,6 +121,25 @@ function bxValidFull(a, n) {
   }
   return true;
 }
+/* Erklärt, welche Regel ein vollständiges Gitter verletzt (für die Prüfen-Meldung), z. B. „Zeile 4 und 7 sind gleich.“ */
+function bxExplain(a, n) {
+  var half = n / 2, out = [], rows = {}, cols = {}, i, j;
+  for (i = 0; i < n; i++) {
+    var rs = '', cs = '', r1 = 0, c1 = 0, run3r = false, run3c = false;
+    for (j = 0; j < n; j++) {
+      rs += a[i][j]; cs += a[j][i]; r1 += a[i][j]; c1 += a[j][i];
+      if (j >= 2 && a[i][j] === a[i][j - 1] && a[i][j] === a[i][j - 2]) run3r = true;
+      if (j >= 2 && a[j][i] === a[j - 1][i] && a[j][i] === a[j - 2][i]) run3c = true;
+    }
+    if (rows[rs] !== undefined) out.push('Zeile ' + (rows[rs] + 1) + ' und ' + (i + 1) + ' sind gleich'); else rows[rs] = i;
+    if (cols[cs] !== undefined) out.push('Spalte ' + (cols[cs] + 1) + ' und ' + (i + 1) + ' sind gleich'); else cols[cs] = i;
+    if (run3r) out.push('in Zeile ' + (i + 1) + ' stehen drei gleiche Zeichen nebeneinander');
+    if (run3c) out.push('in Spalte ' + (i + 1) + ' stehen drei gleiche Zeichen untereinander');
+    if (r1 !== half) out.push('Zeile ' + (i + 1) + ' hat nicht gleich viele X und O');
+    if (c1 !== half) out.push('Spalte ' + (i + 1) + ' hat nicht gleich viele X und O');
+  }
+  return out;
+}
 var BX_RATIO = [0.55, 0.45, 0.37, 0.30];
 function bxCreate(n, diff) {
   var sol = bxSolution(n);

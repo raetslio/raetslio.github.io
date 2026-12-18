@@ -80,8 +80,10 @@ window.BX = {
       if (v < 0) empty++; else if (v !== bx.data.solution[r][c]) { wrong++; bx.wrong[r + ',' + c] = 1; }
     }
     if (!empty && wrong && bxValidFull(bx.entries, n)) { wrong = 0; bx.wrong = {}; } /* regelkonforme Lösung gilt immer */
+    var detail = '';
+    if (!empty && wrong) { var pr = bxExplain(bx.entries, n); if (pr.length) detail = 'Regelverstoß: ' + pr.slice(0, 2).join('; ') + (pr.length > 2 ? ' (und ' + (pr.length - 2) + ' weitere)' : '') + '.'; }
     BX.render();
-    rsCheck('bx-feedback', wrong, empty, !wrong && !empty);
+    rsCheck('bx-feedback', wrong, empty, !wrong && !empty, null, detail);
   },
   reveal: function () { bx.revealed = !bx.revealed; bx.wrong = {}; BX.render(); banner($('bx-feedback'), bx.revealed ? 'Lösung wird angezeigt.' : '', 'info'); },
   clear: function () { bx.entries = bx.data.givens.map(function (r) { return r.slice(); }); bx.revealed = false; bx.wrong = {}; banner($('bx-feedback'), ''); BX.render(); },
