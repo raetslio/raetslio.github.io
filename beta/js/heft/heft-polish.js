@@ -94,6 +94,7 @@
     requestAnimationFrame(function () { try { origThumbs(); } finally { if (box) box.classList.remove('bk-loading'); decorateThumbs(); } });
   };
   function decorateThumbs() {
+    if (window.bkAfterThumbs) window.bkAfterThumbs();
     if (!box) return;
     box.querySelectorAll('.bk-thumb').forEach(function (th) { th.tabIndex = 0; th.setAttribute('role', 'button'); th.setAttribute('aria-label', 'Seite vergrößern'); });
   }
@@ -108,10 +109,21 @@
   var v = document.getElementById('view-heft'), tiles = document.getElementById('bk-tiles');
   if (!v || !tiles) return;
   function $(id) { return document.getElementById(id); }
+  var cur = 1;
   function tab(n) {
-    v.setAttribute('data-bk-tab', n);
+    cur = +n; v.setAttribute('data-bk-tab', n);
+    v.querySelectorAll('.bk-tabs [role="tab"]').forEach(function (b) { b.classList.toggle('done', +b.getAttribute('data-bk-tab') < cur); });
+    var pv = $('bk-prev'), nx = $('bk-next'); if (pv) pv.style.visibility = cur === 1 ? 'hidden' : ''; if (nx) nx.style.display = cur === 3 ? 'none' : '';
+    if (typeof BK !== 'undefined' && BK.closeAdd && $('bk-add-sec') && !$('bk-add-sec').classList.contains('hidden')) BK.closeAdd();
+    syncOpts(); copyCover();
     v.querySelectorAll('.bk-tabs [role="tab"]').forEach(function (b) { b.setAttribute('aria-selected', b.getAttribute('data-bk-tab') === String(n) ? 'true' : 'false'); });
   }
+  window.bkTab = function (n, noScroll) { tab(n); if (!noScroll) { try { window.scrollTo({ top: 0, behavior: 'smooth' }); } catch (e) { window.scrollTo(0, 0); } } };
+  window.bkNav = function (d) { var n = Math.max(1, Math.min(3, cur + d)); if (n === 2 && !(typeof bk !== 'undefined' && bk.items.length)) { n = 1; } window.bkTab(n); };
+  function syncOpts() { v.querySelectorAll('.bk-optgrid').forEach(function (g) { var s = $(g.getAttribute('data-sel')); if (!s) return; g.querySelectorAll('button').forEach(function (b) { b.setAttribute('aria-pressed', b.getAttribute('data-v') === s.value ? 'true' : 'false'); }); }); }
+  v.querySelectorAll('.bk-optgrid button').forEach(function (b) { b.addEventListener('click', function () { BK.pick(b.parentNode.getAttribute('data-sel'), b.getAttribute('data-v')); setTimeout(syncOpts, 0); }); });
+  function copyCover() { var h = (typeof lastSvgs !== 'undefined' && lastSvgs[0]) || ''; v.querySelectorAll('.bk-cvslot').forEach(function (e) { e.innerHTML = h; }); }
+  window.bkAfterThumbs = function () { copyCover(); syncOpts(); };
   tab(1);
   v.querySelectorAll('.bk-tabs [role="tab"]').forEach(function (b) { b.addEventListener('click', function () { tab(b.getAttribute('data-bk-tab')); }); });
 
@@ -122,16 +134,18 @@
   menu.addEventListener('change', function () { menuOpen(false); });
 
   var sel = $('bk-gen-type'), sec = $('bk-add-sec'), tg = $('bk-add-toggle'), touched = false;
+  if (sec && sec.parentNode !== document.body) document.body.appendChild(sec); /* Fenster liegt über der unteren Leiste */
   function syncTiles() { tiles.querySelectorAll('button').forEach(function (b) { b.setAttribute('aria-pressed', b.getAttribute('data-k') === sel.value ? 'true' : 'false'); }); }
-  function addOpen(o) { sec.classList.toggle('hidden', !o); tg.setAttribute('aria-expanded', o ? 'true' : 'false'); tg.textContent = o ? 'Auswahl schließen' : 'Rätsel hinzufügen'; if (o) syncTiles(); }
+  function addOpen(o) { sec.classList.toggle('hidden', !o); document.body.classList.toggle('bk-noscroll', !!o); tg.setAttribute('aria-expanded', o ? 'true' : 'false'); if (o) { syncTiles(); var f = tiles.querySelector('button[aria-pressed="true"]'); if (f) f.focus(); } }
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !sec.classList.contains('hidden')) { e.stopPropagation(); BK.closeAdd(); } }, true);
   tg.addEventListener('click', function () { touched = true; addOpen(sec.classList.contains('hidden')); });
   tiles.querySelectorAll('button').forEach(function (b) { b.addEventListener('click', function () { sel.value = b.getAttribute('data-k'); BK.onGenType(); syncTiles(); }); });
   syncTiles();
 
   function sum() {
     var c = $('bk-count').textContent, p = $('bk-pages').textContent;
-    $('bk-sum').textContent = c + (c === '1' ? ' Rätsel · ' : ' Rätsel · ') + p;
-    if (!touched && c === '0') addOpen(true);
+    var t = c + ' Rätsel · ' + p; $('bk-sum').textContent = t; var s2 = $('bk-sum2'); if (s2) s2.textContent = '„' + (bk.opts.title || bk.name) + '“ – ' + t + '. Kontrolliere unten die Seiten und drucke oder speichere das Heft.';
+    var nx = $('bk-next'); if (nx) nx.disabled = c === '0' && cur === 1;
   }
   var mo = new MutationObserver(sum);
   mo.observe($('bk-count'), { childList: true, characterData: true, subtree: true });
