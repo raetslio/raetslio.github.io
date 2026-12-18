@@ -1,7 +1,7 @@
 /* Rätslio? – Service Worker (Offline-Nutzung)
    Diese Datei muss im Hauptordner neben index.html liegen und "sw.js" heißen.
    Bei Änderungen an der App die Versionsnummer erhöhen, dann wird der Zwischenspeicher erneuert. */
-const VERSION = 'beta-raetslio-v479';
+const VERSION = 'beta-raetslio-v478';
 
 /* Alle Dateien der App: werden bei der Installation geladen, damit sie offline bereitstehen. */
 const APP_FILES = [
@@ -11,7 +11,7 @@ const APP_FILES = [
   'app-body.html', 'manifest.webmanifest',
   'favicon.ico', 'icons/rl.ico', 'icons/rl-32.png', 'icons/rl-180.png', 'icons/maskottchen-teilen.png', 'icons/puenktchen-support-hell.svg', 'icons/version-27.svg', 'startbildschirm/icons/heim-180.png', 'startbildschirm/icons/heim-any-192.png', 'startbildschirm/icons/heim-any-512.png', 'icons/puenktchen-support-dunkel.svg', 'icons/rl-192.png', 'icons/rl-512.png', 'icons/icon.svg', 'icons/apple-touch-icon.png',
   'css/tokens.css', 'css/base.css', 'css/components.css', 'css/board.css', 'css/modals.css', 'css/extensions.css', 'css/fonts.css', 'css/sidebar.css', 'css/maskottchen.css', 'css/start.css', 'css/heft-polish.css', 'css/redesign.css', 'css/polish.css',
-  'js/host-fallback.js', 'js/footer.js', 'js/glass.js',
+  'js/host-fallback.js', 'js/footer.js',
   'js/core/constants.js', 'js/core/persistence.js', 'js/core/theme-mode.js', 'js/core/instructions.js',
   'js/puzzles/sudoku.js', 'js/puzzles/wortsuche.js', 'js/print/print-modal.js', 'js/core/init.js', 'js/sidebar.js',
   'js/common.js',

@@ -232,11 +232,6 @@
     setFav: function (v) { if (window.rsFav) rsFav.set(v); },
     setFont: function (v) { if (window.rsViewPrefs && rsViewPrefs.setFont) rsViewPrefs.setFont(v); },
     setNum: function (v) { if (window.rsNumSet) rsNumSet(v); },
-    setGlass: function (cb) {
-      if (!window.RSGlass) return;
-      var on = cb.checked; cb.disabled = true;
-      RSGlass.setEnabled(on).then(function (ok) { cb.checked = ok; cb.disabled = false; }, function () { cb.checked = false; cb.disabled = false; });
-    },
     setView: function (k, on) { if (window.rsViewPrefs) window.rsViewPrefs.set(k, !!on); },
     setAccentCustom: function (hex, done) {
       if (typeof applyAccent !== 'function' || !/^#[0-9a-fA-F]{6}$/.test(hex)) return;

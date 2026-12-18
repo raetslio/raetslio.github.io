@@ -254,7 +254,7 @@
         m_extra: '<div id="acct-otpbox">' + (hasEmailLogin() ? '<div class="panel-subblock"><span class="label">Zusätzliche Sicherheit</span>' + otpToggleHtml() + '</div>' : '') + '</div><div id="acct-mfabox"></div><div class="panel-subblock" id="acct-atobox"></div>',
         m_dev: sessBlock,
         m_del: delBlock,
-        d_look: '<div class="acct-flat">' + themeBlock() + glassBlock() + accentBlock() + fontBlock() + '</div>',
+        d_look: '<div class="acct-flat">' + themeBlock() + accentBlock() + fontBlock() + '</div>',
         d_use: dUse ? '<div class="acct-flat">' + dUse + '</div>' : '',
         d_pers: '<div class="acct-flat">' + dPers + '</div>',
         einl: inviteBlock,
@@ -288,7 +288,7 @@
       var parentOf = {}, kidTitle = {};
       Object.keys(kids).forEach(function (pk) {
         kids[pk] = kids[pk].filter(function (k) { return k[0] === 'erinnerung' ? remOk : !!String(k[0] === 'm_pw' ? mailBlock + pwBlock : (panes[k[0]] || '')).replace(/\s+/g, ''); });
-        var h = (pk === 'design' ? '<div class="acct-pre">' + themeBlock() + glassBlock() + '</div>' : '') + '<div class="acct-nav-card">';
+        var h = (pk === 'design' ? '<div class="acct-pre">' + themeBlock() + '</div>' : '') + '<div class="acct-nav-card">';
         kids[pk].forEach(function (k, i) {
           if (k[3] && i) h += '</div><div class="acct-nav-card">';
           parentOf[k[0]] = pk; kidTitle[k[0]] = k[1];

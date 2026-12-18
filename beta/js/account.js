@@ -553,7 +553,7 @@
         m_extra: '<div id="acct-otpbox">' + (hasEmailLogin() ? '<div class="panel-subblock"><span class="label">Zusätzliche Sicherheit</span>' + otpToggleHtml() + '</div>' : '') + '</div><div id="acct-mfabox"></div><div class="panel-subblock" id="acct-atobox"></div>',
         m_dev: sessBlock,
         m_del: delBlock,
-        d_look: '<div class="acct-flat">' + themeBlock() + glassBlock() + accentBlock() + fontBlock() + '</div>',
+        d_look: '<div class="acct-flat">' + themeBlock() + accentBlock() + fontBlock() + '</div>',
         d_use: dUse ? '<div class="acct-flat">' + dUse + '</div>' : '',
         d_pers: '<div class="acct-flat">' + dPers + '</div>',
         einl: inviteBlock,
@@ -587,7 +587,7 @@
       var parentOf = {}, kidTitle = {};
       Object.keys(kids).forEach(function (pk) {
         kids[pk] = kids[pk].filter(function (k) { return k[0] === 'erinnerung' ? remOk : !!String(k[0] === 'm_pw' ? mailBlock + pwBlock : (panes[k[0]] || '')).replace(/\s+/g, ''); });
-        var h = (pk === 'design' ? '<div class="acct-pre">' + themeBlock() + glassBlock() + '</div>' : '') + '<div class="acct-nav-card">';
+        var h = (pk === 'design' ? '<div class="acct-pre">' + themeBlock() + '</div>' : '') + '<div class="acct-nav-card">';
         kids[pk].forEach(function (k, i) {
           if (k[3] && i) h += '</div><div class="acct-nav-card">';
           parentOf[k[0]] = pk; kidTitle[k[0]] = k[1];
@@ -761,11 +761,6 @@
       return '<button type="button" class="seg-btn" aria-label="' + o[1] + '" title="' + o[1] + '" data-theme-opt="' + o[0] + '" aria-pressed="' + (cur === o[0]) + '" onclick="RSAUTH.setTheme(\'' + o[0] + '\')">' + o[2] + '</button>';
     }).join('') + '</div><p class="muted-note" style="display:flex;align-items:center;gap:6px;flex-wrap:wrap">' + opts[2][2].replace('class="icon-svg"', 'class="icon-svg" style="width:16px;height:16px"') + ' folgt der Einstellung deines Geräts.</p></div>';
   }
-  /* Beweglicher Rand (Neigungseffekt, nur im Dunkelmodus, nur auf diesem Gerät). Der Tipp auf den Haken ist die Berührung, die iOS für die Bewegungs-Abfrage braucht. */
-  function glassBlock() {
-    var G = window.RSGlass; if (!G) return '';
-    return '<div class="panel-subblock"><label style="display:flex;gap:8px;align-items:flex-start;margin:6px 0"><input type="checkbox" id="acct-glass" style="margin-top:3px"' + (G.enabled() ? ' checked' : '') + ' onchange="RSAUTH.setGlass(this)"><span>Beweglicher Rand<span class="muted-note" style="display:block">Ein heller Lichtstrich am Rand wandert mit der Neigung deines Geräts. Nur im dunklen Modus. Gilt nur auf diesem Gerät.</span></span></label></div>';
-  }
   var IC_AB = '<svg class="icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M6 9V2h12v7M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>';
   var IC_DS = '<svg class="icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M12 3a9 9 0 1 0 0 18c1.1 0 1.8-.8 1.8-1.7 0-.5-.2-.9-.5-1.2-.3-.3-.5-.7-.5-1.2 0-.9.7-1.6 1.6-1.6H17a4 4 0 0 0 4-4C21 6.6 17 3 12 3z"/><circle cx="7.5" cy="11" r="1"/><circle cx="10" cy="7" r="1"/><circle cx="15" cy="7" r="1"/></svg>';
   var INVITE_DEF = 'Hallo, probier mal Rätslio?!';
@@ -841,7 +836,7 @@
     return '<div class="panel-subblock"><span class="label">Lieblingsrätsel</span><select class="select-control" aria-label="Lieblingsrätsel" onchange="RSAUTH.setFav(this.value)">' + o + '</select><p class="muted-note">Deine Lieblingsrätselart steht am Handy unten in der Leiste statt „Rätslio“ und ist im Menü und auf der Startseite die erste. Gilt nur auf diesem Gerät.</p></div>';
   }
   function barPickBlock() { try { return window.rsNav && rsNav.pickHtml ? rsNav.pickHtml() : ''; } catch (e) { return ''; } }
-  function designSection() { return details('des', IC_DS, 'Design', themeBlock() + glassBlock() + favBlock() + barPickBlock() + accentBlock() + fontBlock() + numBlock() + viewBlock()); }
+  function designSection() { return details('des', IC_DS, 'Design', themeBlock() + favBlock() + barPickBlock() + accentBlock() + fontBlock() + numBlock() + viewBlock()); }
   function abBlock() {
     var p = (window.appState && appState.print) || {}, nm = p.nameMode === 'account' ? 'account' : 'line', dm = p.dateMode === 'line' ? 'line' : 'today', sl = p.showLink !== false;
     function row(key, label, cur, opts) {
@@ -1243,11 +1238,6 @@
     setFav: function (v) { if (window.rsFav) rsFav.set(v); },
     setFont: function (v) { if (window.rsViewPrefs && rsViewPrefs.setFont) rsViewPrefs.setFont(v); },
     setNum: function (v) { if (window.rsNumSet) rsNumSet(v); },
-    setGlass: function (cb) {
-      if (!window.RSGlass) return;
-      var on = cb.checked; cb.disabled = true;
-      RSGlass.setEnabled(on).then(function (ok) { cb.checked = ok; cb.disabled = false; }, function () { cb.checked = false; cb.disabled = false; });
-    },
     setView: function (k, on) { if (window.rsViewPrefs) window.rsViewPrefs.set(k, !!on); },
     setAccentCustom: function (hex, done) {
       if (typeof applyAccent !== 'function' || !/^#[0-9a-fA-F]{6}$/.test(hex)) return;
