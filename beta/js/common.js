@@ -192,6 +192,7 @@ function rsCheck(id, wrong, empty, solved, hint, detail) {
   function float(el) {
     if (el.classList.contains('hidden')) return;
     var msg = (el.textContent || '').trim(); if (!msg) return;
+    if (window.rsIsSolvedMsg && rsIsSolvedMsg(el)) return; /* gelöst: Meldung bleibt unter dem feiernden Maskottchen */
     var kind = 'info'; ['success', 'error', 'warning', 'info'].some(function (k) { if (el.classList.contains(k)) { kind = k; return true; } });
     busy = true; el.classList.add('hidden'); busy = false;
     if (window.rsTopToast) rsTopToast(msg, kind);
