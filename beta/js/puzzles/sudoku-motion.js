@@ -59,7 +59,7 @@
   /* Messwerte: wieder die rohen Winkel beta (vor/zurück) und gamma (rechts/links), geglättet. Die Gravitations-Umrechnung aus v483/v484
      hat rechts/links verschlechtert und wurde zurückgenommen. Die Ruhelage folgt der Haltung langsam (auch zwischen Ruhe- und
      Auslöse-Bereich), damit langsames Wegkippen der Haltung nichts auslöst. */
-  var sm = null, dbg = null;
+  var sm = null, dbg = null, reps = 0;
   function debugOn() { try { if (/[?&]motiondebug=1/.test(location.search)) localStorage.setItem('rs_motion_debug', '1'); if (/[?&]motiondebug=0/.test(location.search)) localStorage.removeItem('rs_motion_debug'); return localStorage.getItem('rs_motion_debug') === '1'; } catch (e) { return false; } }
   function show(txt) {
     if (!dbg) { if (!debugOn()) { dbg = false; return; } dbg = document.createElement('div'); dbg.style.cssText = 'position:fixed;left:4px;top:4px;z-index:99999;background:rgba(0,0,0,.75);color:#0f0;font:11px/1.3 monospace;padding:4px 6px;border-radius:6px;pointer-events:none;white-space:pre'; document.body.appendChild(dbg); }
@@ -79,19 +79,21 @@
     /* Abstände in Schwellen-Einheiten: 1 = Auslösung. Hoch/runter hat eine kleinere Schwelle als rechts/links. */
     var nb = Math.abs(db) / THV, ng = Math.abs(dg) / TH, mx = Math.max(nb, ng);
     if (dbg !== false) show('b ' + p.toFixed(0) + ' g ' + r.toFixed(0) + '\nbase ' + base.b.toFixed(0) + ' ' + base.g.toFixed(0) + '\nnb ' + nb.toFixed(2) + ' ng ' + ng.toFixed(2) + (armed ? ' A' : ' -'));
-    if (mx < REST_N) { base.b += db * 0.02; base.g += dg * 0.02; armed = true; since = 0; return; }
+    if (mx < REST_N) { base.b += db * 0.02; base.g += dg * 0.02; armed = true; reps = 0; since = 0; return; }
     if (mx < 1) { since = 0; base.b += db * 0.004; base.g += dg * 0.004; if (now - stableSince > 2500 && now - lastMove > 2500) base = { b: p, g: r }; return; }
     /* Richtung muss eindeutig sein (sonst kein Wechsel): verhindert "oben" mit Ausschlag zur Seite. */
     if (mx < Math.min(nb, ng) * 1.6) { since = 0; return; }
     var dir = ng >= nb ? (dg > 0 ? 'right' : 'left') : (db > 0 ? 'down' : 'up');
     if (!since || dir !== lastDir) { since = now; lastDir = dir; return; }
     if (now - since >= DWELL && (armed || now - lastMove >= (dir === 'up' || dir === 'down' ? REPEAT_V : REPEAT))) {
-      if (!armed && now - stableSince > 2500 && now - lastMove > 2500) { base = { b: p, g: r }; return; }
-      armed = false; lastMove = now; step(dir);
+      /* Notbremse gegen "hängt nach rechts": Hält die Neigung länger ohne Rückkehr in die Ruhelage an (mehr als 3 Wechsel oder 1,5 s ganz ruhig),
+         gilt die aktuelle Haltung als neue Ruhelage. */
+      if (!armed && (reps >= 3 || now - stableSince > 1500)) { base = { b: p, g: r }; reps = 0; since = 0; return; }
+      armed = false; lastMove = now; reps++; step(dir);
     }
   }
 
-  function start() { if (listening) return; listening = true; base = null; sm = null; armed = true; since = 0; window.addEventListener('deviceorientation', onOri); }
+  function start() { if (listening) return; listening = true; base = null; sm = null; reps = 0; armed = true; since = 0; window.addEventListener('deviceorientation', onOri); }
   function stop() { listening = false; window.removeEventListener('deviceorientation', onOri); }
 
   /* Einschalten: unter iOS muss die Erlaubnis aus einem Tippen heraus erfragt werden. cb(true/false) */

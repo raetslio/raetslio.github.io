@@ -4,8 +4,8 @@
  "versions": [
   {
    "v": "27.0.0",
-   "note": "Sudoku-Neigung: zurück zu rohen Winkeln, Drift-Schutz, Testanzeige",
-   "added": "2026-12-18T21:18:59Z"
+   "note": "Sudoku-Neigung: Notbremse gegen „hängt dauerhaft nach rechts“",
+   "added": "2026-12-18T21:27:18Z"
   },
   {
    "v": "4.21.0",
