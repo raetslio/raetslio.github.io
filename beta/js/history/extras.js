@@ -38,10 +38,7 @@
   window.addEventListener('pagehide', function () { if (dirty) tmSave(); });
 
   /* ---------- Teilen-Fenster ---------- */
-  function toast(t) {
-    var d = document.createElement('div'); d.className = 'stat-pill'; d.textContent = t; d.setAttribute('role', 'status');
-    d.style.cssText = 'position:fixed;left:50%;transform:translateX(-50%);bottom:56px;z-index:200;box-shadow:0 2px 8px rgba(0,0,0,.3)'; document.body.appendChild(d); setTimeout(function () { d.remove(); }, 2600);
-  }
+  function toast(t) { if (window.rsTopToast) rsTopToast(t, 'info'); }
   function copy(text) { return (navigator.clipboard ? navigator.clipboard.writeText(text) : Promise.reject()).then(function () { toast('Link kopiert.'); }, function () { var ta = document.createElement('textarea'); ta.value = text; document.body.appendChild(ta); ta.select(); try { document.execCommand('copy'); toast('Link kopiert.'); } catch (e) { toast('Bitte Link manuell kopieren.'); } ta.remove(); }); }
   var css = document.createElement('style');
   css.textContent = '#qr-modal{position:fixed;inset:0;z-index:300;background:var(--overlay-scrim,rgba(0,0,0,.5));display:flex;align-items:center;justify-content:center;padding:12px}#qr-modal .qr-card{background:var(--background);color:var(--on-surface);border-radius:14px;padding:18px;max-width:420px;width:100%;max-height:96vh;overflow:auto;text-align:center}#qr-modal textarea{width:100%;font-size:12px}#qr-modal .qr-act{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:10px}';

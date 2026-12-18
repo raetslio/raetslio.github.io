@@ -93,17 +93,7 @@ function bkMsgPlace() {
   bkMsgEl.style.left = left + 'px'; bkMsgEl.style.top = top + 'px';
 }
 function bkMsgHide() { clearTimeout(bkMsgTimer); if (bkMsgEl) { bkMsgEl.remove(); bkMsgEl = null; } window.removeEventListener('scroll', bkMsgPlace, true); window.removeEventListener('resize', bkMsgPlace); }
-function bkStatus(msg, kind) {
-  clearTimeout(bkMsgTimer);
-  if (!bkMsgEl) {
-    bkMsgEl = document.createElement('div'); bkMsgEl.setAttribute('role', 'status'); bkMsgEl.setAttribute('aria-live', 'polite');
-    bkMsgEl.style.cssText = 'position:fixed;z-index:1300;box-sizing:border-box;box-shadow:0 10px 30px -8px rgba(0,0,0,.35);cursor:pointer;font-size:.9rem';
-    bkMsgEl.addEventListener('click', bkMsgHide); document.body.appendChild(bkMsgEl);
-    window.addEventListener('scroll', bkMsgPlace, true); window.addEventListener('resize', bkMsgPlace);
-  }
-  bkMsgEl.className = 'feedback-banner ' + (kind || 'info'); bkMsgEl.textContent = msg;
-  bkMsgPlace(); bkMsgTimer = setTimeout(bkMsgHide, 10000);
-}
+function bkStatus(msg, kind) { rsTopToast(msg, kind || 'info'); } /* Hinweis oben, wegwischbar (common.js) */
 
 window.BK = {
   toggleItem: function (id, btn) { bkOpen[id] = !bkOpen[id]; var row = btn.parentNode; row.classList.toggle('open', !!bkOpen[id]); btn.setAttribute('aria-expanded', bkOpen[id] ? 'true' : 'false'); },
