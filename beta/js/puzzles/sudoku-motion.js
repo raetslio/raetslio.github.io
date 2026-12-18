@@ -1,13 +1,13 @@
 /* ======================================================================
    Sudoku: Feldwechsel durch Neigen des Handys (Gyro-/Lagesensor)
    Nur wenn in den Einstellungen eingeschaltet (localStorage 'rs_motion', gilt nur auf diesem Gerät).
-   Das Handy muss geneigt werden (seitlich ca. 35 Grad, hoch/runter nur ca. 22 Grad, weil das Kippen nach vorn/hinten schwerer fällt) und 0,2 s gehalten werden:
+   Das Handy muss geneigt werden (seitlich ca. 35 Grad, hoch/runter nur ca. 25 Grad, weil das Kippen nach vorn/hinten schwerer fällt) und 0,2 s gehalten werden:
    nach rechts/links = Feld rechts/links, Oberkante vom Körper weg = Feld darüber, zur Brust hin = Feld darunter.
    Kein Sensor: Einstellung bleibt ausgeblendet. Nicht erlaubt: Fehlermeldung.
    ====================================================================== */
 (function () {
   'use strict';
-  var KEY = 'rs_motion', DKEY = 'rs_motion_denied', TH = 35, THV = 22, REST_N = 0.5, DWELL = 200, REPEAT = 700, REPEAT_V = 450;
+  var KEY = 'rs_motion', DKEY = 'rs_motion_denied', TH = 35, THV = 25, REST_N = 0.5, DWELL = 200, REPEAT = 700, REPEAT_V = 550;
   var needsPerm = typeof window.DeviceOrientationEvent !== 'undefined' && typeof window.DeviceOrientationEvent.requestPermission === 'function';
   var supported = null; /* null = noch unbekannt, true/false */
   var listening = false, base = null, armed = true, since = 0, lastDir = '', lastMove = 0, stableSince = 0, prev = null;
@@ -56,27 +56,42 @@
     if (typeof window.renderSudokuGrid === 'function') window.renderSudokuGrid();
   }
 
+  /* Neigung aus der Schwerkraft statt aus beta/gamma: beta und gamma beeinflussen sich (Kardan-Effekt), deshalb löste
+     "nach oben" teils seitlich aus. p = Neigung vor/zurück, r = Neigung rechts/links (jeweils in Grad, gleiche Vorzeichen wie beta/gamma). */
+  function tilt(b, g) {
+    var rb = b * Math.PI / 180, rg = g * Math.PI / 180;
+    var ax = -Math.cos(rb) * Math.sin(rg), ay = Math.sin(rb), az = Math.cos(rb) * Math.cos(rg);
+    return { p: Math.atan2(ay, az) * 180 / Math.PI, r: Math.atan2(-ax, Math.sqrt(ay * ay + az * az)) * 180 / Math.PI };
+  }
+  function wrap(d) { return ((d + 540) % 360) - 180; }
+  var sm = null;
+
   function onOri(e) {
     var b = e.beta, g = e.gamma; if (b == null || g == null) return;
     var now = Date.now();
-    if (angle() !== 0) { base = null; since = 0; return; } /* nur im Hochformat */
-    if (!base) { base = { b: b, g: g }; prev = { b: b, g: g }; stableSince = now; return; }
-    if (Math.abs(b - prev.b) + Math.abs(g - prev.g) > 2) stableSince = now;
-    prev = { b: b, g: g };
-    var db = b - base.b, dg = g - base.g;
+    if (angle() !== 0) { base = null; since = 0; sm = null; return; } /* nur im Hochformat */
+    var t = tilt(b, g);
+    if (!sm) sm = t; else { sm.p += wrap(t.p - sm.p) * 0.3; sm.r += (t.r - sm.r) * 0.3; } /* glätten gegen Zittern */
+    var p = sm.p, r = sm.r;
+    if (!base) { base = { b: p, g: r }; prev = { b: p, g: r }; stableSince = now; return; }
+    if (Math.abs(wrap(p - prev.b)) + Math.abs(r - prev.g) > 1.2) stableSince = now;
+    prev = { b: p, g: r };
+    var db = wrap(p - base.b), dg = r - base.g;
     /* Abstände in Schwellen-Einheiten: 1 = Auslösung. Hoch/runter hat eine kleinere Schwelle als rechts/links. */
     var nb = Math.abs(db) / THV, ng = Math.abs(dg) / TH, mx = Math.max(nb, ng);
     if (mx < REST_N) { base.b += db * 0.02; base.g += dg * 0.02; armed = true; since = 0; return; }
-    if (mx < 1) { since = 0; if (now - stableSince > 4000 && now - lastMove > 4000) base = { b: b, g: g }; return; }
+    if (mx < 1) { since = 0; if (now - stableSince > 2500 && now - lastMove > 2500) base = { b: p, g: r }; return; }
+    /* Richtung muss eindeutig sein (sonst kein Wechsel): verhindert "oben" mit Ausschlag zur Seite. */
+    if (mx < Math.min(nb, ng) * 1.6) { since = 0; return; }
     var dir = ng >= nb ? (dg > 0 ? 'right' : 'left') : (db > 0 ? 'down' : 'up');
     if (!since || dir !== lastDir) { since = now; lastDir = dir; return; }
     if (now - since >= DWELL && (armed || now - lastMove >= (dir === 'up' || dir === 'down' ? REPEAT_V : REPEAT))) {
-      if (!armed && now - stableSince > 4000 && now - lastMove > 4000) { base = { b: b, g: g }; return; }
+      if (!armed && now - stableSince > 2500 && now - lastMove > 2500) { base = { b: p, g: r }; return; }
       armed = false; lastMove = now; step(dir);
     }
   }
 
-  function start() { if (listening) return; listening = true; base = null; armed = true; since = 0; window.addEventListener('deviceorientation', onOri); }
+  function start() { if (listening) return; listening = true; base = null; sm = null; armed = true; since = 0; window.addEventListener('deviceorientation', onOri); }
   function stop() { listening = false; window.removeEventListener('deviceorientation', onOri); }
 
   /* Einschalten: unter iOS muss die Erlaubnis aus einem Tippen heraus erfragt werden. cb(true/false) */
