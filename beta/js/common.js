@@ -36,7 +36,7 @@ function rsMsg(id, msg, kind, ms) {
   var el = document.getElementById(id); if (!el) return;
   var t = el.querySelector('span') || el;
   el.className = 'feedback-banner ' + (kind || 'info'); t.textContent = msg;
-  clearTimeout(el._rsT); if (ms) el._rsT = setTimeout(function () { el.classList.add('hidden'); }, ms);
+  clearTimeout(el._rsT); /* Ausblenden nach 10 s übernimmt die schwebende Meldung (unten) */
 }
 function rsRun(btn, fn, fbId) {
   if (btn.disabled) return;
@@ -57,7 +57,7 @@ function rsRun(btn, fn, fbId) {
 function rsAddToBook(key, fbId) {
   try {
     if (BK.addCurrent(key) === false) { rsMsg(fbId, 'Es gibt noch kein Rätsel zum Hinzufügen. Erstelle zuerst eins.', 'error', 4000); return; }
-    rsMsg(fbId, 'Dein Rätsel wurde zum Rätselheft hinzugefügt.', 'success', 3000); }
+    /* Bestätigung kommt als Hinweis oben (BK.addCurrent → toast) */ }
   catch (e) { rsMsg(fbId, 'Das Rätsel konnte nicht zum Heft hinzugefügt werden.', 'error'); }
 }
 
@@ -137,3 +137,65 @@ function rsCheck(id, wrong, empty, solved, hint, detail) {
   function init() { skip(); watch(); }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
 })();
+
+/* ======================================================================
+   Meldungen (Rückmeldungen nach Aktionen) erscheinen direkt über oder unter
+   dem Knopf, der sie auslöst, und verschwinden nach 10 Sekunden.
+   Gilt für alle Rätselseiten, Rätselheft, Lösen und Verläufe.
+   ====================================================================== */
+(function () {
+  var anc = null, ancRect = null, ancT = 0, list = [], busy = false;
+  function remember(e) {
+    var t = e.target && e.target.closest ? e.target.closest('button, select, input, label, a, [role="button"]') : null;
+    if (!t || t.closest('.feedback-banner')) return;
+    anc = t; ancT = Date.now(); var r = t.getBoundingClientRect(); ancRect = { top: r.top, bottom: r.bottom, left: r.left, width: r.width };
+  }
+  document.addEventListener('click', remember, true);
+  document.addEventListener('change', remember, true);
+  function place(el) {
+    var r = anc && anc.isConnected && Date.now() - ancT < 30000 ? anc.getBoundingClientRect() : (Date.now() - ancT < 30000 ? ancRect : el._rsHome);
+    var w = Math.min(440, window.innerWidth - 24); el.style.width = w + 'px';
+    if (!r) { el.style.left = '12px'; el.style.top = '80px'; return; }
+    var h = el.offsetHeight, limit = window.innerHeight - 96, left = r.left + r.width / 2 - w / 2;
+    left = Math.max(12, Math.min(window.innerWidth - w - 12, left));
+    var top = r.bottom + 8; if (top + h > limit) top = r.top - h - 8;
+    top = Math.max(8, Math.min(top, Math.max(8, limit - h)));
+    el.style.left = left + 'px'; el.style.top = top + 'px';
+  }
+  function hide(el) { el.classList.remove('rs-float'); el.classList.add('hidden'); el.style.width = el.style.left = el.style.top = ''; }
+  function float(el) {
+    if (el.classList.contains('hidden')) return;
+    if (!el.classList.contains('rs-float')) { var h = el.getBoundingClientRect(); el._rsHome = { top: h.top, bottom: h.bottom, left: h.left, width: h.width }; }
+    busy = true; el.classList.add('rs-float'); busy = false;
+    place(el);
+    clearTimeout(el._rsF); el._rsF = setTimeout(function () { hide(el); }, 10000);
+    if (!el._rsB) { el._rsB = 1; el.addEventListener('click', function () { hide(el); }); }
+    if (list.indexOf(el) < 0) list.push(el);
+  }
+  function eligible(el) { var v = el.closest && el.closest('main[id^="view-"]'); return !!v && v.id !== 'view-support' && v.id !== 'view-start' && !el.classList.contains('feedback-banner-compact'); }
+  function onMut(muts) {
+    if (busy) return;
+    muts.forEach(function (m) {
+      var n = m.target.nodeType === 1 ? m.target : m.target.parentElement; var el = n && n.closest ? n.closest('.feedback-banner') : null;
+      if (el && eligible(el) && (el.textContent || '').trim()) float(el);
+    });
+  }
+  function start() { if (window.MutationObserver) new MutationObserver(onMut).observe(document.body, { childList: true, characterData: true, subtree: true }); }
+  if (document.body) start(); else document.addEventListener('DOMContentLoaded', start);
+  function again() { list.forEach(function (e) { if (e.classList.contains('rs-float') && !e.classList.contains('hidden')) place(e); }); }
+  window.addEventListener('scroll', again, true); window.addEventListener('resize', again);
+})();
+
+/* Hinweis oben am Bildschirm (z. B. „zum Rätselheft hinzugefügt“): per Wischen wegschieben, verschwindet nach 10 s */
+function rsTopToast(msg, kind) {
+  var old = document.getElementById('rs-toast'); if (old) old.remove();
+  var d = document.createElement('div'); d.id = 'rs-toast'; d.className = 'feedback-banner ' + (kind || 'success') + ' rs-toast'; d.setAttribute('role', 'status'); d.setAttribute('aria-live', 'polite');
+  d.textContent = msg;
+  document.body.appendChild(d);
+  var t = setTimeout(close, 10000), sx = 0, sy = 0, dx = 0, dy = 0, drag = false;
+  function close() { clearTimeout(t); d.style.transition = 'transform .2s, opacity .2s'; d.style.opacity = '0'; setTimeout(function () { d.remove(); }, 200); }
+  d.addEventListener('pointerdown', function (e) { drag = true; sx = e.clientX; sy = e.clientY; dx = dy = 0; d.style.transition = 'none'; try { d.setPointerCapture(e.pointerId); } catch (x) {} });
+  d.addEventListener('pointermove', function (e) { if (!drag) return; dx = e.clientX - sx; dy = Math.min(0, e.clientY - sy); d.style.transform = 'translate(' + dx + 'px,' + dy + 'px)'; d.style.opacity = String(Math.max(.2, 1 - Math.max(Math.abs(dx) / 220, Math.abs(dy) / 90))); });
+  function end() { if (!drag) return; drag = false; if (Math.abs(dx) > 70 || dy < -35) { d.style.transition = 'transform .2s, opacity .2s'; d.style.transform = 'translate(' + (dx > 0 ? 400 : dx < 0 ? -400 : 0) + 'px,' + (dy < -35 && Math.abs(dx) <= 70 ? -120 : dy) + 'px)'; close(); } else { d.style.transition = 'transform .2s, opacity .2s'; d.style.transform = 'none'; d.style.opacity = '1'; if (Math.abs(dx) < 4 && dy > -4) close(); } }
+  d.addEventListener('pointerup', end); d.addEventListener('pointercancel', end);
+}

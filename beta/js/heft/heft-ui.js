@@ -73,7 +73,37 @@ function renderThumbs() {
   }
   box.innerHTML = h;
 }
-function bkStatus(msg, kind) { banner($('bk-status'), msg, kind); }
+/* Meldungen: direkt über oder unter dem auslösenden Element, verschwinden nach 10 Sekunden */
+var bkAnchor = null, bkAnchorRect = null, bkMsgEl = null, bkMsgTimer = null, bkMsgFor = null;
+function bkRememberAnchor(e) {
+  var t = e.target && e.target.closest ? e.target.closest('button, select, input, label, .bk-item, .bk-thumb') : null;
+  if (!t) return; bkAnchor = t; var r = t.getBoundingClientRect(); bkAnchorRect = { top: r.top, bottom: r.bottom, left: r.left, right: r.right, width: r.width };
+}
+document.addEventListener('click', bkRememberAnchor, true);
+document.addEventListener('change', bkRememberAnchor, true);
+function bkMsgPlace() {
+  if (!bkMsgEl) return;
+  var r = bkAnchor && bkAnchor.isConnected ? bkAnchor.getBoundingClientRect() : bkAnchorRect;
+  var w = Math.min(440, window.innerWidth - 24); bkMsgEl.style.width = w + 'px';
+  if (!r) { bkMsgEl.style.left = '12px'; bkMsgEl.style.top = '80px'; return; }
+  var h = bkMsgEl.offsetHeight, bottomLimit = window.innerHeight - 96, left = r.left + r.width / 2 - w / 2;
+  left = Math.max(12, Math.min(window.innerWidth - w - 12, left));
+  var top = r.bottom + 8; if (top + h > bottomLimit) top = r.top - h - 8;
+  top = Math.max(8, Math.min(top, bottomLimit - h));
+  bkMsgEl.style.left = left + 'px'; bkMsgEl.style.top = top + 'px';
+}
+function bkMsgHide() { clearTimeout(bkMsgTimer); if (bkMsgEl) { bkMsgEl.remove(); bkMsgEl = null; } window.removeEventListener('scroll', bkMsgPlace, true); window.removeEventListener('resize', bkMsgPlace); }
+function bkStatus(msg, kind) {
+  clearTimeout(bkMsgTimer);
+  if (!bkMsgEl) {
+    bkMsgEl = document.createElement('div'); bkMsgEl.setAttribute('role', 'status'); bkMsgEl.setAttribute('aria-live', 'polite');
+    bkMsgEl.style.cssText = 'position:fixed;z-index:1300;box-sizing:border-box;box-shadow:0 10px 30px -8px rgba(0,0,0,.35);cursor:pointer;font-size:.9rem';
+    bkMsgEl.addEventListener('click', bkMsgHide); document.body.appendChild(bkMsgEl);
+    window.addEventListener('scroll', bkMsgPlace, true); window.addEventListener('resize', bkMsgPlace);
+  }
+  bkMsgEl.className = 'feedback-banner ' + (kind || 'info'); bkMsgEl.textContent = msg;
+  bkMsgPlace(); bkMsgTimer = setTimeout(bkMsgHide, 10000);
+}
 
 window.BK = {
   toggleItem: function (id, btn) { bkOpen[id] = !bkOpen[id]; var row = btn.parentNode; row.classList.toggle('open', !!bkOpen[id]); btn.setAttribute('aria-expanded', bkOpen[id] ? 'true' : 'false'); },
@@ -381,8 +411,4 @@ function printSvgs(svgs, a5) {
   }
   try { window.print(); bkStatus(a5 ? 'Druckdialog geöffnet. Bitte A4 quer, beidseitig und „An der kurzen Seite wenden“ aktivieren!' : 'Druckdialog geöffnet.', 'info'); } catch (e) { bkStatus('Direktdruck ist hier blockiert – nutze „Als PDF speichern“.', 'warning'); }
 }
-function toast(msg) {
-  var t = document.createElement('div'); t.className = 'feedback-banner success'; t.textContent = msg;
-  t.style.cssText = 'position:fixed;left:50%;top:calc(env(safe-area-inset-top,0px) + 12px);transform:translateX(-50%);z-index:1200;max-width:min(440px,calc(100vw - 24px));box-shadow:var(--sheet-shadow)';
-  document.body.appendChild(t); setTimeout(function () { t.remove(); }, 2200);
-}
+function toast(msg) { if (window.rsTopToast) rsTopToast(msg, 'success'); else bkStatus(msg, 'success'); }

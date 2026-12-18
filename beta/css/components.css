@@ -441,3 +441,10 @@
   display: flex; align-items: center; justify-content: center; gap: 8px;
   color: var(--error); border-color: var(--error);
 }
+
+/* Schwebende Meldung (siehe js/common.js): direkt am auslösenden Knopf */
+.feedback-banner.rs-float { position: fixed; z-index: 1300; margin: 0; box-sizing: border-box; cursor: pointer; box-shadow: 0 10px 30px -8px rgba(0, 0, 0, .35); }
+
+.feedback-banner.rs-toast { position: fixed !important; left: 12px; right: 12px; top: calc(env(safe-area-inset-top, 0px) + 10px); transform: none; z-index: 1400; width: auto; max-width: 440px; margin: 0 auto !important; box-sizing: border-box; flex-direction: column; align-items: flex-start; gap: 2px; touch-action: none; cursor: grab; box-shadow: 0 12px 32px -8px rgba(0, 0, 0, .4); animation: rsToastIn .25s ease-out; }
+.feedback-banner.rs-toast small { font-size: .72rem; opacity: .65; font-weight: 400; }
+@keyframes rsToastIn { from { opacity: 0; transform: translateY(-16px); } }

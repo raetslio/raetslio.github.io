@@ -1845,7 +1845,7 @@
     var now = Date.now(), fresh = now - lastIn < 4000;
     if (b._rsSolved && !(fresh && now - (b._rsAt || 0) > 1500)) return; /* gleiche Meldung erneut nach neuer Eingabe: nochmal feiern */
     b._rsSolved = true; b._rsAt = now;
-    if (fresh) { celebrate(); if (b._rsMark) { var tp = vis(); try { window.scrollTo({ top: 0, behavior: 'smooth' }); if (tp) tp.scrollIntoView({ behavior: 'smooth', block: 'center' }); } catch (e) {} } else moveMsg(b); }
+    if (fresh) celebrate(); /* Meldung bleibt am Knopf (kein Verschieben unter das Maskottchen) */
   }
   new MutationObserver(function (ms) { ms.forEach(function (m) { scan(m.target.nodeType === 3 ? m.target.parentNode : m.target); }); })
     .observe(document.documentElement, { subtree: true, childList: true, characterData: true, attributes: true, attributeFilter: ['class'] });
