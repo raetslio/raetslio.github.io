@@ -68,19 +68,14 @@
 .bk-swatch[aria-pressed="true"]::after { content: ""; position: absolute; left: 50%; top: 46%; width: 8px; height: 14px; border: solid #fff; border-width: 0 3px 3px 0; transform: translate(-50%, -50%) rotate(45deg); filter: drop-shadow(0 0 1px rgba(0,0,0,.7)); }
 
 /* Reihenfolge: Knöpfe dürfen umbrechen statt sich zu überlappen */
-#bk-sort { display: flex; flex-wrap: wrap; height: auto; }
-#bk-sort .seg-btn { flex: 1 1 auto; white-space: nowrap; }
+
 
 /* Zusatzseiten: Inhalt über die volle Breite, Steuerung darunter in einer Zeile */
 #bk-ex-list .bk-item { grid-template-columns: minmax(0, 1fr) !important; gap: 10px; }
 #bk-ex-list .bk-item > div:nth-child(2) { flex-direction: row !important; flex-wrap: wrap; align-items: center; gap: 8px !important; }
 #bk-ex-list .bk-item > span:last-child:empty { display: none; }
 #bk-ex-list .input-control, #bk-ex-list .textarea-control, #bk-ex-list .bk-item > div:first-child .select-control { width: 100%; box-sizing: border-box; }
-#bk-sort { border-radius: 22px; }
-@media (min-width: 900px) {
-  #bk-sort { flex-direction: column; flex-wrap: nowrap; border-radius: 22px; }
-  #bk-sort .seg-btn { width: 100%; }
-}
+
 
 /* Rätselheft neu geordnet: drei Reiter (Inhalt, Gestalten, Drucken) */
 #view-heft { grid-template-columns: minmax(0, 820px) !important; justify-content: center; }
@@ -287,3 +282,11 @@ details.bk-fine > summary b { display: block; } details.bk-fine > summary small 
 .bk-sty button { gap: 8px; }
 #view-heft .bk-menu { max-height: calc(100vh - 260px); overflow-y: auto; gap: 6px; }
 #view-heft .bk-menu .btn { min-height: 44px; }
+
+/* Mobile first: dieselben Glas-Wähler wie die untere Leiste */
+#bk-steps.segmented.rs-lq, .bk-seg-full.segmented.rs-lq, #bk-sort.segmented.rs-lq { display: grid; width: 100%; box-sizing: border-box; }
+.bk-seg-full.segmented:not(.rs-lq), #bk-steps.segmented:not(.rs-lq) { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; width: 100%; }
+#bk-steps .seg-btn, .bk-seg-full .seg-btn, #bk-sort .seg-btn { padding-inline: 6px; font-size: .95rem; }
+#bk-steps { margin: 4px 0; }
+.bk-dock { position: static; background: none; border: 0; box-shadow: none; padding: 4px 0 0; margin: 12px 0 0; }
+@media (max-width: 640px) { .bk-lead { display: none; } .bk-hero { gap: 10px; } .bk-h1 { margin: 0; } .bk-heftsel { width: 100%; } .bk-heftsel .bk-pill { flex: 1; min-width: 0; } }

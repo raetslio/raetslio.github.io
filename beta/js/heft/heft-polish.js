@@ -112,20 +112,20 @@
   var cur = 1;
   function tab(n) {
     cur = +n; v.setAttribute('data-bk-tab', n);
-    v.querySelectorAll('.bk-tabs [role="tab"]').forEach(function (b) { b.classList.toggle('done', +b.getAttribute('data-bk-tab') < cur); });
+    v.querySelectorAll('#bk-steps .seg-btn').forEach(function (b) { b.classList.toggle('done', +b.getAttribute('data-bk-tab') < cur); });
     var pv = $('bk-prev'), nx = $('bk-next'); if (pv) pv.style.visibility = cur === 1 ? 'hidden' : ''; if (nx) nx.style.display = cur === 3 ? 'none' : '';
     if (typeof BK !== 'undefined' && BK.closeAdd && $('bk-add-sec') && !$('bk-add-sec').classList.contains('hidden')) BK.closeAdd();
     syncOpts(); copyCover();
-    v.querySelectorAll('.bk-tabs [role="tab"]').forEach(function (b) { b.setAttribute('aria-selected', b.getAttribute('data-bk-tab') === String(n) ? 'true' : 'false'); });
+    v.querySelectorAll('#bk-steps .seg-btn').forEach(function (b) { b.setAttribute('aria-pressed', b.getAttribute('data-bk-tab') === String(n) ? 'true' : 'false'); });
   }
   window.bkTab = function (n, noScroll) { tab(n); if (!noScroll) { try { window.scrollTo({ top: 0, behavior: 'smooth' }); } catch (e) { window.scrollTo(0, 0); } } };
   window.bkNav = function (d) { var n = Math.max(1, Math.min(3, cur + d)); if (n === 2 && !(typeof bk !== 'undefined' && bk.items.length)) { n = 1; } window.bkTab(n); };
-  function syncOpts() { var ac = typeof bk !== 'undefined' && bk.opts && bk.opts.accent; if (ac) v.querySelectorAll('.bk-sty').forEach(function (g) { g.style.setProperty('--acc', ac); }); v.querySelectorAll('.bk-optgrid').forEach(function (g) { var s = $(g.getAttribute('data-sel')); if (!s) return; g.querySelectorAll('button').forEach(function (b) { b.setAttribute('aria-pressed', b.getAttribute('data-v') === s.value ? 'true' : 'false'); }); }); }
-  v.querySelectorAll('.bk-optgrid button').forEach(function (b) { b.addEventListener('click', function () { BK.pick(b.parentNode.getAttribute('data-sel'), b.getAttribute('data-v')); setTimeout(syncOpts, 0); }); });
+  function syncOpts() { var ac = typeof bk !== 'undefined' && bk.opts && bk.opts.accent; if (ac) v.querySelectorAll('.bk-sty').forEach(function (g) { g.style.setProperty('--acc', ac); }); v.querySelectorAll('.bk-seg').forEach(function (g) { var s = $(g.getAttribute('data-sel')); if (!s) return; g.querySelectorAll('button').forEach(function (b) { b.setAttribute('aria-pressed', b.getAttribute('data-v') === s.value ? 'true' : 'false'); }); }); }
+  v.querySelectorAll('.bk-seg button').forEach(function (b) { b.addEventListener('click', function () { BK.pick(b.parentNode.getAttribute('data-sel'), b.getAttribute('data-v')); setTimeout(syncOpts, 0); }); });
   function copyCover() { var h = (typeof lastSvgs !== 'undefined' && lastSvgs[0]) || ''; v.querySelectorAll('.bk-cvslot').forEach(function (e) { e.innerHTML = h; }); }
   window.bkAfterThumbs = function () { copyCover(); syncOpts(); };
   tab(1);
-  v.querySelectorAll('.bk-tabs [role="tab"]').forEach(function (b) { b.addEventListener('click', function () { tab(b.getAttribute('data-bk-tab')); }); });
+  v.querySelectorAll('#bk-steps .seg-btn').forEach(function (b) { b.addEventListener('click', function () { tab(b.getAttribute('data-bk-tab')); }); });
 
   var menu = $('bk-menu'), mbtn = $('bk-more-btn');
   function menuOpen(o) { menu.classList.toggle('hidden', !o); mbtn.setAttribute('aria-expanded', o ? 'true' : 'false'); }
@@ -185,6 +185,6 @@
   back.addEventListener('click', function () { groups.forEach(function (o) { o.open = false; }); });
   aside.addEventListener('change', upd);
   aside.addEventListener('click', function () { setTimeout(upd, 0); });
-  document.querySelectorAll('#view-heft .bk-tabs [role="tab"]').forEach(function (b) { b.addEventListener('click', function () { setTimeout(upd, 0); }); });
+  document.querySelectorAll('#bk-steps .seg-btn').forEach(function (b) { b.addEventListener('click', function () { setTimeout(upd, 0); }); });
   setTimeout(upd, 300); setTimeout(upd, 1500);
 })();
