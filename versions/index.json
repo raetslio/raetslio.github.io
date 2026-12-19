@@ -4,8 +4,8 @@
  "versions": [
   {
    "v": "27.0.0",
-   "note": "Sudoku-Neigung: links/rechts als echte Drehung um die Handy-Achse gemessen",
-   "added": "2026-12-18T21:58:59Z"
+   "note": "Sudoku-Neigung: Erkennung grundlegend vereinfacht",
+   "added": "2026-12-19T07:55:58Z"
   },
   {
    "v": "4.21.0",
