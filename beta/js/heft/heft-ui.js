@@ -264,7 +264,7 @@ window.BK = {
   clearAll: function () {
     var doIt = function () { bk.items = []; bk.counters = {}; bk.cover = null; refreshUI(); bkStatus('Das Heft wurde geleert.', 'success'); };
     if (!bk.items.length) { bkStatus('Das Heft ist bereits leer.', 'info'); return; }
-    BK.dialog('<h3 class="section-title" style="margin:0 0 8px">Heft <strong>leeren</strong>?</h3><p>Alle ' + bk.items.length + ' Rätsel werden aus dem Heft entfernt. Titel und Einstellungen bleiben erhalten.</p>', doIt, 'Heft leeren');
+    BK.dialog('<h3 class="section-title" style="margin:0 0 8px">Alle Rätsel <strong>entfernen</strong>?</h3><p>Alle ' + bk.items.length + ' Rätsel werden aus dem Heft entfernt. Titel und Einstellungen bleiben erhalten.</p>', doIt, 'Alle entfernen');
   },
   zoom: function () {
     var idx = [].slice.call(arguments), d = document.createElement('div'); d.className = 'bk-zoom';
