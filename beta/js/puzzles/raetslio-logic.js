@@ -2,7 +2,7 @@
    Rätslio (Zwillingsweg): Logik
    Erzeugen, Lösen (Eindeutigkeit zählen) und Prüfen. Keine Oberfläche in dieser Datei.
 
-   Das Feld ist 2n Spalten breit (mit der Option „Drei Zwillinge“ 3n) und n Zeilen hoch: links die Hälfte des Spielers, rechts die
+   Das Feld ist 2n Spalten breit  und n Zeilen hoch: links die Hälfte des Spielers, rechts die
    gespiegelte Hälfte des Zwillings. Der Spieler zeichnet einen Weg von S (Start) nach Z (Ziel).
    Der Zwilling läuft jeden Schritt gleichzeitig mit vertauschten Richtungen (links ↔ rechts,
    oben und unten bleiben): Zeichnet der Spieler einen Schritt nach rechts, geht der Zwilling nach links.
@@ -18,16 +18,15 @@ var RL_SIZES = [5, 6, 8, 10, 12, 15, 18];
 var RL_FRAC = [0.3, 0.55, 0.8, 1]; /* Anteil der nutzbaren Felder je Schwierigkeit */
 
 /* Optionen (alle freiwillig, in den Rätsel-Einstellungen):
-   vflip  = Zwilling 1 spiegelt auch oben/unten (Punktspiegelung)
+   vflip  = Zwilling spiegelt auch oben/unten (Punktspiegelung)
    must   = Pflichtfelder (★) müssen auf dem Weg des Spielers liegen
-   triple = dritte Hälfte mit zweitem Zwilling (hoch ↔ runter vertauscht, links/rechts wie der Spieler)
    Es gibt immer mehrere mögliche Lösungen, jeder gültige Weg gilt. */
 
 /* Ältere gespeicherte Rätsel (nur ein Zwilling, ohne Optionen) auf das neue Format bringen */
 function rlNorm(d) {
   if (d.twins) return d;
   d.k = 2; d.twins = [{ sx: -1, sy: 1, s: d.s2, g: d.g2 }];
-  d.opts = d.opts || { vflip: false, must: false, triple: false }; d.must = d.must || [];
+  d.opts = d.opts || { vflip: false, must: false }; d.must = d.must || [];
   return d;
 }
 
@@ -146,14 +145,14 @@ function rlBuild(n, cfg, U, masks, s1, g1, path) {
   }
   var twins = cfg.map(function (t, j) { return { sx: t.sx, sy: t.sy, s: img(s1, j), g: img(g1, j) }; });
   return { n: n, w: W, h: n, k: K, wall: wall, s1: [Math.floor(s1 / n), s1 % n], g1: [Math.floor(g1 / n), g1 % n],
-    s2: twins[0].s, g2: twins[0].g, twins: twins, must: [], opts: { vflip: false, must: false, triple: false },
+    s2: twins[0].s, g2: twins[0].g, twins: twins, must: [], opts: { vflip: false, must: false },
     solution: path.map(function (x) { return Math.floor(x / n) * W + (x % n); }) };
 }
 
 function rlCreate(n, diff, opts) {
   opts = opts || {};
-  var o = { vflip: !!opts.vflip, must: !!opts.must, triple: !!opts.triple };
-  var cfg = [{ sx: -1, sy: o.vflip ? -1 : 1 }]; if (o.triple) cfg.push({ sx: 1, sy: -1 });
+  var o = { vflip: !!opts.vflip, must: !!opts.must };
+  var cfg = [{ sx: -1, sy: o.vflip ? -1 : 1 }];
   var K = cfg.length + 1, full = (1 << K) - 1, pFull = K === 2 ? 0.5 : 0.3, cap = o.must ? 12 : 3;
   var best = null, t0 = Date.now(), tmax = 800 + n * 80 * (K - 1), budget = n > 12 ? 7000 : 30000;
   for (var attempt = 0; attempt < 200 && (!best || Date.now() - t0 < tmax); attempt++) {
@@ -206,7 +205,7 @@ function rlAnalyze(d, path) {
     });
   });
   for (i in conf) nc++;
-  var g = d.g1[0] * W + d.g1[1], s = d.s1[0] * W + d.s1[1], miss = (d.must || []).filter(function (m) { return !inP[m]; }).length;
+  var g = d.g1[0] * W + d.g1[1], s = d.s1[0] * W + d.s1[1], missing = (d.must || []).filter(function (m) { return !inP[m]; }), miss = missing.length;
   var atGoal = path.length > 1 && path[0] === s && path[path.length - 1] === g;
-  return { conf: conf, nConf: nc, tw: tms[0], tms: tms, len: path.length - 1, atGoal: atGoal, mustMiss: miss, solved: atGoal && nc === 0 && miss === 0 };
+  return { conf: conf, nConf: nc, tw: tms[0], tms: tms, len: path.length - 1, atGoal: atGoal, mustMiss: miss, missing: missing, solved: atGoal && nc === 0 && miss === 0 };
 }

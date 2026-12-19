@@ -71,11 +71,11 @@ test('Zahlenmauer: jedes erzeugte Raetsel hat genau eine Loesung (alle Rechenart
 /* ---------- Raetslio (Zwillingsweg) ---------- */
 /* Mehrere Loesungen sind erlaubt: jede gueltige Loesung zaehlt, die Pruefung nutzt die Regeln, nicht die gespeicherte Loesung */
 test('Raetslio: erzeugte Raetsel sind loesbar (alle Stufen, mit und ohne Zusatzregeln)', () => {
-  const combos = [{}, { vflip: true }, { must: true }, { triple: true }, { vflip: true, must: true, triple: true }];
+  const combos = [{}, { vflip: true }, { must: true }, { vflip: true, must: true }];
   for (const o of combos) for (const n of [5, 8]) for (let df = 0; df < 4; df++) {
     const d = ctx.rlCreate(n, df, o);
     assert.ok(d, `Raetslio ${n} (Stufe ${df}, ${JSON.stringify(o)}) konnte nicht erzeugt werden`);
-    assert.equal(d.k, o.triple ? 3 : 2);
+    assert.equal(d.k, 2);
     assert.ok(ctx.rlAnalyze(d, d.solution).solved, 'gespeicherte Loesung wird von der Pruefung nicht akzeptiert');
     const sv = ctx.rlSolve(d, 50, 400000);
     assert.ok(sv.count >= 1 && !sv.aborted, 'Loeser findet keine Loesung');
@@ -88,12 +88,13 @@ test('Raetslio: erzeugte Raetsel sind loesbar (alle Stufen, mit und ohne Zusatzr
     } else assert.equal(d.must.length, 0);
     /* Hindernisse unterscheiden sich zwischen den Haelften */
     let diff = 0; for (let r = 0; r < d.h; r++) for (let c = 0; c < d.n; c++) if (d.wall[r][c] !== d.wall[r][d.w - 1 - c]) diff++;
-    assert.ok(diff > 0 || o.triple, 'Hindernisse links und rechts sind gleich');
+    assert.ok(diff > 0, 'Hindernisse links und rechts sind gleich');
   }
 });
 test('Raetslio: Pflichtfeld fehlt -> nicht geloest; Tipp-Fortsetzung und altes Format', () => {
   const d = ctx.rlCreate(6, 1, { must: true });
-  const noMust = { ...d, must: [d.solution.find((x) => !d.must.includes(x) && x !== d.solution[0] && x !== d.solution[d.solution.length - 1])].filter((x) => x !== undefined) };
+  const skipped = d.solution.slice(1, -1).find((x) => !d.must.includes(x));
+  if (skipped !== undefined) { const alt = { ...d, must: d.must.concat([-1]) }; assert.ok(ctx.rlAnalyze(alt, d.solution).missing.includes(-1), 'fehlendes Pflichtfeld wird nicht gemeldet'); }
   assert.ok(ctx.rlAnalyze(d, d.solution).solved);
   const part = ctx.rlSolve(d, 1, 200000, d.solution.slice(0, 3));
   assert.ok(part.count === 1 && ctx.rlAnalyze(d, part.path).solved, 'Fortsetzung eines Weganfangs klappt nicht');

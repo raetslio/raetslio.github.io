@@ -4,7 +4,7 @@
    ====================================================================== */
 'use strict';
 
-var rl = { n: 5, diff: 1, data: null, path: [], revealed: false, extras: [], opts: { vflip: false, must: false, triple: false } };
+var rl = { n: 5, diff: 1, data: null, path: [], revealed: false, extras: [], opts: { vflip: false, must: false } };
 var RL_C = 10; /* Kantenlänge eines Felds in SVG-Einheiten */
 
 window.RL = {
@@ -37,11 +37,8 @@ window.RL = {
   },
   setSize: function (s) { rl.n = s; RL.newPuzzle(); },
   setDiff: function (d) { rl.diff = d; RL.newPuzzle(); },
-  /* Zusatzregel ein- oder ausschalten (key: vflip, must, triple) und neues Rätsel erzeugen */
-  setOpt: function (key, on) {
-    rl.opts[key] = !!on; if (key === 'triple' && on && rl.n > 12) rl.n = 12;
-    RL.newPuzzle();
-  },
+  /* Zusatzregel ein- oder ausschalten (key: vflip, must) und neues Rätsel erzeugen */
+  setOpt: function (key, on) { rl.opts[key] = !!on; RL.newPuzzle(); },
   newPuzzle: function () {
     var d = rlCreate(rl.n, rl.diff, rl.opts); if (!d) { banner($('rl-feedback'), 'Es konnte gerade kein Rätsel erzeugt werden – bitte noch einmal versuchen.', 'error'); return; }
     rl.data = d; rl.extras = []; rl.path = [d.s1[0] * d.w + d.s1[1]]; rl.revealed = false;
@@ -64,7 +61,8 @@ window.RL = {
     if (!changed) return;
     RL.render();
     var a = rlAnalyze(d, p);
-    banner($('rl-feedback'), a.solved ? 'Geschafft! Beide Wege sind frei und erreichen ihr Ziel. Das Rätsel ist gelöst!' : '', 'success');
+    if (a.atGoal && !a.nConf && a.mustMiss) banner($('rl-feedback'), 'Das Ziel ist erreicht, aber ' + (a.mustMiss === 1 ? 'ein Pflichtfeld' : a.mustMiss + ' Pflichtfelder') + ' ★ fehl' + (a.mustMiss === 1 ? 't' : 'en') + ' auf deinem Weg (rot markiert).', 'error');
+    else banner($('rl-feedback'), a.solved ? 'Geschafft! Beide Wege sind frei und erreichen ihr Ziel. Das Rätsel ist gelöst!' : '', 'success');
   },
   undo: function () { if (rl.revealed || rl.path.length < 2) return; rl.path.pop(); banner($('rl-feedback'), ''); RL.render(); },
   render: function () {
@@ -74,33 +72,34 @@ window.RL = {
     var s = d.s1[0] * W + d.s1[1], g = d.g1[0] * W + d.g1[1];
     for (i = 0; i < W * H; i++) {
       var r = Math.floor(i / W), c = i % W, wl = d.wall[r][c];
-      h += '<rect class="rl-cell ' + (c < n ? 'rl-l' : c < 2 * n ? 'rl-r' : 'rl-r2') + (wl ? ' rl-wall' : '') + '" x="' + c * C + '" y="' + r * C + '" width="' + C + '" height="' + C + '"/>';
+      h += '<rect class="rl-cell ' + (c < n ? 'rl-l' : 'rl-r') + (wl ? ' rl-wall' : '') + '" x="' + c * C + '" y="' + r * C + '" width="' + C + '" height="' + C + '"/>';
       if (wl) h += '<path class="rl-x" d="M' + (c * C + 2.6) + ' ' + (r * C + 2.6) + 'l' + (C - 5.2) + ' ' + (C - 5.2) + 'M' + (c * C + C - 2.6) + ' ' + (r * C + 2.6) + 'l' + (-(C - 5.2)) + ' ' + (C - 5.2) + '"/>';
     }
+    /* Pflichtfelder: Wer ohne Regelverstoß das Ziel erreicht hat, aber Sterne ausgelassen hat, sieht diese rot */
+    if (an.atGoal && !an.nConf) an.missing.forEach(function (m) { h += '<rect class="rl-bad" x="' + (m % W) * C + '" y="' + Math.floor(m / W) * C + '" width="' + C + '" height="' + C + '"/>'; });
     for (i in an.conf) { var ci = +i; h += '<rect class="rl-bad" x="' + (ci % W) * C + '" y="' + Math.floor(ci / W) * C + '" width="' + C + '" height="' + C + '"/>'; }
     for (j = 1; j < K; j++) h += '<line class="rl-axis" x1="' + j * n * C + '" y1="0" x2="' + j * n * C + '" y2="' + H * C + '"/>';
     function line(cls, cells) { var pts = cells.map(function (x) { var q = ctr(x); return q[0] + ',' + q[1]; }); return pts.length > 1 ? '<polyline class="' + cls + '" points="' + pts.join(' ') + '"/>' : ''; }
     h += line('rl-line rl-pl', path);
-    for (j = 0; j < tms.length; j++) { var tq = []; path.forEach(function (x) { if (tms[j][x] >= 0) tq.push(tms[j][x]); }); h += line('rl-line ' + (j ? 'rl-q2' : 'rl-ql'), tq); }
+    for (j = 0; j < tms.length; j++) { var tq = []; path.forEach(function (x) { if (tms[j][x] >= 0) tq.push(tms[j][x]); }); h += line('rl-line ' + 'rl-ql', tq); }
     var onP = {}; path.forEach(function (x) { onP[x] = true; });
     (d.must || []).forEach(function (m) { var q = ctr(m); h += '<text class="rl-star' + (onP[m] ? ' rl-on' : '') + '" x="' + q[0] + '" y="' + (q[1] + 1.8) + '" text-anchor="middle">★</text>'; });
     function mark(i, txt, cls) { var q = ctr(i); return '<circle class="rl-m ' + cls + '" cx="' + q[0] + '" cy="' + q[1] + '" r="3.7"/><text class="rl-mt" x="' + q[0] + '" y="' + (q[1] + 1.5) + '" text-anchor="middle">' + txt + '</text>'; }
     h += mark(s, 'S', 'rl-mp') + mark(g, 'Z', 'rl-mp');
-    d.twins.forEach(function (t, j) { var p = j ? '″' : '′', cl = j ? 'rl-m3' : 'rl-mq'; h += mark(t.s[0] * W + t.s[1], 'S' + p, cl) + mark(t.g[0] * W + t.g[1], 'Z' + p, cl); });
+    d.twins.forEach(function (t, j) { h += mark(t.s[0] * W + t.s[1], 'S′', 'rl-mq') + mark(t.g[0] * W + t.g[1], 'Z′', 'rl-mq'); });
     var head = path[path.length - 1], hp = ctr(head);
     if (!rl.revealed && !an.solved) h += '<circle class="rl-head" cx="' + hp[0] + '" cy="' + hp[1] + '" r="2.1"/>';
     $('rl-board').innerHTML = '<svg class="rl-svg" viewBox="-0.5 -0.5 ' + (W * C + 1) + ' ' + (H * C + 1) + '" role="application" tabindex="0" aria-label="Rätslio-Spielfeld, ' + W + ' Spalten, ' + H + ' Zeilen. Mit den Pfeiltasten den Weg verlängern, mit der Rücktaste zurückgehen.">' + h + '</svg>';
     var o = d.opts || {}, tags = [];
-    if (K > 2) tags.push('3 Hälften'); if (o.vflip) tags.push('Punktspiegelung'); if (d.must && d.must.length) tags.push(d.must.length + ' Pflichtfelder');
+    if (o.vflip) tags.push('Punktspiegelung'); if (d.must && d.must.length) tags.push(d.must.length + ' Pflichtfelder');
     $('rl-badge').textContent = n + '×' + n + ' je Hälfte · ' + DIFFS[rl.diff] + (tags.length ? ' · ' + tags.join(' · ') : '');
-    rl.opts = { vflip: !!o.vflip, must: !!o.must, triple: !!o.triple };
-    ['vflip', 'must', 'triple'].forEach(function (k) { var e = $('rl-opt-' + k); if (e) e.checked = rl.opts[k]; });
-    document.querySelectorAll('#rl-sizes button').forEach(function (b) { b.disabled = rl.opts.triple && +b.getAttribute('data-v') > 12; });
+    rl.opts = { vflip: !!o.vflip, must: !!o.must };
+    ['vflip', 'must'].forEach(function (k) { var e = $('rl-opt-' + k); if (e) e.checked = rl.opts[k]; });
     nxChips('rl-sizes', 'data-v', n); nxChips('rl-diffs', 'data-v', rl.diff); nxPersist();
   },
   check: function () {
     if (rl.revealed) return; var a = rlAnalyze(rl.data, rl.path), tot = (rl.data.must || []).length;
-    if (!a.solved && !a.nConf && a.atGoal && a.mustMiss) return banner($('rl-feedback'), 'Das Ziel ist erreicht, aber noch nicht alle Pflichtfelder ★ liegen auf deinem Weg (' + (tot - a.mustMiss) + ' von ' + tot + ').', 'info');
+    if (!a.solved && !a.nConf && a.atGoal && a.mustMiss) return banner($('rl-feedback'), 'Das Ziel ist erreicht, aber ' + (a.mustMiss === 1 ? 'ein Pflichtfeld' : a.mustMiss + ' Pflichtfelder') + ' ★ fehl' + (a.mustMiss === 1 ? 't' : 'en') + ' auf deinem Weg (rot markiert).', 'error');
     rsCheck('rl-feedback', a.nConf, 0, a.solved, tot ? 'Bisher kein Fehler – der Weg erreicht das Ziel Z mit allen Pflichtfeldern ★ aber noch nicht.' : 'Bisher kein Fehler – der Weg erreicht das Ziel Z aber noch nicht.', a.nConf ? 'Hindernis getroffen, ein Zwilling aus dem Feld gelaufen oder die Wege kreuzen sich.' : '');
   },
   /* Tipp: Es zählt jeder gültige Weg. Der Weg wird nur gekürzt, wenn er sich nicht mehr zu einer Lösung ergänzen lässt. */
