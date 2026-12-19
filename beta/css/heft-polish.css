@@ -124,8 +124,10 @@ body.bk-noscroll { overflow: hidden; }
 #view-heft .bk-t2 { display: grid; }
 #view-heft[data-bk-tab="1"] .bk-t2, #view-heft[data-bk-tab="3"] .bk-t2 { display: none !important; }
 #view-heft .panel { border-radius: 24px; }
-#view-heft .bk-hide { position: absolute; width: 1px; height: 1px; overflow: hidden; opacity: 0; pointer-events: none; }
-#view-heft .bk-hide label { display: none; }
+#view-heft .bk-hide, #bk-add-sec .bk-hide { position: absolute; width: 1px; height: 1px; overflow: hidden; opacity: 0; pointer-events: none; }
+#view-heft .bk-hide label, #bk-add-sec .bk-hide label { display: none; }
+#bk-add-sec .row-2 { display: flex; flex-direction: column; gap: 12px; }
+#bk-add-sec .row-2 > .field-group { width: 100%; }
 
 /* Kopf */
 .bk-hero { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; flex-wrap: wrap; }

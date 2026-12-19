@@ -78,7 +78,7 @@ function refreshUI(keepTexts) {
 var lastSvgs = [];
 function renderThumbs() {
   var box = $('bk-thumbs');
-  if (!bk.items.length) { box.innerHTML = ''; $('bk-pages').textContent = '0 Seiten'; lastSvgs = []; return; }
+  if (!bk.items.length) { box.innerHTML = ''; $('bk-pages').textContent = '0 Seiten'; lastSvgs = []; try { lastSvgs = renderAll().svgs.slice(0, 1); } catch (e) { lastSvgs = []; } return; }
   var r = renderAll(), a5 = bk.opts.format === 'a5'; lastSvgs = r.svgs;
   $('bk-pages').textContent = r.pages.length + ' Seiten' + (a5 ? ' · A5 (148 × 210 mm) · ' + r.pages.length / 4 + ' A4-Blätter' : ' · A4');
   var h = '', N = r.svgs.length;

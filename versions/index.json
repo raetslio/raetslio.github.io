@@ -4,8 +4,8 @@
  "versions": [
   {
    "v": "27.0.0",
-   "note": "Rätselheft: Cover immer Magazin, nur noch Sudoku-Schalter, Auffüllen standardmäßig aus",
-   "added": "2026-12-19T14:36:29Z"
+   "note": "Rätselheft: Cover-Vorschau auch bei leerem Heft, „Rätsel hinzufügen“ ohne doppelte Schwierigkeits-Auswahl",
+   "added": "2026-12-19T14:45:13Z"
   },
   {
    "v": "4.21.0",
