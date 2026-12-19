@@ -94,25 +94,26 @@
     document.getElementById('rsma-yes').onclick = function () { setPaused(!paused()); closeAsk(); };
     document.getElementById('rsma-no').onclick = closeAsk;
   }
-  /* Schütteln erkennen: mehrere kräftige, schnelle Beschleunigungswechsel innerhalb kurzer Zeit (Neigen erzeugt so etwas nicht). */
-  var shk = { px: null, py: null, pz: null, n: 0, t: 0, last: 0, cool: 0 };
+  /* Schütteln erkennen: Abweichung der Beschleunigung von ihrem langsamen Durchschnitt (Handhaltung/Schwerkraft fällt heraus). Mehrere kräftige Ausschläge
+     in kurzer Zeit = Schütteln. Neigen und normales Halten erzeugen so etwas nicht. */
+  var shk = { lx: null, ly: 0, lz: 0, n: 0, t: 0, last: 0, cool: 0, pt: 0 };
   function onShake() {
     var A = window.appState; if (!A || A.mode !== 'sudoku' || modalOpen() || document.hidden) return;
     if (paused()) ask('Gyro wieder aktivieren?', 'Das Wechseln der Felder durch Neigen ist gerade vorübergehend aus. Soll es wieder eingeschaltet werden?', 'Aktivieren');
     else ask('Gyro vorübergehend deaktivieren?', 'Das Wechseln der Felder durch Neigen ist dann bis zu deinem nächsten Besuch der Seite aus. Zum Wiedereinschalten das Handy erneut schütteln.', 'Deaktivieren');
   }
   function onMot(e) {
-    var g = e.accelerationIncludingGravity; if (!g || g.x == null) return;
-    var now = Date.now();
-    if (shk.px !== null) {
-      var j = Math.abs(g.x - shk.px) + Math.abs(g.y - shk.py) + Math.abs(g.z - shk.pz);
-      if (j > 22 && now - shk.last > 70 && now >= shk.cool) {
-        if (!shk.t || now - shk.t > 1000) { shk.t = now; shk.n = 0; }
-        shk.n++; shk.last = now;
-        if (shk.n >= 4) { shk.t = 0; shk.n = 0; shk.cool = now + 3000; onShake(); }
-      }
+    var g = e.accelerationIncludingGravity; if (!g || g.x == null || g.y == null || g.z == null) return;
+    var now = Date.now(), dt = shk.pt ? Math.min(Math.max(now - shk.pt, 1), 100) : 16; shk.pt = now;
+    if (shk.lx === null) { shk.lx = g.x; shk.ly = g.y; shk.lz = g.z; return; }
+    var k = 1 - Math.exp(-dt / 250);
+    shk.lx += (g.x - shk.lx) * k; shk.ly += (g.y - shk.ly) * k; shk.lz += (g.z - shk.lz) * k;
+    var dyn = Math.abs(g.x - shk.lx) + Math.abs(g.y - shk.ly) + Math.abs(g.z - shk.lz);
+    if (dyn > 10 && now - shk.last > 120 && now >= shk.cool) {
+      if (!shk.t || now - shk.t > 1500) { shk.t = now; shk.n = 0; }
+      shk.n++; shk.last = now;
+      if (shk.n >= 4) { shk.t = 0; shk.n = 0; shk.cool = now + 3000; onShake(); }
     }
-    shk.px = g.x; shk.py = g.y; shk.pz = g.z;
   }
 
   function debugOn() { try { if (/[?&]motiondebug=1/.test(location.search)) localStorage.setItem('rs_motion_debug', '1'); if (/[?&]motiondebug=0/.test(location.search)) localStorage.removeItem('rs_motion_debug'); return localStorage.getItem('rs_motion_debug') === '1'; } catch (e) { return false; } }

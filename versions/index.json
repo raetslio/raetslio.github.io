@@ -4,8 +4,8 @@
  "versions": [
   {
    "v": "27.0.0",
-   "note": "Sudoku-Neigung: Kalibrierung entfernt, Schütteln deaktiviert/aktiviert die Neigung vorübergehend",
-   "added": "2026-12-19T08:38:33Z"
+   "note": "Sudoku-Neigung: Schütteln wird jetzt wirklich erkannt",
+   "added": "2026-12-19T08:42:38Z"
   },
   {
    "v": "4.21.0",
