@@ -4,8 +4,8 @@
  "versions": [
   {
    "v": "27.0.0",
-   "note": "Sudoku-Neigung: Erkennung grundlegend vereinfacht",
-   "added": "2026-12-19T07:55:58Z"
+   "note": "Sudoku-Neigung: persönliche Kalibrierung",
+   "added": "2026-12-19T08:05:55Z"
   },
   {
    "v": "4.21.0",
