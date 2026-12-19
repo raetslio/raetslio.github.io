@@ -4,8 +4,8 @@
  "versions": [
   {
    "v": "27.0.0",
-   "note": "Rätselheft: Glas-Wähler statt Auswahllisten, Zusatzseiten-Karte repariert, keine doppelte Rätselart",
-   "added": "2026-12-19T13:38:48Z"
+   "note": "Rätselheft: runde Punkte, keine doppelte Beschreibung im Druck, Wähler wie untere Leiste",
+   "added": "2026-12-19T13:51:47Z"
   },
   {
    "v": "4.21.0",
