@@ -41,10 +41,8 @@ function refreshUI(keepTexts) {
   var sv = function (id, v, chk) { var e = $(id); if (!e || document.activeElement === e) return; if (chk) e.checked = !!v; else e.value = v; };
   sv('bk-title', o.title); sv('bk-subtitle', o.subtitle); sv('bk-owner', o.owner);
   [['bk-o-cover', 'cover'], ['bk-o-art', 'coverArt'], ['bk-o-csud', 'coverSudoku'], ['bk-o-cimg', 'coverUseImage'], ['bk-o-intro', 'intro'], ['bk-o-rules', 'rules'], ['bk-o-toc', 'toc'], ['bk-o-pn', 'pageNumbers'], ['bk-o-run', 'runHeader'], ['bk-o-meta', 'showMeta'], ['bk-o-pad', 'pad'], ['bk-o-sol', 'solutions']].forEach(function (p) { sv(p[0], o[p[1]], true); });
-  sv('bk-o-pnpos', o.pageNumPos); sv('bk-o-cimgmode', o.coverImgMode); var ig = $('bk-img-grp'); if (ig) ig.classList.toggle('hidden', !bk.coverImage); sv('bk-o-format', o.format); sv('bk-o-covstyle', o.coverStyle); var fh = $('bk-format-hint'); if (fh) fh.classList.toggle('hidden', o.format !== 'a5'); sv('bk-o-notes', o.notes); sv('bk-o-solper', o.solPer);
+  sv('bk-o-pnpos', o.pageNumPos); sv('bk-o-cimgmode', o.coverImgMode); var ig = $('bk-img-grp'); if (ig) ig.classList.toggle('hidden', !bk.coverImage); sv('bk-o-format', o.format); sv('bk-o-covstyle', o.coverStyle); var fh = $('bk-format-hint'); if (fh) fh.classList.toggle('hidden', o.format !== 'a5'); sv('bk-o-notes', o.notes); sv('bk-o-solper', o.solPer); sv('bk-o-solprint', o.solMode === 'print', true); var spg = $('bk-solper-grp'); if (spg) spg.classList.toggle('hidden', o.solMode !== 'print' || !o.solutions); var smg = $('bk-solmode-grp'); if (smg) smg.classList.toggle('hidden', !o.solutions);
   $('bk-accent').innerHTML = ACCENTS.map(function (c) { return '<button type="button" class="bk-swatch" style="background:' + c + '" aria-label="Akzentfarbe ' + (['Blau', 'Orange', 'Grün', 'Violett', 'Pink', 'Graublau'][ACCENTS.indexOf(c)] || c) + '" aria-pressed="' + (o.accent === c) + '" onclick="BK.setAccent(\'' + c + '\')"></button>'; }).join('');
-  document.querySelectorAll('#bk-sort .seg-btn').forEach(function (b) { b.setAttribute('aria-pressed', b.dataset.s === o.sort ? 'true' : 'false'); });
-  $('bk-sort-hint').textContent = { type: 'Sortiert nach Rätselart, innerhalb der Art nach Schwierigkeit.', diff: 'Sortiert nach Schwierigkeit, innerhalb der Stufe nach Rätselart.', manual: 'Eigene Reihenfolge – mit den Pfeilen verschieben.' }[o.sort];
   if (!keepTexts) {
     var types = TYPE_ORDER.filter(function (t) { return items.some(function (i) { return i.type === t; }); }), ti = $('bk-introText');
     if (ti && document.activeElement !== ti) ti.value = introFor(types.map(function (t) { return TYPE_LABEL[t]; }), items.length).join('\n');
@@ -128,7 +126,7 @@ window.BK = {
     fr.onload = function () {
       try {
         var j = JSON.parse(fr.result), d = j.booklet || j; if (!Array.isArray(d.items)) throw new Error('Keine Heft-Datei');
-        bkSave(); d.id = newId(); d.name = (d.name || 'Importiertes Heft'); setBk(d); bkSave(); refreshUI(); bkStatus('Heft „' + bk.name + '“ geladen.', 'success');
+        bkSave(); var cut = d.items.length > BK_MAX; if (cut) d.items = d.items.slice(0, BK_MAX); d.id = newId(); d.name = (d.name || 'Importiertes Heft'); setBk(d); bkSave(); refreshUI(); bkStatus('Heft „' + bk.name + '“ geladen.' + (cut ? ' Es hatte mehr als ' + BK_MAX + ' Rätsel, nur die ersten ' + BK_MAX + ' wurden übernommen.' : ''), cut ? 'warning' : 'success');
       } catch (e) { bkStatus('Die Datei konnte nicht gelesen werden: ' + e.message, 'error'); }
       inp.value = '';
     };
@@ -163,6 +161,8 @@ window.BK = {
   },
   generateAdd: function () {
     var t = $('bk-gen-type').value, cnt = Math.max(1, Math.min(20, +$('bk-gen-count').value || 1)), size = +$('bk-gen-size').value, diff = +$('bk-gen-diff').value, btn = $('bk-gen-btn');
+    if (!bkFree()) { bkStatus('Ein Rätselheft kann höchstens ' + BK_MAX + ' Rätsel enthalten.', 'warning'); return; }
+    if (cnt > bkFree()) { cnt = bkFree(); bkStatus('Es passen nur noch ' + cnt + (cnt === 1 ? ' Rätsel' : ' Rätsel') + ' ins Heft (höchstens ' + BK_MAX + ').', 'info'); }
     btn.disabled = true; bkStatus('Rätsel werden erzeugt …', 'info');
     setTimeout(function () {
       var added = 0, failed = false;
@@ -201,6 +201,7 @@ window.BK = {
   wsFromTab: function () { var A = window.appState; $('bk-ws-words').value = (A && A.ws && A.ws.wordsRaw) || ''; },
   addCurrent: function (type) {
     var A = window.appState, ok = false;
+    if (!bkFree()) { bkStatus('Ein Rätselheft kann höchstens ' + BK_MAX + ' Rätsel enthalten.', 'warning'); return null; }
     if (type === 'sudoku') { var s = A.sudoku; if (s.solution.length) { addItem('sudoku', { n: s.size, subR: s.subR, subC: s.subC, solution: s.solution.map(function (r) { return r.slice(); }), givens: s.givens.map(function (r) { return r.slice(); }) }, Math.max(0, DIFF_KEYS.indexOf(s.difficulty))); ok = true; } }
     else if (type === 'ws') { var w = wsSnapshot(); if (w) { addItem('ws', w, wsDiff(w)); ok = true; } }
     else if (type === 'binoxxo') { var b = BX.current(); if (b) { addItem('binoxxo', { n: b.n, solution: b.solution, givens: b.givens }, b.diff); ok = true; } }
@@ -219,12 +220,11 @@ window.BK = {
     if (i < 0 || j < 0 || j >= bk.items.length) return;
     var t = bk.items[i]; bk.items[i] = bk.items[j]; bk.items[j] = t; refreshUI();
   },
-  setSort: function (s) { if (s === 'manual' && bk.opts.sort !== 'manual') bk.items = displayItems(); bk.opts.sort = s; refreshUI(); },
   setOpt: function (k, v) {
     bk.opts[k] = v; clearTimeout(thumbTimer);
     thumbTimer = setTimeout(function () { renderThumbs(); bkSave(); }, 250);
     if (k === 'coverSudoku' || k === 'coverArt' || k === 'coverUseImage') setTimeout(function () { refreshUI(true); }, 0);
-    if (k === 'toc' || k === 'rules' || k === 'solutions' || k === 'format') setTimeout(function () { refreshUI(); }, 0);
+    if (k === 'toc' || k === 'rules' || k === 'solutions' || k === 'solMode' || k === 'format') setTimeout(function () { refreshUI(); }, 0);
   },
   onCoverFile: function (inp) {
     var f = inp.files && inp.files[0]; if (!f) return;
@@ -296,7 +296,7 @@ window.BK = {
     paint();
   },
   buildPdfBlob: async function (onProgress) {
-    var a5 = bk.opts.format === 'a5', svgs = renderAll().svgs, sheets = sheetsFor(svgs, a5), ctx = { gs: {}, imgs: [] }, pages = [];
+    var a5 = bk.opts.format === 'a5', lsc = window.rsHeftBegin && window.rsHeftBegin(), svgs; try { svgs = renderAll(null, true).svgs; } finally { if (window.rsHeftEnd) window.rsHeftEnd(lsc); } var sheets = sheetsFor(svgs, a5), ctx = { gs: {}, imgs: [] }, pages = [];
     var MM = 72 / 25.4, wmm = a5 ? 297 : 210, hmm = a5 ? 210 : 297, k = a5 ? 148.5 / 210 : 1;
     for (var i = 0; i < sheets.length; i++) {
       if (onProgress) onProgress(i + 1, sheets.length);
@@ -360,7 +360,7 @@ window.BK = {
   },
   printBooklet: function () {
     if (!bk.items.length) { bkStatus('Füge zuerst Rätsel hinzu.', 'warning'); return; }
-    var go = function () { printSvgs(renderAll().svgs, bk.opts.format === 'a5'); };
+    var go = function () { var lsc = window.rsHeftBegin && window.rsHeftBegin(), sv; try { sv = renderAll(null, true).svgs; } finally { if (window.rsHeftEnd) window.rsHeftEnd(lsc); } printSvgs(sv, bk.opts.format === 'a5'); };
     if (bk.opts.format !== 'a5') { go(); return; }
     BK.dialog('<h3 class="section-title" style="margin:0 0 8px">Wichtig für den <strong>A5-Heftdruck</strong></h3><ol style="margin:0;padding-left:20px;line-height:1.6"><li>Papierformat <b>A4</b>, Ausrichtung <b>Querformat</b>.</li><li><b>Beidseitig drucken</b> (Duplex) aktivieren.</li><li>Unbedingt <b>„An der kurzen Seite wenden“</b> (Short Edge / Kurze Kante) wählen – sonst stehen die Rückseiten auf dem Kopf.</li><li>Skalierung <b>100 %</b>, Ränder <b>Keine</b>.</li><li>Blätter in der Reihenfolge ineinanderlegen und <b>in der Mitte falten</b>.</li></ol>', go);
   },
@@ -377,7 +377,7 @@ window.BK = {
   },
   downloadHtml: function () {
     if (!bk.items.length) { bkStatus('Füge zuerst Rätsel hinzu.', 'warning'); return; }
-    var a5 = bk.opts.format === 'a5', svgs = renderAll().svgs;
+    var a5 = bk.opts.format === 'a5', lsc = window.rsHeftBegin && window.rsHeftBegin(), svgs; try { svgs = renderAll(null, true).svgs; } finally { if (window.rsHeftEnd) window.rsHeftEnd(lsc); }
     var html = '<!DOCTYPE html><html lang="de"><head><meta charset="UTF-8"><title>' + esc(bk.opts.title) + '</title><link href="' + location.origin + '/beta/css/fonts.css" rel="stylesheet"><style>' + (a5 ? '@page{size:A4 landscape;margin:0}.pg{width:297mm;height:209mm;display:flex}.pg svg{width:148.5mm;height:210mm}' : '@page{size:A4 portrait;margin:0}.pg{width:210mm;height:296mm}.pg svg{width:210mm;height:296mm}') + '.note{background:#fff3cd;color:#5c4400;font:14px Arial,sans-serif;padding:10px 14px;margin:0}@media print{.note{display:none}}html,body{margin:0;background:#888}.pg{margin:8mm auto;background:#fff;overflow:hidden;page-break-after:always;break-after:page}.pg svg{display:block}@media print{html,body{background:none}.pg{margin:0}}</style></head><body>' + (a5 ? '<p class="note"><b>A5-Heft drucken:</b> A4 Querformat, beidseitig drucken, <b>„An der kurzen Seite wenden“</b> aktivieren, Skalierung 100 %, Ränder keine. Blätter ineinanderlegen und in der Mitte falten.</p>' : '') + sheetsFor(svgs, a5).map(function (s) { return '<div class="pg">' + s.join('') + '</div>'; }).join('') + '</body></html>';
     var a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([html], { type: 'text/html' })); a.download = (bk.opts.title || 'raetselheft').replace(/[^\wäöüÄÖÜß-]+/g, '_') + '.html';
     document.body.appendChild(a); a.click(); a.remove();

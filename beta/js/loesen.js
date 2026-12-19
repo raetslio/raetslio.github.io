@@ -30,9 +30,9 @@
     fetchSheets(id).then(function (rows) {
       busy = false;
       if (!rows || !rows.length || !rows[0].daten) { render(null); msg(ERR, 'warning'); return; }
-      var svg = null; try { svg = window.hvSheet(rows[0].daten, 'sheet2'); } catch (e) {}
-      if (!svg) { render(null); msg('Die Lösungen konnten nicht angezeigt werden.', 'error'); return; }
-      msg(''); render({ svgs: [svg], ablauf: rows[0].ablauf });
+      var svgs = null, dd = rows[0].daten; try { svgs = dd.heft ? window.rsHeftSolutions(dd) : [window.hvSheet(dd, 'sheet2')]; } catch (e) {}
+      if (!svgs || !svgs.length || !svgs[0]) { render(null); msg('Die Lösungen konnten nicht angezeigt werden.', 'error'); return; }
+      msg(''); render({ svgs: svgs, heft: !!dd.heft, ablauf: rows[0].ablauf });
     }).catch(function () { busy = false; render(null); msg(navigator.onLine === false ? 'Keine Verbindung. Zum Anzeigen der Lösungen brauchst du Internet.' : 'Die Lösungen konnten nicht geladen werden. Bitte versuche es gleich noch einmal.', 'error'); });
   }
   function render(row) {
@@ -40,10 +40,10 @@
     box.innerHTML = '';
     if (!row) { res.classList.add('hidden'); return; }
     var d = /^(\d{4})-(\d{2})-(\d{2})/.exec(row.ablauf || '');
-    $('ls-result-note').textContent = 'Lösungen aller Rätsel auf deinem Blatt' + (d ? '. Abrufbar bis ' + d[3] + '.' + d[2] + '.' + d[1] + '.' : '.');
+    $('ls-result-note').textContent = 'Lösungen aller Rätsel auf deinem ' + (row.heft ? 'Heft' : 'Blatt') + (d ? '. Abrufbar bis ' + d[3] + '.' + d[2] + '.' + d[1] + '.' : '.');
     row.svgs.forEach(function (svg, i) {
       var img = new Image(); /* als Bild laden: Skripte im SVG werden nie ausgeführt */
-      img.className = 'ls-sheet'; img.alt = 'Lösungsblatt' + (row.svgs.length > 1 ? ' ' + (i + 1) : '');
+      img.className = 'ls-sheet'; img.alt = 'Lösungsseite' + (row.svgs.length > 1 ? ' ' + (i + 1) : '');
       img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(String(svg));
       box.appendChild(img);
     });

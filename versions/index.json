@@ -4,8 +4,8 @@
  "versions": [
   {
    "v": "27.0.0",
-   "note": "Zwei-Faktor-Anmeldung: „Auf anderem Gerät bestätigen“ wieder entfernt",
-   "added": "2026-12-19T12:51:52Z"
+   "note": "Rätselheft: Reihenfolge nur noch mit Pfeilen, Namen „Art • Stufe • Größe“, Schalter für Lösungsseiten, Support-Wissen",
+   "added": "2026-12-19T13:16:29Z"
   },
   {
    "v": "4.21.0",
