@@ -62,23 +62,30 @@
         if (stage === 'pw') h += field('rs-ra-pw', 'Passwort', 'password', 'current-password');
         else if (stage === 'mfa') h += field('rs-ra-mfa', 'Code aus der Authenticator-App', 'text', 'one-time-code');
         else if (stage === 'send') h += '<p class="muted-note">Wir senden einen Code an ' + esc(user.email) + '.</p>';
+        else if (stage === 'tfsend') h += '<p class="muted-note">Wir senden einen Code an ' + esc(tfTo) + '.</p>';
+        else if (stage === 'tfcode') h += field('rs-ra-tf', 'Code aus der E-Mail', 'text', 'one-time-code');
         else h += field('rs-ra-code', 'Code aus der E-Mail', 'text', 'one-time-code');
-        if (capOn() && stage !== 'code' && stage !== 'mfa') h += '<div id="rs-ra-cap" style="display:flex;justify-content:center;min-height:65px;margin:4px 0"></div>';
-        h += '<div class="rs-confirm-actions"><button type="button" class="btn" id="rs-ra-no">Abbrechen</button><button type="button" class="btn btn-primary" id="rs-ra-ok">' + (stage === 'send' ? 'Code senden' : 'Bestätigen') + '</button></div>';
+        if (capOn() && stage !== 'code' && stage !== 'mfa' && stage !== 'tfsend' && stage !== 'tfcode') h += '<div id="rs-ra-cap" style="display:flex;justify-content:center;min-height:65px;margin:4px 0"></div>';
+        h += '<div class="rs-confirm-actions"><button type="button" class="btn" id="rs-ra-no">Abbrechen</button><button type="button" class="btn btn-primary" id="rs-ra-ok">' + (stage === 'send' || stage === 'tfsend' ? 'Code senden' : 'Bestätigen') + '</button></div>';
         card.innerHTML = h; capDraw(); $('rs-ra-no').onclick = function () { end(false); }; $('rs-ra-ok').onclick = go;
         var f = card.querySelector('input'); if (f) f.focus();
       }
-      var mfaFid = '';
+      var mfaFid = '', tfTo = '';
       /* Mit Zwei-Faktor: Die Bestätigung per Passwort/Code startet eine neue Sitzung auf Stufe 1 – Passwort ändern verlangt aber Stufe 2. */
       async function mfaStep() {
         var a; try { a = await sb.auth.mfa.getAuthenticatorAssuranceLevel(); } catch (x) { return false; }
         var d = a && a.data; if (!d || d.nextLevel !== 'aal2' || d.currentLevel === 'aal2') return false;
-        var f = await mfaFactors(); if (!f.ver) return false;
+        var f = await mfaFactors();
+        if (!f.ver) { /* kein eigener Authenticator: Code per E-Mail (Zweitfaktor "E-Mail") */
+          var ts = await tfCall('state'); if (ts.ok && ts.tokens) await tfApply(ts.tokens);
+          if (!ts.ok || !ts.email) return false;
+          stage = 'tfsend'; tfTo = ts.to || ''; draw(); note('Bitte bestätige noch mit einem Code per E-Mail.', 'info'); return true;
+        }
         mfaFid = f.ver.id; stage = 'mfa'; draw(); note('Bitte gib noch den Code aus deiner Authenticator-App ein.', 'info'); return true;
       }
       async function go() {
         if (busy) return;
-        if (stage !== 'code' && stage !== 'mfa' && capOn() && !capT) { note('Bitte bestätige zuerst das Captcha.', 'warning'); return; }
+        if (stage !== 'code' && stage !== 'mfa' && stage !== 'tfsend' && stage !== 'tfcode' && capOn() && !capT) { note('Bitte bestätige zuerst das Captcha.', 'warning'); return; }
         var o = capOn() ? { captchaToken: capT } : {}; busy = true;
         try {
           if (stage === 'pw') {
@@ -93,6 +100,15 @@
             var s = await sb.auth.signInWithOtp({ email: user.email, options: Object.assign({ shouldCreateUser: false }, o) });
             if (s.error) { note(err(s.error), 'error'); capReset2(); return; }
             stage = 'code'; draw(); note('Wir haben einen Code an ' + user.email + ' geschickt.', 'success');
+          } else if (stage === 'tfsend') {
+            note('Code wird gesendet …', 'info'); var tr = await tfCall('mailsend');
+            if (!tr.ok) { note(tr.error || 'Fehlgeschlagen.', 'error'); return; }
+            stage = 'tfcode'; draw(); note('Wir haben einen Code an ' + (tr.to || tfTo) + ' geschickt.', 'success');
+          } else if (stage === 'tfcode') {
+            var tc = ($('rs-ra-tf').value || '').replace(/\s/g, ''); if (!tc) { note('Bitte den Code aus der E-Mail eingeben.', 'warning'); return; }
+            var tv = await tfCall('mailverify', { code: tc }); if (!tv.ok || !tv.tokens) { note(tv.error || 'Der Code stimmt nicht.', 'error'); return; }
+            if (!(await tfApply(tv.tokens))) { note('Die Sitzung konnte nicht übernommen werden.', 'error'); return; }
+            end(true);
           } else if (stage === 'mfa') {
             var mc = ($('rs-ra-mfa').value || '').replace(/\s/g, ''); if (!mc) { note('Bitte den Code aus deiner Authenticator-App eingeben.', 'warning'); return; }
             var mv = await sb.auth.mfa.challengeAndVerify({ factorId: mfaFid, code: mc });
@@ -135,12 +151,7 @@
       if (r.error) { capReset(); if (r.error.code === 'invalid_credentials' || /invalid login/i.test(r.error.message || '')) await lockFail(e); msg(err(r.error), 'error'); return; }
       lockClear(e);
       try { localStorage.setItem('rs_pw_email', e.toLowerCase()); } catch (x) {}
-      var umd = (r.data && r.data.user && r.data.user.user_metadata) || {};
-      if (umd.otp_required) {
-        /* Passwort stimmt, aber der Code per E-Mail fehlt noch: Sitzung sofort wieder beenden */
-        try { await sb.auth.signOut({ scope: 'local' }); } catch (x) {}
-        otpEmail = e; otpStage = 'send'; capReset(); view = 'otp'; render(); msg('Passwort richtig. Jetzt noch den Code aus der E-Mail eingeben.', 'info'); return;
-      }
+      /* Zweiter Faktor (Authenticator, E-Mail-Code, anderes Gerät) folgt in loggedIn -> mfaCheck (05c-mfa.js) und wird vom Server erzwungen */
       markFresh(); loggedIn(r.data.session); msg('Angemeldet.', 'success'); sync();
     },
     register: async function () {
