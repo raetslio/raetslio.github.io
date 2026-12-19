@@ -326,7 +326,7 @@
     consumeFresh(); loadAvatarCache();
     /* Lokaler Spielstand bleibt auch ohne Anmeldung erhalten */
     try { if (user) localStorage.setItem('rs_cloud_on', '1'); else localStorage.removeItem('rs_cloud_on'); } catch (e) {}
-    renderBtn(); render(); if (user) { try { tfWatch(); } catch (e) {} } /* Anfragen anderer Geräte (05c-mfa.js) */
+    renderBtn(); render();
     if (!user) { toLogin(); return; }
     anonSupport(false); try { document.documentElement.classList.remove('rs-anon-loesen'); } catch (e) {} try { sessionStorage.removeItem('rs_no_autopk'); } catch (e) {}
     reveal();
