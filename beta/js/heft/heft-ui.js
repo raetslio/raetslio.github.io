@@ -6,6 +6,13 @@
 
 var thumbTimer = null;
 var bkOpen = {};
+var bkKeepList = false; /* true: Liste nicht neu zeichnen, damit die Wähler gleiten statt zu springen */
+function bkSetPressed(id, label, v) {
+  var row = document.querySelector('#bk-list .bk-item[data-id="' + id + '"]'); if (!row) return false;
+  var g = row.querySelector('.segmented[aria-label="' + label + '"]'); if (!g) return false;
+  Array.prototype.forEach.call(g.querySelectorAll('.seg-btn'), function (b, k) { b.setAttribute('aria-pressed', String(String(v) === (b.getAttribute('data-v'))) ); });
+  return true;
+}
 var TICON = {"sudoku": "<svg class=\"icon-svg\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><rect x=\"3\" y=\"3\" width=\"18\" height=\"18\" rx=\"3\"/><path d=\"M9 3v18M15 3v18M3 9h18M3 15h18\"/><circle cx=\"6\" cy=\"6\" r=\"1\" fill=\"currentColor\" stroke=\"none\"/><circle cx=\"12\" cy=\"12\" r=\"1\" fill=\"currentColor\" stroke=\"none\"/><circle cx=\"18\" cy=\"18\" r=\"1\" fill=\"currentColor\" stroke=\"none\"/></svg>", "binoxxo": "<svg class=\"icon-svg\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M4 4l6 6M10 4l-6 6\"/><circle cx=\"17\" cy=\"7\" r=\"3.2\"/><circle cx=\"7\" cy=\"17\" r=\"3.2\"/><path d=\"M14 14l6 6M20 14l-6 6\"/></svg>", "ws": "<svg class=\"icon-svg\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><circle cx=\"11\" cy=\"11\" r=\"7\"/><path d=\"M21 21l-4.35-4.35M8.3 14l2.7-6.5 2.7 6.5M9.2 12h3.6\"/></svg>", "maze": "<svg class=\"icon-svg\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><rect x=\"3\" y=\"3\" width=\"18\" height=\"18\" rx=\"2\"/><path d=\"M8 21v-6h5v-4H8V7h8v8\"/></svg>", "hitori": "<svg class=\"icon-svg\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><rect x=\"3\" y=\"3\" width=\"18\" height=\"18\" rx=\"3\"/><path d=\"M3 12h18M12 3v18\"/><rect x=\"3\" y=\"3\" width=\"9\" height=\"9\" rx=\"2\" fill=\"currentColor\" stroke=\"none\"/><rect x=\"12\" y=\"12\" width=\"9\" height=\"9\" rx=\"2\" fill=\"currentColor\" stroke=\"none\"/></svg>", "mauer": "<svg class=\"icon-svg\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M9 3.5h6v5H9zM6 8.5h6v5H6zM12 8.5h6v5h-6zM3 13.5h6v5H3zM9 13.5h6v5H9zM15 13.5h6v5h-6z\"/></svg>", "magic": "<svg class=\"icon-svg\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><rect x=\"3\" y=\"3\" width=\"18\" height=\"18\" rx=\"3\"/><g fill=\"currentColor\" stroke=\"none\"><circle cx=\"7.5\" cy=\"7.5\" r=\"1.4\"/><circle cx=\"12\" cy=\"7.5\" r=\"1.4\"/><circle cx=\"16.5\" cy=\"7.5\" r=\"1.4\"/><circle cx=\"7.5\" cy=\"12\" r=\"1.4\"/><circle cx=\"12\" cy=\"12\" r=\"1.4\"/><circle cx=\"16.5\" cy=\"12\" r=\"1.4\"/><circle cx=\"7.5\" cy=\"16.5\" r=\"1.4\"/><circle cx=\"12\" cy=\"16.5\" r=\"1.4\"/><circle cx=\"16.5\" cy=\"16.5\" r=\"1.4\"/></g></svg>"};
 var ACCENTS = ['#2f6fed', '#e8590c', '#2b9348', '#8a3ffc', '#d6336c', '#3c5a6e'];
 function refreshUI(keepTexts) {
@@ -14,7 +21,7 @@ function refreshUI(keepTexts) {
   var items = displayItems(), el = $('bk-list'), o = bk.opts;
   $('bk-count').textContent = String(items.length);
   if (!items.length) el.innerHTML = '<div class="bk-empty">Noch keine Rätsel. Tippe oben auf „Rätsel hinzufügen“ – das Heft entsteht automatisch.</div>';
-  else el.innerHTML = items.map(function (it, i) {
+  else if (!(bkKeepList && el.querySelectorAll('.bk-item').length === items.length)) el.innerHTML = items.map(function (it, i) {
     var perSeg = segHtml('Rätsel pro Seite', [['auto', 'Auto (' + autoPer(it) + ')'], [1, '1'], [2, '2'], [4, '4']], it.perPage || 'auto', function (v) { return "BK.setPer('" + it.id + "','" + v + "')"; });
     var dSeg = segHtml('Schwierigkeit', DIFFS.map(function (d, k) { return [k, d]; }), it.diff, function (v) { return "BK.setDiff('" + it.id + "'," + v + ')'; });
     var open = bkOpen[it.id] ? ' open' : '';
@@ -93,7 +100,7 @@ function bkMsgPlace() {
 function bkMsgHide() { clearTimeout(bkMsgTimer); if (bkMsgEl) { bkMsgEl.remove(); bkMsgEl = null; } window.removeEventListener('scroll', bkMsgPlace, true); window.removeEventListener('resize', bkMsgPlace); }
 /* Glas-Wähler wie in der unteren Leiste (statt Auswahlliste); opts = [[Wert, Text], …] */
 function segHtml(label, opts, cur, fn) {
-  return '<div class="segmented bk-seg-full" role="group" aria-label="' + label + '">' + opts.map(function (o) { return '<button type="button" class="seg-btn" aria-pressed="' + (String(o[0]) === String(cur)) + '" onclick="if(document.activeElement)document.activeElement.blur();' + fn(o[0]) + '">' + o[1] + '</button>'; }).join('') + '</div>';
+  return '<div class="segmented bk-seg-full" role="group" aria-label="' + label + '">' + opts.map(function (o) { return '<button type="button" class="seg-btn" data-v="' + o[0] + '" aria-pressed="' + (String(o[0]) === String(cur)) + '" onclick="if(document.activeElement)document.activeElement.blur();' + fn(o[0]) + '">' + o[1] + '</button>'; }).join('') + '</div>';
 }
 function bkStatus(msg, kind) { rsTopToast(msg, kind || 'info'); } /* Hinweis oben, wegwischbar (common.js) */
 
@@ -215,8 +222,8 @@ window.BK = {
     return ok;
   },
   rename: function (id, v) { var it = bk.items.filter(function (i) { return i.id === id; })[0]; if (it) { it.name = v.trim() || it.name; refreshUI(); } },
-  setDiff: function (id, v) { var it = bk.items.filter(function (i) { return i.id === id; })[0]; if (it) { it.diff = +v; refreshUI(); } },
-  setPer: function (id, v) { var it = bk.items.filter(function (i) { return i.id === id; })[0]; if (it) { it.perPage = v; refreshUI(); } },
+  setDiff: function (id, v) { var it = bk.items.filter(function (i) { return i.id === id; })[0]; if (it) { it.diff = +v; var ok = bkSetPressed(id, 'Schwierigkeit', v); if (ok) { var row = document.querySelector('#bk-list .bk-item[data-id="' + id + '"]'), dp = row && row.querySelector('.bk-dp'); if (dp) { dp.className = 'bk-dp d' + it.diff; dp.textContent = DIFFS[it.diff]; } var ab = row && row.querySelector('.segmented[aria-label="Rätsel pro Seite"] .seg-btn[data-v="auto"]'); if (ab) ab.textContent = 'Auto (' + autoPer(it) + ')'; } bkKeepList = ok; try { refreshUI(); } finally { bkKeepList = false; } } },
+  setPer: function (id, v) { var it = bk.items.filter(function (i) { return i.id === id; })[0]; if (it) { it.perPage = v; var ok = bkSetPressed(id, 'Rätsel pro Seite', v); bkKeepList = ok; try { refreshUI(); } finally { bkKeepList = false; } } },
   remove: function (id) { bk.items = bk.items.filter(function (i) { return i.id !== id; }); refreshUI(); },
   move: function (id, dir) {
     if (bk.opts.sort !== 'manual') { bk.items = displayItems(); bk.opts.sort = 'manual'; }

@@ -4,8 +4,8 @@
  "versions": [
   {
    "v": "27.0.0",
-   "note": "Rätselheft: runde Punkte, keine doppelte Beschreibung im Druck, Wähler wie untere Leiste",
-   "added": "2026-12-19T13:51:47Z"
+   "note": "Rätselheft: Wähler gleiten statt zu springen, Spalten schrumpfen",
+   "added": "2026-12-19T13:57:03Z"
   },
   {
    "v": "4.21.0",

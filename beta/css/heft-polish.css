@@ -306,3 +306,7 @@ html[data-theme="dark"] #view-heft .segmented.rs-lq { background: #2b3035; }
 #view-heft .segmented.rs-lq .seg-btn, #view-heft .segmented.rs-lq .seg-btn[aria-pressed="true"], #view-heft .segmented.rs-lq .seg-btn.rs-am-hover { background: none; box-shadow: none; transform: none; font-weight: inherit; min-height: 36px; }
 #view-heft .segmented.rs-lq .seg-btn[aria-pressed="true"], #view-heft .segmented.rs-lq .seg-btn.rs-am-hover { color: var(--primary); font-weight: 600; }
 html[data-theme="dark"] #view-heft .segmented.rs-lq .seg-btn[aria-pressed="true"], html[data-theme="dark"] #view-heft .segmented.rs-lq .seg-btn.rs-am-hover { color: #fff; }
+
+/* Spalten dürfen schrumpfen: nichts ragt über den Rand des Wählers hinaus */
+#view-heft .segmented.rs-lq { grid-auto-columns: minmax(0, 1fr); overflow: hidden; }
+#view-heft .segmented.rs-lq .seg-btn { min-width: 0; padding-inline: 4px; overflow: hidden; text-overflow: ellipsis; }
