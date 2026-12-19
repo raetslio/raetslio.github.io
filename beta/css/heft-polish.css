@@ -364,3 +364,12 @@ body > #bk-menu .bk-mname input { background: none !important; box-shadow: none 
 .bk-mhead { margin-top: 10px; }
 
 #bk-add-sec .rs-am-pill { pointer-events: none; }
+
+/* Wähler im Fenster „Rätsel hinzufügen“ wie im Heft und in der unteren Leiste */
+#bk-add-sec .segmented.rs-lq { background: #e4e6e8; padding: 4px; gap: 2px; }
+html[data-theme="dark"] #bk-add-sec .segmented.rs-lq { background: #2b3035; }
+#bk-add-sec .segmented.rs-lq .seg-btn, #bk-add-sec .segmented.rs-lq .seg-btn[aria-pressed="true"], #bk-add-sec .segmented.rs-lq .seg-btn.rs-am-hover { background: none; box-shadow: none; transform: none; font-weight: inherit; min-height: 36px; }
+#bk-add-sec .segmented.rs-lq .seg-btn[aria-pressed="true"], #bk-add-sec .segmented.rs-lq .seg-btn.rs-am-hover { color: var(--primary); font-weight: 600; }
+html[data-theme="dark"] #bk-add-sec .segmented.rs-lq .seg-btn[aria-pressed="true"], html[data-theme="dark"] #bk-add-sec .segmented.rs-lq .seg-btn.rs-am-hover { color: #fff; }
+#bk-add-sec .segmented.rs-lq { grid-auto-columns: minmax(0, 1fr); overflow: hidden; }
+#bk-add-sec .segmented.rs-lq .seg-btn { min-width: 0; padding-inline: 4px; overflow: hidden; text-overflow: ellipsis; }

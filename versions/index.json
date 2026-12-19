@@ -4,8 +4,8 @@
  "versions": [
   {
    "v": "27.0.0",
-   "note": "Rätselheft: Schwierigkeits-Wähler in „Rätsel hinzufügen“ wie die untere Leiste, Tippen funktioniert",
-   "added": "2026-12-19T15:12:20Z"
+   "note": "Rätselheft: Wähler in „Rätsel hinzufügen“ wirklich wie die untere Leiste, Tippen wirkt",
+   "added": "2026-12-19T15:16:15Z"
   },
   {
    "v": "4.21.0",
