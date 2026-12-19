@@ -137,14 +137,21 @@
   v.querySelectorAll('#bk-steps .seg-btn').forEach(function (b) { b.addEventListener('click', function () { tab(b.getAttribute('data-bk-tab')); }); });
 
   var menu = $('bk-menu'), mbtn = $('bk-more-btn');
-  var mbd = $('bk-menu-bd');
-  if (menu.parentNode !== document.body) { document.body.appendChild(mbd); document.body.appendChild(menu); } /* Fenster liegt über der unteren Leiste */
-  function menuOpen(o) { menu.classList.toggle('hidden', !o); mbd.classList.toggle('hidden', !o); mbtn.setAttribute('aria-expanded', o ? 'true' : 'false'); if (!o && document.activeElement && menu.contains(document.activeElement)) document.activeElement.blur(); }
+  var mbd = $('bk-menu-bd'), pick = $('bk-pick'), pbtn = $('bk-pick-btn');
+  if (menu.parentNode !== document.body) { document.body.appendChild(mbd); document.body.appendChild(menu); document.body.appendChild(pick); } /* Fenster liegen über der unteren Leiste */
+  function sheetOpen(el, o) {
+    menu.classList.add('hidden'); pick.classList.add('hidden'); if (o) el.classList.remove('hidden'); mbd.classList.toggle('hidden', !o);
+    mbtn.setAttribute('aria-expanded', o && el === menu ? 'true' : 'false'); pbtn.setAttribute('aria-expanded', o && el === pick ? 'true' : 'false');
+    if (!o && document.activeElement && (menu.contains(document.activeElement) || pick.contains(document.activeElement))) document.activeElement.blur();
+  }
+  function menuOpen(o) { sheetOpen(menu, o); }
   mbtn.addEventListener('click', function () { menuOpen(menu.classList.contains('hidden')); });
-  mbd.addEventListener('click', function () { menuOpen(false); });
+  pbtn.addEventListener('click', function () { if (pick.classList.contains('hidden')) { if (window.bkPickBuild) window.bkPickBuild(); sheetOpen(pick, true); } else sheetOpen(pick, false); });
+  mbd.addEventListener('click', function () { sheetOpen(menu, false); });
   menu.addEventListener('click', function (e) { if (e.target.closest('button')) menuOpen(false); });
+  pick.addEventListener('click', function (e) { if (e.target.closest('button')) sheetOpen(pick, false); });
   menu.addEventListener('change', function (e) { if (e.target.type === 'file') menuOpen(false); });
-  document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !menu.classList.contains('hidden')) { e.stopPropagation(); menuOpen(false); } }, true);
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && (!menu.classList.contains('hidden') || !pick.classList.contains('hidden'))) { e.stopPropagation(); sheetOpen(menu, false); } }, true);
 
   var sel = $('bk-gen-type'), sec = $('bk-add-sec'), tg = $('bk-add-toggle'), touched = false;
   if (sec && sec.parentNode !== document.body) document.body.appendChild(sec); /* Fenster liegt über der unteren Leiste */

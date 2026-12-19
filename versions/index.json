@@ -4,8 +4,8 @@
  "versions": [
   {
    "v": "27.0.0",
-   "note": "Rätselheft: neues Heft-Menü als Fenster von unten mit Symbolen",
-   "added": "2026-12-19T14:07:21Z"
+   "note": "Rätselheft: Heft-Leiste mit Name und Auswahl, Rückfragen kompakt, Zusatzseiten verständlicher",
+   "added": "2026-12-19T14:14:52Z"
   },
   {
    "v": "4.21.0",

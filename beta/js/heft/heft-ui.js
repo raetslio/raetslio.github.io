@@ -6,6 +6,20 @@
 
 var thumbTimer = null;
 var bkOpen = {};
+function bkPillSync() {
+  var t = document.querySelector('#bk-name-btn .bk-pn-t'), c = document.querySelector('#bk-name-btn .bk-pn-c'); if (!t || !c) return;
+  t.textContent = bk.name; c.textContent = displayItems().length + ' Rätsel';
+}
+function bkCountOf(id) { try { var d = JSON.parse(localStorage.getItem(BK_PRE + id) || 'null'); return d && d.items ? d.items.length : 0; } catch (e) { return 0; } }
+window.bkPickBuild = function () {
+  var el = $('bk-pick-list'); if (!el) return;
+  var ck = '<svg class="icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
+  var pl = '<svg class="icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>';
+  el.innerHTML = bkIdx.list.map(function (x) {
+    var cur = x.id === bk.id, n = cur ? displayItems().length : bkCountOf(x.id);
+    return '<button type="button" class="bk-mi' + (cur ? ' bk-cur' : '') + '"' + (cur ? ' aria-current="true"' : '') + ' onclick="BK.switchBooklet(\'' + x.id + '\')"><span class="bk-mt"><b>' + esc(x.name) + '</b><small>' + n + ' Rätsel</small></span>' + (cur ? ck : '') + '</button>';
+  }).join('') + '<button type="button" class="bk-mi" onclick="BK.newBooklet()">' + pl + '<span class="bk-mt"><b>Neues Heft</b></span></button>';
+};
 var bkKeepList = false; /* true: Liste nicht neu zeichnen, damit die Wähler gleiten statt zu springen */
 function bkSetPressed(id, label, v) {
   var row = document.querySelector('#bk-list .bk-item[data-id="' + id + '"]'); if (!row) return false;
@@ -33,6 +47,7 @@ function refreshUI(keepTexts) {
   }).join('');
   var sel = $('bk-sel'); if (sel) { sel.innerHTML = bkIdx.list.map(function (x) { return '<option value="' + x.id + '"' + (x.id === bk.id ? ' selected' : '') + '>' + esc(x.name) + '</option>'; }).join(''); }
   var nm = $('bk-name'); if (nm && document.activeElement !== nm) nm.value = bk.name;
+  bkPillSync();
   $('bk-ex-count').textContent = String(bk.extras.length);
   var exl = $('bk-ex-list');
   if (exl && !(keepTexts && exl.contains(document.activeElement)) && !exl.contains(document.activeElement)) exl.innerHTML = bk.extras.length ? bk.extras.map(function (e, i) {
@@ -115,7 +130,18 @@ window.BK = {
   },
   newBooklet: function () { bkSave(); var f = freshBk('Heft ' + (bkIdx.list.length + 1)); setBk(f); bkSave(); refreshUI(); bkStatus('Neues Heft angelegt.', 'success'); },
   duplicateBooklet: function () { bkSave(); var c = JSON.parse(JSON.stringify(bk)); c.id = newId(); c.name = bk.name + ' (Kopie)'; setBk(c); bkSave(); refreshUI(); bkStatus('Heft dupliziert.', 'success'); },
-  renameBooklet: function (v) { bk.name = v || 'Heft'; var e = bkIdx.list.filter(function (x) { return x.id === bk.id; })[0]; if (e) e.name = bk.name; var o = $('bk-sel').querySelector('option[value="' + bk.id + '"]'); if (o) o.textContent = bk.name; bkSave(); },
+  renameBooklet: function (v) { bk.name = v || 'Heft'; var e = bkIdx.list.filter(function (x) { return x.id === bk.id; })[0]; if (e) e.name = bk.name; var o = $('bk-sel').querySelector('option[value="' + bk.id + '"]'); if (o) o.textContent = bk.name; bkSave(); bkPillSync(); var nm = $('bk-name'); if (nm && document.activeElement !== nm) nm.value = bk.name; },
+  renameDialog: function () {
+    var old = document.getElementById('rs-confirm'); if (old) old.remove();
+    var prev = document.activeElement, m = document.createElement('div');
+    m.id = 'rs-confirm'; m.className = 'modal-backdrop rs-confirm'; m.setAttribute('data-open', 'true'); m.setAttribute('data-rs-confirm', '1'); m.setAttribute('role', 'dialog'); m.setAttribute('aria-modal', 'true');
+    m.innerHTML = '<div class="modal-card"><h2 class="section-title">Heft umbenennen</h2><input class="input-control" type="text" maxlength="40" aria-label="Name des Hefts"><div class="rs-confirm-actions"><button type="button" class="btn" data-a="no">Abbrechen</button><button type="button" class="btn btn-primary" data-a="ok">Speichern</button></div></div>';
+    var inp = m.querySelector('input'); inp.value = bk.name;
+    function end(save) { document.removeEventListener('keydown', key, true); m.remove(); if (save) BK.renameBooklet(inp.value.trim()); if (prev && prev.focus) { try { prev.focus(); } catch (e) {} } }
+    function key(e) { if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); end(false); } else if (e.key === 'Enter' && document.activeElement === inp) { e.preventDefault(); end(true); } }
+    m.addEventListener('click', function (e) { var a = e.target.getAttribute && e.target.getAttribute('data-a'); if (a === 'ok') end(true); else if (a === 'no' || e.target === m) end(false); });
+    document.addEventListener('keydown', key, true); document.body.appendChild(m); inp.focus(); inp.select();
+  },
   deleteBooklet: function () {
     var del = function () {
       try { localStorage.removeItem(BK_PRE + bk.id); } catch (e) {}
@@ -125,7 +151,7 @@ window.BK = {
       if (d) setBk(d); else { setBk(freshBk('Mein Heft')); }
       bkSave(); refreshUI(); bkStatus('Heft gelöscht.', 'success');
     };
-    BK.dialog('<h3 class="section-title" style="margin:0 0 8px">Heft <strong>löschen</strong>?</h3><p>Das Heft „' + esc(bk.name) + '“ wird samt allen Rätseln endgültig gelöscht.</p>', del, 'Heft löschen');
+    rsConfirm('Das Heft „' + bk.name + '“ wird samt allen Rätseln endgültig gelöscht.', { title: 'Heft löschen?', ok: 'Löschen', danger: true }).then(function (v) { if (v) del(); });
   },
   exportBooklet: function () {
     bkSave(); var a = document.createElement('a');
@@ -146,7 +172,7 @@ window.BK = {
   addExtra: function (kind) {
     var t = { text: 'Vorwort', image: 'Bildseite', notes: 'Notizen', record: 'Rekordblatt' }[kind];
     bk.extras.push({ id: newId(), kind: kind, title: t, text: kind === 'text' ? 'Schreibe hier deinen Text. Leere Zeilen trennen Absätze.' : '', image: null, style: 'lines', pos: kind === 'text' ? 'front' : 'end' });
-    refreshUI();
+    refreshUI(); bkStatus(({ text: 'Textseite', image: 'Bildseite', notes: 'Notizseite', record: 'Rekordblatt' })[kind] + ' wurde ins Heft eingefügt.', 'success');
   },
   removeExtra: function (id) { bk.extras = bk.extras.filter(function (e) { return e.id !== id; }); refreshUI(); },
   moveExtra: function (id, dir) { var i = bk.extras.findIndex(function (e) { return e.id === id; }), j = i + dir; if (i < 0 || j < 0 || j >= bk.extras.length) return; var t = bk.extras[i]; bk.extras[i] = bk.extras[j]; bk.extras[j] = t; refreshUI(); },
@@ -264,7 +290,7 @@ window.BK = {
   clearAll: function () {
     var doIt = function () { bk.items = []; bk.counters = {}; bk.cover = null; refreshUI(); bkStatus('Das Heft wurde geleert.', 'success'); };
     if (!bk.items.length) { bkStatus('Das Heft ist bereits leer.', 'info'); return; }
-    BK.dialog('<h3 class="section-title" style="margin:0 0 8px">Alle Rätsel <strong>entfernen</strong>?</h3><p>Alle ' + bk.items.length + ' Rätsel werden aus dem Heft entfernt. Titel und Einstellungen bleiben erhalten.</p>', doIt, 'Alle entfernen');
+    rsConfirm('Alle ' + bk.items.length + ' Rätsel werden aus dem Heft entfernt. Titel und Einstellungen bleiben erhalten.', { title: 'Alle Rätsel entfernen?', ok: 'Entfernen', danger: true }).then(function (v) { if (v) doIt(); });
   },
   zoom: function () {
     var idx = [].slice.call(arguments), d = document.createElement('div'); d.className = 'bk-zoom';
