@@ -74,8 +74,9 @@ function E(name, label, svg, op) {
   var st = elState(name); if (st.hide) return '';
   return '<g data-el="' + name + '"' + ((st.dx || st.dy) ? ' transform="translate(' + (st.dx || 0) + ' ' + (st.dy || 0) + ')"' : '') + '>' + svg + '</g>';
 }
-function coverImageOn() { var o = bk.opts; return !!(o.cover && o.coverArt && o.coverUseImage && bk.coverImage && !elState('art').hide); }
-function coverSudokuOn() { var o = bk.opts; return !!(o.cover && o.coverArt && o.coverSudoku && !coverImageOn() && !elState('art').hide); }
+function coverArtOn() { var o = bk.opts; return !!(o.coverSudoku || (o.coverUseImage && bk.coverImage)); }
+function coverImageOn() { var o = bk.opts; return !!(o.cover && coverArtOn() && o.coverUseImage && bk.coverImage && !elState('art').hide); }
+function coverSudokuOn() { var o = bk.opts; return !!(o.cover && coverArtOn() && o.coverSudoku && !coverImageOn() && !elState('art').hide); }
 var clipN = 0;
 function coverImageSvg(x, y, w, h, r, border) {
   var id = 'cvc' + (clipN++);
@@ -133,7 +134,7 @@ function pencil(cx, cy, rot) {
   return '<g transform="rotate(' + rot + ' ' + cx + ' ' + cy + ')"><rect x="' + (cx - 49) + '" y="' + (cy - 4.5) + '" width="16" height="9" rx="2" fill="#ff8fa3"/><rect x="' + (cx - 35) + '" y="' + (cy - 4.5) + '" width="3" height="9" fill="#bfc5c9"/><rect x="' + (cx - 32) + '" y="' + (cy - 4.5) + '" width="62" height="9" fill="#ffd43b"/><rect x="' + (cx - 32) + '" y="' + (cy - 1.6) + '" width="62" height="1.2" fill="#f08c00"/><polygon points="' + (cx + 30) + ',' + (cy - 4.5) + ' ' + (cx + 49) + ',' + cy + ' ' + (cx + 30) + ',' + (cy + 4.5) + '" fill="#f1d3a8"/><polygon points="' + (cx + 43) + ',' + (cy - 1.4) + ' ' + (cx + 49) + ',' + cy + ' ' + (cx + 43) + ',' + (cy + 1.4) + '" fill="#2b2f33"/></g>';
 }
 function magazineCover(pages) {
-  var items = pages.items, art = bk.opts.coverArt, o = '', FH = 'Outfit, Arial, sans-serif';
+  var items = pages.items, art = coverArtOn(), o = '', FH = 'Outfit, Arial, sans-serif';
   coverReg = [];
   var cimg = coverImageOn(), cfull = cimg && bk.opts.coverImgMode === 'full';
   o += '<rect width="210" height="297" fill="' + ACC + '"/>';
@@ -174,10 +175,10 @@ function magazineCover(pages) {
 }
 function renderPage(pg, pages) {
   var o = '', n = pg.n, H = { w: 800, fill: ACC, ff: 'Outfit, Arial, sans-serif' };
-  if (pg.kind === 'cover' && bk.opts.coverStyle === 'magazin') return magazineCover(pages);
+  if (pg.kind === 'cover' && true) return magazineCover(pages);
   if (pg.kind === 'cover') {
     coverReg = [];
-    var items = pages.items, bold = bk.opts.coverStyle !== 'light', art = bk.opts.coverArt;
+    var items = pages.items, bold = true, art = coverArtOn();
     var BG = bold ? ACC : '#fff', FG = bold ? '#fff' : INK, TILE = bold ? '#fff' : ACC, SUB = bold ? '#fff' : MUTED, FH = 'Outfit, Arial, sans-serif';
     var cimg2 = coverImageOn(), cfull2 = cimg2 && bk.opts.coverImgMode === 'full';
     o += '<rect width="210" height="297" fill="' + BG + '"/>';

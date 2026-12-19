@@ -4,8 +4,8 @@
  "versions": [
   {
    "v": "27.0.0",
-   "note": "Rätselheft: Menü ohne Strich und Gruppentitel, „Anleitung zum Heft“ entfernt",
-   "added": "2026-12-19T14:22:37Z"
+   "note": "Rätselheft: Cover immer Magazin, nur noch Sudoku-Schalter, Auffüllen standardmäßig aus",
+   "added": "2026-12-19T14:36:29Z"
   },
   {
    "v": "4.21.0",

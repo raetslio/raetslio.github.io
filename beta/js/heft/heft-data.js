@@ -5,7 +5,7 @@
 'use strict';
 
 var BK_KEY = 'raetsel_heft_v1', BK_IDX = 'raetsel_hefte_v2', BK_PRE = 'raetsel_heft_v2_';
-function defaultOpts() { return { title: 'Mein Rätselheft', subtitle: 'Rätselspaß für zwischendurch', owner: '', sort: 'manual', coverEl: {}, coverUseImage: false, coverImgMode: 'card', coverSudoku: true, format: 'a4', coverStyle: 'magazin', cover: true, coverArt: true, rules: true, rulesOff: {}, rulesText: {}, toc: true, pageNumbers: true, pageNumPos: 'center', runHeader: true, showMeta: true, notes: 0, pad: true, solutions: true, solMode: 'qr', solPer: 4, accent: '#2f6fed' }; }
+function defaultOpts() { return { title: 'Mein Rätselheft', subtitle: 'Rätselspaß für zwischendurch', owner: '', sort: 'manual', coverEl: {}, coverUseImage: false, coverImgMode: 'card', coverSudoku: true, format: 'a4', coverStyle: 'magazin', cover: true, coverArt: true, rules: true, rulesOff: {}, rulesText: {}, toc: true, pageNumbers: true, pageNumPos: 'center', runHeader: true, showMeta: true, notes: 0, pad: false, solutions: true, solMode: 'qr', solPer: 4, accent: '#2f6fed' }; }
 function freshBk(name) { return { id: newId(), name: name || 'Mein Heft', items: [], opts: defaultOpts(), counters: {}, cover: null, coverImage: null, extras: [] }; }
 var bk = freshBk('Mein Heft'), bkIdx = { current: null, list: [] };
 function idxSave() { try { localStorage.setItem(BK_IDX, JSON.stringify(bkIdx)); } catch (e) {} }
@@ -20,7 +20,7 @@ function bkSave() {
 function setBk(d) {
   var f = freshBk(d.name); Object.keys(f).forEach(function (k) { bk[k] = d[k] !== undefined ? d[k] : f[k]; });
   var so = d.opts || {}; if ('instructions' in so) { so.rules = so.instructions; delete so.instructions; }
-  bk.opts = Object.assign(defaultOpts(), so); bk.opts.rulesOff = bk.opts.rulesOff || {}; bk.opts.rulesText = bk.opts.rulesText || {}; bk.opts.coverEl = bk.opts.coverEl || {};
+  bk.opts = Object.assign(defaultOpts(), so); bk.opts.rulesOff = bk.opts.rulesOff || {}; bk.opts.rulesText = bk.opts.rulesText || {}; bk.opts.coverEl = bk.opts.coverEl || {}; bk.opts.coverStyle = 'magazin'; bk.opts.runHeader = true; bk.opts.showMeta = true;
   bk.items = d.items || []; if (so.sort === 'type' || so.sort === 'diff') { bk.items = legacySort(bk.items, so.sort); bk.opts.sort = 'manual'; } bk.counters = d.counters || {}; bk.extras = d.extras || []; bk.id = d.id || f.id;
 }
 function bkLoad() {
