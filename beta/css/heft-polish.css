@@ -355,3 +355,8 @@ body > #bk-menu .bk-mname input { background: none !important; box-shadow: none 
 .bk-pn:active, .bk-pc:active { background: color-mix(in srgb, var(--on-surface) 10%, transparent); }
 @media (max-width: 640px) { .bk-heftsel .bk-pillgrp { flex: 1; min-width: 0; max-width: none; } }
 .bk-exadd svg { width: 16px; height: 16px; margin-right: 6px; vertical-align: -3px; }
+
+/* Heft-Menü: ohne Griff, Gruppen ohne Titel (wie in den Einstellungen), nur Abstand zwischen den Karten */
+.bk-grab { display: none; }
+.bk-mgrp + .bk-mgrp { margin-top: 12px; }
+.bk-mhead { margin-top: 10px; }

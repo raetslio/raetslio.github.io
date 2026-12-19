@@ -31,10 +31,3 @@ var RULES = {
     'Jede Zeile, jede Spalte und beide Diagonalen ergeben dieselbe Summe – die magische Zahl (3×3: 15, 4×4: 34, 5×5: 65, 6×6: 111, 7×7: 175).',
     'Tipp: Suche eine Zeile, Spalte oder Diagonale, in der nur noch eine Zahl fehlt, und rechne sie aus. Die magische Zahl minus die anderen Zahlen ergibt die fehlende Zahl.']
 };
-var HEFT_INTRO = function (types, count) {
-  return ['Willkommen in deinem Rätselheft! Auf den folgenden Seiten warten ' + count + (count === 1 ? ' Rätsel' : ' Rätsel') + ' der Arten ' + types.join(', ') + '.',
-    'So ist das Heft aufgebaut: Zuerst kommen Inhaltsverzeichnis und Spielregeln, danach die Rätsel, am Ende die Lösungen. Jedes Rätsel hat eine Nummer und einen Namen – unter der gleichen Nummer findest du hinten die Lösung.',
-    'Schwierigkeit: Jedes Rätsel ist mit einer Stufe gekennzeichnet: Leicht, Mittel, Schwer oder Experte. Starte am besten mit einer leichten Stufe und steigere dich.',
-    'Je nach Größe stehen ein, zwei oder vier Rätsel auf einer Seite. Die Lösungen sind verkleinert, vier pro Seite.',
-    'Tipps: Arbeite mit Bleistift und Radiergummi. Schaue erst in die Lösungen, wenn du es wirklich versucht hast – und freu dich über jedes gelöste Rätsel!'];
-};

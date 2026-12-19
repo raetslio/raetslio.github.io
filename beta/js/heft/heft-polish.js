@@ -185,7 +185,7 @@
   var vals = {
     'Titelseite': function () { return el('bk-o-cover').checked ? txt('bk-o-covstyle').replace(/ \(.*\)/, '') : 'Aus'; },
     'Seiten & Layout': function () { return el('bk-o-format').value === 'a5' ? 'A5-Heft' : 'A4'; },
-    'Anleitungen & Inhalt': function () { return ['bk-o-intro', 'bk-o-rules', 'bk-o-toc'].filter(function (i) { return el(i).checked; }).length + ' von 3 an'; },
+    'Anleitungen & Inhalt': function () { return ['bk-o-rules', 'bk-o-toc'].filter(function (i) { return el(i).checked; }).length + ' von 2 an'; },
     'Lösungen': function () { return !el('bk-o-sol').checked ? 'Aus' : el('bk-o-solprint').checked ? el('bk-o-solper').value + ' pro Seite' : 'QR-Code'; }
   };
   groups.forEach(function (g) {

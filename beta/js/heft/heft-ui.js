@@ -62,12 +62,11 @@ function refreshUI(keepTexts) {
   }).join('') : '<div class="bk-empty">Noch keine Zusatzseiten.</div>';
   var sv = function (id, v, chk) { var e = $(id); if (!e || document.activeElement === e) return; if (chk) e.checked = !!v; else e.value = v; };
   sv('bk-title', o.title); sv('bk-subtitle', o.subtitle); sv('bk-owner', o.owner);
-  [['bk-o-cover', 'cover'], ['bk-o-art', 'coverArt'], ['bk-o-csud', 'coverSudoku'], ['bk-o-cimg', 'coverUseImage'], ['bk-o-intro', 'intro'], ['bk-o-rules', 'rules'], ['bk-o-toc', 'toc'], ['bk-o-pn', 'pageNumbers'], ['bk-o-run', 'runHeader'], ['bk-o-meta', 'showMeta'], ['bk-o-pad', 'pad'], ['bk-o-sol', 'solutions']].forEach(function (p) { sv(p[0], o[p[1]], true); });
+  [['bk-o-cover', 'cover'], ['bk-o-art', 'coverArt'], ['bk-o-csud', 'coverSudoku'], ['bk-o-cimg', 'coverUseImage'], ['bk-o-rules', 'rules'], ['bk-o-toc', 'toc'], ['bk-o-pn', 'pageNumbers'], ['bk-o-run', 'runHeader'], ['bk-o-meta', 'showMeta'], ['bk-o-pad', 'pad'], ['bk-o-sol', 'solutions']].forEach(function (p) { sv(p[0], o[p[1]], true); });
   sv('bk-o-pnpos', o.pageNumPos); sv('bk-o-cimgmode', o.coverImgMode); var ig = $('bk-img-grp'); if (ig) ig.classList.toggle('hidden', !bk.coverImage); sv('bk-o-format', o.format); sv('bk-o-covstyle', o.coverStyle); var fh = $('bk-format-hint'); if (fh) fh.classList.toggle('hidden', o.format !== 'a5'); sv('bk-o-notes', o.notes); sv('bk-o-solper', o.solPer); sv('bk-o-solprint', o.solMode === 'print', true); var spg = $('bk-solper-grp'); if (spg) spg.classList.toggle('hidden', o.solMode !== 'print' || !o.solutions); var smg = $('bk-solmode-grp'); if (smg) smg.classList.toggle('hidden', !o.solutions);
   $('bk-accent').innerHTML = ACCENTS.map(function (c) { return '<button type="button" class="bk-swatch" style="background:' + c + '" aria-label="Akzentfarbe ' + (['Blau', 'Orange', 'Grün', 'Violett', 'Pink', 'Graublau'][ACCENTS.indexOf(c)] || c) + '" aria-pressed="' + (o.accent === c) + '" onclick="BK.setAccent(\'' + c + '\')"></button>'; }).join('');
   if (!keepTexts) {
-    var types = TYPE_ORDER.filter(function (t) { return items.some(function (i) { return i.type === t; }); }), ti = $('bk-introText');
-    if (ti && document.activeElement !== ti) ti.value = introFor(types.map(function (t) { return TYPE_LABEL[t]; }), items.length).join('\n');
+    var types = TYPE_ORDER.filter(function (t) { return items.some(function (i) { return i.type === t; }); });
     var box = $('bk-rules-ui');
     if (box && !box.contains(document.activeElement)) box.innerHTML = types.map(function (t) {
       return '<div class="bk-rule"><label class="check-item"><input type="checkbox" ' + (!o.rulesOff[t] ? 'checked' : '') + ' onchange="BK.toggleRule(\'' + t + '\',this.checked)"><span>' + TYPE_LABEL[t] + '</span></label><textarea class="textarea-control" rows="5" oninput="BK.setRules(\'' + t + '\',this.value)" aria-label="Spielregeln ' + TYPE_LABEL[t] + '">' + esc(rulesFor(t).join('\n')) + '</textarea><button type="button" class="btn btn-sm" onclick="BK.resetRules(\'' + t + '\')">Standardtext wiederherstellen</button></div>';
@@ -286,7 +285,6 @@ window.BK = {
   toggleRule: function (t, on) { bk.opts.rulesOff[t] = !on; refreshUI(true); },
   setRules: function (t, v) { bk.opts.rulesText[t] = v; clearTimeout(thumbTimer); thumbTimer = setTimeout(function () { renderThumbs(); bkSave(); }, 300); },
   resetRules: function (t) { delete bk.opts.rulesText[t]; var b = $('bk-rules-ui'); if (b) b.innerHTML = ''; refreshUI(); },
-  resetIntro: function () { bk.opts.introText = ''; var t = $('bk-introText'); if (t) t.blur(); refreshUI(); },
   clearAll: function () {
     var doIt = function () { bk.items = []; bk.counters = {}; bk.cover = null; refreshUI(); bkStatus('Das Heft wurde geleert.', 'success'); };
     if (!bk.items.length) { bkStatus('Das Heft ist bereits leer.', 'info'); return; }

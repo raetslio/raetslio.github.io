@@ -4,8 +4,8 @@
  "versions": [
   {
    "v": "27.0.0",
-   "note": "Rätselheft: Heft-Leiste mit Name und Auswahl, Rückfragen kompakt, Zusatzseiten verständlicher",
-   "added": "2026-12-19T14:14:52Z"
+   "note": "Rätselheft: Menü ohne Strich und Gruppentitel, „Anleitung zum Heft“ entfernt",
+   "added": "2026-12-19T14:22:37Z"
   },
   {
    "v": "4.21.0",

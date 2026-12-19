@@ -5,17 +5,6 @@
 'use strict';
 
 function paras(s) { return String(s).split('\n').map(function (x) { return x.trim(); }).filter(Boolean); }
-HEFT_INTRO = function (types, count) {
-  var o = bk.opts, order = [];
-  if (o.toc) order.push('Inhaltsverzeichnis'); if (o.rules) order.push('Spielregeln');
-  var l = ['Willkommen in deinem Rätselheft! Auf den folgenden Seiten warten ' + count + (count === 1 ? ' Rätsel' : ' Rätsel') + ' der Arten ' + types.join(', ') + '.'];
-  l.push('So ist das Heft aufgebaut: ' + (order.length ? 'Zuerst ' + order.join(' und ') + ', danach' : 'Zuerst') + ' die Rätsel' + (o.solutions ? (o.solMode === 'print' ? ', am Ende die Lösungen. Unter der gleichen Nummer wie das Rätsel findest du hinten die Lösung.' : ', ganz am Ende eine Seite mit QR-Code und Kurzcode. Damit rufst du online die Lösungen aller Rätsel ab.') : '.') + ' Jedes Rätsel hat eine Nummer und einen Namen.');
-  l.push('Jedes Rätsel ist mit einer Schwierigkeit gekennzeichnet: Leicht, Mittel, Schwer oder Experte. Starte am besten leicht und steigere dich.');
-  l.push('Je nach Größe stehen ein, zwei oder vier Rätsel auf einer Seite.');
-  l.push('Tipp: Arbeite mit Bleistift und Radiergummi und freu dich über jedes gelöste Rätsel!');
-  return l;
-};
-function introFor(types, count) { var c = bk.opts.introText; return c && c.trim() ? paras(c) : HEFT_INTRO(types, count); }
 function rulesFor(t) { var c = (bk.opts.rulesText || {})[t]; return c && c.trim() ? paras(c) : RULES[t]; }
 function recPer() { return (bk.opts.solutions && bk.opts.solMode !== 'print') ? 18 : 22; } /* 18 Zeilen, damit unten Platz für QR-Code und Kurzcode bleibt */
 function buildPages(single) {
@@ -31,7 +20,6 @@ function buildPages(single) {
   TYPE_ORDER.forEach(function (t) { if (items.some(function (i) { return i.type === t; })) types.push(t); });
   if (single) { single[0].no = ''; return [{ kind: 'ab', item: single[0], noHeader: true, noNumber: true }, { kind: 'sol', per: 1, items: [single[0]], noHeader: true, noNumber: true }]; }
   if (o.cover) pages.push({ kind: 'cover' });
-  if (o.intro) pages.push({ kind: 'intro', running: 'Anleitung zum Heft' });
   if (o.toc) { var tp = Math.max(1, Math.ceil(items.length / 34)); for (var i = 0; i < tp; i++) pages.push({ kind: 'toc', part: i, running: 'Inhalt' }); }
   if (o.rules) {
     var cur = null, usedY = 0;
@@ -224,9 +212,7 @@ function renderPage(pg, pages) {
     return pageWrap(o);
   }
   o += chrome(pg, n);
-  if (pg.kind === 'intro') {
-    o += T(15, 30, 'Anleitung zum Heft', 8, H) + textBlock(introFor(pages.typeNames, pages.items.length), 15, 44, 180, 3.8, 3.5).svg;
-  } else if (pg.kind === 'toc') {
+  if (pg.kind === 'toc') {
     o += T(15, 30, 'Inhalt', 8, H);
     var y = 44;
     pages.items.slice(pg.part * 34, pg.part * 34 + 34).forEach(function (it) {
