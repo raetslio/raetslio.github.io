@@ -671,6 +671,7 @@ main:focus { outline: none; }
 .rl-svg:focus-visible { outline: 3px solid var(--focus); }
 .rl-cell { fill: var(--surface-container-low); stroke: color-mix(in srgb, var(--on-surface) 22%, transparent); stroke-width: .25; }
 .rl-cell.rl-r { fill: color-mix(in srgb, var(--surface-container-low) 86%, var(--secondary)); }
+.rl-cell.rl-r2 { fill: color-mix(in srgb, var(--surface-container-low) 86%, var(--tertiary)); }
 .rl-cell.rl-wall { fill: var(--on-surface); }
 .rl-x { stroke: var(--surface-container-low); stroke-width: .7; stroke-linecap: round; opacity: .7; fill: none; }
 .rl-axis { stroke: var(--on-surface); stroke-width: .5; stroke-dasharray: 1.6 1.2; opacity: .8; }
@@ -678,6 +679,10 @@ main:focus { outline: none; }
 .rl-line { fill: none; stroke-width: 3.2; stroke-linecap: round; stroke-linejoin: round; opacity: .9; }
 .rl-pl { stroke: var(--primary); }
 .rl-ql { stroke: var(--secondary); stroke-dasharray: 3.6 2.8; stroke-linecap: butt; stroke-width: 3; }
+.rl-q2 { stroke: var(--tertiary); stroke-dasharray: 1.2 2.2; stroke-linecap: round; stroke-width: 3; }
+.rl-m3 { fill: color-mix(in srgb, var(--tertiary) 26%, var(--surface-container-low)); stroke-dasharray: .6 .9; }
+.rl-star { font: 700 6px sans-serif; fill: var(--on-surface); opacity: .5; pointer-events: none; }
+.rl-star.rl-on { fill: var(--positive, #1b7a34); opacity: 1; }
 .rl-m { stroke: var(--on-surface); stroke-width: .5; }
 .rl-mp { fill: var(--surface-container-low); }
 .rl-mq { fill: color-mix(in srgb, var(--secondary) 22%, var(--surface-container-low)); stroke-dasharray: 1 .7; }
