@@ -4,8 +4,8 @@
  "versions": [
   {
    "v": "27.0.0",
-   "note": "Sudoku-Neigung: persönliche Kalibrierung",
-   "added": "2026-12-19T08:05:55Z"
+   "note": "Sudoku-Neigung: Kalibrierung öffnet sich wirklich (3 Fehler behoben)",
+   "added": "2026-12-19T08:18:28Z"
   },
   {
    "v": "4.21.0",

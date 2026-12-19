@@ -31,7 +31,7 @@
     var t = document.getElementById('rs-motion-toast');
     if (!t) {
       t = document.createElement('div'); t.id = 'rs-motion-toast'; t.setAttribute('role', 'alert');
-      t.style.cssText = 'position:fixed;left:12px;right:12px;bottom:84px;z-index:99999;max-width:420px;margin:0 auto;padding:12px 14px;border-radius:12px;background:#b3261e;color:#fff;font:500 .92rem/1.35 system-ui,sans-serif;box-shadow:0 6px 24px rgba(0,0,0,.25)';
+      t.style.cssText = 'position:fixed;left:12px;right:12px;bottom:84px;z-index:2147483646;max-width:420px;margin:0 auto;padding:12px 14px;border-radius:12px;background:#b3261e;color:#fff;font:500 .92rem/1.35 system-ui,sans-serif;box-shadow:0 6px 24px rgba(0,0,0,.25)';
       document.body.appendChild(t);
     }
     t.textContent = msg; t.style.display = 'block';
@@ -83,6 +83,7 @@
      langsame Änderung der Haltung wird mitgenommen und löst nichts aus. Es gibt keine Sperr-/Neu-Setzen-Sonderfälle mehr. */
   var sm = null, dbg = null, reps = 0, lastT = 0, lastTrig = '', oldBase = null, TAU = 4000;
   /* ---------- Kalibrierung: jede Richtung 2x vormachen, Schwelle = 60 % des eigenen Ausschlags (12 bis 40 Grad) ---------- */
+  /* z-index 2147483646 ist Absicht: css/modals.css blendet auf Konto-/Login-Seiten alle direkten body-Kinder aus, außer solche mit diesem Wert im style. */
   var calib = null;
   var CSTEPS = [
     { k: 'l', name: 'Nach links', how: 'Drehe das Handy so nach links, wie du es zum Wechseln des Feldes machen würdest, und bringe es dann wieder in die Ausgangshaltung.' },
@@ -96,7 +97,7 @@
     var o = document.getElementById('rs-motion-cal');
     if (!o) {
       o = document.createElement('div'); o.id = 'rs-motion-cal'; o.setAttribute('role', 'dialog'); o.setAttribute('aria-modal', 'true');
-      o.style.cssText = 'position:fixed;inset:0;z-index:99998;background:rgba(0,0,0,.55);display:flex;align-items:center;justify-content:center;padding:16px';
+      o.style.cssText = 'position:fixed;inset:0;z-index:2147483646;background:rgba(0,0,0,.55);display:flex;align-items:center;justify-content:center;padding:16px';
       document.body.appendChild(o);
     }
     var c = calib, h = '', B = function (id, txt, pri) { return '<button type="button" id="' + id + '" class="btn btn-sm' + (pri ? ' btn-primary' : '') + '" style="margin:4px 6px 0 0">' + txt + '</button>'; };
@@ -119,7 +120,7 @@
     if ($('rsmc-save')) $('rsmc-save').onclick = function () { cal = { l: c.res.l, r: c.res.r, u: c.res.u, d: c.res.d }; try { localStorage.setItem(CKEY, JSON.stringify(cal)); } catch (e) {} closeCal(); };
   }
   function calNext() {
-    var c = calib; c.i++; c.round = 0; c.peak = 0; c.re = false; if (sm) base = sm; /* neue Ausgangshaltung für die nächste Richtung */
+    var c = calib; c.i++; c.round = 0; c.peak = 0; /* Ausgangshaltung bleibt die vom Start (das Handy ist am Rundenende noch leicht geneigt, daher hier nicht neu setzen) */
     if (c.i >= CSTEPS.length) {
       c.phase = 'done';
       ['l', 'r', 'u', 'd'].forEach(function (k) {
@@ -132,6 +133,14 @@
   }
   function calibrate() {
     if (!get() || supported !== true) return;
+    /* Unter iOS muss die Erlaubnis in dieser Sitzung beim Tippen angefragt werden (sonst kommen keine Messwerte). Das gilt auch in den Einstellungen. */
+    if (needsPerm) {
+      var denyCal = function () { disable(); setDenied(true); try { window.RSAUTH.motionReady(); } catch (e) {} };
+      try { DeviceOrientationEvent.requestPermission().then(function (r) { if (r === 'granted') openCal(); else denyCal(); }, denyCal); } catch (e) { denyCal(); }
+    } else openCal();
+  }
+  function openCal() {
+    if (document.getElementById('rs-motion-cal')) return; /* schon offen (Doppeltipp) */
     if (!listening) start();
     calib = {
       phase: 'intro', i: 0, round: 0, peak: 0, peaks: { l: [], r: [], u: [], d: [] }, res: {},
