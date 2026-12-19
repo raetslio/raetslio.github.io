@@ -1463,7 +1463,7 @@
       if (wasSetup) setTimeout(checkImport, 1500);
     },
     passkeyRename: async function (id) {
-      var n = prompt('Neuer Name für diesen Zugang (z. B. „iPhone“):', ''); if (n === null) return;
+      var n = await rsPrompt('Neuer Name für diesen Zugang (z. B. „iPhone“):', { title: 'Zugang umbenennen', ok: 'Speichern' }); if (n === null) return;
       n = n.trim().slice(0, 120); if (!n) return;
       var r; try { r = await sb.auth.passkey.update({ passkeyId: id, friendlyName: n }); } catch (x) { r = { error: x }; }
       if (r && r.error) { msg(pkErr(r.error), 'error'); return; }
@@ -1796,12 +1796,12 @@
         mfaPw = v.proof; mfaAskFor = ''; RSAUTH.mfaStart(); return;
       }
       if (what === 'codes') {
-        if (!confirm('Neue Codes erzeugen? Die alten Codes werden ungültig.')) return;
+        if (!(await rsConfirm('Die alten Codes werden ungültig.', { title: 'Neue Codes erzeugen?', ok: 'Erzeugen' }))) return;
         var k = await mfaCall('create', cred); if (!k.ok) { msg(k.error || 'Fehlgeschlagen.', 'error'); return; }
         mfaAskFor = ''; mfaCodes = k.codes; msg(''); mfaLoad(); return;
       }
       if (what === 'off') {
-        if (!confirm('Die Authenticator-App wirklich ausschalten?')) return;
+        if (!(await rsConfirm('Danach brauchst du die App nicht mehr zum Anmelden.', { title: 'Authenticator-App ausschalten?', ok: 'Ausschalten', danger: true }))) return;
         var d = await mfaCall('disable', cred); if (!d.ok) { msg(d.error || 'Fehlgeschlagen.', 'error'); return; }
         mfaAskFor = ''; msg('Authenticator-App ist ausgeschaltet.', 'success'); mfaLoad();
       }

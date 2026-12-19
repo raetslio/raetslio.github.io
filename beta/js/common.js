@@ -105,6 +105,31 @@ function rsCheck(id, wrong, empty, solved, hint, detail) {
     });
   };
 
+  /* Eingabedialog im gleichen Stil wie rsConfirm (Ersatz für prompt): gibt ein Promise<string|null> zurück. */
+  window.rsPrompt = function (text, opt) {
+    opt = opt || {};
+    return new Promise(function (resolve) {
+      var prev = document.activeElement, old = document.getElementById('rs-confirm'); if (old) old.remove();
+      var m = document.createElement('div');
+      m.id = 'rs-confirm'; m.className = 'modal-backdrop rs-confirm'; m.setAttribute('data-open', 'true'); m.setAttribute('data-rs-confirm', '1');
+      m.setAttribute('role', 'dialog'); m.setAttribute('aria-modal', 'true');
+      var card = document.createElement('div'); card.className = 'modal-card';
+      var h = document.createElement('h2'); h.className = 'section-title'; h.textContent = opt.title || 'Eingabe';
+      var p = document.createElement('p'); p.textContent = text;
+      var inp = document.createElement('input'); inp.type = 'text'; inp.className = 'input-control'; inp.maxLength = opt.max || 120; inp.value = opt.value || ''; inp.setAttribute('aria-label', opt.title || 'Eingabe');
+      var row = document.createElement('div'); row.className = 'rs-confirm-actions';
+      var no = document.createElement('button'); no.type = 'button'; no.className = 'btn'; no.textContent = opt.cancel || 'Abbrechen';
+      var ok = document.createElement('button'); ok.type = 'button'; ok.className = 'btn btn-primary'; ok.textContent = opt.ok || 'OK';
+      row.appendChild(no); row.appendChild(ok); card.appendChild(h); card.appendChild(p); card.appendChild(inp); card.appendChild(row); m.appendChild(card);
+      function end(v) { document.removeEventListener('keydown', key, true); m.remove(); if (prev && prev.focus) { try { prev.focus(); } catch (e) {} } resolve(v); }
+      function key(e) { if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); end(null); } else if (e.key === 'Enter' && document.activeElement === inp) { e.preventDefault(); end(inp.value); } }
+      no.onclick = function () { end(null); }; ok.onclick = function () { end(inp.value); };
+      m.onclick = function (e) { if (e.target === m) end(null); };
+      document.addEventListener('keydown', key, true);
+      document.body.appendChild(m); inp.focus();
+    });
+  };
+
   /* Vorhandene Dialoge: Fokus hinein, Tab bleibt im Dialog, Escape schließt, Fokus kehrt zurück */
   var returnTo = null;
   function openModal() { return Array.prototype.filter.call(document.querySelectorAll('.modal-backdrop[data-open="true"]'), function (m) { return !m.hasAttribute('data-rs-confirm'); }).pop(); }

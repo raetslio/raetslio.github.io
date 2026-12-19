@@ -4,8 +4,8 @@
  "versions": [
   {
    "v": "27.0.0",
-   "note": "Rätselheft: Wähler in „Rätsel hinzufügen“ wirklich wie die untere Leiste, Tippen wirkt",
-   "added": "2026-12-19T15:16:15Z"
+   "note": "Rätselheft: Wartungssperre entfernt, Systemabfragen im App-Stil, Druckhinweis-Fenster angeglichen",
+   "added": "2026-12-19T16:52:59Z"
   },
   {
    "v": "4.21.0",

@@ -208,12 +208,12 @@
         mfaPw = v.proof; mfaAskFor = ''; RSAUTH.mfaStart(); return;
       }
       if (what === 'codes') {
-        if (!confirm('Neue Codes erzeugen? Die alten Codes werden ungültig.')) return;
+        if (!(await rsConfirm('Die alten Codes werden ungültig.', { title: 'Neue Codes erzeugen?', ok: 'Erzeugen' }))) return;
         var k = await mfaCall('create', cred); if (!k.ok) { msg(k.error || 'Fehlgeschlagen.', 'error'); return; }
         mfaAskFor = ''; mfaCodes = k.codes; msg(''); mfaLoad(); return;
       }
       if (what === 'off') {
-        if (!confirm('Die Authenticator-App wirklich ausschalten?')) return;
+        if (!(await rsConfirm('Danach brauchst du die App nicht mehr zum Anmelden.', { title: 'Authenticator-App ausschalten?', ok: 'Ausschalten', danger: true }))) return;
         var d = await mfaCall('disable', cred); if (!d.ok) { msg(d.error || 'Fehlgeschlagen.', 'error'); return; }
         mfaAskFor = ''; msg('Authenticator-App ist ausgeschaltet.', 'success'); mfaLoad();
       }

@@ -395,10 +395,14 @@ window.BK = {
     BK.dialog('<h3 class="section-title" style="margin:0 0 8px">PDF für den <strong>A5-Heftdruck</strong></h3><p>Das PDF hat A4-Querformat-Blätter mit je zwei A5-Seiten. Beim Drucken unbedingt:</p><ol style="margin:0;padding-left:20px;line-height:1.6"><li><b>Beidseitig drucken</b> (Duplex) aktivieren.</li><li><b>„An der kurzen Seite wenden“</b> (Short Edge) wählen.</li><li>Skalierung <b>100 %</b> (nicht „Anpassen“).</li><li>Blätter ineinanderlegen und in der Mitte falten.</li></ol>', go, 'PDF erstellen');
   },
   dialog: function (html, ok, label) {
-    var d = document.createElement('div'); d.className = 'bk-zoom'; d.style.cursor = 'default';
-    d.innerHTML = '<div class="bk-dlg panel">' + html + '<div style="display:flex;gap:8px;justify-content:flex-end;margin-top:16px;flex-wrap:wrap"><button type="button" class="btn" data-a="no">Abbrechen</button><button type="button" class="btn btn-primary" data-a="ok">' + (label || 'Druckdialog öffnen') + '</button></div></div>';
-    d.addEventListener('click', function (e) { var a = e.target.getAttribute && e.target.getAttribute('data-a'); if (a === 'ok') { d.remove(); ok(); } else if (a === 'no' || e.target === d) d.remove(); });
-    document.body.appendChild(d);
+    var old = document.getElementById('rs-confirm'); if (old) old.remove();
+    var prev = document.activeElement, d = document.createElement('div');
+    d.id = 'rs-confirm'; d.className = 'modal-backdrop rs-confirm'; d.setAttribute('data-open', 'true'); d.setAttribute('data-rs-confirm', '1'); d.setAttribute('role', 'dialog'); d.setAttribute('aria-modal', 'true');
+    d.innerHTML = '<div class="modal-card">' + html + '<div class="rs-confirm-actions"><button type="button" class="btn" data-a="no">Abbrechen</button><button type="button" class="btn btn-primary" data-a="ok">' + (label || 'Druckdialog öffnen') + '</button></div></div>';
+    function end() { document.removeEventListener('keydown', key, true); d.remove(); if (prev && prev.focus) { try { prev.focus(); } catch (e) {} } }
+    function key(e) { if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); end(); } }
+    d.addEventListener('click', function (e) { var a = e.target.getAttribute && e.target.getAttribute('data-a'); if (a === 'ok') { end(); ok(); } else if (a === 'no' || e.target === d) end(); });
+    document.addEventListener('keydown', key, true); document.body.appendChild(d);
   },
   printBooklet: function () {
     if (!bk.items.length) { bkStatus('Füge zuerst Rätsel hinzu.', 'warning'); return; }
