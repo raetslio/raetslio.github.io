@@ -4,8 +4,8 @@
  "versions": [
   {
    "v": "27.0.0",
-   "note": "Rätselheft: Wartungssperre entfernt, Systemabfragen im App-Stil, Druckhinweis-Fenster angeglichen",
-   "added": "2026-12-19T16:52:59Z"
+   "note": "Seitenmenü links lässt sich nicht mehr per Wischen öffnen",
+   "added": "2026-12-19T17:08:35Z"
   },
   {
    "v": "4.21.0",

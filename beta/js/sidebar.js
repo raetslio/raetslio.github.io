@@ -44,8 +44,7 @@
     var EDGE = 28, x0 = t.clientX, vw = window.innerWidth || document.documentElement.clientWidth;
     if (isOpen()) cur = (x0 > vw - EDGE) ? null : { x: t.clientX, y: t.clientY, mode: 'close', lock: false };
     if (cur) { cur.t0 = Date.now(); cur.dx = 0; }
-    else if (!wide() && x0 >= EDGE && x0 <= vw - EDGE && !blocked(e.target)) cur = { x: t.clientX, y: t.clientY, mode: 'open', lock: false };
-    else cur = null;
+    else cur = null; /* Öffnen per Wischen ist abgeschaltet (störte); das offene Menü lässt sich weiter per Wischen nach links schließen */
   }, { passive: true });
   document.addEventListener('touchmove', function (e) {
     if (window.__rsSel) { cur = null; return; }

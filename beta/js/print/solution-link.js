@@ -1,5 +1,5 @@
 /* ======================================================================
-   Lösungs-Link auf dem Rätselblatt: QR-Code (grau), Kurzcode, Ablaufdatum.
+   Lösungs-Link auf dem Rätselblatt: QR-Code (schwarz), Kurzcode, Ablaufdatum.
    Blatt 1 bekommt den Block unten, Blatt 2 reserviert denselben Platz (gleiche Lage des Rätsels).
    Beim Drucken/Speichern werden nur die kompakten Rätseldaten (wie im Druckverlauf) in Supabase abgelegt (supabase/loesungen.sql);
    die Lösungsseite zeichnet das Lösungsblatt daraus im Browser. So bleibt der Speicherbedarf klein.
@@ -23,7 +23,7 @@
     var q = window.qrcode(0, 'M'); q.addData(text); q.make();
     var n = q.getModuleCount(), cs = size / (n + 2), d = '';
     for (var r = 0; r < n; r++) for (var c = 0; c < n; c++) if (q.isDark(r, c)) d += 'M' + (x + (c + 1) * cs).toFixed(3) + ' ' + (y + (r + 1) * cs).toFixed(3) + 'h' + cs.toFixed(3) + 'v' + cs.toFixed(3) + 'h-' + cs.toFixed(3) + 'z';
-    return '<rect x="' + x + '" y="' + y + '" width="' + size + '" height="' + size + '" fill="#fff"/><path d="' + d + '" fill="#555555" shape-rendering="crispEdges"/>';
+    return '<rect x="' + x + '" y="' + y + '" width="' + size + '" height="' + size + '" fill="#fff"/><path d="' + d + '" fill="#000000" shape-rendering="crispEdges"/>';
   }
   var realN = 0;
   function on() { return window.appState.print.showLoesen !== false; }
@@ -35,15 +35,15 @@
   function side(m, y0, S, c, ph) {
     var L = ['Lösungen: QR-Code mit dem', 'Handy scannen.', 'Klappt das nicht? Kurzcode auf', 'raetslio.github.io/loesen eingeben', '(Anmeldung nötig).', 'Lösungen abrufbar bis ' + (ph ? 'Datum' : dmy(c.ablauf)) + '.'];
     var x = m + S + 4, o = [];
-    o.push('<g font-family="Hanken Grotesk, sans-serif" font-size="2.7" fill="#555555">' + L.map(function (l, i) { return '<text x="' + x + '" y="' + (y0 + 3.2 + i * 3.7).toFixed(2) + '">' + l + '</text>'; }).join('') + '</g>');
+    o.push('<g font-family="Hanken Grotesk, sans-serif" font-size="2.7" fill="#000000">' + L.map(function (l, i) { return '<text x="' + x + '" y="' + (y0 + 3.2 + i * 3.7).toFixed(2) + '">' + l + '</text>'; }).join('') + '</g>');
     return o.join('');
   }
   /* Vorschau: Platzhalter statt QR-Code, denn die Lösung wird erst beim Drucken/Speichern abgelegt */
   function placeholder(c) {
     var m = x0(), y0 = 297 - window.appState.print.marginMm - 26, S = 19, t = ['<g id="rs-loesen-block">'];
-    t.push('<rect x="' + m + '" y="' + y0 + '" width="' + S + '" height="' + S + '" fill="none" stroke="#999" stroke-width="0.35" stroke-dasharray="1.2,0.9"/>');
-    t.push('<g font-family="Hanken Grotesk, sans-serif" font-size="2.1" fill="#777" text-anchor="middle">' + ['Hier steht nach', 'dem Speichern', 'der QR-Code'].map(function (l, i) { return '<text x="' + (m + S / 2) + '" y="' + (y0 + 7.5 + i * 2.8).toFixed(2) + '">' + l + '</text>'; }).join('') + '</g>');
-    t.push('<text x="' + (m + S / 2) + '" y="' + (y0 + S + 3.2) + '" font-family="Outfit, sans-serif" font-size="3.2" font-weight="600" fill="#999" text-anchor="middle">Code</text>');
+    t.push('<rect x="' + m + '" y="' + y0 + '" width="' + S + '" height="' + S + '" fill="none" stroke="#000000" stroke-width="0.35" stroke-dasharray="1.2,0.9"/>');
+    t.push('<g font-family="Hanken Grotesk, sans-serif" font-size="2.1" fill="#000000" text-anchor="middle">' + ['Hier steht nach', 'dem Speichern', 'der QR-Code'].map(function (l, i) { return '<text x="' + (m + S / 2) + '" y="' + (y0 + 7.5 + i * 2.8).toFixed(2) + '">' + l + '</text>'; }).join('') + '</g>');
+    t.push('<text x="' + (m + S / 2) + '" y="' + (y0 + S + 3.2) + '" font-family="Outfit, sans-serif" font-size="3.2" font-weight="600" fill="#000000" text-anchor="middle">Code</text>');
     t.push(side(m, y0, S, c, true) + '</g>');
     return t.join('');
   }
@@ -51,7 +51,7 @@
     var m = x0(), y0 = 297 - window.appState.print.marginMm - 26, S = 19, t = [];
     var url = BASE + 'ID-' + shortOf(c.id);
     t.push('<g id="rs-loesen-block">' + qrSvg(m, y0, S, url));
-    t.push('<text x="' + (m + S / 2) + '" y="' + (y0 + S + 3.2) + '" font-family="Outfit, sans-serif" font-size="3.2" font-weight="600" letter-spacing="0.2" fill="#555555" text-anchor="middle">' + shortOf(c.id) + '</text>');
+    t.push('<text x="' + (m + S / 2) + '" y="' + (y0 + S + 3.2) + '" font-family="Outfit, sans-serif" font-size="3.2" font-weight="600" letter-spacing="0.2" fill="#000000" text-anchor="middle">' + shortOf(c.id) + '</text>');
     t.push(side(m, y0, S, c) + '</g>');
     return t.join('');
   }
