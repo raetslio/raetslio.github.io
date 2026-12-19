@@ -290,3 +290,12 @@ details.bk-fine > summary b { display: block; } details.bk-fine > summary small 
 #bk-steps { margin: 4px 0; }
 .bk-dock { position: static; background: none; border: 0; box-shadow: none; padding: 4px 0 0; margin: 12px 0 0; }
 @media (max-width: 640px) { .bk-lead { display: none; } .bk-hero { gap: 10px; } .bk-h1 { margin: 0; } .bk-heftsel { width: 100%; } .bk-heftsel .bk-pill { flex: 1; min-width: 0; } }
+
+/* Zusatzseiten: eigene Karte mit Innenabstand, nichts ragt heraus */
+#bk-ex-list .bk-xcard { display: flex; flex-direction: column; gap: 12px; padding: 14px; margin-bottom: 10px; border: 1px solid var(--outline-variant); border-radius: 18px; background: var(--surface-container-low); min-width: 0; box-sizing: border-box; overflow: hidden; }
+#bk-ex-list .bk-xhead { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+#bk-ex-list .bk-xhead strong { font-size: 1.05rem; }
+#bk-ex-list .bk-xacts { display: flex; gap: 6px; flex: none; }
+#bk-ex-list .bk-xcard .input-control, #bk-ex-list .bk-xcard .textarea-control { width: 100%; box-sizing: border-box; }
+.bk-edit .field-group { display: flex; flex-direction: column; gap: 6px; }
+.bk-seg-full.segmented .seg-btn:disabled { opacity: .45; }

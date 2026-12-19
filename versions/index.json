@@ -4,8 +4,8 @@
  "versions": [
   {
    "v": "27.0.0",
-   "note": "Rätselheft: Reihenfolge nur noch mit Pfeilen, Namen „Art • Stufe • Größe“, Schalter für Lösungsseiten, Support-Wissen",
-   "added": "2026-12-19T13:16:29Z"
+   "note": "Rätselheft: Glas-Wähler statt Auswahllisten, Zusatzseiten-Karte repariert, keine doppelte Rätselart",
+   "added": "2026-12-19T13:38:48Z"
   },
   {
    "v": "4.21.0",
