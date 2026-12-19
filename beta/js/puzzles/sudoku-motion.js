@@ -1,14 +1,21 @@
 /* ======================================================================
    Sudoku: Feldwechsel durch Neigen des Handys (Gyro-/Lagesensor)
    Nur wenn in den Einstellungen eingeschaltet (localStorage 'rs_motion', gilt nur auf diesem Gerät).
-   Das Handy muss geneigt werden (je ca. 25 Grad, gemessen als echte Drehung des Handys um seine Achsen) und 0,2 s gehalten werden:
+   Das Handy muss geneigt werden (Standard je ca. 25 Grad, gemessen als echte Drehung des Handys um seine Achsen) und 0,2 s gehalten werden. Beides stellt der Regler „Empfindlichkeit“ in den Einstellungen ein (localStorage 'rs_motion_sens', 0 bis 100, Standard 50 = diese Werte):
+  
    nach rechts/links = Feld rechts/links, Oberkante vom Körper weg = Feld darüber, zur Brust hin = Feld darunter.
-   Schütteln (im Sudoku, bei laufendem Sensor): Abfrage, ob die Neigung vorübergehend aus soll (nur bis zum nächsten Besuch der Seite, sessionStorage 'rs_motion_pause'); erneutes Schütteln fragt, ob sie wieder an soll.
    Kein Sensor: Einstellung bleibt ausgeblendet. Nicht erlaubt: Fehlermeldung.
    ====================================================================== */
 (function () {
   'use strict';
   var KEY = 'rs_motion', DKEY = 'rs_motion_denied', TH = 25, THV = 25, REST_N = 0.5, DWELL = 200, REPEAT = 700, REPEAT_V = 550;
+  /* Empfindlichkeit per Regler: 0 = leicht (kleiner Winkel, kurze Haltezeit), 50 = Standard (25 Grad, 0,2 s), 100 = schwer (großer Winkel, lange Haltezeit). */
+  var SKEY = 'rs_motion_sens';
+  function sensGet() { try { var v = localStorage.getItem(SKEY); if (v === null) return 50; v = +v; return v >= 0 && v <= 100 ? Math.round(v) : 50; } catch (e) { return 50; } }
+  function mix(v, lo, mid, hi) { return v <= 50 ? lo + (mid - lo) * v / 50 : mid + (hi - mid) * (v - 50) / 50; }
+  function sensApply(v) { TH = THV = Math.round(mix(v, 12, 25, 35)); DWELL = Math.round(mix(v, 80, 200, 500)); }
+  function sensText() { return 'Das Feld wechselt ab ca. ' + TH + '° Drehung, wenn du so ' + (DWELL / 1000).toFixed(2).replace('.', ',') + ' Sekunden hältst.'; }
+  sensApply(sensGet());
   try { localStorage.removeItem('rs_motion_cal'); } catch (e) {} /* Rest der entfernten Kalibrierung aufräumen */
   var needsPerm = typeof window.DeviceOrientationEvent !== 'undefined' && typeof window.DeviceOrientationEvent.requestPermission === 'function';
   var supported = null; /* null = noch unbekannt, true/false */
@@ -78,44 +85,6 @@
   /* Ruhelage (base) folgt der Handhaltung immer langsam (Zeitkonstante TAU): eine bewusste, schnelle Drehung ist weit weg von ihr, eine
      langsame Änderung der Haltung wird mitgenommen und löst nichts aus. Es gibt keine Sperr-/Neu-Setzen-Sonderfälle mehr. */
   var sm = null, dbg = null, reps = 0, lastT = 0, lastTrig = '', oldBase = null, TAU = 4000;
-  /* ---------- Schütteln: Neigung vorübergehend aus/an ---------- */
-  var PKEY = 'rs_motion_pause';
-  function paused() { try { return sessionStorage.getItem(PKEY) === '1'; } catch (e) { return pausedMem; } }
-  var pausedMem = false;
-  function setPaused(on) { pausedMem = on; try { if (on) sessionStorage.setItem(PKEY, '1'); else sessionStorage.removeItem(PKEY); } catch (e) {} base = null; sm = null; since = 0; lastDir = ''; lastTrig = ''; reps = 0; }
-  function closeAsk() { var o = document.getElementById('rs-motion-ask'); if (o && o.parentNode) o.parentNode.removeChild(o); shk.t = 0; shk.n = 0; shk.cool = Date.now() + 3000; }
-  function ask(title, text, yes) {
-    if (document.getElementById('rs-motion-ask')) return;
-    /* z-index 2147483646 ist Absicht: css/modals.css blendet auf Konto-/Login-Seiten alle direkten body-Kinder aus, außer solche mit diesem Wert im style. */
-    var o = document.createElement('div'); o.id = 'rs-motion-ask'; o.setAttribute('role', 'dialog'); o.setAttribute('aria-modal', 'true');
-    o.style.cssText = 'position:fixed;inset:0;z-index:2147483646;background:rgba(0,0,0,.55);display:flex;align-items:center;justify-content:center;padding:16px';
-    o.innerHTML = '<div style="max-width:420px;width:100%;box-sizing:border-box;padding:18px;border-radius:16px;background:var(--surface-container-high,#fff);color:var(--on-surface,#111);font:400 .95rem/1.4 system-ui,sans-serif;box-shadow:0 8px 32px rgba(0,0,0,.35)"><h3 style="margin:0 0 8px">' + title + '</h3><p style="margin:0 0 10px">' + text + '</p><button type="button" id="rsma-yes" class="btn btn-sm btn-primary" style="margin:4px 6px 0 0">' + yes + '</button><button type="button" id="rsma-no" class="btn btn-sm" style="margin:4px 6px 0 0">Abbrechen</button></div>';
-    document.body.appendChild(o);
-    document.getElementById('rsma-yes').onclick = function () { setPaused(!paused()); closeAsk(); };
-    document.getElementById('rsma-no').onclick = closeAsk;
-  }
-  /* Schütteln erkennen: Abweichung der Beschleunigung von ihrem langsamen Durchschnitt (Handhaltung/Schwerkraft fällt heraus). Mehrere kräftige Ausschläge
-     in kurzer Zeit = Schütteln. Neigen und normales Halten erzeugen so etwas nicht. */
-  var shk = { lx: null, ly: 0, lz: 0, n: 0, t: 0, last: 0, cool: 0, pt: 0 };
-  function onShake() {
-    var A = window.appState; if (!A || A.mode !== 'sudoku' || modalOpen() || document.hidden) return;
-    if (paused()) ask('Gyro wieder aktivieren?', 'Das Wechseln der Felder durch Neigen ist gerade vorübergehend aus. Soll es wieder eingeschaltet werden?', 'Aktivieren');
-    else ask('Gyro vorübergehend deaktivieren?', 'Das Wechseln der Felder durch Neigen ist dann bis zu deinem nächsten Besuch der Seite aus. Zum Wiedereinschalten das Handy erneut schütteln.', 'Deaktivieren');
-  }
-  function onMot(e) {
-    var g = e.accelerationIncludingGravity; if (!g || g.x == null || g.y == null || g.z == null) return;
-    var now = Date.now(), dt = shk.pt ? Math.min(Math.max(now - shk.pt, 1), 100) : 16; shk.pt = now;
-    if (shk.lx === null) { shk.lx = g.x; shk.ly = g.y; shk.lz = g.z; return; }
-    var k = 1 - Math.exp(-dt / 250);
-    shk.lx += (g.x - shk.lx) * k; shk.ly += (g.y - shk.ly) * k; shk.lz += (g.z - shk.lz) * k;
-    var dyn = Math.abs(g.x - shk.lx) + Math.abs(g.y - shk.ly) + Math.abs(g.z - shk.lz);
-    if (dyn > 10 && now - shk.last > 120 && now >= shk.cool) {
-      if (!shk.t || now - shk.t > 1500) { shk.t = now; shk.n = 0; }
-      shk.n++; shk.last = now;
-      if (shk.n >= 4) { shk.t = 0; shk.n = 0; shk.cool = now + 3000; onShake(); }
-    }
-  }
-
   function debugOn() { try { if (/[?&]motiondebug=1/.test(location.search)) localStorage.setItem('rs_motion_debug', '1'); if (/[?&]motiondebug=0/.test(location.search)) localStorage.removeItem('rs_motion_debug'); return localStorage.getItem('rs_motion_debug') === '1'; } catch (e) { return false; } }
   function show(txt) {
     if (!dbg) { if (!debugOn()) { dbg = false; return; } dbg = document.createElement('div'); dbg.style.cssText = 'position:fixed;left:4px;top:130px;z-index:99999;background:rgba(0,0,0,.75);color:#0f0;font:11px/1.3 monospace;padding:4px 6px;border-radius:6px;pointer-events:none;white-space:pre'; document.body.appendChild(dbg); }
@@ -124,7 +93,6 @@
 
   function onOri(e) {
     var b = e.beta, g = e.gamma; if (b == null || g == null) return;
-    if (paused() || document.getElementById('rs-motion-ask')) { base = null; sm = null; since = 0; return; } /* vorübergehend aus oder Abfrage offen */
     var a = e.alpha == null ? 0 : e.alpha;
     var now = Date.now(), dt = lastT ? Math.min(Math.max(now - lastT, 1), 100) : 16; lastT = now;
     if (angle() !== 0) { base = null; since = 0; sm = null; return; } /* nur im Hochformat */
@@ -153,8 +121,8 @@
     }
   }
 
-  function start() { if (listening) return; listening = true; base = null; sm = null; reps = 0; oldBase = null; lastT = 0; lastTrig = ''; armed = true; since = 0; window.addEventListener('deviceorientation', onOri); window.addEventListener('devicemotion', onMot); }
-  function stop() { listening = false; window.removeEventListener('deviceorientation', onOri); window.removeEventListener('devicemotion', onMot); closeAsk(); }
+  function start() { if (listening) return; listening = true; base = null; sm = null; reps = 0; oldBase = null; lastT = 0; lastTrig = ''; armed = true; since = 0; window.addEventListener('deviceorientation', onOri); }
+  function stop() { listening = false; window.removeEventListener('deviceorientation', onOri); }
 
   /* Einschalten: unter iOS muss die Erlaubnis aus einem Tippen heraus erfragt werden. cb(true/false) */
   function enable(cb) {
@@ -182,6 +150,9 @@
     supported: function () { return supported === true; },
     get: get,
     denied: denied,
+    sens: sensGet,
+    setSens: function (v) { v = Math.max(0, Math.min(100, Math.round(+v) || 0)); try { if (v === 50) localStorage.removeItem(SKEY); else localStorage.setItem(SKEY, String(v)); } catch (e) {} sensApply(v); },
+    sensText: sensText,
     set: function (on, cb) { cb = cb || function () {}; if (on) enable(cb); else { disable(); cb(false); } }
   };
 
