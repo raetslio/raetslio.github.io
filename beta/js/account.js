@@ -774,7 +774,7 @@
     var F = 'font-family:Arial,Helvetica,sans-serif;';
     return '<div class="panel-subblock"><span class="label">Vorschau der E-Mail</span><p class="muted-note">So sieht die Einladung für die eingeladene Person aus' + (inviteCustom() ? ' (mit deiner Nachricht)' : ' (mit dem Standardtext)') + '.</p>' +
       '<div style="background:#e9eef2;border-radius:12px;padding:18px 10px;color:#44525c">' +
-      '<div style="text-align:center;padding:0 0 12px;' + F + 'font-size:26px;font-weight:bold;color:#3c5a6e;letter-spacing:-.5px">Rätslio<img src="/beta/icons/rl-512.png" width="28" height="28" alt="?" style="vertical-align:middle;margin-left:5px;border-radius:7px"><span style="font-size:11px;vertical-align:super;margin-left:3px;font-weight:400">™</span></div>' +
+      '<div style="text-align:center;padding:0 0 12px;' + F + 'font-size:26px;font-weight:bold;color:#3c5a6e;letter-spacing:-.5px">Rätslio<img src="/beta/icons/rl-512.png" width="28" height="28" alt="?" style="vertical-align:middle;margin-left:5px;border-radius:7px"></div>' +
       '<div style="background:#fff;border-radius:14px;padding:22px 20px;border-top:5px solid #3c5a6e;max-width:480px;margin:0 auto;' + F + '">' +
       '<div style="font-size:19px;font-weight:bold;color:#2b3a44;padding:0 0 10px">Du wurdest eingeladen</div>' +
       '<div id="acct-invite-prev" style="font-size:14px;line-height:1.6;color:#44525c;padding:0 0 16px;overflow-wrap:anywhere">' + invitePreviewText() + '</div>' +
