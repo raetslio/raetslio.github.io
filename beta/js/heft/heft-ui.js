@@ -285,6 +285,13 @@ window.BK = {
   toggleRule: function (t, on) { bk.opts.rulesOff[t] = !on; refreshUI(true); },
   setRules: function (t, v) { bk.opts.rulesText[t] = v; clearTimeout(thumbTimer); thumbTimer = setTimeout(function () { renderThumbs(); bkSave(); }, 300); },
   resetRules: function (t) { delete bk.opts.rulesText[t]; var b = $('bk-rules-ui'); if (b) b.innerHTML = ''; refreshUI(); },
+  deleteAllBooklets: function () {
+    var doIt = function () {
+      try { Object.keys(localStorage).forEach(function (k) { if (k.indexOf(BK_PRE) === 0) localStorage.removeItem(k); }); } catch (e) {}
+      bkIdx = { current: null, list: [] }; setBk(freshBk('Mein Heft')); bkSave(); refreshUI(); bkStatus('Alle Hefte wurden gelöscht.', 'success');
+    };
+    rsConfirm('Alle ' + bkIdx.list.length + ' Hefte werden mit allen Rätseln und Einstellungen unwiderruflich gelöscht. Danach gibt es ein neues leeres Heft.', { title: 'Alle Hefte löschen?', ok: 'Alle löschen', danger: true }).then(function (v) { if (v) doIt(); });
+  },
   clearAll: function () {
     var doIt = function () { bk.items = []; bk.counters = {}; bk.cover = null; refreshUI(); bkStatus('Das Heft wurde geleert.', 'success'); };
     if (!bk.items.length) { bkStatus('Das Heft ist bereits leer.', 'info'); return; }
