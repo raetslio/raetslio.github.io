@@ -158,7 +158,7 @@
         setTimeout(function () {
           if (!document.body) return; /* Anmeldeseite hat keine Meldungsfunktion: eigene kleine Anzeige (vorübergehend, zur Fehlersuche) */
           var bx = document.createElement('div'); bx.textContent = toast; bx.style.cssText = 'position:fixed;top:12px;left:50%;transform:translateX(-50%);z-index:2147483647;max-width:90vw;padding:10px 14px;border-radius:12px;background:#23272a;color:#fff;font:14px/1.3 system-ui,sans-serif;text-align:center';
-          document.body.appendChild(bx);
+          document.documentElement.appendChild(bx); /* nicht in body: dort blendet css/modals.css auf der Anmeldeseite alles aus */
           /* Die Beta hält die Seite bis zur Prüfung unsichtbar: Meldung erst ab Sichtbarkeit 8 Sekunden zeigen (spätestens nach 40 s weg) */
           var seen = 0, tries = 0, iv2 = setInterval(function () {
             var vis = true; try { vis = getComputedStyle(document.documentElement).visibility !== 'hidden'; } catch (e) {}
@@ -187,7 +187,7 @@
     if (!document.body) return; var dx = document.createElement('div');
     dx.textContent = 'Diagnose v534: Adresse enthält claude= → ' + (dq.indexOf('claude=') >= 0 ? 'ja (Suche)' : (dh.indexOf('claude=') >= 0 ? 'ja (Hash)' : 'nein')) + ', Marker: ' + (function () { try { return localStorage.getItem('rs_claude_dev') === '1' ? 'gesetzt' : 'nicht gesetzt'; } catch (e) { return 'Speicher gesperrt'; } })();
     dx.style.cssText = 'position:fixed;bottom:12px;left:50%;transform:translateX(-50%);z-index:2147483647;max-width:92vw;padding:8px 12px;border-radius:10px;background:#23272a;color:#fff;font:12px/1.3 system-ui,sans-serif;text-align:center';
-    document.body.appendChild(dx); setTimeout(function () { dx.remove(); }, 20000); }, 1500); } } catch (e) {}
+    document.documentElement.appendChild(dx); setTimeout(function () { dx.remove(); }, 20000); }, 1500); } } catch (e) {}
   claudeBoot();
   try { dbg('Seite ' + location.pathname + (location.search ? ' ?' + location.search.replace(/(code|claude)=[^&]*/g, '$1=…').slice(1, 60) : '') + ' prov=' + (sessionStorage.getItem('rs_oauth_prov') || '-')); setTimeout(dbgShow, 800); setTimeout(dbgShow, 2500); } catch (e) {}
   function noteSet(text, kind) { try { sessionStorage.setItem('rs_note', JSON.stringify({ t: text, k: kind, at: Date.now() })); } catch (e) {} }
