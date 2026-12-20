@@ -82,40 +82,6 @@ try { if (location.pathname.split('/')[1] === 'beta') document.documentElement.c
   document.addEventListener('focusout', function () { clearTimeout(tm); tm = setTimeout(function () { if (!typing(document.activeElement)) root.classList.remove('rs-kb'); }, 120); }, true);
 })();
 
-/* Logo lange halten (Kopfzeile, Anmeldeseite, überall wo das Rätslio-Logo steht): zeigt Symbol und Versionsnummer. Stile: css/polish.css (#rs-ver). */
-(function () {
-  var SEL = '.headline, .brand-mark, .rs-login-logo', tm = 0, sx = 0, sy = 0, hit = null, swallow = 0, box = null;
-  function logoOf(t) { var h = t && t.closest ? t.closest(SEL) : null; return h && (h.closest('.headline') || h); }
-  function show(h) {
-    var mark = h.querySelector('.brand-mark') || (h.classList.contains('brand-mark') ? h : null);
-    if (box) box.remove();
-    box = document.createElement('div'); box.id = 'rs-ver'; box.setAttribute('role', 'status');
-    var ic = document.createElement('div'); ic.className = 'rs-ver-ic';
-    var mj = parseInt(window.RS_VERSION, 10) || 0, im = document.createElement('img'); im.alt = ''; im.width = 72; im.height = 72; im.src = '/beta/icons/version-' + mj + '.svg';
-    im.onerror = function () { im.remove(); if (mark) ic.appendChild(mark.cloneNode(true)); }; /* ohne Jahres-Symbol: normales Logo */
-    ic.appendChild(im);
-    var tx = document.createElement('div'); tx.className = 'rs-ver-tx';
-    var mj0 = parseInt(window.RS_VERSION, 10) || 0; tx.innerHTML = (mj0 ? '<div class="rs-ver-n">Rätslio ' + mj0 + '</div>' : '') + '<div>Version ' + (window.RS_VERSION || '?') + (document.documentElement.classList.contains('rs-beta') ? ' (Beta)' : '') + '</div>';
-    var x = document.createElement('button'); x.type = 'button'; x.className = 'rs-ver-x'; x.setAttribute('aria-label', 'Schließen'); x.innerHTML = '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M18 6L6 18M6 6l12 12"/></svg>';
-    x.onclick = function (ev) { ev.stopPropagation(); if (box) { box.remove(); box = null; } };
-    box.appendChild(ic); box.appendChild(tx); box.appendChild(x);
-    document.documentElement.appendChild(box);
-    try { if (navigator.vibrate) navigator.vibrate(12); } catch (e) {}
-  }
-  document.addEventListener('pointerdown', function (e) {
-    if (e.pointerType === 'mouse' && e.button !== 0) return;
-    var h = logoOf(e.target); if (!h) return; hit = h; sx = e.clientX; sy = e.clientY;
-    clearTimeout(tm); tm = setTimeout(function () { if (hit) { swallow = Date.now() + 700; show(hit); hit = null; } }, 600);
-  }, true);
-  function cancel() { clearTimeout(tm); hit = null; }
-  document.addEventListener('pointermove', function (e) { if (hit && (Math.abs(e.clientX - sx) > 10 || Math.abs(e.clientY - sy) > 10)) cancel(); }, true);
-  document.addEventListener('pointerup', cancel, true); document.addEventListener('pointercancel', cancel, true);
-  document.addEventListener('scroll', cancel, true);
-  /* Nach dem langen Halten kein Klick/Kontextmenü auf dem Logo (sonst Seitenwechsel oder iOS-Menü) */
-  document.addEventListener('click', function (e) { if (Date.now() < swallow && logoOf(e.target)) { e.preventDefault(); e.stopPropagation(); } }, true);
-  document.addEventListener('contextmenu', function (e) { if (logoOf(e.target)) e.preventDefault(); }, true);
-})();
-
 /* Höhe der festen Kopfzeile als CSS-Variable (--rs-hdr): Platzhalter im Seitenfluss und Position der Kontoleiste */
 (function () {
   var root = document.documentElement;

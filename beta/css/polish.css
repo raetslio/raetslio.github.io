@@ -194,13 +194,3 @@ html.rs-beta .bk-sheetwrap { top: 34px; }
 /* Tastatur offen (Eingabefeld hat Fokus): untere Leiste ausblenden, sonst rutscht sie auf dem iPhone über die Tastatur hoch */
 html.rs-kb .rs-appnav, html.rs-kb .rs-appmore { visibility: hidden; pointer-events: none; }
 
-/* Logo lange halten: Versionsanzeige (js/sidebar.js) */
-#rs-ver { position: fixed; left: 50%; top: calc(env(safe-area-inset-top, 0px) + 72px); z-index: 2147483645; transform: translateX(-50%); display: flex; align-items: center; gap: 12px; padding: 12px 10px 12px 14px; border-radius: 20px; background: #3c5a6e; color: #fff; box-shadow: 0 12px 34px rgba(0, 0, 0, .3); font: 600 1rem system-ui, -apple-system, sans-serif; animation: rs-ver-in .25s cubic-bezier(.34, 1.56, .64, 1); -webkit-user-select: none; user-select: none; }
-html.rs-beta #rs-ver { top: calc(env(safe-area-inset-top, 0px) + 106px); }
-#rs-ver .rs-ver-ic svg { display: block; width: 44px; height: 44px; margin: 0; }
-#rs-ver .rs-ver-ic img { display: block; width: 72px; height: 72px; margin: 0; border-radius: 16px; }
-#rs-ver .rs-ver-n { font-size: 1.15rem; font-weight: 700; }
-@keyframes rs-ver-in { from { opacity: 0; transform: translateX(-50%) translateY(-10px) scale(.92); } to { opacity: 1; transform: translateX(-50%); } }
-.headline, .brand-mark, .rs-login-logo { -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; }
-#rs-ver .rs-ver-tx { padding-right: 6px; }
-#rs-ver .rs-ver-x { flex: none; width: 36px; height: 36px; display: inline-flex; align-items: center; justify-content: center; border: 0; border-radius: 50%; background: rgba(255, 255, 255, .16); color: #fff; cursor: pointer; -webkit-tap-highlight-color: transparent; }

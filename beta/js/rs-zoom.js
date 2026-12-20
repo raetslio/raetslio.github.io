@@ -14,7 +14,7 @@
   Object.keys(VIEWS).forEach(function (k) {
     var view = document.getElementById('view-' + k); if (!view) return;
     var board = view.querySelector(VIEWS[k]), top = view.querySelector('.board-topbar'); if (!board || !top) return;
-    var maxW = parseFloat(getComputedStyle(board).maxWidth); if (!(maxW > 0)) maxW = 640;
+    var mwS = getComputedStyle(board).maxWidth, maxW = /px$/.test(mwS) ? parseFloat(mwS) : 0; if (!(maxW > 0)) maxW = 640; /* „100%“ ist keine Pixelzahl (sonst wäre 100 % = 100 px) */
     var box = document.createElement('div'); box.className = 'rs-zoomscroll'; board.parentNode.insertBefore(box, board); box.appendChild(board);
     var bar = document.createElement('div'); bar.className = 'zoom-bar rs-zoombar';
     var id = 'zoom-' + k;
