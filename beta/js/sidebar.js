@@ -5,7 +5,7 @@
   var openBtn = document.getElementById('rs-menu-btn'), closeBtn = document.getElementById('rs-menu-close');
   if (!drawer || !openBtn) return;
   /* Breite Fenster: Menü steht dauerhaft links (siehe css/redesign.css) und muss dann für Screenreader sichtbar sein */
-  var wideMq = window.matchMedia ? window.matchMedia('(min-width: 1100px)') : null;
+  var wideMq = window.matchMedia ? window.matchMedia('(min-width: 99999px)') : null;
   function wide() { return !!(wideMq && wideMq.matches && !document.body.classList.contains('rs-login') && !document.documentElement.classList.contains('rs-anon-support')); }
   function isOpen() { return body.classList.contains('rs-menu-open'); }
   function setOpen(o) {

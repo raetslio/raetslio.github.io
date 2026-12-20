@@ -32,6 +32,8 @@
       var avail = box.getBoundingClientRect().width;
       if (!(avail > 0)) return;
       var base = Math.min(avail, maxW);
+      /* Binoxxo: das Raster ist im Normalzustand höchstens n × 60 px breit (css/extensions.css); diese Größe ist 100 % */
+      if (k === 'binoxxo') { var g = board.querySelector('.bx-grid'), n = g ? parseInt(getComputedStyle(g).getPropertyValue('--bxn'), 10) : 0; if (n > 0) base = Math.min(base, n * 60); }
       box.classList.toggle('rs-zoomed', cur !== 100);
       if (cur === 100) { board.style.width = ''; board.style.maxWidth = ''; board.style.overflow = ''; return; }
       board.style.maxWidth = 'none'; board.style.overflow = 'visible';
@@ -41,6 +43,8 @@
     sl.addEventListener('input', function () { var v = +sl.value; apply(v); save(k, v); });
     val.title = 'Zurück auf 100 %'; val.addEventListener('dblclick', function () { apply(100); save(k, 100); });
     if (window.ResizeObserver) new ResizeObserver(layout).observe(box); else window.addEventListener('resize', layout);
+    /* Neues Rätsel mit anderer Rastergröße: Zoom neu berechnen */
+    if (k === 'binoxxo' && window.MutationObserver) { var bg = board.querySelector('.bx-grid'); if (bg) new MutationObserver(layout).observe(bg, { attributes: true, attributeFilter: ['style'] }); }
     apply(cur);
   });
 })();

@@ -49,7 +49,7 @@
 .st-arrow { flex: none; width: 18px; height: 18px; color: var(--on-surface-variant); }
 .st-tile .st-arrow { opacity: .55; }
 .st-tile:hover .st-arrow { opacity: 1; color: var(--primary); }
-@media (max-width: 520px) {
+@media all {
   .st-grid { grid-template-columns: 1fr; }
   .st-profile-btn { padding: var(--space-md); }
 }
@@ -126,7 +126,7 @@
   .rs-am-seg button[aria-pressed="true"] { background: var(--surface-container-lowest, #fff); color: var(--on-surface); box-shadow: 0 1px 3px rgba(0, 0, 0, .18); }
   html[data-theme="dark"] .rs-am-seg button[aria-pressed="true"] { background: var(--surface-container-high); }
 }
-@media (max-width: 640px) { .st-tile { min-height: 64px; } }
+@media all { .st-tile { min-height: 64px; } }
 .rs-appnav .rs-bn-av { width: 24px; height: 24px; border-radius: 50%; overflow: hidden; display: flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 600; line-height: 1; flex: none; }
 .rs-appnav .rs-bn-av img { width: 100%; height: 100%; object-fit: cover; display: block; }
 body.rs-login .rs-appnav, body.rs-login .rs-appmore { display: none !important; }
@@ -171,7 +171,7 @@ body.rs-login .rs-appnav, body.rs-login .rs-appmore { display: none !important; 
 }
 
 /* Tablet und Computer: Leiste schwebt mittig, nicht über die ganze Breite */
-@media (min-width: 641px) {
+@media not all {
   .rs-appnav { left: 0; right: 0; margin: 0 auto; width: 520px; max-width: calc(100% - 24px); }
   .rs-appmore { right: calc((100vw - 520px) / 2 + 8px); }
 }
@@ -355,7 +355,7 @@ html[data-theme="dark"] .rs-am-seg button[aria-pressed="true"] { color: #fff; }
   .rs-am-item { border-radius: 22px; }
   .rs-am-item:active { background: none; transform: none; }
 }
-@media (min-width: 641px) {
+@media not all {
   .rs-appnav { left: 0; right: 0; margin: 0 auto; width: 440px; max-width: calc(100% - 28px); }
   .rs-appmore { right: calc((100vw - 440px) / 2 + 2px); }
 }
@@ -387,7 +387,7 @@ html[data-theme="dark"] .rs-am-seg button[aria-pressed="true"] { color: #fff; }
     box-shadow: 0 1px 3px rgba(0, 0, 0, .08), inset 0 0 0 .5px rgba(255, 255, 255, .6), inset 1.5px 2px 1px -1px #fff, inset -1.5px -2px 1px -1px rgba(255, 255, 255, .55), inset 0 0 14px rgba(255, 255, 255, .3);
   }
   html[data-theme="dark"] .rs-am-pill { background: rgba(255, 255, 255, .16); }
-  @media (min-width: 641px) { .rs-appnav { left: 0; right: 0; } }
+  @media not all { .rs-appnav { left: 0; right: 0; } }
 }
 
 /* Auswahlleisten (.segmented) im Glas-Stil der „Darstellung“ im Mehr-Fenster */
@@ -437,10 +437,10 @@ html:has(body.rs-konto) { scroll-padding-bottom: var(--rs-nav-space); }
 body.rs-konto { padding-bottom: var(--rs-nav-space) !important; }
 body.rs-konto #acct-modal { padding-bottom: var(--space-md, 16px); }
 body.rs-konto .acct-layout::after { content: ""; display: block; height: 0; }
-@media (max-width: 759px) {
+@media all {
   body.rs-konto .acct-pane, body.rs-konto .acct-layout { padding-bottom: var(--space-md, 16px); }
 }
-@media (min-width: 760px) {
+@media not all {
   /* Seite scrollt nicht, nur der Inhalt rechts: Höhe endet über der Leiste, unten bleibt Reserve zum Scrollen */
   body.rs-konto { padding-bottom: 0 !important; }
   body.rs-konto .acct-layout {

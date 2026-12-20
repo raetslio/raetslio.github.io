@@ -175,11 +175,11 @@ input[type="file"]::file-selector-button:hover { filter: brightness(.96); }
 .rs-backdrop { -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); }
 
 /* Seiten ohne Titel in der Kopfzeile: erster Panel-Titel dient als Seitentitel */
-@media (min-width: 1100px) {
+@media not all {
   #view-support :not(aside) > .panel > .section-title:first-child, #view-spiele :not(aside) > .panel > .section-title:first-child, #view-verlauf :not(aside) > .panel > .section-title:first-child, #view-heft :not(aside) > .panel > .section-title:first-child { font-size: var(--display-size); letter-spacing: -0.04em; }
 }
 
-@media (min-width: 1100px) {
+@media not all {
   body:has(#view-support:not(.hidden), #view-spiele:not(.hidden), #view-verlauf:not(.hidden), #view-heft:not(.hidden)) header.site-header { box-shadow: none; }
 }
 /* Panel-Titel etwas ruhiger als Seitentitel */
@@ -195,7 +195,7 @@ input[type="file"]::file-selector-button:hover { filter: brightness(.96); }
 body.rs-konto .modal-backdrop, body.rs-login .modal-backdrop { -webkit-backdrop-filter: none !important; backdrop-filter: none !important; animation: none !important; }
 body.rs-konto #acct-modal .modal-card, body.rs-login #acct-modal .modal-card { animation: none !important; }
 
-@media (max-width: 759px) {
+@media all {
   body.rs-konto { padding-top: var(--rs-hdr, 64px); }
   body.rs-konto #acct-modal .modal-card { padding-top: 0 !important; }
 }
@@ -213,7 +213,7 @@ a, button, summary, label, [role="button"], .nav-tab, .acct-nav-btn, .st-tile, .
 .acct-sec { border-radius: var(--rounded-lg); }
 .acct-nav-btn { border-radius: 14px; transition: background-color .2s var(--rd-ease); }
 .acct-nav-btn[aria-current="true"] { background: var(--primary-container); color: var(--on-primary-container); }
-@media (min-width: 1100px) {
+@media not all {
   /* Abmelden steht dauerhaft im Menü links */
   html:not(.rs-anon-support) body.rs-konto .acct-nav-out { display: none; }
   html:not(.rs-anon-support) body.rs-konto header.site-header { box-shadow: none; }
@@ -235,7 +235,7 @@ body.rs-login #acct-modal .modal-card { box-shadow: none; background: transparen
 
 
 /* ---------- Navigation: auf breiten Bildschirmen steht das Menü dauerhaft links ---------- */
-@media (min-width: 1100px) {
+@media not all {
   html:not(.rs-anon-support) body:not(.rs-login) { padding-left: 264px; }
   html:not(.rs-anon-support) body:not(.rs-login) .rs-drawer {
     transform: none !important; visibility: visible !important; width: 264px; z-index: 40;
@@ -269,7 +269,7 @@ body.rs-login #acct-modal .modal-card { box-shadow: none; background: transparen
 
 /* Menü-Fuß: Abmelden (nur bei dauerhaftem Menü sichtbar) */
 .rs-dw-tools { display: none; }
-@media (min-width: 1100px) {
+@media not all {
   html:not(.rs-anon-support) body:not(.rs-login) .rs-appnav,
   html:not(.rs-anon-support) body:not(.rs-login) .rs-appmore { display: none !important; }
   html:not(.rs-anon-support) body:not(.rs-login) { --rs-nav-space: var(--space-md); }
@@ -280,11 +280,11 @@ body.rs-login #acct-modal .modal-card { box-shadow: none; background: transparen
 }
 
 /* Abgerundete Displays und Notch: seitliche Sicherheitsabstände (z. B. iPhone quer) */
-@media (max-width: 1099px) {
+@media all {
   header.site-header { left: max(var(--space-lg), env(safe-area-inset-left)); right: max(var(--space-lg), env(safe-area-inset-right)); }
   .app-shell { padding-left: max(var(--space-lg), env(safe-area-inset-left)); padding-right: max(var(--space-lg), env(safe-area-inset-right)); }
 }
-@media (max-width: 640px) {
+@media all {
   header.site-header { left: max(var(--space-sm), env(safe-area-inset-left)); right: max(var(--space-sm), env(safe-area-inset-right)); }
   .app-shell { padding-left: max(var(--space-md), env(safe-area-inset-left)); padding-right: max(var(--space-md), env(safe-area-inset-right)); }
 }
@@ -304,7 +304,7 @@ body.rs-login #acct-modal .modal-card { box-shadow: none; background: transparen
 main[id^="view-"]:not(.hidden) .panel { animation-duration: .6s; }
 .st-tile { animation-duration: .6s; }
 
-@media (max-width: 640px) {
+@media all {
   .panel { border-radius: 22px; padding: var(--space-md) var(--space-md); }
   .rs-settings, .panel.rs-settings { border-radius: 22px; padding: 0; }
   .page-grid { gap: var(--space-lg); }
@@ -336,19 +336,19 @@ main[id^="view-"]:not(.hidden) .panel { animation-duration: .6s; }
 /* Konto: Seitenlänge passt genau zur unteren Leiste (kein überflüssiger Platz) */
 :root { --rs-nav-space: calc(88px + var(--space-sm) + env(safe-area-inset-bottom, 0px)); }
 body.rs-konto #acct-modal { padding-bottom: 0; }
-@media (max-width: 759px) {
+@media all {
   body.rs-konto .acct-pane, body.rs-konto .acct-layout { padding-bottom: 0; }
 }
-@media (min-width: 760px) {
+@media not all {
   html body.rs-konto .acct-pane { padding-bottom: var(--space-md, 16px); scroll-padding-bottom: 0; }
 }
-@media (min-width: 1100px) {
+@media not all {
   /* Computer: keine untere Leiste mehr, also auch kein Platz dafür */
   html body.rs-konto .acct-pane { padding-bottom: var(--space-lg, 24px); }
 }
 
 /* Konto (Handy): Glasleiste oben füllt die Breite wie die Seite, bleibt abgerundet */
-@media (max-width: 759px) {
+@media all {
   body.rs-konto::before { left: 0; right: 0; border-radius: 0 0 22px 22px; }
 }
 
@@ -358,7 +358,7 @@ body.rs-konto #acct-modal { padding-bottom: 0; }
 .rs-am-row .rs-native-ic, .rs-am-row .rs-native-ic .icon-svg { width: 20px; height: 20px; }
 
 /* Konto: Seitenende genau über der Leiste (wie die anderen Seiten, ohne Extra-Reserve) */
-@media (max-width: 1099px) {
+@media all {
   html body.rs-konto { padding-bottom: calc(76px + var(--space-sm) + env(safe-area-inset-bottom, 0px)) !important; }
 }
 body.rs-konto #acct-modal .modal-card { padding-bottom: 0 !important; margin-bottom: 0 !important; }
@@ -374,7 +374,7 @@ body.rs-konto .acct-pane > :last-child, body.rs-konto .acct-layout > :last-child
 body.rs-konto .rs-drawer .rs-account { color: var(--on-primary-container); }
 .rs-drawer .rs-account #account-label { position: relative; z-index: 2; }
 
-@media (max-width: 1099.98px) { html:not(.rs-anon-support) body:not(.rs-login) .rs-dw-tools.rsnav-show { display: block; padding: var(--space-xs) var(--space-sm) var(--space-sm); } }
+@media all { html:not(.rs-anon-support) body:not(.rs-login) .rs-dw-tools.rsnav-show { display: block; padding: var(--space-xs) var(--space-sm) var(--space-sm); } }
 
 /* Handy: bleibt immer im Hochformat (Seite wird im Querformat gegengedreht) */
 html.rs-rot, html.rs-rot body { overflow: hidden; }
@@ -395,4 +395,4 @@ html.rs-rot body > #rs-turn#rs-turn#rs-turn { position: fixed; inset: 0; z-index
 @media (prefers-reduced-motion: reduce) { #rs-turn .sway, #rs-turn .spin { animation: none; } }
 
 /* Abmelden im Seitenmenü nur an Geräten ohne untere Leiste (breit); mit Leiste steht es unter „Mehr“ */
-@media (max-width: 1099.98px) { html body .rs-dw-tools, html body .rs-dw-tools.rsnav-show { display: none !important; } }
+@media all { html body .rs-dw-tools, html body .rs-dw-tools.rsnav-show { display: none !important; } }

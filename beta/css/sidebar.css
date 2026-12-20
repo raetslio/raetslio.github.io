@@ -128,12 +128,12 @@ body.rs-menu-open { overflow: hidden; }
 .rs-settings .panel { border: 0; padding: 0; background: transparent; box-shadow: none; }
 
 /* Verlauf-Seiten: Hinweise & Aufräumen unten statt oben */
-@media (max-width: 920px) {
+@media all {
   #view-spiele .side-column, #view-verlauf .side-column { order: 2; }
 }
 
 /* iPhone / schmale Bildschirme */
-@media (max-width: 640px) {
+@media all {
   .site-header .caption-sage { display: none; }
   .site-header .headline { font-size: 1.35rem; }
   .rs-print-label { display: none; }
@@ -157,11 +157,11 @@ body.rs-menu-open { overflow: hidden; }
 body.rs-konto .app-shell { width: 100%; }
 body.rs-konto #acct-modal { width: 100%; overflow: visible; padding: 0 var(--space-lg) var(--space-lg); }
 body.rs-konto #acct-modal .modal-card { max-height: none; overflow: visible; width: 100%; }
-@media (max-width: 640px) { body.rs-konto #acct-modal { padding-left: var(--space-sm); padding-right: var(--space-sm); } }
+@media all { body.rs-konto #acct-modal { padding-left: var(--space-sm); padding-right: var(--space-sm); } }
 
 /* Logo in der Kopfzeile: feste Größe, unabhängig von Fensterbreite und Scrollbalken (kein Springen beim Seitenwechsel) */
 .site-header .headline { font-size: 2rem; }
-@media (max-width: 640px) { .site-header .headline { font-size: 1.35rem; } }
+@media all { .site-header .headline { font-size: 1.35rem; } }
 html { scrollbar-gutter: stable; }
 
 /* Glas: Kopfzeile und Seitenmenü */
@@ -187,7 +187,7 @@ body.rs-konto .site-header {
   margin-left: max(var(--space-lg), calc((100% - 1240px) / 2 + var(--space-lg)));
   margin-right: max(var(--space-lg), calc((100% - 1240px) / 2 + var(--space-lg)));
 }
-@media (max-width: 640px) {
+@media all {
   body.rs-konto { padding-top: var(--space-sm); }
   body.rs-konto .site-header { margin-left: var(--space-sm); margin-right: var(--space-sm); }
 }
@@ -236,7 +236,7 @@ html[data-theme="dark"] .rs-drawer .nav-tab, html[data-theme="dark"] .rs-drawer 
 .acct-pane { min-width: 0; display: flex; flex-direction: column; gap: var(--space-md); }
 .acct-pane > .acct-pane-title { margin-bottom: 0; }
 .acct-flat { display: flex; flex-direction: column; gap: var(--space-md); }
-@media (min-width: 760px) {
+@media not all {
   body.rs-konto #acct-modal .modal-card { max-width: 1000px !important; background: transparent; border: 0; box-shadow: none; }
   body.rs-konto .acct-layout { display: grid; grid-template-columns: 230px minmax(0, 1fr); gap: var(--space-2xl); align-items: start; }
   body.rs-konto .acct-nav { flex-direction: column; overflow-x: hidden; overflow-y: auto; position: sticky; top: 88px; max-height: calc(100vh - 104px); padding: 0; }
@@ -251,7 +251,7 @@ body.rs-konto #acct-modal .modal-card::before, body.rs-konto #acct-modal .modal-
 .acct-topbar, .acct-profilecard { display: none; }
 .acct-nav-group { display: none; }
 .acct-chev { display: none; }
-@media (max-width: 759px) {
+@media all {
   body.rs-konto #acct-modal .modal-header { display: none; }
   body.rs-konto #acct-modal .modal-card { max-width: 640px !important; }
   .acct-topbar { display: grid; grid-template-columns: 44px 1fr 44px; align-items: center; gap: 8px; margin-bottom: var(--space-md); position: sticky; top: var(--rs-hdr, 64px); z-index: 25; background: var(--background); padding: 6px 0; }
@@ -281,7 +281,7 @@ body.rs-konto #acct-modal .modal-card::before, body.rs-konto #acct-modal .modal-
   .acct-pane-title { display: none; }
   .acct-pane .panel-subblock { background: var(--surface-container-low); border-radius: 22px; padding: var(--space-md); border: 0; }
 }
-@media (min-width: 760px) { .acct-nav-group { display: block; margin: var(--space-md) 0 4px 14px; color: var(--on-surface-variant); font-size: .85rem; } .acct-nav-card { display: flex; flex-direction: column; } }
+@media not all { .acct-nav-group { display: block; margin: var(--space-md) 0 4px 14px; color: var(--on-surface-variant); font-size: .85rem; } .acct-nav-card { display: flex; flex-direction: column; } }
 .acct-nav-out { background: none !important; border-radius: 0 !important; overflow: visible !important; }
 .acct-nav-out .btn-logout { width: 100%; min-height: 52px; }
 
@@ -313,11 +313,11 @@ header.site-header {
   right: max(var(--space-lg), calc((100% - 1240px) / 2 + var(--space-lg)));
   margin: 0 !important; box-sizing: border-box;
 }
-@media (max-width: 640px) { header.site-header { left: var(--space-sm); right: var(--space-sm); } }
+@media all { header.site-header { left: var(--space-sm); right: var(--space-sm); } }
 body:not(.rs-konto) .app-shell::before { content: ""; display: block; height: var(--rs-hdr, 64px); }
 body.rs-konto { padding-top: calc(var(--rs-hdr, 64px) + var(--space-md)); }
 /* Kontoleiste auf dem Handy ebenfalls fest, direkt unter der Kopfzeile */
-@media (max-width: 759px) {
+@media all {
   .acct-topbar { position: fixed; top: var(--rs-hdr, 64px); left: max(var(--space-sm), calc((100% - 640px) / 2)); right: max(var(--space-sm), calc((100% - 640px) / 2)); height: 56px; box-sizing: border-box; margin: 0; }
   .acct-layout::before { content: ""; display: block; height: 56px; }
 }
@@ -361,7 +361,7 @@ html[data-theme="dark"] .rs-sw-hi { background: rgba(255, 255, 255, .15); box-sh
 .rs-drawer .nav-tabs { touch-action: none; }
 
 /* Kopfzeile + Kontoleiste (Pfeil, Titel) auf dem Handy: EINE gemeinsame Glasfläche, damit sich die Unschärfe gleichmäßig verteilt */
-@media (max-width: 759px) {
+@media all {
   /* Eine Glasfläche ohne Maske (Maske + Unschärfe setzt in Safari beim Überziehen aus) */
   body.rs-konto::before {
     content: ""; position: fixed; pointer-events: none; top: 0; left: var(--space-sm); right: var(--space-sm);
@@ -376,11 +376,11 @@ html[data-theme="dark"] .rs-sw-hi { background: rgba(255, 255, 255, .15); box-sh
   }
   body.rs-konto .acct-topbar { z-index: 31; }
 }
-@media (max-width: 759px) and (prefers-reduced-transparency: reduce) { body.rs-konto::before { background: var(--background); -webkit-backdrop-filter: none; backdrop-filter: none; } }
+@media (prefers-reduced-transparency: reduce) { body.rs-konto::before { background: var(--background); -webkit-backdrop-filter: none; backdrop-filter: none; } }
 
 /* Mein Konto am Desktop: Die Seite scrollt nicht. Links (Bereichswahl) steht fest, nur der Inhalt rechts scrollt,
    und der Titel des Bereichs bleibt dabei oben stehen. */
-@media (min-width: 760px) {
+@media not all {
   html:has(body.rs-konto), body.rs-konto { height: 100%; overflow: hidden; }
   body.rs-konto .acct-layout {
     height: calc(100vh - var(--rs-hdr, 64px) - var(--space-md) - 60px - env(safe-area-inset-bottom, 0px));
@@ -401,7 +401,7 @@ html[data-theme="dark"] .rs-sw-hi { background: rgba(255, 255, 255, .15); box-sh
 /* Menü schließen: Knopf steht an derselben Stelle wie der Öffnen-Knopf (oben links), Logo daneben */
 .rs-drawer-head { justify-content: flex-start; gap: var(--space-sm); padding: calc(var(--space-sm) + env(safe-area-inset-top, 0px)) var(--space-sm) var(--space-sm) var(--space-lg); }
 /* Schließen-Knopf exakt über dem Öffnen-Knopf: gleicher linker Abstand wie die Kopfzeile (Handy: space-sm, sonst space-lg) */
-@media (max-width: 640px) { .rs-drawer-head { padding-left: var(--space-sm); } }
+@media all { .rs-drawer-head { padding-left: var(--space-sm); } }
 
 /* Menü: Hintergrund-Schleier ohne Unschärfe, nur weiches Ein-/Ausblenden (Safari animiert backdrop-filter nicht zuverlässig, das wirkte abrupt) */
 html .rs-backdrop, html body.rs-menu-open .rs-backdrop { -webkit-backdrop-filter: none; backdrop-filter: none; }
@@ -417,20 +417,20 @@ html .rs-backdrop { animation: none !important; }
 /* Einstellungen: Profilkarte als Knopf, Profil-Eintrag nur am Desktop */
 button.acct-profilecard { width: 100%; border: 0; font: inherit; color: inherit; text-align: left; cursor: pointer; }
 button.acct-profilecard .acct-chev { margin-left: auto; width: 20px; height: 20px; flex: none; color: var(--on-surface-variant); }
-@media (max-width: 759px) { .acct-nav-pgrp { display: none; } }
-@media (min-width: 760px) { button.acct-profilecard { display: none !important; } }
+@media all { .acct-nav-pgrp { display: none; } }
+@media not all { button.acct-profilecard { display: none !important; } }
 
 /* Menü: Schließen-Knopf ohne dicken Fokusrahmen (blieb nach dem Öffnen manchmal hängen) */
 #rs-menu-close, #rs-menu-close:focus, #rs-menu-close:focus-visible { outline: none !important; box-shadow: none !important; border: 0 !important; }
 
 /* Einstellungen: Höhe berücksichtigt die untere Leiste (Tablet/Handy), sonst wird unten abgeschnitten */
-@media (min-width: 760px) and (max-width: 1099px) {
+@media not all {
   html body.rs-konto .acct-layout {
     height: calc(100vh - var(--rs-hdr, 64px) - 76px - var(--space-sm, 8px) - var(--space-md) - env(safe-area-inset-bottom, 0px));
     height: calc(100dvh - var(--rs-hdr, 64px) - 76px - var(--space-sm, 8px) - var(--space-md) - env(safe-area-inset-bottom, 0px));
   }
 }
-@media (min-width: 1100px) {
+@media not all {
   html body.rs-konto .acct-layout {
     height: calc(100vh - var(--rs-hdr, 64px) - var(--space-lg, 24px));
     height: calc(100dvh - var(--rs-hdr, 64px) - var(--space-lg, 24px));
@@ -558,7 +558,7 @@ button.acct-profilecard .acct-chev { margin-left: auto; width: 20px; height: 20p
 
 /* Unterbereiche: Zurück-Link im Inhalt nur am Computer (am Handy gibt es den runden Zurück-Knopf oben) */
 .acct-subback { display: none; align-self: flex-start; border: 0; background: none; color: var(--primary); font: inherit; padding: 0; cursor: pointer; }
-@media (min-width: 760px) { .acct-subback { display: inline-block; } }
+@media not all { .acct-subback { display: inline-block; } }
 
 /* Versionsseite: Versionslogo (icons/version-<Hauptversion>.svg) */
 .upd-hero { text-align: center; padding: 10px 0 18px; }

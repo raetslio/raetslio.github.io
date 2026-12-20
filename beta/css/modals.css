@@ -205,7 +205,7 @@
   display: none;
 }
 
-@media (max-width: 920px) {
+@media all {
   .page-grid {
     grid-template-columns: 1fr;
   }
@@ -217,7 +217,7 @@
   }
 }
 
-@media (max-width: 640px) {
+@media all {
   .app-shell {
     padding: var(--space-sm) var(--space-sm) var(--space-xl);
   }

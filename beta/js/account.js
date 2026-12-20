@@ -656,7 +656,7 @@
         });
         panes[pk] = h + '</div>' + (pk === 'sich' ? '<div class="acct-post"><button type="button" class="btn btn-logout" onclick="RSAUTH.logout()">' + provIcon('logout') + '<span>Abmelden</span></button></div>' : '');
       });
-      var desk = !!(window.matchMedia && matchMedia('(min-width: 760px)').matches);
+      var desk = !!(window.matchMedia && matchMedia('(min-width: 99999px)').matches);
       if (acctTab === 'erinnerung' && adventVorbei()) acctTab = 'mail';
       if (acctTab === 'erinnerung' && !(window.RSREM && RSREM.supported())) acctTab = '';
       if (acctTab && !panes[acctTab]) acctTab = '';
@@ -1979,7 +1979,7 @@
     if (hasTok && !ON_LOGIN) reveal(); else if (!ON_LOGIN) toLogin(); else { lockModal(); render(); }
   }
   /* Kontobereich: Layout beim Wechsel zwischen Handy- und PC-Breite neu aufbauen */
-  (function () { try { var mq = window.matchMedia('(min-width: 760px)'), f = function () { if (user && document.body.classList.contains('rs-konto') && view === 'login') render(); }; if (mq.addEventListener) mq.addEventListener('change', f); else if (mq.addListener) mq.addListener(f); } catch (e) {} })();
+  (function () { try { var mq = window.matchMedia('(min-width: 99999px)'), f = function () { if (user && document.body.classList.contains('rs-konto') && view === 'login') render(); }; if (mq.addEventListener) mq.addEventListener('change', f); else if (mq.addListener) mq.addListener(f); } catch (e) {} })();
 })();
 /* Maskottchen antippen: Login-Maskottchen hüpft 1x, die oberen Maskottchen hüpfen 1x (pro Tippen) */
 (function () {

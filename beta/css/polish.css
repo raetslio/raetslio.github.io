@@ -69,7 +69,7 @@ input:focus, select:focus, textarea:focus {
 }
 
 /* Druckvorschau auf dem Handy: Fenster unten bündig, ohne abgerundete untere Ecken */
-@media (max-width: 700px) { #print-modal .modal-card { border-bottom-left-radius: 0 !important; border-bottom-right-radius: 0 !important; } }
+@media all { #print-modal .modal-card { border-bottom-left-radius: 0 !important; border-bottom-right-radius: 0 !important; } }
 
 /* Untere Leiste: kein Schatten (Safari-Leiste darunter schneidet ihn hart ab) */
 .rs-appnav, html[data-theme="dark"] .rs-appnav { box-shadow: none !important; border-color: transparent !important; }
@@ -95,7 +95,7 @@ html.rs-vivid .rs-version { color: #000; opacity: 1; }
 html.rs-vivid[data-theme="dark"] .rs-version { color: #fff; }
 
 /* Einstellungen am Handy: Beim Wechsel der Unterseite wird alles neu gezeichnet. Ohne Einblend-Animationen, sonst blinkt und ruckelt es. */
-@media (max-width: 759px) {
+@media all {
   html .acct-layout,
   html .acct-layout :is(.acct-pane, .acct-nav, .card, .panel, .band, .msg, .st-tile, .rs-settings-body, .grp, .feedback-banner:not(.success), .rules-list li, .acct-swatch, input[type="checkbox"], input[type="radio"], .chip-btn),
   html .acct-layout details[open] > * { animation: none !important; }
@@ -134,9 +134,26 @@ html.rs-rot > body { display: none !important; }
 html.rs-rot > #rs-turn#rs-turn#rs-turn { position: fixed; display: flex !important; flex-direction: column; align-items: center; justify-content: center; text-align: center; z-index: 2147483647; visibility: visible !important; }
 
 /* Einstellungen: ruhiger Seitenwechsel (kein weiches Hochscrollen mehr, kein seitliches Überlaufen beim Hereingleiten) */
-@media (max-width: 759px) {
+@media all {
   body.rs-konto .acct-layout { overflow-x: clip; }
 }
 
 /* Hilfe als Unterpunkt der Einstellungen: Titel steht schon oben */
 #acct-help #hilfe-sup .section-title { display: none; }
+
+/* ======================================================================
+   Handy-Darstellung auf allen Geräten (Tablet, Computer): feste Spaltenbreite 480 px, leerer Platz an den Seiten.
+   Alle Breiten-Abfragen (@media min-/max-width) in den CSS- und HTML-Dateien sind auf die Handy-Breite festgelegt
+   (Handy-Layout, untere Leiste, kein Seitenmenü am Rand); js/sidebar.js und das Konto prüfen keine Breite mehr.
+   Feste Elemente (Kopfzeile, untere Leiste, Menü, Hinweise) werden hier in die Spalte gesetzt.
+   ====================================================================== */
+@media screen and (min-width: 481px) {
+  body { max-width: 480px; margin-left: auto; margin-right: auto; }
+  header.site-header, .acct-topbar { left: calc(50% - 240px + var(--space-sm)); right: calc(50% - 240px + var(--space-sm)); }
+  body.rs-konto::before { left: calc(50% - 240px + var(--space-sm)); right: calc(50% - 240px + var(--space-sm)); }
+  .rs-appnav, #rs-toasts { left: calc(50% - 240px); right: calc(50% - 240px); }
+  .rs-drawer { left: calc(50% - 240px); }
+  .rs-appmore { right: calc(50% - 240px + 8px); }
+  .feedback-banner.rs-toast { left: calc(50% - 240px + 12px); right: calc(50% - 240px + 12px); }
+  .modal-card { max-width: 480px; }
+}

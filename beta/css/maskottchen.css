@@ -61,7 +61,7 @@ body.rs-login .rs-mascot-top{display:none}
 @keyframes rsm-sw{0%,100%{transform:rotate(-6deg)}50%{transform:rotate(6deg)}}
 .rs-mascot-konto{display:none;margin:var(--space-sm,8px) 0}
 body.rs-konto .rs-mascot-konto{display:flex}
-@media (max-width:759px){body.rs-konto .rs-mascot-konto{margin-top:calc(56px + var(--space-sm,8px))}body.rs-konto .acct-layout::before{display:none}}
+@media all {body.rs-konto .rs-mascot-konto{margin-top:calc(56px + var(--space-sm,8px))}body.rs-konto .acct-layout::before{display:none}}
 /* Offline-Leiste: ganz oben groß mit Maskottchen, beim Runterscrollen schmal ohne Maskottchen; bleibt unter der Kopfzeile stehen und ersetzt die Karte oben */
 .rs-offline-bar{display:none;position:sticky;top:var(--rs-hdr,64px);z-index:20;height:9rem;border-radius:24px;background:var(--rs-card-bg,#3c5a6e);align-items:center;justify-content:center;gap:14px;color:#fff;margin:0 0 var(--space-sm,8px);overflow:hidden;transition:height .25s ease,border-radius .25s ease}
 html.rs-offline .rs-offline-bar{display:flex}
@@ -79,7 +79,7 @@ html.rs-ob-compact .rs-ob-t svg{height:1.4rem}
 /* Konto-Seite: Offline-Leiste im Konto-Fenster (die Leiste der Seite ist dort ausgeblendet) */
 .rs-ob-konto{display:none!important}
 html.rs-offline body.rs-konto .rs-ob-konto{display:flex!important;top:calc(var(--rs-hdr,64px) + var(--space-sm,8px))}
-@media (max-width:759px){html.rs-offline body.rs-konto .rs-ob-konto{margin-top:calc(56px + var(--space-sm,8px));top:calc(var(--rs-hdr,64px) + 56px + var(--space-sm,8px))}}
+@media all {html.rs-offline body.rs-konto .rs-ob-konto{margin-top:calc(56px + var(--space-sm,8px));top:calc(var(--rs-hdr,64px) + 56px + var(--space-sm,8px))}}
 /* Offline gesperrt: Abmelden und Support (überall) */
 html.rs-offline body .btn-logout,html.rs-offline body #rs-dw-logout,html.rs-offline body #rs-am-logout,html.rs-offline body #rs-am-support,html.rs-offline body #tab-support,html.rs-offline body #acct-support button,html.rs-offline body #view-support button,html.rs-offline body a[href="/beta/support/"],html.rs-offline body [onclick*="switchMode('support')"],html.rs-offline body [data-rs-lock]{opacity:.4!important;filter:grayscale(1)!important;cursor:not-allowed!important}
 /* Antippen: einmal hüpfen (Login) bzw. einmal winken (oben) */
@@ -124,7 +124,7 @@ html input[type="checkbox"]:checked::after{transform:translateX(18px)}
 html input[type="checkbox"]:checked{animation:none}
 .rs-am-row .rs-native-row{padding-right:8px}
 /* Konto: Leiste oben mit abgerundeten Ecken */
-@media (max-width:759px){body.rs-konto::before{border-radius:0 0 22px 22px}}
+@media all {body.rs-konto::before{border-radius:0 0 22px 22px}}
 
 .rs-am-row .rs-native-row{padding-right:8px}
 

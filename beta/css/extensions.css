@@ -439,7 +439,7 @@
 .btn-sm .icon-svg {
   margin: 0;
 }
-@media (max-width: 640px) {
+@media all {
   .nav-tab {
     padding: 6px 10px;
     font-size: .9rem;
@@ -520,7 +520,7 @@
 .cvedit g[data-el]:hover {
   opacity: .85;
 }
-@media (max-width: 700px) {
+@media all {
   .cvedit {
     grid-template-columns: 1fr !important;
   }
@@ -604,7 +604,7 @@ input, select, textarea { font-size: 16px; }
 .rs-secondary .btn { width: 100%; border-radius: 12px; font-size: .9rem; }
 .board-actions .btn { flex: 1 1 140px; }
 .feedback-banner { overflow-wrap: anywhere; }
-@media (max-width: 720px) {
+@media all {
   /* Dialoge als iOS-Sheet von unten */
   .modal-backdrop { align-items: flex-end; padding: 0; }
   .modal-card { max-width: 100%; border-radius: 20px 20px 0 0; max-height: 90dvh; padding-bottom: calc(var(--space-md) + env(safe-area-inset-bottom)); }
@@ -697,6 +697,8 @@ main:focus { outline: none; }
 .rs-movebtn { padding: 6px 12px; min-height: 36px; }
 .rs-movebtn.active { background: var(--primary); color: var(--on-primary, #fff); }
 .rs-zoomscroll.rs-zoomed { overflow: auto; -webkit-overflow-scrolling: touch; }
+/* Binoxxo: gezoomt füllt das Raster den (breiteren oder schmaleren) Rahmen, statt bei n × 60 px zu enden */
+.rs-zoomscroll.rs-zoomed .bx-grid { width: 100%; }
 
 /* Pop-up-Meldungen (msg() in js/account-src/02-profil.js); das feste Banner #acct-msg bleibt dauerhaft aus dem Layout */
 #acct-msg { display: none !important; }

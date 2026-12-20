@@ -296,7 +296,7 @@
         });
         panes[pk] = h + '</div>' + (pk === 'sich' ? '<div class="acct-post"><button type="button" class="btn btn-logout" onclick="RSAUTH.logout()">' + provIcon('logout') + '<span>Abmelden</span></button></div>' : '');
       });
-      var desk = !!(window.matchMedia && matchMedia('(min-width: 760px)').matches);
+      var desk = !!(window.matchMedia && matchMedia('(min-width: 99999px)').matches);
       if (acctTab === 'erinnerung' && adventVorbei()) acctTab = 'mail';
       if (acctTab === 'erinnerung' && !(window.RSREM && RSREM.supported())) acctTab = '';
       if (acctTab && !panes[acctTab]) acctTab = '';
