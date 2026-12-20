@@ -4,8 +4,8 @@
  "versions": [
   {
    "v": "27.0.0",
-   "note": "Zweitfaktor-Abfrage: Fehler „Can't find variable: mfaGo“ behoben",
-   "added": "2026-12-20T13:43:56Z"
+   "note": "Claude-Knopf in der Konten-Auswahl wieder entfernt",
+   "added": "2026-12-20T13:58:01Z"
   },
   {
    "v": "4.21.0",
