@@ -4,8 +4,8 @@
  "versions": [
   {
    "v": "27.0.0",
-   "note": "Untere Leiste verschwindet, solange die Tastatur offen ist",
-   "added": "2026-12-20T19:58:23Z"
+   "note": "Logo lange halten zeigt die Version",
+   "added": "2026-12-20T20:51:20Z"
   },
   {
    "v": "4.21.0",
