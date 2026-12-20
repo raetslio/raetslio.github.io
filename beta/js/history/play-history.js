@@ -44,6 +44,8 @@ function gvSnap(type) {
     for (var br = 0; br < bx.n; br++) for (var bc = 0; bc < bx.n; bc++) { if (bx.data.givens[br][bc] < 0) { be++; if (bx.entries[br][bc] >= 0) bf++; } if (bx.entries[br][bc] !== bx.data.solution[br][bc]) ok = false; }
     e = { id: 'binoxxo_' + djb(JSON.stringify(bx.data.givens)), type: 'binoxxo', size: bx.n, diff: bx.diff, started: bf > 0, done: (ok || bxValidFull(bx.entries, bx.n)) && bf > 0, pct: be ? Math.round(bf / be * 100) : 0,
       sig: djb(JSON.stringify(bx.entries)), data: { n: bx.n, diff: bx.diff, data: bx.data }, state: { entries: bx.entries } };
+  } else if (type === 'escape') {
+    e = window.RSESC ? window.RSESC.gvSnap() : null;
   } else if (NXT[type]) {
     e = NXT[type].gvSnap();
   } else {
@@ -84,7 +86,8 @@ function gvRender() {
   var items = d.items.filter(function (i) { return (ft === 'all' || i.type === ft) && (fs === 'all' || (fs === 'done') === !!i.done); });
   box.innerHTML = items.length ? items.map(function (it) {
     var dt = new Date(it.t).toLocaleString('de-DE', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' });
-    var info = it.type === 'maze' ? (it.done ? 'Ziel erreicht in ' + it.state.steps + ' Schritten' : 'Schritte bisher: ' + (it.state.steps || 0)) : it.pct + ' % ' + (it.type === 'ws' ? 'gefunden' : 'ausgefüllt');
+    var info = it.type === 'maze' ? (it.done ? 'Ziel erreicht in ' + it.state.steps + ' Schritten' : 'Schritte bisher: ' + (it.state.steps || 0)) : it.pct + ' % ' + (it.type === 'ws' ? 'gefunden' : it.type === 'escape' ? 'geschafft' : 'ausgefüllt');
+    if (it.type === 'escape' && it.state.el) info += ' · Zeit ' + gvFmtTime(Math.floor(it.state.el / 1000));
     if (it.type === 'sudoku' && it.state.elapsedSec) info += ' · Zeit ' + gvFmtTime(it.state.elapsedSec);
     var bar = it.type === 'maze' ? (it.done ? 100 : 0) : it.pct;
     var b = function (a, l, cls) { return '<button type="button" class="btn btn-sm' + (cls ? ' ' + cls : '') + '" data-id="' + esc(it.id) + '" data-a="' + a + '">' + l + '</button>'; };
@@ -122,6 +125,8 @@ function gvOpen(it) {
     bx.n = d.n; bx.diff = d.diff; bx.data = d.data; bx.entries = st.entries; bx.revealed = false; bx.wrong = {}; bx.extras = [];
     banner($('bx-feedback'), ''); BX.render();
     window.switchMode('binoxxo');
+  } else if (it.type === 'escape') {
+    window.RSESC.gvOpen(d, st); window.switchMode('escape');
   } else if (NXT[it.type]) {
     NXT[it.type].gvOpen(d, st); window.switchMode(it.type);
   } else {

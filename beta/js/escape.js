@@ -328,10 +328,12 @@
   function active() { return !!(S.game && !S.game.done); }
   function drawSettings() {
     var pref = S.pref, c = $('esc-counts'), d = $('esc-diffs'); if (!c || !d) return;
-    var near = CN.reduce(function (a, b) { return Math.abs(b - pref.n) < Math.abs(a - pref.n) ? b : a; }, CN[0]); pref.n = near;
-    c.innerHTML = ''; d.innerHTML = '';
-    CN.forEach(function (n) { c.appendChild(h('button', { type: 'button', class: 'chip-btn', 'aria-pressed': n === pref.n ? 'true' : 'false', text: n + ' Rätsel', on: { click: function () { pref.n = n; setChanged(); } } })); });
-    DL.forEach(function (l, i) { d.appendChild(h('button', { type: 'button', class: 'seg-btn', 'aria-pressed': i === pref.diff ? 'true' : 'false', text: l, on: { click: function () { pref.diff = i; setChanged(); } } })); });
+    pref.n = CN.reduce(function (a, b) { return Math.abs(b - pref.n) < Math.abs(a - pref.n) ? b : a; }, CN[0]);
+    /* Knöpfe nur EINMAL bauen: der Glas-Wähler (app-menu.js) merkt sich die Knöpfe, neu gebaute wären für ihn unsichtbar */
+    if (!c.querySelector('.seg-btn')) CN.forEach(function (n) { c.appendChild(h('button', { type: 'button', class: 'seg-btn', 'data-v': String(n), text: String(n), on: { click: function () { S.pref.n = n; setChanged(); } } })); });
+    if (!d.querySelector('.seg-btn')) DL.forEach(function (l, i) { d.appendChild(h('button', { type: 'button', class: 'seg-btn', 'data-v': String(i), text: l, on: { click: function () { S.pref.diff = i; setChanged(); } } })); });
+    Array.prototype.forEach.call(c.querySelectorAll('.seg-btn'), function (b) { var on = +b.getAttribute('data-v') === pref.n ? 'true' : 'false'; if (b.getAttribute('aria-pressed') !== on) b.setAttribute('aria-pressed', on); });
+    Array.prototype.forEach.call(d.querySelectorAll('.seg-btn'), function (b) { var on = +b.getAttribute('data-v') === pref.diff ? 'true' : 'false'; if (b.getAttribute('aria-pressed') !== on) b.setAttribute('aria-pressed', on); });
     var dd = $('esc-diff-desc'); if (dd) dd.textContent = DD[pref.diff];
     var nt = $('esc-setnote'); if (nt) nt.classList.toggle('hidden', !(active() && (S.game.diff !== pref.diff || S.game.n !== pref.n)));
   }
@@ -480,6 +482,21 @@
     if (window.__rsEscPending) load(window.__rsEscPending);
     draw(); tickT = setInterval(tick, 1000);
   }
-  window.RSESC = { restart: restart, get: function () { return S; }, load: load, show: function () { if (root) draw(); }, gen: function (seed, diff, n) { return build({ seed: seed, diff: diff, n: n }); } };
+  /* Spielverlauf (js/history/play-history.js): Momentaufnahme, Öffnen, frischer Stand für geteilte Links */
+  function hsh(t) { var x = 5381; for (var i = 0; i < t.length; i++) x = ((x << 5) + x + t.charCodeAt(i)) | 0; return (x >>> 0).toString(36); }
+  function gvSnap() {
+    var g = S.game; if (!g) return null;
+    var done = counts(), started = done > 0 || hintsTotal() > 0 || Object.keys(g.g || {}).length > 0 || g.el >= 20000;
+    return { id: 'escape_' + g.seed, type: 'escape', size: g.n, diff: g.diff, started: started, done: !!g.done, pct: g.done ? 100 : Math.min(99, Math.round(done / g.n * 100)),
+      sig: hsh(JSON.stringify([g.idx, g.solved, g.hints, g.g, g.skipped, g.done])) + ':' + Math.floor(g.el / 30000),
+      data: { seed: g.seed, diff: g.diff, n: g.n }, state: { idx: g.idx, solved: g.solved, hints: g.hints, g: g.g, el: g.el, done: !!g.done, skipped: g.skipped } };
+  }
+  function fresh() { return { idx: 0, solved: {}, hints: {}, g: {}, el: 0, done: false, skipped: 0 }; }
+  function gvOpen(d, st) {
+    st = st || fresh();
+    load({ v: 2, pref: S.pref, game: { seed: d.seed, diff: d.diff, n: d.n, idx: st.idx, solved: st.solved, hints: st.hints, g: st.g, el: st.el, done: st.done, skipped: st.skipped } });
+    msg = {}; save(); draw();
+  }
+  window.RSESC = { gvSnap: gvSnap, gvOpen: gvOpen, fresh: fresh, restart: restart, get: function () { return S; }, load: load, show: function () { if (root) draw(); }, gen: function (seed, diff, n) { return build({ seed: seed, diff: diff, n: n }); } };
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
 })();

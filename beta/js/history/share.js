@@ -30,6 +30,7 @@ function shFreshState(type, d) {
   if (type === 'ws') return { foundIds: [] };
   if (type === 'binoxxo') return { entries: d.data.givens.map(function (r) { return r.slice(); }) };
   if (type === 'maze') return { pos: 0, trail: [0], steps: 0, won: false };
+  if (type === 'escape') return window.RSESC.fresh();
   return { entries: NXT[type].fresh(d.data) };
 }
 async function shOpenCode(text) {

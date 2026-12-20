@@ -9,7 +9,7 @@ var ICON = function (p) { return '<svg class="icon-svg" viewBox="0 0 24 24" fill
 var IC_UP = ICON('M6 15l6-6 6 6'), IC_DN = ICON('M6 9l6 6 6-6'), IC_X = ICON('M18 6L6 18M6 6l12 12');
 var DIFFS = ['Leicht', 'Mittel', 'Schwer', 'Experte'];
 var DIFF_KEYS = ['leicht', 'mittel', 'schwer', 'experte'];
-var TYPE_LABEL = { raetslio: 'Rätslio', sudoku: 'Sudoku', ws: 'Suchsel', binoxxo: 'Binoxxo', maze: 'Labyrinth', hitori: 'Hitori', mauer: 'Zahlenmauer', magic: 'Magisches Quadrat' };
+var TYPE_LABEL = { raetslio: 'Rätslio', sudoku: 'Sudoku', ws: 'Suchsel', binoxxo: 'Binoxxo', maze: 'Labyrinth', hitori: 'Hitori', mauer: 'Zahlenmauer', magic: 'Magisches Quadrat', escape: 'Escape' };
 var TYPE_ORDER = ['sudoku', 'ws', 'binoxxo', 'maze', 'hitori', 'magic', 'mauer'];
 var NAME_POOL = {
   sudoku: ['Zahlenreise', 'Neun Felder', 'Zahlenmosaik', 'Stille Quadrate', 'Ziffernzauber', 'Der Zahlenwächter', 'Kopfnuss', 'Ordnung im Gitter', 'Zahlengarten', 'Quadratur', 'Denkpause', 'Feldforschung'],

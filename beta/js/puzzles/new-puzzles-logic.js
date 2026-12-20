@@ -4,7 +4,7 @@
    ====================================================================== */
 'use strict';
 
-var GV_TYPES = ['sudoku', 'ws', 'binoxxo', 'maze', 'hitori', 'magic', 'mauer', 'raetslio'];
+var GV_TYPES = ['sudoku', 'ws', 'binoxxo', 'maze', 'hitori', 'magic', 'mauer', 'raetslio', 'escape'];
 /* ===== Hilfsfunktionen ===== */
 var OP_KEYS = ['plus', 'minus', 'mal', 'geteilt'];
 var OP_LABEL = { plus: 'Plus', minus: 'Minus', mal: 'Mal', geteilt: 'Geteilt' };
@@ -13,7 +13,7 @@ var OP_DESC = { plus: 'der Summe', minus: 'dem Unterschied (große minus kleine 
 var NB = [[1, 0], [-1, 0], [0, 1], [0, -1]];
 function nRange(n, s) { var a = []; for (var i = 0; i < n; i++) a.push(i + (s || 0)); return a; }
 function copyM(a) { return a.map(function (r) { return r.slice(); }); }
-function sizeTxt(type, size) { return type === 'mauer' ? size + ' Zeilen' : size + '×' + size; }
+function sizeTxt(type, size) { return type === 'mauer' ? size + ' Zeilen' : type === 'escape' ? size + ' Rätsel' : size + '×' + size; }
 
 /* ===== HITORI ===== */
 function htLatin(n) {
