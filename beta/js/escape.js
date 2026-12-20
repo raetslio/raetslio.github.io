@@ -313,40 +313,47 @@
 
   function draw() {
     if (!root) return;
-    root.innerHTML = '';
+    root.innerHTML = ''; drawSettings();
     if (giftNeeded()) return drawGift();
     if (!S.game) return drawSetup();
     if (S.game.done) return drawEnd();
     drawGame();
   }
-  function head(sub) {
-    return h('div', { class: 'esc-top' }, [h('span', { class: 'esc-lockico' }, [svgIcon(LOCK, 'icon-svg')]), h('div', { class: 'esc-ttl' }, [h('h2', { text: 'Escape' }), sub ? h('div', { class: 'esc-sub', text: sub }) : null])]);
+  function head(sub, extra) {
+    var kids = [h('span', { class: 'tag', text: sub })];
+    if (extra) extra.forEach(function (x) { kids.push(x); });
+    return h('div', { class: 'board-topbar' }, [h('div', { class: 'board-meta' }, kids)]);
+  }
+  var DL = ['Leicht', 'Mittel', 'Schwer'], DD = ['Kurze Wörter, kleine Raster, viele Starthilfen.', 'Ausgewogen: ein Mix aus allen Rätselarten.', 'Lange Wörter, größere Raster, wenig Hilfe.'], CN = [5, 10, 15, 20, 25, 30];
+  function active() { return !!(S.game && !S.game.done); }
+  function drawSettings() {
+    var pref = S.pref, c = $('esc-counts'), d = $('esc-diffs'); if (!c || !d) return;
+    var near = CN.reduce(function (a, b) { return Math.abs(b - pref.n) < Math.abs(a - pref.n) ? b : a; }, CN[0]); pref.n = near;
+    c.innerHTML = ''; d.innerHTML = '';
+    CN.forEach(function (n) { c.appendChild(h('button', { type: 'button', class: 'chip-btn', 'aria-pressed': n === pref.n ? 'true' : 'false', text: n + ' Rätsel', on: { click: function () { pref.n = n; setChanged(); } } })); });
+    DL.forEach(function (l, i) { d.appendChild(h('button', { type: 'button', class: 'seg-btn', 'aria-pressed': i === pref.diff ? 'true' : 'false', text: l, on: { click: function () { pref.diff = i; setChanged(); } } })); });
+    var dd = $('esc-diff-desc'); if (dd) dd.textContent = DD[pref.diff];
+    var nt = $('esc-setnote'); if (nt) nt.classList.toggle('hidden', !(active() && (S.game.diff !== pref.diff || S.game.n !== pref.n)));
+  }
+  function setChanged() { save(); drawSettings(); }
+  function restart() {
+    if (giftNeeded()) return;
+    if (active() && window.confirm && !window.confirm('Aktuelles Spiel beenden und ein neues beginnen?')) return;
+    newGame(S.pref.diff, S.pref.n);
   }
   function drawGift() {
     root.appendChild(h('div', { class: 'esc-gift' }, [
       h('div', { class: 'esc-giftico', 'aria-hidden': 'true' }, [svgIcon('M4 11h16v10H4zM3 7h18v4H3zM12 7v14M12 7c-2-4-6-4-6-1.500S9 7 12 7zM12 7c2-4 6-4 6-1.500S15 7 12 7z', 'icon-svg')]),
       h('h2', { text: 'Dies ist ein Weihnachtsgeschenk für Jakob' }),
       h('p', { text: 'Jakob, bitte noch nicht weiterklicken: Lass dich überraschen. Alle anderen Tester können hier Escape ausprobieren.' }),
-      h('button', { type: 'button', class: 'esc-b', text: 'Weiter zum Testen', on: { click: function () { giftOk = true; draw(); } } })
+      h('button', { type: 'button', class: 'btn btn-primary', text: 'Weiter zum Testen', on: { click: function () { giftOk = true; draw(); } } })
     ]));
   }
   function drawSetup() {
-    var pref = S.pref, labels = ['Leicht', 'Mittel', 'Schwer'], descs = ['Kurze Wörter, kleine Raster, viele Starthilfen.', 'Ausgewogen: ein Mix aus allen Rätselarten.', 'Lange Wörter, größere Raster, wenig Hilfe.'];
-    var rv = h('output', { class: 'esc-rv', text: pref.n });
-    var dd = h('p', { class: 'esc-sub', text: descs[pref.diff] });
-    var segs = labels.map(function (l, i) {
-      return h('button', { type: 'button', class: 'esc-seg' + (i === pref.diff ? ' on' : ''), 'aria-pressed': i === pref.diff ? 'true' : 'false', text: l, on: { click: function () { pref.diff = i; save(); draw(); } } });
-    });
-    var rng_ = h('input', { type: 'range', min: '5', max: '30', step: '1', value: String(pref.n), class: 'esc-range', 'aria-label': 'Anzahl der Rätsel', on: { input: function (e) { pref.n = +e.target.value; rv.textContent = pref.n; } , change: function () { save(); } } });
-    root.appendChild(head('Entkomme Rätsel für Rätsel'));
-    root.appendChild(h('div', { class: 'esc-scenewrap' }));
-    root.lastChild.innerHTML = scene(0, 0, 8, 5);
-    root.appendChild(h('div', { class: 'esc-card' }, [
-      h('p', { class: 'esc-box', text: 'Du bist eingesperrt. Löse alle Rätsel, um die Schlösser der Reihe nach zu öffnen. Jedes Spiel wird neu zusammengewürfelt: andere Rätsel, andere Zahlen, andere Wörter.' }),
-      h('h3', { text: 'Schwierigkeit' }), h('div', { class: 'esc-segs' }, segs), dd,
-      h('h3', { text: 'Anzahl der Rätsel' }), h('div', { class: 'esc-row' }, [rng_, h('span', { class: 'esc-rvw' }, [rv, h('span', { text: ' Rätsel' })])]),
-      h('div', { class: 'esc-row' }, [h('button', { type: 'button', class: 'esc-b', text: 'Spiel starten', on: { click: function () { newGame(pref.diff, pref.n); } } })])
-    ]));
+    root.appendChild(head('Bereit zum Ausbruch?'));
+    var sc = h('div', { class: 'esc-scenewrap' }); sc.innerHTML = scene(0, 0, 8, 5); root.appendChild(sc);
+    root.appendChild(h('p', { class: 'esc-box', text: 'Du bist eingesperrt. Löse alle Rätsel, um die Schlösser der Reihe nach zu öffnen. Jedes Spiel wird neu zusammengewürfelt: andere Rätsel, andere Zahlen, andere Wörter. Anzahl und Schwierigkeit stellst du oben in den Rätsel-Einstellungen ein.' }));
+    root.appendChild(h('div', { class: 'btn-row esc-c2 esc-row' }, [h('button', { type: 'button', class: 'btn btn-primary', text: 'Spiel starten', on: { click: function () { newGame(S.pref.diff, S.pref.n); } } })]));
   }
   function counts() { var g = S.game, c = 0; for (var k in g.solved) if (g.solved[k]) c++; return c; }
   function hintsTotal() { var t = 0, k; for (k in S.game.hints) t += S.game.hints[k]; return t; }
@@ -354,10 +361,10 @@
   function drawGame() {
     var g = S.game, list = puz(), p = list[g.idx], done = counts(), room = Math.min(TH.length - 1, Math.floor(g.idx * Math.min(TH.length, Math.max(1, Math.ceil(g.n / 5))) / g.n)), th = TH[room];
     var first = g.idx === 0 || Math.floor((g.idx - 1) * Math.min(TH.length, Math.max(1, Math.ceil(g.n / 5))) / g.n) !== Math.floor(g.idx * Math.min(TH.length, Math.max(1, Math.ceil(g.n / 5))) / g.n);
-    root.appendChild(head(th.n + ' · Rätsel ' + (g.idx + 1) + ' von ' + g.n));
+    root.appendChild(head(th.n + ' · Rätsel ' + (g.idx + 1) + ' von ' + g.n, [h('span', { class: 'stat-pill', text: done + ' von ' + g.n + ' offen' }), h('span', { class: 'stat-pill esc-timer', title: 'Zeit', text: fmtT(g.el) })]));
     var sc = h('div', { class: 'esc-scenewrap' }); sc.innerHTML = scene(room, done, g.n, g.seed); root.appendChild(sc);
     root.appendChild(h('div', { class: 'esc-bar', role: 'progressbar', 'aria-valuemin': '0', 'aria-valuemax': String(g.n), 'aria-valuenow': String(done) }, [h('i', { style: 'width:' + Math.round(done / g.n * 100) + '%' })]));
-    root.appendChild(h('div', { class: 'esc-meta' }, [h('span', { class: 'esc-timer', text: '⏱ ' + fmtT(g.el) }), h('span', { text: done + ' von ' + g.n + ' Schlössern offen' }), h('span', { text: 'Hinweise: ' + hintsTotal() })]));
+    root.appendChild(h('div', { class: 'esc-meta' }, [h('span', { text: 'Hinweise: ' + hintsTotal() })]));
     if (first) root.appendChild(h('p', { class: 'esc-box', text: th.intro }));
     if (msg.find) root.appendChild(h('p', { class: 'esc-box ok', text: msg.find }));
     var card = h('div', { class: 'esc-card' });
@@ -367,11 +374,10 @@
     var hn = g.hints[p.id] || 0;
     for (var i = 0; i < hn; i++) card.appendChild(h('div', { class: 'esc-hint', text: 'Hinweis ' + (i + 1) + ': ' + p.hints[i] }));
     var row = h('div', { class: 'esc-row' });
-    if (hn < 3) row.appendChild(h('button', { type: 'button', class: 'esc-b sec', text: hn ? 'Nächster Hinweis' : 'Hinweis', on: { click: function () { g.hints[p.id] = hn + 1; save(); draw(); } } }));
-    else row.appendChild(h('button', { type: 'button', class: 'esc-b sec', text: 'Rätsel überspringen', on: { click: function () { if (window.confirm && !window.confirm('Rätsel überspringen? Das Schloss öffnet sich, zählt aber als übersprungen.')) return; g.skipped++; advance(p, true); } } }));
+    if (hn < 3) row.appendChild(h('button', { type: 'button', class: 'btn', text: hn ? 'Nächster Hinweis' : 'Hinweis', on: { click: function () { g.hints[p.id] = hn + 1; save(); draw(); } } }));
+    else row.appendChild(h('button', { type: 'button', class: 'btn', text: 'Rätsel überspringen', on: { click: function () { if (window.confirm && !window.confirm('Rätsel überspringen? Das Schloss öffnet sich, zählt aber als übersprungen.')) return; g.skipped++; advance(p, true); } } }));
     card.appendChild(row);
     root.appendChild(card);
-    root.appendChild(h('div', { class: 'esc-row esc-foot' }, [h('button', { type: 'button', class: 'esc-b sec', text: 'Neues Spiel', on: { click: function () { if (window.confirm && !window.confirm('Aktuelles Spiel beenden und ein neues beginnen?')) return; S.game = null; puzCache = null; msg = {}; save(); draw(); } } })]));
   }
   function advance(p, skipped) {
     var g = S.game, th = TH[Math.min(TH.length - 1, Math.floor(g.idx * Math.min(TH.length, Math.max(1, Math.ceil(g.n / 5))) / g.n))];
@@ -391,7 +397,7 @@
       var fb = h('p', { class: 'esc-fb' + (msg.bad ? ' bad' : ''), text: msg.bad || '', 'aria-live': 'polite' });
       function go() { if (!inp.value.trim()) return; if (p.check(inp.value)) advance(p, false); else { msg = { bad: 'Das passt nicht. Schau noch einmal genau hin.' }; fb.className = 'esc-fb bad'; fb.textContent = msg.bad; inp.select(); } }
       inp.addEventListener('keydown', function (e) { if (e.key === 'Enter') go(); });
-      card.appendChild(h('div', { class: 'esc-row' }, [inp, h('button', { type: 'button', class: 'esc-b', text: 'Prüfen', on: { click: go } })])); card.appendChild(fb);
+      card.appendChild(h('div', { class: 'esc-row' }, [inp, h('button', { type: 'button', class: 'btn btn-primary', text: 'Prüfen', on: { click: go } })])); card.appendChild(fb);
     } else if (p.kind === 'sudoku') sudoku(card, p, g);
     else lights(card, p, g);
   }
@@ -444,7 +450,7 @@
       cells.push(b); grid.appendChild(b);
     })(i);
     paint(); card.appendChild(grid);
-    card.appendChild(h('div', { class: 'esc-row' }, [h('button', { type: 'button', class: 'esc-b sec', text: 'Zurücksetzen', on: { click: function () { delete g.g[p.id]; save(); draw(); } } })]));
+    card.appendChild(h('div', { class: 'esc-row' }, [h('button', { type: 'button', class: 'btn', text: 'Zurücksetzen', on: { click: function () { delete g.g[p.id]; save(); draw(); } } })]));
   }
 
   function drawEnd() {
@@ -456,8 +462,7 @@
       h('p', { text: 'Alle ' + g.n + ' Schlösser sind offen. Schwierigkeit: ' + labels[g.diff] + ' · Zeit: ' + fmtT(g.el) + ' · Hinweise: ' + h3 + (sk ? ' · Übersprungen: ' + sk : '') }),
       h('p', { class: 'esc-stars', 'aria-label': stars + ' von 3 Sternen', text: '★'.repeat(stars) + '☆'.repeat(3 - stars) }),
       h('div', { class: 'esc-row esc-c2' }, [
-        h('button', { type: 'button', class: 'esc-b', text: 'Nochmal (neue Rätsel)', on: { click: function () { newGame(g.diff, g.n); } } }),
-        h('button', { type: 'button', class: 'esc-b sec', text: 'Einstellungen ändern', on: { click: function () { S.game = null; puzCache = null; save(); draw(); } } })
+        h('button', { type: 'button', class: 'btn btn-primary', text: 'Nochmal (neue Rätsel)', on: { click: function () { newGame(g.diff, g.n); } } })
       ])
     ]));
   }
@@ -465,7 +470,7 @@
   /* ---------- Zeit ---------- */
   function tick() {
     var g = S.game; if (!g || g.done || !root || giftNeeded() || document.visibilityState === 'hidden' || !root.offsetParent) return;
-    g.el += 1000; ticks++; var t = root.querySelector('.esc-timer'); if (t) t.textContent = '⏱ ' + fmtT(g.el);
+    g.el += 1000; ticks++; var t = root.querySelector('.esc-timer'); if (t) t.textContent = fmtT(g.el);
     if (ticks % 10 === 0) { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} }
   }
 
@@ -475,6 +480,6 @@
     if (window.__rsEscPending) load(window.__rsEscPending);
     draw(); tickT = setInterval(tick, 1000);
   }
-  window.RSESC = { get: function () { return S; }, load: load, show: function () { if (root) draw(); }, gen: function (seed, diff, n) { return build({ seed: seed, diff: diff, n: n }); } };
+  window.RSESC = { restart: restart, get: function () { return S; }, load: load, show: function () { if (root) draw(); }, gen: function (seed, diff, n) { return build({ seed: seed, diff: diff, n: n }); } };
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
 })();

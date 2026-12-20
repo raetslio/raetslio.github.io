@@ -41,7 +41,7 @@
     </div>
   </aside>
   <div class="app-shell">
-    <header class="site-header"><meta name="robots" content="noindex, nofollow"><style id="beta-hide">html{visibility:hidden!important}</style><script src="/beta/beta-guard.js?v=1797786911"></script>
+    <header class="site-header"><meta name="robots" content="noindex, nofollow"><style id="beta-hide">html{visibility:hidden!important}</style><script src="/beta/beta-guard.js?v=1797787375"></script>
       <button type="button" id="rs-menu-btn" class="rs-icon-btn" aria-label="Menü öffnen" aria-expanded="false" aria-controls="rs-drawer"><svg class="icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h10"/></svg></button>
       <div class="brand-block">
         <h1 class="headline" aria-label="Rätslio?">Rätslio<svg class="brand-mark" viewBox="0 0 512 512" aria-hidden="true" focusable="false"><rect width="512" height="512" rx="112" fill="#3c5a6e"/><g fill="none" stroke="#e2e9ee" stroke-opacity="0.28" stroke-width="6" stroke-linecap="round"><rect x="86" y="86" width="340" height="340" rx="26"/><path d="M199.3 86v340M312.7 86v340M86 199.3h340M86 312.7h340"/></g><path d="M190 204C190 150 226 120 262 120C300 120 330 146 330 184C330 226 288 240 270 264C262 276 262 290 262 308" fill="none" stroke="#ffffff" stroke-width="42" stroke-linecap="round" stroke-linejoin="round"/><circle cx="262" cy="376" r="30" fill="#d9946e"/></svg><span class="rs-tm" aria-hidden="true">™</span></h1>
@@ -816,7 +816,47 @@
     </main>
 
     <main id="view-escape" class="page-grid rs-single hidden">
-      <section class="panel esc" id="esc-root" aria-label="Escape"></section>
+      <div class="main-column">
+        <details class="panel rs-settings" id="settings-escape"><summary><svg class="icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></svg><span>Rätsel-Einstellungen</span><svg class="rs-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></summary>
+          <div class="rs-settings-body">
+          <aside class="side-column" aria-label="Escape – Einstellungen">
+        <section class="panel panel-stack">
+          <h2 class="section-title">Anzahl &amp; <strong>Schwierigkeit</strong></h2>
+          <div class="field-group">
+            <span class="field-label">Anzahl der Rätsel</span>
+            <div class="chip-group" id="esc-counts"></div>
+          </div>
+          <div class="field-group">
+            <span class="field-label">Schwierigkeitsgrad</span>
+            <div class="segmented" id="esc-diffs"></div>
+            <span class="label" id="esc-diff-desc">Ausgewogen: ein Mix aus allen Rätselarten.</span>
+            <span class="label hidden" id="esc-setnote">Die Änderung gilt ab dem nächsten Spiel („Neues Spiel“).</span>
+          </div>
+        </section>
+      </aside>
+          </div>
+        </details>
+
+        <section class="panel esc" id="esc-root" aria-label="Escape"></section>
+        <div class="rs-actionbar" role="group" aria-label="Rätsel-Aktionen">
+          <button type="button" class="btn btn-primary rs-primary" onclick="RSESC.restart()">
+            <svg class="icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M23 4v6h-6M1 20v-6h6"/><path d="M3.5 9a9 9 0 0 1 14.9-3.4L23 10M1 14l4.6 4.4A9 9 0 0 0 20.5 15"/></svg>
+            Neues Spiel
+          </button>
+        </div>
+        <section class="panel rules-strip">
+          <div class="rules-header">
+            <h2 class="section-title">Spielregeln &amp; <strong>Bedienung</strong></h2>
+          </div>
+          <ol class="rules-list">
+            <li><b>Ziel:</b> Du bist eingesperrt. Löse alle Rätsel nacheinander, dann öffnen sich alle Schlösser und du entkommst.</li>
+            <li><b>Rätsel lösen:</b> Lies die Geschichte, löse die Aufgabe und tippe die Lösung ein. Mit „Prüfen“ oder der Eingabetaste öffnest du das Schloss. Rätsel mit Feldern (Sudoku, Lichter) löst du direkt im Feld.</li>
+            <li><b>Hinweise:</b> Zu jedem Rätsel gibt es bis zu drei Hinweise. Danach kannst du das Rätsel überspringen, es zählt dann aber als übersprungen.</li>
+            <li><b>Sterne:</b> Je weniger Hinweise du brauchst und je weniger du überspringst, desto mehr Sterne bekommst du am Ende.</li>
+            <li><b>Einstellungen:</b> Oben wählst du Anzahl (5 bis 30 Rätsel) und Schwierigkeit. Jedes Spiel wird neu zusammengewürfelt. „Neues Spiel“ startet es mit deinen Einstellungen, dein Fortschritt wird automatisch gespeichert.</li>
+          </ol>
+        </section>
+      </div>
     </main>
     <main id="view-heft" class="page-grid hidden" data-bk-tab="1">
       <div class="main-column">
