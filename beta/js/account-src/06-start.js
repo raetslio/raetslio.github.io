@@ -26,6 +26,7 @@
     try {
       sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY, { auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true, experimental: { passkey: true } } });
       sb.auth.onAuthStateChange(function (ev, session) {
+        dbg('Ereignis ' + ev + ' Sitzung=' + !!session);
         if (ev === 'SIGNED_IN' && otpGate) return; /* Passwort-Anmeldung läuft: erst nach Code-Prüfung entscheiden */
         if (ev === 'PASSWORD_RECOVERY') { try { if (!pwKind()) sessionStorage.setItem('rs_welcome', 'recovery'); } catch (e) {} if (!inviteShown) showPw(session); }
         else if (ev === 'SIGNED_OUT') { loggedIn(null); }
@@ -35,6 +36,7 @@
         else if (ev === 'SIGNED_IN' && !user) { loggedIn(session); setTimeout(sync, 0); }
       });
       sb.auth.getSession().then(function (r) {
+        dbg('getSession Sitzung=' + !!(r.data && r.data.session) + (r.error ? ' Fehler=' + r.error.message : ''));
         if (r.data && r.data.session && enforcePw(r.data.session)) { }
         else if (r.data && r.data.session && needWelcome() && !inviteShown) { showPw(r.data.session); }
         else if (r.data && r.data.session) { loggedIn(r.data.session); setTimeout(sync, 400); }

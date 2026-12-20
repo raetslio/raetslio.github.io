@@ -131,6 +131,19 @@
      Der echte Schutz ist die Testnutzer-Liste der OAuth-App in der Claude Console: andere Konten lehnt Anthropic ab. */
   var CLAUDE_HASH = '8f394ed9d40f8d4c6f09fbe9ee4e62a10940fcb7462e92ff7f89e4a70396332f', claudeErrText = '';
   function claudeOn() { try { return localStorage.getItem('rs_claude_dev') === '1'; } catch (e) { return false; } }
+  /* Diagnose nur auf Geräten mit Claude-Marker: letzte Schritte der Anmeldung, bleibt beim Neuladen erhalten und steht unten auf der Anmeldeseite */
+  function dbgShow() {
+    if (!claudeOn() || typeof ON_LOGIN === 'undefined' || !ON_LOGIN || !document.body) return;
+    var a = []; try { a = JSON.parse(sessionStorage.getItem('rs_dbg') || '[]'); } catch (e) {} if (!a.length) return;
+    var p = document.getElementById('rs-dbg');
+    if (!p) { p = document.createElement('pre'); p.id = 'rs-dbg'; p.style.cssText = 'font:11px/1.4 monospace;white-space:pre-wrap;word-break:break-all;margin:16px auto;padding:8px;border:1px dashed #999;max-width:560px;opacity:.9'; document.body.appendChild(p); }
+    p.textContent = 'Diagnose (nur mit Claude-Marker)\n' + a.join('\n');
+  }
+  function dbg(t) {
+    if (!claudeOn()) return;
+    try { var a = JSON.parse(sessionStorage.getItem('rs_dbg') || '[]'); a.push(new Date().toTimeString().slice(0, 8) + ' ' + String(t).slice(0, 140)); sessionStorage.setItem('rs_dbg', JSON.stringify(a.slice(-16))); } catch (e) {}
+    try { dbgShow(); } catch (e) {}
+  }
   function normProv(p) { return String(p || '').replace(/^custom:/, ''); }
   function claudeBoot() {
     try {
@@ -159,6 +172,7 @@
     } catch (e) {}
   }
   claudeBoot();
+  try { dbg('Seite ' + location.pathname + (location.search ? ' ?' + location.search.replace(/(code|claude)=[^&]*/g, '$1=…').slice(1, 60) : '') + ' prov=' + (sessionStorage.getItem('rs_oauth_prov') || '-')); setTimeout(dbgShow, 800); setTimeout(dbgShow, 2500); } catch (e) {}
   function noteSet(text, kind) { try { sessionStorage.setItem('rs_note', JSON.stringify({ t: text, k: kind, at: Date.now() })); } catch (e) {} }
   function noteShow() {
     var n = null; try { n = JSON.parse(sessionStorage.getItem('rs_note') || 'null'); } catch (e) {}
@@ -1044,8 +1058,9 @@
     });
   }
   function loggedIn(session) {
+    dbg('loggedIn Sitzung=' + !!session + ' mfaDone=' + mfaDone + ' view=' + view);
     if (!session) mfaDone = false;
-    if (session && !mfaDone && sb && sb.auth && sb.auth.mfa) { mfaCheck(session); return; } /* Zweitfaktor zuerst (05c-mfa.js) */
+    if (session && !mfaDone && sb && sb.auth && sb.auth.mfa) { mfaCheck(session).catch(function (e) { dbg('FEHLER mfaCheck ' + (e && e.message || e)); try { view = 'login'; render(); msg('Die Zwei-Faktor-Prüfung ist abgebrochen: ' + err(e) + ' Bitte versuche es noch einmal.', 'error'); } catch (x) {} }); return; } /* Zweitfaktor zuerst (05c-mfa.js) */
     if (!session) { atoCode = ''; atoAct = ''; atoInfo = null; } /* Notfall-Code nie nach dem Abmelden im Speicher lassen */
     user = session ? session.user : null;
     if (ensureNamespace()) return;
@@ -1056,7 +1071,7 @@
     if (!user) { if (claudeErrText) { var ce = claudeErrText; claudeErrText = ''; setTimeout(function () { msg(ce, 'error'); }, 150); } toLogin(); return; }
     anonSupport(false); try { document.documentElement.classList.remove('rs-anon-loesen'); } catch (e) {} try { sessionStorage.removeItem('rs_no_autopk'); } catch (e) {}
     reveal();
-    if (ON_LOGIN) { if (view !== 'recovery' && !(needWelcome() && !inviteShown)) toApp(); return; }
+    if (ON_LOGIN) { dbg('Anmeldeseite: view=' + view + ' needWelcome=' + needWelcome() + ' inviteShown=' + inviteShown + ' -> ' + ((view !== 'recovery' && !(needWelcome() && !inviteShown)) ? 'weiter zur App' : 'bleibt hier')); if (view !== 'recovery' && !(needWelcome() && !inviteShown)) toApp(); return; }
     oauthNote();
     setTimeout(checkProf, 300); setTimeout(checkPk, 400); setTimeout(checkImport, 1200); setTimeout(mailDonePopup, 500);
   }
@@ -1681,22 +1696,24 @@
     if (mfaSess && (view === 'mfa' || view === 'mfarec')) { mfaSess = session; return; } /* Fenster ist schon offen */
     var a; try { a = await sb.auth.mfa.getAuthenticatorAssuranceLevel(); } catch (x) { a = {}; }
     var d = a && a.data, md = (session && session.user && session.user.user_metadata) || {};
+    dbg('Stufe ' + (d && d.currentLevel) + ' -> ' + (d && d.nextLevel) + (a && a.error ? ' Fehler=' + a.error.message : ''));
     var lvl2 = !!d && d.currentLevel === 'aal2', need = !!d && d.nextLevel === 'aal2' && !lvl2;
     var legacy = !lvl2 && !need && md.otp_required === true; /* Altbestand: früherer E-Mail-Code wird beim ersten Aufruf übernommen */
     if (need || legacy) {
       var st = await tfCall('state'), own = null;
+      dbg('twofa state ok=' + st.ok + ' needs=' + st.needs + ' passed=' + st.passed + ' totp=' + st.totp + ' email=' + st.email + (st.error ? ' Fehler=' + st.error : ''));
       if (!st.ok) { var f0 = await mfaFactors(); if (f0.ver) st = { ok: true, needs: true, totp: true, email: false, to: '' }; } /* Rückfall: nur Authenticator */
       if (!st.ok) { await mfaFailClosed(st.error || 'Die Zwei-Faktor-Prüfung ist gerade nicht erreichbar.'); return; }
       if (st.tokens) { var s2 = await tfApply(st.tokens); if (s2) session = s2; }
       if (st.needs && !st.passed) {
         mfaM = { totp: !!st.totp, email: !!st.email, to: st.to || '' }; mfaSent = false; mfaPrev = '';
-        user = null; mfaSess = session; mfaDone = false; view = 'mfa';
+        dbg('2FA-Abfrage wird gezeigt'); user = null; mfaSess = session; mfaDone = false; view = 'mfa';
         if (!ON_LOGIN) { toLogin(); return; }
         var m = $('acct-modal'); if (m) m.setAttribute('data-open', 'true');
         mfaGo(mfaM.totp ? 'totp' : 'email'); return;
       }
     }
-    mfaDone = true; loggedIn(session);
+    dbg('weiter ohne 2FA-Abfrage'); mfaDone = true; loggedIn(session);
   }
   async function mfaFailClosed(text) {
     try { await sb.auth.signOut({ scope: 'local' }); } catch (x) {}
@@ -1924,6 +1941,7 @@
     try {
       sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY, { auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true, experimental: { passkey: true } } });
       sb.auth.onAuthStateChange(function (ev, session) {
+        dbg('Ereignis ' + ev + ' Sitzung=' + !!session);
         if (ev === 'SIGNED_IN' && otpGate) return; /* Passwort-Anmeldung läuft: erst nach Code-Prüfung entscheiden */
         if (ev === 'PASSWORD_RECOVERY') { try { if (!pwKind()) sessionStorage.setItem('rs_welcome', 'recovery'); } catch (e) {} if (!inviteShown) showPw(session); }
         else if (ev === 'SIGNED_OUT') { loggedIn(null); }
@@ -1933,6 +1951,7 @@
         else if (ev === 'SIGNED_IN' && !user) { loggedIn(session); setTimeout(sync, 0); }
       });
       sb.auth.getSession().then(function (r) {
+        dbg('getSession Sitzung=' + !!(r.data && r.data.session) + (r.error ? ' Fehler=' + r.error.message : ''));
         if (r.data && r.data.session && enforcePw(r.data.session)) { }
         else if (r.data && r.data.session && needWelcome() && !inviteShown) { showPw(r.data.session); }
         else if (r.data && r.data.session) { loggedIn(r.data.session); setTimeout(sync, 400); }

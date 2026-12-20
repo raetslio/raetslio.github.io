@@ -131,6 +131,19 @@
      Der echte Schutz ist die Testnutzer-Liste der OAuth-App in der Claude Console: andere Konten lehnt Anthropic ab. */
   var CLAUDE_HASH = '8f394ed9d40f8d4c6f09fbe9ee4e62a10940fcb7462e92ff7f89e4a70396332f', claudeErrText = '';
   function claudeOn() { try { return localStorage.getItem('rs_claude_dev') === '1'; } catch (e) { return false; } }
+  /* Diagnose nur auf Geräten mit Claude-Marker: letzte Schritte der Anmeldung, bleibt beim Neuladen erhalten und steht unten auf der Anmeldeseite */
+  function dbgShow() {
+    if (!claudeOn() || typeof ON_LOGIN === 'undefined' || !ON_LOGIN || !document.body) return;
+    var a = []; try { a = JSON.parse(sessionStorage.getItem('rs_dbg') || '[]'); } catch (e) {} if (!a.length) return;
+    var p = document.getElementById('rs-dbg');
+    if (!p) { p = document.createElement('pre'); p.id = 'rs-dbg'; p.style.cssText = 'font:11px/1.4 monospace;white-space:pre-wrap;word-break:break-all;margin:16px auto;padding:8px;border:1px dashed #999;max-width:560px;opacity:.9'; document.body.appendChild(p); }
+    p.textContent = 'Diagnose (nur mit Claude-Marker)\n' + a.join('\n');
+  }
+  function dbg(t) {
+    if (!claudeOn()) return;
+    try { var a = JSON.parse(sessionStorage.getItem('rs_dbg') || '[]'); a.push(new Date().toTimeString().slice(0, 8) + ' ' + String(t).slice(0, 140)); sessionStorage.setItem('rs_dbg', JSON.stringify(a.slice(-16))); } catch (e) {}
+    try { dbgShow(); } catch (e) {}
+  }
   function normProv(p) { return String(p || '').replace(/^custom:/, ''); }
   function claudeBoot() {
     try {
@@ -159,6 +172,7 @@
     } catch (e) {}
   }
   claudeBoot();
+  try { dbg('Seite ' + location.pathname + (location.search ? ' ?' + location.search.replace(/(code|claude)=[^&]*/g, '$1=…').slice(1, 60) : '') + ' prov=' + (sessionStorage.getItem('rs_oauth_prov') || '-')); setTimeout(dbgShow, 800); setTimeout(dbgShow, 2500); } catch (e) {}
   function noteSet(text, kind) { try { sessionStorage.setItem('rs_note', JSON.stringify({ t: text, k: kind, at: Date.now() })); } catch (e) {} }
   function noteShow() {
     var n = null; try { n = JSON.parse(sessionStorage.getItem('rs_note') || 'null'); } catch (e) {}

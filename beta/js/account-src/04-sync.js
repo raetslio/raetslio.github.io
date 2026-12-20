@@ -343,8 +343,9 @@
     });
   }
   function loggedIn(session) {
+    dbg('loggedIn Sitzung=' + !!session + ' mfaDone=' + mfaDone + ' view=' + view);
     if (!session) mfaDone = false;
-    if (session && !mfaDone && sb && sb.auth && sb.auth.mfa) { mfaCheck(session); return; } /* Zweitfaktor zuerst (05c-mfa.js) */
+    if (session && !mfaDone && sb && sb.auth && sb.auth.mfa) { mfaCheck(session).catch(function (e) { dbg('FEHLER mfaCheck ' + (e && e.message || e)); try { view = 'login'; render(); msg('Die Zwei-Faktor-Prüfung ist abgebrochen: ' + err(e) + ' Bitte versuche es noch einmal.', 'error'); } catch (x) {} }); return; } /* Zweitfaktor zuerst (05c-mfa.js) */
     if (!session) { atoCode = ''; atoAct = ''; atoInfo = null; } /* Notfall-Code nie nach dem Abmelden im Speicher lassen */
     user = session ? session.user : null;
     if (ensureNamespace()) return;
@@ -355,7 +356,7 @@
     if (!user) { if (claudeErrText) { var ce = claudeErrText; claudeErrText = ''; setTimeout(function () { msg(ce, 'error'); }, 150); } toLogin(); return; }
     anonSupport(false); try { document.documentElement.classList.remove('rs-anon-loesen'); } catch (e) {} try { sessionStorage.removeItem('rs_no_autopk'); } catch (e) {}
     reveal();
-    if (ON_LOGIN) { if (view !== 'recovery' && !(needWelcome() && !inviteShown)) toApp(); return; }
+    if (ON_LOGIN) { dbg('Anmeldeseite: view=' + view + ' needWelcome=' + needWelcome() + ' inviteShown=' + inviteShown + ' -> ' + ((view !== 'recovery' && !(needWelcome() && !inviteShown)) ? 'weiter zur App' : 'bleibt hier')); if (view !== 'recovery' && !(needWelcome() && !inviteShown)) toApp(); return; }
     oauthNote();
     setTimeout(checkProf, 300); setTimeout(checkPk, 400); setTimeout(checkImport, 1200); setTimeout(mailDonePopup, 500);
   }

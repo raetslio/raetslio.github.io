@@ -27,22 +27,24 @@
     if (mfaSess && (view === 'mfa' || view === 'mfarec')) { mfaSess = session; return; } /* Fenster ist schon offen */
     var a; try { a = await sb.auth.mfa.getAuthenticatorAssuranceLevel(); } catch (x) { a = {}; }
     var d = a && a.data, md = (session && session.user && session.user.user_metadata) || {};
+    dbg('Stufe ' + (d && d.currentLevel) + ' -> ' + (d && d.nextLevel) + (a && a.error ? ' Fehler=' + a.error.message : ''));
     var lvl2 = !!d && d.currentLevel === 'aal2', need = !!d && d.nextLevel === 'aal2' && !lvl2;
     var legacy = !lvl2 && !need && md.otp_required === true; /* Altbestand: früherer E-Mail-Code wird beim ersten Aufruf übernommen */
     if (need || legacy) {
       var st = await tfCall('state'), own = null;
+      dbg('twofa state ok=' + st.ok + ' needs=' + st.needs + ' passed=' + st.passed + ' totp=' + st.totp + ' email=' + st.email + (st.error ? ' Fehler=' + st.error : ''));
       if (!st.ok) { var f0 = await mfaFactors(); if (f0.ver) st = { ok: true, needs: true, totp: true, email: false, to: '' }; } /* Rückfall: nur Authenticator */
       if (!st.ok) { await mfaFailClosed(st.error || 'Die Zwei-Faktor-Prüfung ist gerade nicht erreichbar.'); return; }
       if (st.tokens) { var s2 = await tfApply(st.tokens); if (s2) session = s2; }
       if (st.needs && !st.passed) {
         mfaM = { totp: !!st.totp, email: !!st.email, to: st.to || '' }; mfaSent = false; mfaPrev = '';
-        user = null; mfaSess = session; mfaDone = false; view = 'mfa';
+        dbg('2FA-Abfrage wird gezeigt'); user = null; mfaSess = session; mfaDone = false; view = 'mfa';
         if (!ON_LOGIN) { toLogin(); return; }
         var m = $('acct-modal'); if (m) m.setAttribute('data-open', 'true');
         mfaGo(mfaM.totp ? 'totp' : 'email'); return;
       }
     }
-    mfaDone = true; loggedIn(session);
+    dbg('weiter ohne 2FA-Abfrage'); mfaDone = true; loggedIn(session);
   }
   async function mfaFailClosed(text) {
     try { await sb.auth.signOut({ scope: 'local' }); } catch (x) {}
