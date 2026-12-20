@@ -307,7 +307,7 @@
 
   /* ---------- Darstellung ---------- */
   function fmtT(ms) { var s = Math.floor(ms / 1000), m = Math.floor(s / 60); return m + ':' + ('0' + (s % 60)).slice(-2); }
-  function isBeta() { return /^\/beta\/beta(\/|$)/.test(location.pathname); }
+  function isBeta() { return location.pathname.split('/')[1] === 'beta'; } /* bewusst ohne Pfad-Muster: beta-build.py schreibt feste Pfade im Code um */
   function berlinDay() { try { return new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Berlin', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date()); } catch (e) { return new Date().toISOString().slice(0, 10); } }
   function giftNeeded() { return isBeta() && berlinDay() < GIFT_UNTIL && !giftOk; }
 
