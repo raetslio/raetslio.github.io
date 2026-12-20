@@ -373,3 +373,11 @@ html[data-theme="dark"] #bk-add-sec .segmented.rs-lq { background: #2b3035; }
 html[data-theme="dark"] #bk-add-sec .segmented.rs-lq .seg-btn[aria-pressed="true"], html[data-theme="dark"] #bk-add-sec .segmented.rs-lq .seg-btn.rs-am-hover { color: #fff; }
 #bk-add-sec .segmented.rs-lq { grid-auto-columns: minmax(0, 1fr); overflow: hidden; }
 #bk-add-sec .segmented.rs-lq .seg-btn { min-width: 0; padding-inline: 4px; overflow: hidden; text-overflow: ellipsis; }
+/* Rätsel hinzufügen: Aktionsleiste unten (nur noch X zum Schließen) */
+.bk-sheet footer.bk-genfoot { flex-wrap: wrap; justify-content: stretch; }
+.bk-genfoot .bk-gb { flex: 1 1 0; min-width: 0; }
+.bk-genfoot .bk-ws-btns { display: flex; gap: 8px; flex: 1 1 100%; }
+.bk-genfoot .bk-ws-btns.hidden, .bk-genfoot #bk-gen-btn.hidden { display: none; }
+.bk-genfoot #bk-gen-note2:empty { display: none; }
+.bk-genfoot #bk-gen-note2 { flex: 1 1 100%; }
+@media (max-width: 480px) { .bk-genfoot .bk-ws-btns .btn { padding-left: 8px; padding-right: 8px; font-size: .85rem; line-height: 1.2; } }

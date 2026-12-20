@@ -193,13 +193,15 @@ window.BK = {
     }
     $('bk-gen-diff').disabled = (t === 'maze' || t === 'ws'); var gdw = $('bk-gen-diff').closest('.field-group'); if (gdw) gdw.classList.toggle('hidden', t === 'maze' || t === 'ws');
     $('bk-gen-note').textContent = t === 'mauer' ? 'Bei „Mal“ sind höchstens 4, bei „Geteilt“ höchstens 5 Zeilen möglich.' : '';
+    var gb1 = $('bk-gen-btn'), gb3 = $('bk-ws-btns'); if (gb1) gb1.classList.toggle('hidden', t === 'ws'); if (gb3) gb3.classList.toggle('hidden', t !== 'ws');
     var wb = $('bk-ws-box'); if (wb) { wb.classList.toggle('hidden', t !== 'ws'); if (t === 'ws' && !$('bk-ws-words').value) BK.wsFromTab(); }
   },
   generateAdd: function () {
     var t = $('bk-gen-type').value, cnt = Math.max(1, Math.min(20, +$('bk-gen-count').value || 1)), size = +$('bk-gen-size').value, diff = +$('bk-gen-diff').value, btn = $('bk-gen-btn');
+    var gbs = document.querySelectorAll('#bk-add-sec .bk-gb'); function gbOff(v) { for (var q = 0; q < gbs.length; q++) gbs[q].disabled = v; }
     if (!bkFree()) { bkStatus('Ein Rätselheft kann höchstens ' + BK_MAX + ' Rätsel enthalten.', 'warning'); return; }
     if (cnt > bkFree()) { cnt = bkFree(); bkStatus('Es passen nur noch ' + cnt + (cnt === 1 ? ' Rätsel' : ' Rätsel') + ' ins Heft (höchstens ' + BK_MAX + ').', 'info'); }
-    btn.disabled = true; bkStatus('Rätsel werden erzeugt …', 'info');
+    gbOff(true); bkStatus('Rätsel werden erzeugt …', 'info');
     setTimeout(function () {
       var added = 0, failed = false;
       try {
@@ -214,7 +216,7 @@ window.BK = {
           else { var w = wsGenerate(size); if (w) { addItem('ws', w, wsDiff(w), ($('bk-ws-name').value || '').trim() || undefined); added++; } }
         }
       } catch (e) { failed = true; bkStatus('Fehler beim Erzeugen: ' + e.message + (added ? ' (' + added + ' Rätsel wurden vorher hinzugefügt.)' : ''), 'error'); }
-      btn.disabled = false;
+      gbOff(false);
       if (added && !failed) bkStatus(added === cnt ? added + (added === 1 ? ' Rätsel hinzugefügt.' : ' Rätsel hinzugefügt.') : added + ' von ' + cnt + ' Rätseln hinzugefügt (die anderen konnten nicht erzeugt werden, bitte nochmal versuchen).', added === cnt ? 'success' : 'warning');
       else if (!added && !failed) bkStatus('Das Rätsel konnte nicht erzeugt werden. Bitte nochmal versuchen oder eine andere Größe wählen.', 'warning');
       refreshUI();
@@ -222,18 +224,20 @@ window.BK = {
   },
   aiWords: function (btn) {
     var n = parseInt($('bk-ai-count').value, 10), t = ($('bk-ai-theme').value || '').trim();
-    if (!(n >= 1 && n <= 30)) { bkStatus('Bitte eine Anzahl von 1 bis 30 eingeben.', 'error'); return; }
-    if (t.length < 1 || t.length > 30) { bkStatus('Das Thema braucht 1 bis 30 Buchstaben.', 'error'); return; }
-  if (!window.RSAUTH || !RSAUTH.invoke) { bkStatus('Bitte melde dich an, um die KI zu nutzen.', 'error'); return; }
-    var old = btn.textContent; btn.disabled = true; btn.textContent = 'Wörter werden erzeugt …';
-    RSAUTH.invoke('suchsel-woerter', { anzahl: n, thema: t }).then(function (r) {
+    if (!(n >= 1 && n <= 30)) { bkStatus('Bitte eine Anzahl von 1 bis 30 eingeben.', 'error'); return Promise.resolve(false); }
+    if (t.length < 1 || t.length > 30) { bkStatus('Das Thema braucht 1 bis 30 Buchstaben.', 'error'); return Promise.resolve(false); }
+    if (!window.RSAUTH || !RSAUTH.invoke) { bkStatus('Bitte melde dich an, um die KI zu nutzen.', 'error'); return Promise.resolve(false); }
+    var old = btn.textContent, gbs = document.querySelectorAll('#bk-add-sec .bk-gb'), ok = false;
+    for (var q = 0; q < gbs.length; q++) gbs[q].disabled = true; btn.textContent = 'Wörter werden erzeugt …';
+    return RSAUTH.invoke('suchsel-woerter', { anzahl: n, thema: t }).then(function (r) {
       var d = r && r.data;
       if (!d || !d.ok) { bkStatus((d && d.error) || 'Die Wörter konnten nicht erzeugt werden.', 'error'); return; }
-      $('bk-ws-words').value = d.woerter.join('\n');
+      $('bk-ws-words').value = d.woerter.join('\n'); ok = true;
       bkStatus('Wörter eingetragen: ' + d.woerter.length + ' Wörter zum Thema „' + t + '“.', 'success');
     }).catch(function () { bkStatus('Die Wörter konnten nicht erzeugt werden. Bitte versuche es erneut.', 'error'); })
-      .then(function () { btn.disabled = false; btn.textContent = old; });
+      .then(function () { for (var q = 0; q < gbs.length; q++) gbs[q].disabled = false; btn.textContent = old; return ok; });
   },
+  aiAdd: function (btn) { return BK.aiWords(btn).then(function (ok) { if (ok) BK.generateAdd(); }); },
   wsFromTab: function () { var A = window.appState; $('bk-ws-words').value = (A && A.ws && A.ws.wordsRaw) || ''; },
   addCurrent: function (type) {
     var A = window.appState, ok = false;

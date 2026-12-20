@@ -175,3 +175,13 @@ html .segmented.rs-lq .seg-btn.rs-am-pop { animation: rs-am-bounce .5s cubic-bez
 html .segmented.rs-lq .rs-am-pill { pointer-events: none; }
 html .segmented.rs-lq.rs-icons { grid-auto-columns: auto; }
 html .segmented.rs-lq.rs-icons .seg-btn { padding: 0; }
+
+/* Beta-Leiste (34 px, oben fest): feste Elemente der Seite beginnen darunter, nichts wird abgeschnitten (Klasse rs-beta setzt js/sidebar.js) */
+html.rs-beta { --rs-bar: 34px; }
+html.rs-beta header.site-header { top: 34px !important; }
+html.rs-beta .acct-topbar { top: calc(var(--rs-hdr, 64px) + 34px); }
+html.rs-beta body.rs-konto::before { top: 34px; }
+html.rs-beta .rs-drawer { top: 34px; }
+html.rs-beta .rs-backdrop { top: 34px; }
+html.rs-beta .rs-offline-bar { top: calc(var(--rs-hdr, 64px) + 34px); }
+html.rs-beta .bk-sheetwrap { top: 34px; }

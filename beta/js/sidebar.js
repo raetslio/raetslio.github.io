@@ -66,6 +66,9 @@
   document.addEventListener('touchcancel', function () { if (window.__rsSel) { cur = null; return; } if (cur && cur.lock) { drawer.classList.remove('rs-dragging'); back.style.visibility = ''; setOpen(isOpen()); } cur = null; }, { passive: true });
 })();
 
+/* Beta-Seite: Klasse rs-beta, damit feste Elemente unter der BETA-Leiste beginnen (css/polish.css). Erste Pfadstück prüfen, kein Pfad-Muster (Beta-Umschreibung). */
+try { if (location.pathname.split('/')[1] === 'beta') document.documentElement.classList.add('rs-beta'); } catch (e) {}
+
 /* Höhe der festen Kopfzeile als CSS-Variable (--rs-hdr): Platzhalter im Seitenfluss und Position der Kontoleiste */
 (function () {
   var root = document.documentElement;

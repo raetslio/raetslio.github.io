@@ -152,8 +152,11 @@ else if (window.appState.mode && NEW_MODES[window.appState.mode]) window.switchM
   window.switchMode = function (m) {
     if (started && bodyKonto() && ROUTES[m]) hideKonto(); /* Konto verlassen: Seite bleibt, nur die Ansicht wechselt */
     if (!window.__rsInit && routeMode) m = routeMode;
+    var changed = started && window.__rsLastMode !== m; window.__rsLastMode = m;
     inner(m);
     updateMeta(m);
+    /* Neue Seite öffnen: immer oben beginnen, nicht beim Scrollstand der vorherigen Seite */
+    if (changed) { try { window.scrollTo({ top: 0, left: 0, behavior: 'instant' }); } catch (e) { window.scrollTo(0, 0); } }
     if (bodyKonto()) { document.title = KONTO_TITLE; kontoMeta(); return; }
     if (!web || !ROUTES[m] || fromPop) return;
     var url = (location.pathname.indexOf('/beta/') === 0 ? '/beta' : '') + '/' + ROUTES[m] + '/'; /* Beta: Präfix /beta behalten */

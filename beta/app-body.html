@@ -41,7 +41,7 @@
     </div>
   </aside>
   <div class="app-shell">
-    <header class="site-header"><meta name="robots" content="noindex, nofollow"><style id="beta-hide">html{visibility:hidden!important}</style><script src="/beta/beta-guard.js?v=1797795615"></script>
+    <header class="site-header"><meta name="robots" content="noindex, nofollow"><style id="beta-hide">html{visibility:hidden!important}</style><script src="/beta/beta-guard.js?v=1797796063"></script>
       <button type="button" id="rs-menu-btn" class="rs-icon-btn" aria-label="Menü öffnen" aria-expanded="false" aria-controls="rs-drawer"><svg class="icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h10"/></svg></button>
       <div class="brand-block">
         <h1 class="headline" aria-label="Rätslio?">Rätslio<svg class="brand-mark" viewBox="0 0 512 512" aria-hidden="true" focusable="false"><rect width="512" height="512" rx="112" fill="#3c5a6e"/><g fill="none" stroke="#e2e9ee" stroke-opacity="0.28" stroke-width="6" stroke-linecap="round"><rect x="86" y="86" width="340" height="340" rx="26"/><path d="M199.3 86v340M312.7 86v340M86 199.3h340M86 312.7h340"/></g><path d="M190 204C190 150 226 120 262 120C300 120 330 146 330 184C330 226 288 240 270 264C262 276 262 290 262 308" fill="none" stroke="#ffffff" stroke-width="42" stroke-linecap="round" stroke-linejoin="round"/><circle cx="262" cy="376" r="30" fill="#d9946e"/></svg><span class="rs-tm" aria-hidden="true">™</span></h1>
@@ -941,11 +941,10 @@
             </div>
           </div>
           <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center">
-            <button type="button" id="bk-gen-btn" class="btn btn-primary" onclick="BK.generateAdd()">Neu erzeugen &amp; hinzufügen</button>
             <span id="bk-gen-note" class="label"></span>
           </div>
           <div id="bk-ws-box" class="hidden" style="display:flex;flex-direction:column;gap:10px">
-            <div class="field-group" id="bk-ai-box"><label class="field-label">Wörter per KI erzeugen</label><div style="display:flex;gap:8px;flex-wrap:wrap"><input id="bk-ai-count" type="number" min="1" max="30" value="10" inputmode="numeric" class="textarea-control" style="width:90px;min-height:0" aria-label="Anzahl der Wörter (1 bis 30)"><input id="bk-ai-theme" type="text" maxlength="30" placeholder="Thema, z. B. Tiere im Wald" class="textarea-control" style="flex:1;min-width:140px;min-height:0" aria-label="Thema (1 bis 30 Buchstaben)"></div><button type="button" class="btn btn-sage" onclick="BK.aiWords(this)" style="margin-top:8px">Wörter erzeugen</button></div>
+            <div class="field-group" id="bk-ai-box"><label class="field-label">Wörter per KI erzeugen</label><div style="display:flex;gap:8px;flex-wrap:wrap"><input id="bk-ai-count" type="number" min="1" max="30" value="10" inputmode="numeric" class="textarea-control" style="width:90px;min-height:0" aria-label="Anzahl der Wörter (1 bis 30)"><input id="bk-ai-theme" type="text" maxlength="30" placeholder="Thema, z. B. Tiere im Wald" class="textarea-control" style="flex:1;min-width:140px;min-height:0" aria-label="Thema (1 bis 30 Buchstaben)"></div></div>
             <div class="field-group"><label class="field-label" for="bk-ws-words">Wortliste (ein Wort pro Zeile)</label><textarea id="bk-ws-words" class="textarea-control" rows="6"></textarea></div>
             <div style="display:flex;flex-wrap:wrap;gap:12px">
               <label class="check-item"><input type="checkbox" id="bk-ws-h" checked><span>waagerecht</span></label>
@@ -959,7 +958,13 @@
           </div>
           
     </div>
-    <footer><span id="bk-gen-note2" class="label"></span><button type="button" class="btn" onclick="BK.closeAdd()">Fertig</button></footer>
+    <footer class="bk-genfoot"><span id="bk-gen-note2" class="label"></span>
+      <button type="button" id="bk-gen-btn" class="btn btn-primary bk-gb" onclick="BK.generateAdd()">Neu erzeugen &amp; hinzufügen</button>
+      <div id="bk-ws-btns" class="bk-ws-btns hidden">
+        <button type="button" id="bk-ws-ai-only" class="btn bk-gb" onclick="BK.aiWords(this)">Nur mit KI erstellen</button>
+        <button type="button" id="bk-ws-ai-add" class="btn btn-primary bk-gb" onclick="BK.aiAdd(this)">Mit KI erstellen und hinzufügen</button>
+        <button type="button" id="bk-ws-add" class="btn btn-primary bk-gb" onclick="BK.generateAdd()">Nur hinzufügen</button>
+      </div></footer>
   </section>
 </div>
 
