@@ -129,7 +129,7 @@
   /* ---- Anmeldung mit Claude (Test, nur auf Geräten mit Marker) ----
      Marker setzen: /?claude=<Code> (Code als SHA-256 im Quelltext, nicht im Klartext), ausschalten: /?claude=aus.
      Der echte Schutz ist die Testnutzer-Liste der OAuth-App in der Claude Console: andere Konten lehnt Anthropic ab. */
-  var CLAUDE_HASH = '8f394ed9d40f8d4c6f09fbe9ee4e62a10940fcb7462e92ff7f89e4a70396332f', claudeErrText = '';
+  var CLAUDE_HASH = 'aa1674b8819d54ad1016338f9d6fad63b28ba4df660ea0ae6e3d1230db15d55a', claudeErrText = '';
   function claudeOn() { try { return localStorage.getItem('rs_claude_dev') === '1'; } catch (e) { return false; } }
   /* Diagnose nur auf Geräten mit Claude-Marker: letzte Schritte der Anmeldung, bleibt beim Neuladen erhalten und steht unten auf der Anmeldeseite */
   function dbgShow() {
@@ -185,12 +185,6 @@
       }
     } catch (e) {}
   }
-  /* Vorübergehende Diagnose: auf der Beta-Anmeldeseite kurz zeigen, ob die Adresse claude= enthält (ohne den Code selbst) */
-  try { if (location.pathname.indexOf('/bet' + 'a') === 0 && location.pathname.indexOf('login') > 0) { var dq = location.search || '', dh = location.hash || ''; setTimeout(function () {
-    if (!document.body) return; var dx = document.createElement('div');
-    dx.textContent = 'Diagnose v534: Adresse enthält claude= → ' + (dq.indexOf('claude=') >= 0 ? 'ja (Suche)' : (dh.indexOf('claude=') >= 0 ? 'ja (Hash)' : 'nein')) + ', Marker: ' + (function () { try { return localStorage.getItem('rs_claude_dev') === '1' ? 'gesetzt' : 'nicht gesetzt'; } catch (e) { return 'Speicher gesperrt'; } })();
-    dx.style.cssText = 'position:fixed;bottom:12px;left:50%;transform:translateX(-50%);z-index:2147483647;max-width:92vw;padding:8px 12px;border-radius:10px;background:#23272a;color:#fff;font:12px/1.3 system-ui,sans-serif;text-align:center';
-    document.documentElement.appendChild(dx); setTimeout(function () { dx.remove(); }, 20000); }, 1500); } } catch (e) {}
   claudeBoot();
   try { dbg('Seite ' + location.pathname + (location.search ? ' ?' + location.search.replace(/(code|claude)=[^&]*/g, '$1=…').slice(1, 60) : '') + ' prov=' + (sessionStorage.getItem('rs_oauth_prov') || '-')); setTimeout(dbgShow, 800); setTimeout(dbgShow, 2500); } catch (e) {}
   function noteSet(text, kind) { try { sessionStorage.setItem('rs_note', JSON.stringify({ t: text, k: kind, at: Date.now() })); } catch (e) {} }
