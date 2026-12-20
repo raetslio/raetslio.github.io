@@ -159,7 +159,12 @@
           if (window.rsTopToast) { rsTopToast(toast, 'success'); return; }
           if (!document.body) return; /* Anmeldeseite hat keine Meldungsfunktion: eigene kleine Anzeige (vorübergehend, zur Fehlersuche) */
           var bx = document.createElement('div'); bx.textContent = toast; bx.style.cssText = 'position:fixed;top:12px;left:50%;transform:translateX(-50%);z-index:2147483647;max-width:90vw;padding:10px 14px;border-radius:12px;background:#23272a;color:#fff;font:14px/1.3 system-ui,sans-serif;text-align:center';
-          document.body.appendChild(bx); setTimeout(function () { bx.remove(); }, 6000);
+          document.body.appendChild(bx);
+          /* Die Beta hält die Seite bis zur Prüfung unsichtbar: Meldung erst ab Sichtbarkeit 8 Sekunden zeigen (spätestens nach 40 s weg) */
+          var seen = 0, tries = 0, iv2 = setInterval(function () {
+            var vis = true; try { vis = getComputedStyle(document.documentElement).visibility !== 'hidden'; } catch (e) {}
+            if (vis) seen++; if (seen >= 16 || ++tries > 80) { clearInterval(iv2); bx.remove(); }
+          }, 500);
         }, 900);
       }
       /* Rückkehr von Claude mit Fehler (z. B. Konto nicht als Testnutzer eingetragen) */
