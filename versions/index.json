@@ -4,8 +4,8 @@
  "versions": [
   {
    "v": "27.0.0",
-   "note": "Claude-Anmeldung: Diagnose auf Geräten mit Marker, Zweitfaktor-Prüfung meldet Fehler statt still zu scheitern",
-   "added": "2026-12-20T13:26:30Z"
+   "note": "Zweitfaktor-Abfrage: Fehler „Can't find variable: mfaGo“ behoben",
+   "added": "2026-12-20T13:43:56Z"
   },
   {
    "v": "4.21.0",

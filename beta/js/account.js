@@ -1710,7 +1710,7 @@
         dbg('2FA-Abfrage wird gezeigt'); user = null; mfaSess = session; mfaDone = false; view = 'mfa';
         if (!ON_LOGIN) { toLogin(); return; }
         var m = $('acct-modal'); if (m) m.setAttribute('data-open', 'true');
-        mfaGo(mfaM.totp ? 'totp' : 'email'); return;
+        RSAUTH.mfaGo(mfaM.totp ? 'totp' : 'email'); return;
       }
     }
     dbg('weiter ohne 2FA-Abfrage'); mfaDone = true; loggedIn(session);
