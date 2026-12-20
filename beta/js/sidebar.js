@@ -69,6 +69,19 @@
 /* Beta-Seite: Klasse rs-beta, damit feste Elemente unter der BETA-Leiste beginnen (css/polish.css). Erste Pfadstück prüfen, kein Pfad-Muster (Beta-Umschreibung). */
 try { if (location.pathname.split('/')[1] === 'beta') document.documentElement.classList.add('rs-beta'); } catch (e) {}
 
+/* Tastatur offen: iOS schiebt feste Leisten am unteren Rand mit hoch. Solange ein Eingabefeld Fokus hat, ist die untere Leiste ausgeblendet (Klasse rs-kb, css/polish.css). */
+(function () {
+  var root = document.documentElement, tm = 0;
+  function typing(el) {
+    if (!el || !el.tagName) return false;
+    if (el.isContentEditable || el.tagName === 'TEXTAREA') return true;
+    if (el.tagName !== 'INPUT') return false;
+    return !/^(checkbox|radio|button|submit|reset|range|color|file|image|hidden)$/i.test(el.type || 'text');
+  }
+  document.addEventListener('focusin', function (e) { clearTimeout(tm); if (typing(e.target)) root.classList.add('rs-kb'); }, true);
+  document.addEventListener('focusout', function () { clearTimeout(tm); tm = setTimeout(function () { if (!typing(document.activeElement)) root.classList.remove('rs-kb'); }, 120); }, true);
+})();
+
 /* Höhe der festen Kopfzeile als CSS-Variable (--rs-hdr): Platzhalter im Seitenfluss und Position der Kontoleiste */
 (function () {
   var root = document.documentElement;

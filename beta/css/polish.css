@@ -185,3 +185,11 @@ html.rs-beta .rs-drawer { top: 34px; }
 html.rs-beta .rs-backdrop { top: 34px; }
 html.rs-beta .rs-offline-bar { top: calc(var(--rs-hdr, 64px) + 34px); }
 html.rs-beta .bk-sheetwrap { top: 34px; }
+
+/* Untere Leiste auf eigener Ebene (iOS Safari: feste Leiste mit Unschärfe verrutschte beim Scrollen) */
+.rs-appnav, .rs-appmore { -webkit-transform: translate3d(0, 0, 0); transform: translate3d(0, 0, 0); will-change: transform; -webkit-backface-visibility: hidden; backface-visibility: hidden; }
+.rs-appmore:not(.rs-open) { transform: translate3d(0, 8px, 0); }
+.rs-appmore.rs-open { transform: translate3d(0, 0, 0); }
+
+/* Tastatur offen (Eingabefeld hat Fokus): untere Leiste ausblenden, sonst rutscht sie auf dem iPhone über die Tastatur hoch */
+html.rs-kb .rs-appnav, html.rs-kb .rs-appmore { visibility: hidden; pointer-events: none; }

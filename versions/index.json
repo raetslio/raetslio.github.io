@@ -4,8 +4,8 @@
  "versions": [
   {
    "v": "27.0.0",
-   "note": "Heft: Knöpfe im Fenster „Rätsel hinzufügen“, Beta-Leiste, Seiten starten oben",
-   "added": "2026-12-20T19:47:43Z"
+   "note": "Untere Leiste verschwindet, solange die Tastatur offen ist",
+   "added": "2026-12-20T19:58:23Z"
   },
   {
    "v": "4.21.0",
