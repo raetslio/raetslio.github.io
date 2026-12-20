@@ -40,9 +40,9 @@ function refreshUI(keepTexts) {
     var dSeg = segHtml('Schwierigkeit', DIFFS.map(function (d, k) { return [k, d]; }), it.diff, function (v) { return "BK.setDiff('" + it.id + "'," + v + ')'; });
     var open = bkOpen[it.id] ? ' open' : '';
     return '<div class="bk-item t-' + it.type + open + '" data-id="' + it.id + '"><span class="no">' + (i + 1) + '</span>' +
-      '<button type="button" class="bk-ihead" aria-expanded="' + (!!bkOpen[it.id]) + '" onclick="BK.toggleItem(\'' + it.id + '\',this)"><span class="bk-ico">' + (TICON[it.type] || '') + '</span><span class="bk-in"><b>' + esc(it.name) + '</b></span><span class="bk-dp d' + it.diff + '">' + DIFFS[it.diff] + '</span><svg class="bk-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>' +
+      '<button type="button" class="bk-ihead" aria-expanded="' + (!!bkOpen[it.id]) + '" onclick="BK.toggleItem(\'' + it.id + '\',this)"><span class="bk-ico">' + (TICON[it.type] || '') + '</span><span class="bk-in"><b>' + esc(it.name) + '</b></span>' + (hasDiff(it.type) ? '<span class="bk-dp d' + it.diff + '">' + DIFFS[it.diff] + '</span>' : '') + '<svg class="bk-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>' +
       '<div class="bk-edit"><div class="field-group"><label class="field-label">Name</label><input class="input-control" type="text" maxlength="50" value="' + esc(it.name) + '" onchange="BK.rename(\'' + it.id + '\',this.value)" aria-label="Name"></div>' +
-      '<div class="field-group"><span class="field-label">Schwierigkeit</span>' + dSeg + '</div><div class="field-group"><span class="field-label">Rätsel pro Seite</span>' + perSeg + '</div>' +
+      (hasDiff(it.type) ? '<div class="field-group"><span class="field-label">Schwierigkeit</span>' + dSeg + '</div>' : '') + '<div class="field-group"><span class="field-label">Rätsel pro Seite</span>' + perSeg + '</div>' +
       '<div class="bk-acts"><button type="button" class="btn btn-sm" ' + (i === 0 ? 'disabled' : '') + ' onclick="BK.move(\'' + it.id + '\',-1)">' + IC_UP + ' Nach oben</button><button type="button" class="btn btn-sm" ' + (i === items.length - 1 ? 'disabled' : '') + ' onclick="BK.move(\'' + it.id + '\',1)">' + IC_DN + ' Nach unten</button><span class="bk-sp"></span><button type="button" class="btn btn-sm bk-del" onclick="BK.remove(\'' + it.id + '\')">' + IC_X + ' Entfernen</button></div></div></div>';
   }).join('');
   var sel = $('bk-sel'); if (sel) { sel.innerHTML = bkIdx.list.map(function (x) { return '<option value="' + x.id + '"' + (x.id === bk.id ? ' selected' : '') + '>' + esc(x.name) + '</option>'; }).join(''); }
@@ -191,8 +191,8 @@ window.BK = {
       sel.disabled = false; var def = { sudoku: 9, binoxxo: 8, maze: 15, hitori: 8, magic: 4, mauer: 4 }[t];
       sel.innerHTML = BK_SIZES[t].map(function (s) { return '<option value="' + s + '"' + (s === def ? ' selected' : '') + '>' + (t === 'mauer' ? s + ' Zeilen' : s + '×' + s) + '</option>'; }).join('');
     }
-    $('bk-gen-diff').disabled = (t === 'maze' || t === 'ws');
-    $('bk-gen-note').textContent = t === 'maze' ? 'Schwierigkeit ergibt sich aus der Größe.' : t === 'ws' ? 'Schwierigkeit ergibt sich aus Größe und Richtungen.' : t === 'mauer' ? 'Bei „Mal“ sind höchstens 4, bei „Geteilt“ höchstens 5 Zeilen möglich.' : '';
+    $('bk-gen-diff').disabled = (t === 'maze' || t === 'ws'); var gdw = $('bk-gen-diff').closest('.field-group'); if (gdw) gdw.classList.toggle('hidden', t === 'maze' || t === 'ws');
+    $('bk-gen-note').textContent = t === 'mauer' ? 'Bei „Mal“ sind höchstens 4, bei „Geteilt“ höchstens 5 Zeilen möglich.' : '';
     var wb = $('bk-ws-box'); if (wb) { wb.classList.toggle('hidden', t !== 'ws'); if (t === 'ws' && !$('bk-ws-words').value) BK.wsFromTab(); }
   },
   generateAdd: function () {

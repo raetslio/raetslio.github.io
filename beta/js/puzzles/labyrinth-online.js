@@ -64,8 +64,8 @@ window.MZ = {
       '<text x="' + (W - CS / 2) + '" y="' + (W + 5) + '" text-anchor="middle" font-size="3.4" fill="var(--on-surface-variant)">Ziel</text>' +
       '<circle id="mz-pl" r="3" fill="var(--primary)" stroke="var(--on-primary)" stroke-width=".6"/></svg>';
     $('mz-wrap').innerHTML = svg;
-    $('mz-badge').textContent = n + '×' + n + ' · ' + DIFFS[mazeDiff(n, mz.data.h)];
-    $('mz-diff-hint').textContent = 'Schwierigkeit: ' + DIFFS[mazeDiff(n, mz.data.h)] + ' (Größe und Labyrinth-Typ)';
+    $('mz-badge').textContent = n + '×' + n;
+    $('mz-diff-hint').textContent = '';
     document.querySelectorAll('#mz-sizes .chip-btn').forEach(function (b) { b.setAttribute('aria-pressed', +b.dataset.v === n ? 'true' : 'false'); });
     document.querySelectorAll('#mz-hard .chip-btn').forEach(function (b) { b.setAttribute('aria-pressed', +b.dataset.h === (mz.data.h || 0) ? 'true' : 'false'); });
     MZ.draw();

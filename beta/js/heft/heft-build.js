@@ -218,7 +218,7 @@ function renderPage(pg, pages) {
     var y = 44;
     pages.items.slice(pg.part * 34, pg.part * 34 + 34).forEach(function (it) {
       o += T(15, y, 'Nr. ' + it.no, 3.8, { w: 700, fill: ACC }) + T(32, y, it.name, 3.8, { w: 600 });
-      if (bk.opts.showMeta) o += T(100, y, TYPE_LABEL[it.type] + ' · ' + sizeLabel(it) + ' · ' + DIFFS[it.diff], 3.2, { fill: MUTED });
+      if (bk.opts.showMeta) o += T(100, y, TYPE_LABEL[it.type] + ' · ' + sizeLabel(it) + (hasDiff(it.type) ? ' · ' + DIFFS[it.diff] : ''), 3.2, { fill: MUTED });
       o += T(195, y, bk.opts.pageNumbers ? 'Seite ' + pageNoOf(pages, it) : '', 3.6, { a: 'end' }) + '<line x1="15" y1="' + (y + 1.8) + '" x2="195" y2="' + (y + 1.8) + '" stroke="#dde2df" stroke-width="0.2"/>';
       y += 7.2;
     });

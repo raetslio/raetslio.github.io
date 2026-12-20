@@ -476,7 +476,10 @@
     if (ticks % 10 === 0) { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} }
   }
 
+  /* Die Seite kann von einer Seite ohne escape.css aus geöffnet worden sein (z. B. Start): Stil dann nachladen */
+  function ensureCss() { try { if (!document.querySelector('link[href*="css/escape.css"]')) { var l = document.createElement('link'); l.rel = 'stylesheet'; l.href = '/beta/css/escape.css'; document.head.appendChild(l); } } catch (e) {} }
   function init() {
+    ensureCss();
     root = $('esc-root'); if (!root) return;
     try { load(JSON.parse(localStorage.getItem(KEY) || 'null')); } catch (e) {}
     if (window.__rsEscPending) load(window.__rsEscPending);

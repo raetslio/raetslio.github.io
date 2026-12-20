@@ -82,7 +82,7 @@ else if (window.appState.mode && NEW_MODES[window.appState.mode]) window.switchM
     sudoku: ["Sudoku", "Sudoku online spielen oder drucken: in vielen Größen und vier Schwierigkeitsstufen, mit Notizen und Prüfen."],
     wortsuche: ["Suchsel", "Suchsel (Wortsuche) online lösen oder als Arbeitsblatt drucken – mit eigenen Wörtern, wählbarer Größe und Richtungen."],
     binoxxo: ["Binoxxo", "Binoxxo (Takuzu) online spielen und drucken: Fülle das Gitter mit X und O nach den Binoxxo-Regeln."],
-    labyrinth: ["Labyrinth", "Labyrinthe online durchlaufen oder drucken – in verschiedenen Größen und Schwierigkeitsgraden."],
+    labyrinth: ["Labyrinth", "Labyrinthe online durchlaufen oder drucken – in verschiedenen Größen und Typen."],
     hitori: ["Hitori", "Hitori online spielen und drucken: Schwärze Zahlen so, dass keine doppelt in Zeile oder Spalte steht."],
     mauer: ["Zahlenmauer", "Zahlenmauern online rechnen oder als Arbeitsblatt drucken – mit Plus, Minus, Mal und Geteilt."],
     magic: ["Magisches Quadrat", "Magische Quadrate online lösen und drucken: Alle Zeilen, Spalten und Diagonalen ergeben dieselbe Summe."],

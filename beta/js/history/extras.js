@@ -22,7 +22,7 @@
   function fillHead(t, e) {
     var h = HEAD[t]; if (!h) return;
     var d = document.getElementById(h[0]), g = h[1] && document.getElementById(h[1]);
-    if (d) d.textContent = e && DIFFS[e.diff] ? DIFFS[e.diff] : (e && e.size ? e.size + '×' + e.size : '–');
+    if (d) d.textContent = e && hasDiff(t) && DIFFS[e.diff] ? DIFFS[e.diff] : (e && e.size ? e.size + '×' + e.size : '–');
     if (g) g.textContent = !e ? '–' : (t === 'maze' ? ((e.state && e.state.steps) || 0) + ' Schritte' : (e.pct || 0) + ' % ausgefüllt');
   }
   addPills();

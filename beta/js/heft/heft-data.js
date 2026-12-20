@@ -51,7 +51,7 @@ function sizeLabel(it) {
   return it.type === 'ws' ? d.size + '×' + d.size : it.type === 'sudoku' ? d.n + '×' + d.n : d.n + '×' + d.n;
 }
 /* Infozeile unter dem Rätselnamen im Druck, z. B. „Sudoku • 9×9 • Mittel“ bzw. „Zahlenmauer • 5 Zeilen • Plus • Mittel“ */
-function infoLine(it) { try { return TYPE_LABEL[it.type] + ' • ' + sizeLabel(it).replace(/ · /g, ' • ') + ' • ' + DIFFS[it.diff]; } catch (e) { return TYPE_LABEL[it.type] || ''; } }
+function infoLine(it) { try { return TYPE_LABEL[it.type] + ' • ' + sizeLabel(it).replace(/ · /g, ' • ') + (hasDiff(it.type) ? ' • ' + DIFFS[it.diff] : ''); } catch (e) { return TYPE_LABEL[it.type] || ''; } }
 /* Standardname eines Rätsels: nur die Art („Sudoku“, „Binoxxo“), bei der Zahlenmauer mit Rechenart („Zahlenmauer • Plus“) */
 function defaultName(it) { var n = TYPE_LABEL[it.type] || 'Rätsel'; if (it.type === 'mauer') { var d = it.data || {}; n += ' • ' + (OP_LABEL[d.op || 'plus'] || OP_LABEL.plus); } return n; }
 function autoPer(it) { var p = autoPer0(it); return bk.opts.format === 'a5' && p > 1 ? p / 2 : p; }

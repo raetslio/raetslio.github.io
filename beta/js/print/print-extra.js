@@ -15,7 +15,7 @@ function buildNewSheet(sheetType, ghost) {
   if (!over) o.push('<rect width="' + W + '" height="' + Hh + '" fill="#fff"/>');
   var n = type === 'binoxxo' ? bx.n : mz.n, dl = type === 'binoxxo' ? bx.diff : mazeDiff(mz.n, mz.hard);
   var NI = NXT[type] ? NXT[type].sheetInfo() : null;
-  var title = rsSheetTitle((NI ? NI.title : (type === 'binoxxo' ? 'Binoxxo ' : 'Labyrinth ') + n + '×' + n) + (sheetType === 'sheet2' ? ' — Lösungsblatt' : ''), sheetType === 'sheet2'), meta = 'Schwierigkeit: ' + DIFFS[NI ? NI.diff : dl];
+  var title = rsSheetTitle((NI ? NI.title : (type === 'binoxxo' ? 'Binoxxo ' : 'Labyrinth ') + n + '×' + n) + (sheetType === 'sheet2' ? ' — Lösungsblatt' : ''), sheetType === 'sheet2'), meta = type === 'maze' ? '' : 'Schwierigkeit: ' + DIFFS[NI ? NI.diff : dl];
   var y = m + 4.5;
   if (base || gh) {
     var hs = gh ? PP.ghostBold : PP.ink, sb = gh ? PP.ghostGrid : PP.muted, op = gh ? ' opacity="0.65"' : '';

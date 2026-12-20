@@ -117,7 +117,7 @@ function hvRender() {
     var dt = new Date(it.t).toLocaleString('de-DE', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' });
     var multi = it.print.multiPrint > 1 ? ' · ' + it.print.multiPrint + ' pro Blatt' : '';
     var b = function (a, l, cls) { return '<button type="button" class="btn btn-sm' + (cls ? ' ' + cls : '') + '" data-id="' + esc(it.id) + '" data-a="' + a + '">' + l + '</button>'; };
-    return '<div class="hv-item"><div><strong>' + TYPE_LABEL[it.type] + ' ' + sizeTxt(it.type, it.size) + '</strong> · ' + DIFFS[it.diff] + multi + '<br><span class="label">' + dt + ' Uhr' + (it.print.name ? ' · ' + esc(it.print.name) : '') + (it.prints > 1 ? ' · ' + it.prints + '× gedruckt' : '') + '</span></div><div class="hv-act">' +
+    return '<div class="hv-item"><div><strong>' + TYPE_LABEL[it.type] + ' ' + sizeTxt(it.type, it.size) + '</strong>' + (hasDiff(it.type) ? ' · ' + DIFFS[it.diff] : '') + multi + '<br><span class="label">' + dt + ' Uhr' + (it.print.name ? ' · ' + esc(it.print.name) : '') + (it.prints > 1 ? ' · ' + it.prints + '× gedruckt' : '') + '</span></div><div class="hv-act">' +
       b('sol', 'Lösung drucken', 'btn-primary') + b('ab', 'Arbeitsblatt erneut') + b('play', 'Online spielen', 'btn-sage') + b('png', 'Lösung als PNG') + b('del', 'Entfernen') + '</div></div>';
   }).join('') : '<div class="bk-empty">Noch nichts im Verlauf. Sobald du ein Arbeitsblatt über „Druckfenster &amp; Export“ druckst oder als PNG speicherst, erscheint es hier.</div>';
 }
