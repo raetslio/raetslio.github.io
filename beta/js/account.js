@@ -182,6 +182,12 @@
       }
     } catch (e) {}
   }
+  /* Vorübergehende Diagnose: auf der Beta-Anmeldeseite kurz zeigen, ob die Adresse claude= enthält (ohne den Code selbst) */
+  try { if (location.pathname.indexOf('/bet' + 'a') === 0 && location.pathname.indexOf('login') > 0) { var dq = location.search || '', dh = location.hash || ''; setTimeout(function () {
+    if (!document.body) return; var dx = document.createElement('div');
+    dx.textContent = 'Diagnose v534: Adresse enthält claude= → ' + (dq.indexOf('claude=') >= 0 ? 'ja (Suche)' : (dh.indexOf('claude=') >= 0 ? 'ja (Hash)' : 'nein')) + ', Marker: ' + (function () { try { return localStorage.getItem('rs_claude_dev') === '1' ? 'gesetzt' : 'nicht gesetzt'; } catch (e) { return 'Speicher gesperrt'; } })();
+    dx.style.cssText = 'position:fixed;bottom:12px;left:50%;transform:translateX(-50%);z-index:2147483647;max-width:92vw;padding:8px 12px;border-radius:10px;background:#23272a;color:#fff;font:12px/1.3 system-ui,sans-serif;text-align:center';
+    document.body.appendChild(dx); setTimeout(function () { dx.remove(); }, 20000); }, 1500); } } catch (e) {}
   claudeBoot();
   try { dbg('Seite ' + location.pathname + (location.search ? ' ?' + location.search.replace(/(code|claude)=[^&]*/g, '$1=…').slice(1, 60) : '') + ' prov=' + (sessionStorage.getItem('rs_oauth_prov') || '-')); setTimeout(dbgShow, 800); setTimeout(dbgShow, 2500); } catch (e) {}
   function noteSet(text, kind) { try { sessionStorage.setItem('rs_note', JSON.stringify({ t: text, k: kind, at: Date.now() })); } catch (e) {} }
