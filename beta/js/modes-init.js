@@ -88,7 +88,7 @@ else if (window.appState.mode && NEW_MODES[window.appState.mode]) window.switchM
     magic: ["Magisches Quadrat", "Magische Quadrate online lösen und drucken: Alle Zeilen, Spalten und Diagonalen ergeben dieselbe Summe."],
     heft: ["Rätselheft", "Stelle dein eigenes Rätselheft aus Sudoku, Suchsel, Binoxxo und mehr zusammen – mit Lösungen und PDF-Export."],
     spiele: ["Spielverlauf", "Dein Spielverlauf bei Rätslio?: angefangene Rätsel öffnen und weiterspielen."],
-    escape: ["Escape", "Escape-Room mit Geschichte und vielen Rätseln (nur für Oberadmins)."],
+    escape: ["Escape", "Escape online spielen: Löse 5 bis 30 zufällige Rätsel in drei Schwierigkeitsstufen und öffne alle Schlösser."],
     verlauf: ["Druckverlauf", "Dein Druckverlauf bei Rätslio?: zuletzt gedruckte Rätsel noch einmal öffnen oder drucken."],
     loesen: ["Lösen", "Lösungen zu deinem Rätselblatt ansehen: QR-Code scannen oder Kurzcode eingeben."],
     support: ["Hilfe", "Hilfe bei Rätslio?: Frage, Fehler oder Idee? Schreib uns direkt."]

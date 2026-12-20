@@ -15,7 +15,7 @@ ROUTES = {
  'zahlenmauer': ('Zahlenmauer', 'Zahlenmauern online rechnen oder als Arbeitsblatt drucken – mit Plus, Minus, Mal und Geteilt.'),
  'magisches-quadrat': ('Magisches Quadrat', 'Magische Quadrate online lösen und drucken: Alle Zeilen, Spalten und Diagonalen ergeben dieselbe Summe.'),
  'heft': ('Rätselheft', 'Stelle dein eigenes Rätselheft aus Sudoku, Suchsel, Binoxxo und mehr zusammen – mit Lösungen und PDF-Export.'),
- 'escape': ('Escape', 'Escape-Room mit Geschichte und vielen Rätseln (nur für Oberadmins).'),
+ 'escape': ('Escape', 'Escape online spielen: Löse 5 bis 30 zufällige Rätsel in drei Schwierigkeitsstufen und öffne alle Schlösser.'),
  'spiele': ('Spielverlauf', 'Dein Spielverlauf bei Rätslio?: angefangene Rätsel öffnen und weiterspielen.'),
  'verlauf': ('Druckverlauf', 'Dein Druckverlauf bei Rätslio?: zuletzt gedruckte Rätsel noch einmal öffnen oder drucken.'),
  'loesen': ('Lösen', 'Lösungen zu deinem Rätselblatt ansehen: QR-Code scannen oder Kurzcode eingeben.'),
@@ -55,6 +55,6 @@ pathlib.Path('einstellungen').mkdir(exist_ok=True); pathlib.Path('einstellungen/
 for slug, (name, desc) in ROUTES.items():
     d = pathlib.Path(slug); d.mkdir(exist_ok=True); (d/'index.html').write_text(build(slug, name, desc), encoding='utf-8')
 # sitemap.xml
-urls = ''.join(f'  <url><loc>{BASE}/{s}/</loc></url>\n' for s in ROUTES if s not in ('spiele', 'verlauf', 'support', 'loesen', 'escape'))
+urls = ''.join(f'  <url><loc>{BASE}/{s}/</loc></url>\n' for s in ROUTES if s not in ('spiele', 'verlauf', 'support', 'loesen'))
 pathlib.Path('sitemap.xml').write_text('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + f'  <url><loc>{BASE}/</loc></url>\n' + urls + '</urlset>\n', encoding='utf-8')
 print('ok', len(ROUTES))
