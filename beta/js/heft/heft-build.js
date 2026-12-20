@@ -266,6 +266,7 @@ function renderPage(pg, pages) {
   } else if (pg.kind === 'ab') {
     var it2 = pg.item;
     o += T(15, 24, it2.name, 9, H);
+    if (bk.opts.showMeta) o += T(15, 31, infoLine(it2), 3.8, { fill: MUTED });
     o += T(105, 24, 'Name:', 3.8) + '<line x1="118" y1="24.5" x2="195" y2="24.5" stroke="' + INK + '" stroke-width="0.25"/>';
     o += T(105, 32, 'Datum:', 3.8) + '<line x1="118" y1="32.5" x2="195" y2="32.5" stroke="' + INK + '" stroke-width="0.25"/>';
     it2.big = true;

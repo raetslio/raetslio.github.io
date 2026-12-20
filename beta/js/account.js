@@ -126,6 +126,39 @@
   var freshSync = false;
   /* Nach der Rückkehr von Google/GitHub: War es ein bereits bestehendes Konto (Identität deutlich jünger als das Konto), wurde es verknüpft */
   /* Mitteilung überlebt ein Neuladen (Sync/Kontowechsel): erst nach dem Anzeigen (10 s) verwerfen, spätestens nach 2 Min. */
+  /* ---- Anmeldung mit Claude (Test, nur auf Geräten mit Marker) ----
+     Marker setzen: /?claude=<Code> (Code als SHA-256 im Quelltext, nicht im Klartext), ausschalten: /?claude=aus.
+     Der echte Schutz ist die Testnutzer-Liste der OAuth-App in der Claude Console: andere Konten lehnt Anthropic ab. */
+  var CLAUDE_HASH = '8f394ed9d40f8d4c6f09fbe9ee4e62a10940fcb7462e92ff7f89e4a70396332f', claudeErrText = '';
+  function claudeOn() { try { return localStorage.getItem('rs_claude_dev') === '1'; } catch (e) { return false; } }
+  function normProv(p) { return String(p || '').replace(/^custom:/, ''); }
+  function claudeBoot() {
+    try {
+      var q = location.search || '', i = q.indexOf('claude='), toast = '';
+      if (i >= 1 && (i === 1 || q.charAt(i - 1) === '&')) {
+        var code = q.slice(i + 7); try { code = decodeURIComponent(code); } catch (e) {}
+        if (code === 'aus') { try { localStorage.removeItem('rs_claude_dev'); } catch (e) {} toast = 'Anmeldung mit Claude ist auf diesem Gerät ausgeschaltet.'; }
+        else if (U.sha256(code) === CLAUDE_HASH) { try { localStorage.setItem('rs_claude_dev', '1'); } catch (e) {} toast = 'Anmeldung mit Claude ist auf diesem Gerät eingeschaltet.'; }
+        history.replaceState(null, '', location.pathname + (i > 1 ? q.slice(0, i - 1) : '') + location.hash); /* Code nie in der Adresszeile lassen */
+        if (toast) setTimeout(function () { if (window.rsTopToast) rsTopToast(toast, 'success'); }, 900);
+      }
+      /* Rückkehr von Claude mit Fehler (z. B. Konto nicht als Testnutzer eingetragen) */
+      var prov = null; try { prov = sessionStorage.getItem('rs_oauth_prov'); } catch (e) {}
+      if (prov === 'custom:claude') {
+        var pr = new URLSearchParams((location.search || '').replace(/^\?/, '') + '&' + (location.hash || '').replace(/^#/, '')), er = pr.get('error') || pr.get('error_code');
+        if (er) {
+          try { sessionStorage.removeItem('rs_oauth_prov'); sessionStorage.removeItem('rs_fresh_login'); } catch (e) {}
+          var d = (pr.get('error_description') || '').replace(/\+/g, ' ').slice(0, 160);
+          claudeErrText = 'Die Anmeldung mit Claude hat nicht geklappt. Sie ist noch in der Testphase und nur für eingeladene Claude-Konten möglich.' + (d ? ' (' + d + ')' : '');
+          var sp = new URLSearchParams((location.search || '').replace(/^\?/, '')), hp = new URLSearchParams((location.hash || '').replace(/^#/, ''));
+          ['error', 'error_code', 'error_description'].forEach(function (k) { sp.delete(k); hp.delete(k); });
+          var qs = sp.toString(), hs = hp.toString();
+          history.replaceState(null, '', location.pathname + (qs ? '?' + qs : '') + (hs ? '#' + hs : ''));
+        }
+      }
+    } catch (e) {}
+  }
+  claudeBoot();
   function noteSet(text, kind) { try { sessionStorage.setItem('rs_note', JSON.stringify({ t: text, k: kind, at: Date.now() })); } catch (e) {} }
   function noteShow() {
     var n = null; try { n = JSON.parse(sessionStorage.getItem('rs_note') || 'null'); } catch (e) {}
@@ -143,7 +176,7 @@
     var lp = null; try { lp = sessionStorage.getItem('rs_link_prov'); } catch (e) {}
     if (lp && user) {
       try { sessionStorage.removeItem('rs_link_prov'); } catch (e) {}
-      var li = (user.identities || []).filter(function (i) { return i.provider === lp; })[0];
+      var li = (user.identities || []).filter(function (i) { return normProv(i.provider) === normProv(lp); })[0];
       if (li) {
         var le = li.identity_data && li.identity_data.email, mail = user.email || '';
         var other = le && mail && le.toLowerCase() !== mail.toLowerCase();
@@ -155,7 +188,7 @@
     var prov = null; try { prov = sessionStorage.getItem('rs_oauth_prov'); } catch (e) {}
     if (!prov || !user) return;
     try { sessionStorage.removeItem('rs_oauth_prov'); } catch (e) {}
-    var idn = (user.identities || []).filter(function (i) { return i.provider === prov; })[0];
+    var idn = (user.identities || []).filter(function (i) { return normProv(i.provider) === normProv(prov); })[0];
     if (!idn || !idn.created_at || !user.created_at) return;
     if (new Date(idn.created_at) - new Date(user.created_at) > 120000) {
       noteSet('Es gab bereits ein Konto mit dieser E-Mail-Adresse. Es wurde mit ' + provName(prov) + ' verknüpft – du bist in deinem bestehenden Konto angemeldet.', 'success');
@@ -262,7 +295,7 @@
       return '<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin:4px 0"><span style="display:inline-flex;align-items:center;gap:8px">' + provIcon(i.provider) + provName(i.provider) + '</span>' +
         (ids.filter(function (x) { return !x.synthetic; }).length > 1 && !i.synthetic ? '<button type="button" class="btn btn-sm" onclick="RSAUTH.unlink(\'' + i.provider + '\')">Trennen</button>' : '') + '</div>';
     }).join('');
-    var add = ['google', 'github'].filter(function (k) { return have.indexOf(k) < 0; }).map(function (k) {
+    var add = ['google', 'github'].concat(claudeOn() ? ['custom:claude'] : []).filter(function (k) { return have.map(normProv).indexOf(normProv(k)) < 0; }).map(function (k) {
       return '<button type="button" class="btn btn-sm" onclick="RSAUTH.link(\'' + k + '\')" style="display:inline-flex;align-items:center;gap:6px">' + provIcon(k) + provName(k) + ' verknüpfen</button>';
     }).join(' ');
     var addMail = (!hasEmailLogin() && user && user.email) ? '<div style="margin-top:10px"><span class="muted-note" style="display:block">E-Mail-Anmeldung hinzufügen: Lege ein Passwort für ' + esc(user.email) + ' fest, dann kannst du dich zusätzlich mit E-Mail und Passwort anmelden.</span>' + field('acct-addpw', 'Passwort (min. 8 Zeichen)', 'password', 'new-password') + '<button type="button" class="btn btn-sm" onclick="RSAUTH.addEmailLogin()">E-Mail &amp; Passwort hinzufügen</button></div>' : '';
@@ -656,6 +689,7 @@
       (pkOk() ? (reg ? '' : '<button type="button" class="btn" onclick="RSAUTH.passkeyLogin()" style="display:flex;align-items:center;justify-content:center;gap:8px">' + provIcon('key') + 'Mit Passkey anmelden</button>') : '') +
       '<button type="button" class="btn" onclick="RSAUTH.google()" style="display:flex;align-items:center;justify-content:center;gap:8px">' + provIcon('google') + 'Mit Google fortfahren</button>' +
       '<button type="button" class="btn" onclick="RSAUTH.github()" style="display:flex;align-items:center;justify-content:center;gap:8px">' + provIcon('github') + 'Mit GitHub fortfahren</button>' +
+      (claudeOn() ? '<button type="button" class="btn" onclick="RSAUTH.claude()" style="display:flex;align-items:center;justify-content:center;gap:8px">' + provIcon('claude') + 'Mit Claude fortfahren</button>' : '') +
       '<div style="display:flex;flex-wrap:wrap;gap:8px;justify-content:space-between">' +
       '<button type="button" class="btn btn-sm" onclick="RSAUTH.show(\'' + (reg ? 'login' : 'register') + '\')">' + (reg ? 'Schon ein Konto? Anmelden' : 'Neu hier? Registrieren') + '</button>' +
       (reg ? '' : '<button type="button" class="btn btn-sm" onclick="RSAUTH.show(\'forgot\')">Passwort vergessen?</button>') + '</div>' +
@@ -863,10 +897,23 @@
       '<p class="muted-note">Gilt für das Druckfenster. Name und Datum kannst du dort weiterhin von Hand ändern.</p></div>';
     return details('ab', IC_AB, 'Arbeitsblätter', inner);
   }
+  /* Löschliste für Hefte: gelöschte Hefte werden mit ID und Zeitpunkt vermerkt (Zeile „heftdel“ in user_data) und auf allen Geräten
+     entfernt. Wert > 0 = gelöscht, Wert < 0 = wieder angelegt (z. B. Import). Der jüngere Eintrag je ID gilt. So kann ein zweites Gerät
+     gelöschte Hefte nie mehr hochladen, auch wenn sich dort der Vergleichswert (Hash) geändert hat. */
+  var inSyncRm = false, pendingSync = false;
+  function tombKey() { return 'rs_hdel_' + (user ? user.id : ''); }
+  function getTomb() { try { var t = JSON.parse(localStorage.getItem(tombKey()) || '{}'); return t && typeof t === 'object' ? t : {}; } catch (e) { return {}; } }
+  function setTomb(t) { try { localStorage.setItem(tombKey(), JSON.stringify(t)); } catch (e) {} }
+  function mergeTomb(a, b) {
+    var o = {}; [a, b].forEach(function (t) { Object.keys(t || {}).forEach(function (id) { var v = +t[id]; if (!v) return; if (!(id in o) || Math.abs(v) > Math.abs(o[id])) o[id] = v; }); });
+    var cut = Date.now() - 180 * 864e5; Object.keys(o).forEach(function (id) { if (Math.abs(o[id]) < cut) delete o[id]; });
+    return o;
+  }
   async function waitSync() { for (var i = 0; i < 24 && syncing; i++) await new Promise(function (r) { setTimeout(r, 250); }); await sync(); }
 
   async function sync() {
-    if (!sb || !user || syncing || switching) return;
+    if (!sb || !user || switching) return;
+    if (syncing) { pendingSync = true; return; } /* Änderung während laufender Synchronisierung: danach sofort nachholen */
     syncing = true; setStatus('Synchronisiere …');
     var needReload = false;
     try {
@@ -886,6 +933,16 @@
         if (lv && Array.isArray(lv.items)) local[sk] = lv;
       });
       var H = getH(), toPush = {}, toDel = [];
+      var remoteTomb = (remote.heftdel && remote.heftdel.ids) || {}; delete remote.heftdel;
+      var tomb = mergeTomb(remoteTomb, getTomb());
+      Object.keys(tomb).forEach(function (id) {
+        if (tomb[id] < 0) return; var hk = 'heft:' + id;
+        if (hk in local) { inSyncRm = true; try { localStorage.removeItem(BK_PRE + id); } catch (e) {} inSyncRm = false; delete local[hk]; needReload = true; }
+        if (hk in remote) { toDel.push(hk); delete remote[hk]; }
+        delete H[hk];
+      });
+      setTomb(tomb);
+      if (Object.keys(tomb).length && hash({ ids: tomb }) !== hash({ ids: remoteTomb })) toPush.heftdel = { ids: tomb };
       var remoteHeft = Object.keys(remote).some(function (k) { return k.indexOf('heft:') === 0; });
       var keys = {}; Object.keys(local).concat(Object.keys(remote)).forEach(function (k) { keys[k] = 1; });
       Object.keys(keys).forEach(function (k) {
@@ -913,9 +970,9 @@
           if (k === 'nav') {
             if (h !== undefined && hl === h) { try { localStorage.removeItem('rs_nav'); } catch (e) {} delete H[k]; needReload = true; } else pushLocal();
           } else if (h !== undefined && k !== 'appstate' && !SP[k]) {
-            if (hl === h) { localStorage.removeItem(BK_PRE + k.slice(5)); delete H[k]; needReload = true; } else pushLocal();
+            if (hl === h) { inSyncRm = true; localStorage.removeItem(BK_PRE + k.slice(5)); inSyncRm = false; delete H[k]; needReload = true; } else pushLocal();
           } else if (k.indexOf('heft:') === 0 && h === undefined && isEmptyDefault(local[k]) && remoteHeft) {
-            localStorage.removeItem(BK_PRE + k.slice(5)); needReload = true;
+            inSyncRm = true; localStorage.removeItem(BK_PRE + k.slice(5)); inSyncRm = false; needReload = true;
           } else pushLocal();
         } else if (inR) {
           if (h !== undefined && hr === h && !SP[k]) { toDel.push(k); delete H[k]; } else applyRemote();
@@ -927,6 +984,7 @@
       setH(H);
       var wasHeft = needReload; if (wasHeft) rebuildIdx();
       setStatus('Synchronisiert um ' + new Date().toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' }) + ' Uhr.');
+      if (needReload && /^\/beta\/(beta\/)?loesen(\/|$)/.test(location.pathname)) needReload = false; /* Lösungsseite: nie neu laden (die angezeigte Lösung ginge verloren), die Daten sind schon gespeichert */
       if (needReload) {
         var lastRl = 0; try { lastRl = +sessionStorage.getItem('rs_last_reload') || 0; } catch (e) {}
         if (freshSync || Date.now() - lastRl > 20000) {
@@ -935,11 +993,12 @@
         }
       }
     } catch (e) {
-      freshSync = false; syncing = false;
+      freshSync = false; syncing = false; pendingSync = false; inSyncRm = false;
       if (await checkAlive()) setStatus('Synchronisierung fehlgeschlagen: ' + err(e));
       return;
     }
     freshSync = false; syncing = false;
+    if (pendingSync) { pendingSync = false; setTimeout(sync, 400); }
   }
   function schedulePush() {
     if (!user) return;
@@ -952,9 +1011,9 @@
     var sp = window.schedulePersist;
     if (typeof sp === 'function') window.schedulePersist = function () { sp.apply(this, arguments); schedulePush(); };
     var os = Storage.prototype.setItem;
-    Storage.prototype.setItem = function (k) { if (switching && this === window.localStorage && isAcctKey(k)) return; os.apply(this, arguments); try { if (this === window.localStorage && typeof k === 'string' && k.indexOf('raetsel_heft') === 0) schedulePush(); } catch (e) {} };
+    Storage.prototype.setItem = function (k) { if (switching && this === window.localStorage && isAcctKey(k)) return; os.apply(this, arguments); try { if (this === window.localStorage && typeof k === 'string' && k.indexOf('raetsel_heft') === 0) { if (user && !inSyncRm && k.indexOf(BK_PRE) === 0) { var tid = k.slice(BK_PRE.length), tt = getTomb(); if (tt[tid] > 0) { tt[tid] = -Date.now(); setTomb(tt); } } schedulePush(); } } catch (e) {} };
     var orm = Storage.prototype.removeItem;
-    Storage.prototype.removeItem = function (k) { if (switching && this === window.localStorage && isAcctKey(k)) return; orm.apply(this, arguments); try { if (this === window.localStorage && typeof k === 'string' && k.indexOf(BK_PRE) === 0) schedulePush(); } catch (e) {} };
+    Storage.prototype.removeItem = function (k) { if (switching && this === window.localStorage && isAcctKey(k)) return; orm.apply(this, arguments); try { if (this === window.localStorage && typeof k === 'string' && k.indexOf(BK_PRE) === 0) { if (user && !inSyncRm && !switching) { var rid = k.slice(BK_PRE.length), rt2 = getTomb(); rt2[rid] = Date.now(); setTomb(rt2); } schedulePush(); } } catch (e) {} };
     function pull() {
       if (!user || document.visibilityState !== 'visible') return;
       var pm = $('print-modal'); if (pm && pm.getAttribute('data-open') === 'true') return;
@@ -994,7 +1053,7 @@
     /* Lokaler Spielstand bleibt auch ohne Anmeldung erhalten */
     try { if (user) localStorage.setItem('rs_cloud_on', '1'); else localStorage.removeItem('rs_cloud_on'); } catch (e) {}
     renderBtn(); render();
-    if (!user) { toLogin(); return; }
+    if (!user) { if (claudeErrText) { var ce = claudeErrText; claudeErrText = ''; setTimeout(function () { msg(ce, 'error'); }, 150); } toLogin(); return; }
     anonSupport(false); try { document.documentElement.classList.remove('rs-anon-loesen'); } catch (e) {} try { sessionStorage.removeItem('rs_no_autopk'); } catch (e) {}
     reveal();
     if (ON_LOGIN) { if (view !== 'recovery' && !(needWelcome() && !inviteShown)) toApp(); return; }
@@ -1481,6 +1540,13 @@
       msg('Weiterleitung zu GitHub …', 'info'); markFresh(); try { sessionStorage.setItem('rs_oauth_prov', 'github'); } catch (e) {}
       var r = await sb.auth.signInWithOAuth({ provider: 'github', options: { redirectTo: location.origin + location.pathname } });
       if (r.error) { try { sessionStorage.removeItem('rs_fresh_login'); } catch (e) {} msg(err(r.error), 'error'); }
+    },
+    claude: async function () {
+      if (!claudeOn()) return;
+      try { localStorage.removeItem('rs_pw_email'); } catch (x) {}
+      msg('Weiterleitung zu Claude …', 'info'); markFresh(); try { sessionStorage.setItem('rs_oauth_prov', 'custom:claude'); } catch (e) {}
+      var r = await sb.auth.signInWithOAuth({ provider: 'custom:claude', options: { redirectTo: location.origin + location.pathname } });
+      if (r.error) { try { sessionStorage.removeItem('rs_fresh_login'); sessionStorage.removeItem('rs_oauth_prov'); } catch (e) {} msg(err(r.error), 'error'); }
     },
     saveName: async function () {
       var n = val('acct-name').trim().replace(/\s+/g, ' ').slice(0, 40);

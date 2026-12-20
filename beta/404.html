@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="de">
-<head><meta name="robots" content="noindex, nofollow"><style id="beta-hide">html{visibility:hidden!important}</style><script src="/beta/beta-guard.js?v=1797700115"></script>
+<head><meta name="robots" content="noindex, nofollow"><style id="beta-hide">html{visibility:hidden!important}</style><script src="/beta/beta-guard.js?v=1797752854"></script>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="robots" content="noindex">
@@ -27,14 +27,14 @@
   <script>
     /* Antwortseite: /answer/ID-xxxx/ gibt es nicht als Datei, die ID wandert in den Parameter ?id= von /answer/ */
     var m = /^\/beta\/answer\/(ID-[A-Za-z0-9]+)\/?$/.exec(location.pathname);
-    var lo = /^\/beta\/loesen\/(ID-[A-Za-z0-9]{4}-?[A-Za-z0-9]{4})\/?$/.exec(location.pathname); /* Lösungsseite: /loesen/ID-xxxx-xxxx */
+    var lo = /^\/beta\/(beta\/)?loesen\/(ID-[A-Za-z0-9]{4}-?[A-Za-z0-9]{4})\/?$/.exec(location.pathname); /* Lösungsseite: /loesen/ID-xxxx-xxxx (auch /beta/loesen/…) */
     var st = /^\/beta\/advent-stop-([A-Za-z0-9_.-]+)\/?$/.exec(location.pathname);
     var ns = /^\/beta\/news-stop-([A-Za-z0-9_.-]+)\/?$/.exec(location.pathname);
     var rc = /^\/beta\/recovery\/(ID-[A-Za-z0-9]+)\/?$/.exec(location.pathname);
     var ik = /^\/beta\/inaktiv-bleiben-([A-Za-z0-9_.-]+)\/?$/.exec(location.pathname);
     var iz = /^\/beta\/inaktiv-zurueck-(ID-[A-Za-z0-9]+)\/?$/.exec(location.pathname);
     var a = /^\/beta\/advent-ID-([A-Za-z0-9]+)\/?$/.exec(location.pathname);
-    var ziel = lo ? "/beta/loesen/?id=" + encodeURIComponent(lo[1]) : ik ? "/beta/inaktiv/?a=keep&t=" + encodeURIComponent(ik[1]) : iz ? "/beta/inaktiv/?id=" + encodeURIComponent(iz[1]) : ns ? "/beta/advent/abmelden/?k=news&t=" + encodeURIComponent(ns[1]) : rc ? "/beta/recovery/?id=" + encodeURIComponent(rc[1]) : st ? "/beta/advent/abmelden/?t=" + encodeURIComponent(st[1]) : a ? "/beta/advent/?id=" + encodeURIComponent(a[1]) : m ? "/beta/answer/?id=" + encodeURIComponent(m[1]) : null;
+    var ziel = lo ? "/" + (lo[1] || "") + "loesen/?id=" + encodeURIComponent(lo[2]) : ik ? "/beta/inaktiv/?a=keep&t=" + encodeURIComponent(ik[1]) : iz ? "/beta/inaktiv/?id=" + encodeURIComponent(iz[1]) : ns ? "/beta/advent/abmelden/?k=news&t=" + encodeURIComponent(ns[1]) : rc ? "/beta/recovery/?id=" + encodeURIComponent(rc[1]) : st ? "/beta/advent/abmelden/?t=" + encodeURIComponent(st[1]) : a ? "/beta/advent/?id=" + encodeURIComponent(a[1]) : m ? "/beta/answer/?id=" + encodeURIComponent(m[1]) : null;
     /* Bekannte Links weiterleiten, alles andere zeigt die 404-Seite mit Maskottchen */
     if (ziel) window.location.replace(ziel);
   </script>

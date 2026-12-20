@@ -472,6 +472,13 @@
       var r = await sb.auth.signInWithOAuth({ provider: 'github', options: { redirectTo: location.origin + location.pathname } });
       if (r.error) { try { sessionStorage.removeItem('rs_fresh_login'); } catch (e) {} msg(err(r.error), 'error'); }
     },
+    claude: async function () {
+      if (!claudeOn()) return;
+      try { localStorage.removeItem('rs_pw_email'); } catch (x) {}
+      msg('Weiterleitung zu Claude …', 'info'); markFresh(); try { sessionStorage.setItem('rs_oauth_prov', 'custom:claude'); } catch (e) {}
+      var r = await sb.auth.signInWithOAuth({ provider: 'custom:claude', options: { redirectTo: location.origin + location.pathname } });
+      if (r.error) { try { sessionStorage.removeItem('rs_fresh_login'); sessionStorage.removeItem('rs_oauth_prov'); } catch (e) {} msg(err(r.error), 'error'); }
+    },
     saveName: async function () {
       var n = val('acct-name').trim().replace(/\s+/g, ' ').slice(0, 40);
       try { msg('Name wird gespeichert …', 'info'); await saveProfile(avatarCustom, n); msg(n ? 'Anzeigename gespeichert.' : 'Anzeigename entfernt.', 'success'); }

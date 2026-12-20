@@ -50,6 +50,10 @@ function sizeLabel(it) {
   if (it.type === 'mauer') return d.n + ' Zeilen · ' + OP_LABEL[d.op || (d.cells && d.op) || 'plus'];
   return it.type === 'ws' ? d.size + '×' + d.size : it.type === 'sudoku' ? d.n + '×' + d.n : d.n + '×' + d.n;
 }
+/* Infozeile unter dem Rätselnamen im Druck, z. B. „Sudoku • 9×9 • Mittel“ bzw. „Zahlenmauer • 5 Zeilen • Plus • Mittel“ */
+function infoLine(it) { try { return TYPE_LABEL[it.type] + ' • ' + sizeLabel(it).replace(/ · /g, ' • ') + ' • ' + DIFFS[it.diff]; } catch (e) { return TYPE_LABEL[it.type] || ''; } }
+/* Standardname eines Rätsels: nur die Art („Sudoku“, „Binoxxo“), bei der Zahlenmauer mit Rechenart („Zahlenmauer • Plus“) */
+function defaultName(it) { var n = TYPE_LABEL[it.type] || 'Rätsel'; if (it.type === 'mauer') { var d = it.data || {}; n += ' • ' + (OP_LABEL[d.op || 'plus'] || OP_LABEL.plus); } return n; }
 function autoPer(it) { var p = autoPer0(it); return bk.opts.format === 'a5' && p > 1 ? p / 2 : p; }
 function autoPer0(it) {
   var d = it.data;
@@ -78,7 +82,7 @@ function bkFree() { return Math.max(0, BK_MAX - bk.items.length); }
 function addItem(type, data, diff, name) {
   if (bk.items.length >= BK_MAX) return false;
   var it = { id: newId(), type: type, name: name, diff: diff, perPage: 'auto', data: data };
-  if (!it.name) { try { it.name = TYPE_LABEL[type] + ' • ' + DIFFS[diff] + ' • ' + sizeLabel(it); } catch (e) { it.name = TYPE_LABEL[type] || 'Rätsel'; } } /* z. B. „Sudoku • Mittel • 9×9“ */
+  if (!it.name) it.name = defaultName(it); /* z. B. „Sudoku“, „Zahlenmauer • Plus“; Größe und Stufe stehen im Druck als Infozeile darunter */
   bk.items.push(it);
 }
 function wsGenerate(size) {

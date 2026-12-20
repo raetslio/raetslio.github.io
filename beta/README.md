@@ -163,6 +163,7 @@ Rätslio ist ein eigenes Rätsel von uns („Zwillingsweg“): Das Feld besteht 
 
 ## Konto-Skript und Tests
 
+- Gelöschte Hefte merkt sich die Synchronisierung in der Löschliste `heftdel` (Zeile in `user_data`, lokal `rs_hdel_<Konto-ID>`, `js/account-src/04-sync.js`): Alle Geräte entfernen diese Hefte und laden sie nie wieder hoch.
 - `js/account.js` wird **nicht von Hand bearbeitet**. Quelle sind die Teile in `js/account-src/` (Kern, Profil, Oberfläche, Sync, API, Start). Nach einer Änderung `python3 tools/build-account.py` ausführen.
 - Rein rechnende Hilfsfunktionen (Fehlertexte, Icons, Daten-Zusammenfassung) stehen in `js/account-utils.js`.
 - Automatische Tests: `node --test "tests/*.test.js"` im Hauptordner (Node 18 oder neuer, keine Abhängigkeiten). Sie prüfen die Hilfsfunktionen, die Meta-Daten aller Seiten, die Skript-Reihenfolge, den Offline-Cache, die Sitemap und ob `js/account.js` aktuell gebaut ist.

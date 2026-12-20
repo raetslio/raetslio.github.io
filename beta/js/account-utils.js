@@ -8,13 +8,17 @@
   var BK_PRE = 'raetsel_heft_v2_';
   var SP = { verlauf: { ls: 'raetsel_heft_verlauf', mod: 'HV' }, spiele: { ls: 'raetsel_heft_spiele', mod: 'GV' } };
   function esc(s) { return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
+  /* Kanonische Schreibweise für Vergleichswerte. Muss sich wie JSON verhalten, denn die Cloud speichert JSON:
+     Felder mit undefined/Funktion fallen weg, Datum wird zum Text, in Listen wird undefined zu null.
+     Sonst hält die Synchronisierung den eigenen Stand nach dem Hochladen für „geändert“ und lädt die Seite grundlos neu. */
   function canon(v) {
-    if (Array.isArray(v)) return '[' + v.map(canon).join(',') + ']';
-    if (v && typeof v === 'object') return '{' + Object.keys(v).sort().map(function (k) { return JSON.stringify(k) + ':' + canon(v[k]); }).join(',') + '}';
+    if (v && typeof v.toJSON === 'function') v = v.toJSON();
+    if (Array.isArray(v)) return '[' + v.map(function (x) { return (x === undefined || typeof x === 'function' || typeof x === 'symbol') ? 'null' : canon(x); }).join(',') + ']';
+    if (v && typeof v === 'object') return '{' + Object.keys(v).sort().filter(function (k) { var x = v[k]; return x !== undefined && typeof x !== 'function' && typeof x !== 'symbol'; }).map(function (k) { return JSON.stringify(k) + ':' + canon(v[k]); }).join(',') + '}';
     return JSON.stringify(v === undefined ? null : v);
   }
   function hash(v) { var s = canon(v), h = 5381; for (var i = 0; i < s.length; i++) h = ((h << 5) + h + s.charCodeAt(i)) | 0; return s.length + ':' + h; }
-  var PROV = { email: 'E-Mail', google: 'Google', github: 'GitHub' };
+  var PROV = { email: 'E-Mail', google: 'Google', github: 'GitHub', claude: 'Claude', 'custom:claude': 'Claude' };
   function provName(k) { return PROV[k] || k; }
   var ICONS = {
     logout: '<svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>',
@@ -23,7 +27,30 @@
     key: '<svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="7.5" cy="15.5" r="4"/><path d="M10.5 12.5L20 3"/><path d="M17 6l3 3"/><path d="M14 9l2.5 2.5"/></svg>',
     email: '<svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></svg>'
   };
+  /* Claude (Stern in Claude-Orange); je nach Supabase-Version heißt die Verknüpfung „claude“ oder „custom:claude“ */
+  ICONS.claude = ICONS['custom:claude'] = '<svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="#d97757" stroke-width="2.6" stroke-linecap="round"><path d="M12 3v18M3 12h18M5.6 5.6l12.8 12.8M18.4 5.6L5.6 18.4"/></svg>';
   function provIcon(k) { return ICONS[k] || ''; }
+  /* SHA-256 (synchron, für Text mit beliebigen Zeichen) – prüft den Claude-Code, ohne ihn im Quelltext zu speichern */
+  function sha256(str) {
+    var ascii = unescape(encodeURIComponent(String(str))), mp = Math.pow, mw = mp(2, 32), i, j, res = '', words = [], abl = ascii.length * 8, hash = [], k = [], pc = 0, ic = {};
+    function rr(v, a) { return (v >>> a) | (v << (32 - a)); }
+    for (var c = 2; pc < 64; c++) if (!ic[c]) { for (i = 0; i < 313; i += c) ic[i] = c; hash[pc] = (mp(c, 0.5) * mw) | 0; k[pc++] = (mp(c, 1 / 3) * mw) | 0; }
+    ascii += '\x80'; while (ascii.length % 64 - 56) ascii += '\x00';
+    for (i = 0; i < ascii.length; i++) { j = ascii.charCodeAt(i); words[i >> 2] |= j << ((3 - i) % 4) * 8; }
+    words[words.length] = (abl / mw) | 0; words[words.length] = abl;
+    for (j = 0; j < words.length;) {
+      var w = words.slice(j, j += 16), old = hash; hash = hash.slice(0, 8);
+      for (i = 0; i < 64; i++) {
+        var w15 = w[i - 15], w2 = w[i - 2], a = hash[0], e = hash[4];
+        var t1 = hash[7] + (rr(e, 6) ^ rr(e, 11) ^ rr(e, 25)) + ((e & hash[5]) ^ (~e & hash[6])) + k[i] + (w[i] = i < 16 ? w[i] : (w[i - 16] + (rr(w15, 7) ^ rr(w15, 18) ^ (w15 >>> 3)) + w[i - 7] + (rr(w2, 17) ^ rr(w2, 19) ^ (w2 >>> 10))) | 0);
+        var t2 = (rr(a, 2) ^ rr(a, 13) ^ rr(a, 22)) + ((a & hash[1]) ^ (a & hash[2]) ^ (hash[1] & hash[2]));
+        hash = [(t1 + t2) | 0].concat(hash); hash[4] = (hash[4] + t1) | 0;
+      }
+      for (i = 0; i < 8; i++) hash[i] = (hash[i] + old[i]) | 0;
+    }
+    for (i = 0; i < 8; i++) for (j = 3; j + 1; j--) { var b = (hash[i] >> (j * 8)) & 255; res += (b < 16 ? 0 : '') + b.toString(16); }
+    return res;
+  }
   function err(e) {
     var m = (e && e.message) || String(e);
     var map = [
@@ -68,7 +95,7 @@
     var h = hefteOf(data), v = histOf(data, 'verlauf'), g = histOf(data, 'spiele');
     return { hefte: h, nH: h.length, nV: v ? v.items.length : 0, nS: g ? g.items.length : 0, sig: hash(h.map(function (x) { return [x.id, x.d]; })) + '|' + hash(v) + '|' + hash(g) };
   }
-  var api = { BK_PRE: BK_PRE, SP: SP, esc: esc, canon: canon, hash: hash, provName: provName, provIcon: provIcon, err: err, pkErr: pkErr, pkDate: pkDate, isEmptyDefault: isEmptyDefault, parseJ: parseJ, hefteOf: hefteOf, histOf: histOf, summarize: summarize };
+  var api = { sha256: sha256, BK_PRE: BK_PRE, SP: SP, esc: esc, canon: canon, hash: hash, provName: provName, provIcon: provIcon, err: err, pkErr: pkErr, pkDate: pkDate, isEmptyDefault: isEmptyDefault, parseJ: parseJ, hefteOf: hefteOf, histOf: histOf, summarize: summarize };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   root.RSAUTH_UTILS = api;
 })(typeof window !== 'undefined' ? window : globalThis);

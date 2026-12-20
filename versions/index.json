@@ -4,8 +4,8 @@
  "versions": [
   {
    "v": "27.0.0",
-   "note": "Seitenmenü links lässt sich nicht mehr per Wischen öffnen",
-   "added": "2026-12-19T17:08:35Z"
+   "note": "Anmeldung mit Claude (Test, nur auf Geräten mit Marker, bis zu 10 Testnutzer)",
+   "added": "2026-12-20T07:47:34Z"
   },
   {
    "v": "4.21.0",

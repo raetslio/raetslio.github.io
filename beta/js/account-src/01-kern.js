@@ -126,6 +126,39 @@
   var freshSync = false;
   /* Nach der Rückkehr von Google/GitHub: War es ein bereits bestehendes Konto (Identität deutlich jünger als das Konto), wurde es verknüpft */
   /* Mitteilung überlebt ein Neuladen (Sync/Kontowechsel): erst nach dem Anzeigen (10 s) verwerfen, spätestens nach 2 Min. */
+  /* ---- Anmeldung mit Claude (Test, nur auf Geräten mit Marker) ----
+     Marker setzen: /?claude=<Code> (Code als SHA-256 im Quelltext, nicht im Klartext), ausschalten: /?claude=aus.
+     Der echte Schutz ist die Testnutzer-Liste der OAuth-App in der Claude Console: andere Konten lehnt Anthropic ab. */
+  var CLAUDE_HASH = '8f394ed9d40f8d4c6f09fbe9ee4e62a10940fcb7462e92ff7f89e4a70396332f', claudeErrText = '';
+  function claudeOn() { try { return localStorage.getItem('rs_claude_dev') === '1'; } catch (e) { return false; } }
+  function normProv(p) { return String(p || '').replace(/^custom:/, ''); }
+  function claudeBoot() {
+    try {
+      var q = location.search || '', i = q.indexOf('claude='), toast = '';
+      if (i >= 1 && (i === 1 || q.charAt(i - 1) === '&')) {
+        var code = q.slice(i + 7); try { code = decodeURIComponent(code); } catch (e) {}
+        if (code === 'aus') { try { localStorage.removeItem('rs_claude_dev'); } catch (e) {} toast = 'Anmeldung mit Claude ist auf diesem Gerät ausgeschaltet.'; }
+        else if (U.sha256(code) === CLAUDE_HASH) { try { localStorage.setItem('rs_claude_dev', '1'); } catch (e) {} toast = 'Anmeldung mit Claude ist auf diesem Gerät eingeschaltet.'; }
+        history.replaceState(null, '', location.pathname + (i > 1 ? q.slice(0, i - 1) : '') + location.hash); /* Code nie in der Adresszeile lassen */
+        if (toast) setTimeout(function () { if (window.rsTopToast) rsTopToast(toast, 'success'); }, 900);
+      }
+      /* Rückkehr von Claude mit Fehler (z. B. Konto nicht als Testnutzer eingetragen) */
+      var prov = null; try { prov = sessionStorage.getItem('rs_oauth_prov'); } catch (e) {}
+      if (prov === 'custom:claude') {
+        var pr = new URLSearchParams((location.search || '').replace(/^\?/, '') + '&' + (location.hash || '').replace(/^#/, '')), er = pr.get('error') || pr.get('error_code');
+        if (er) {
+          try { sessionStorage.removeItem('rs_oauth_prov'); sessionStorage.removeItem('rs_fresh_login'); } catch (e) {}
+          var d = (pr.get('error_description') || '').replace(/\+/g, ' ').slice(0, 160);
+          claudeErrText = 'Die Anmeldung mit Claude hat nicht geklappt. Sie ist noch in der Testphase und nur für eingeladene Claude-Konten möglich.' + (d ? ' (' + d + ')' : '');
+          var sp = new URLSearchParams((location.search || '').replace(/^\?/, '')), hp = new URLSearchParams((location.hash || '').replace(/^#/, ''));
+          ['error', 'error_code', 'error_description'].forEach(function (k) { sp.delete(k); hp.delete(k); });
+          var qs = sp.toString(), hs = hp.toString();
+          history.replaceState(null, '', location.pathname + (qs ? '?' + qs : '') + (hs ? '#' + hs : ''));
+        }
+      }
+    } catch (e) {}
+  }
+  claudeBoot();
   function noteSet(text, kind) { try { sessionStorage.setItem('rs_note', JSON.stringify({ t: text, k: kind, at: Date.now() })); } catch (e) {} }
   function noteShow() {
     var n = null; try { n = JSON.parse(sessionStorage.getItem('rs_note') || 'null'); } catch (e) {}
@@ -143,7 +176,7 @@
     var lp = null; try { lp = sessionStorage.getItem('rs_link_prov'); } catch (e) {}
     if (lp && user) {
       try { sessionStorage.removeItem('rs_link_prov'); } catch (e) {}
-      var li = (user.identities || []).filter(function (i) { return i.provider === lp; })[0];
+      var li = (user.identities || []).filter(function (i) { return normProv(i.provider) === normProv(lp); })[0];
       if (li) {
         var le = li.identity_data && li.identity_data.email, mail = user.email || '';
         var other = le && mail && le.toLowerCase() !== mail.toLowerCase();
@@ -155,7 +188,7 @@
     var prov = null; try { prov = sessionStorage.getItem('rs_oauth_prov'); } catch (e) {}
     if (!prov || !user) return;
     try { sessionStorage.removeItem('rs_oauth_prov'); } catch (e) {}
-    var idn = (user.identities || []).filter(function (i) { return i.provider === prov; })[0];
+    var idn = (user.identities || []).filter(function (i) { return normProv(i.provider) === normProv(prov); })[0];
     if (!idn || !idn.created_at || !user.created_at) return;
     if (new Date(idn.created_at) - new Date(user.created_at) > 120000) {
       noteSet('Es gab bereits ein Konto mit dieser E-Mail-Adresse. Es wurde mit ' + provName(prov) + ' verknüpft – du bist in deinem bestehenden Konto angemeldet.', 'success');

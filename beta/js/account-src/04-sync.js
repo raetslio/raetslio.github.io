@@ -196,10 +196,23 @@
       '<p class="muted-note">Gilt für das Druckfenster. Name und Datum kannst du dort weiterhin von Hand ändern.</p></div>';
     return details('ab', IC_AB, 'Arbeitsblätter', inner);
   }
+  /* Löschliste für Hefte: gelöschte Hefte werden mit ID und Zeitpunkt vermerkt (Zeile „heftdel“ in user_data) und auf allen Geräten
+     entfernt. Wert > 0 = gelöscht, Wert < 0 = wieder angelegt (z. B. Import). Der jüngere Eintrag je ID gilt. So kann ein zweites Gerät
+     gelöschte Hefte nie mehr hochladen, auch wenn sich dort der Vergleichswert (Hash) geändert hat. */
+  var inSyncRm = false, pendingSync = false;
+  function tombKey() { return 'rs_hdel_' + (user ? user.id : ''); }
+  function getTomb() { try { var t = JSON.parse(localStorage.getItem(tombKey()) || '{}'); return t && typeof t === 'object' ? t : {}; } catch (e) { return {}; } }
+  function setTomb(t) { try { localStorage.setItem(tombKey(), JSON.stringify(t)); } catch (e) {} }
+  function mergeTomb(a, b) {
+    var o = {}; [a, b].forEach(function (t) { Object.keys(t || {}).forEach(function (id) { var v = +t[id]; if (!v) return; if (!(id in o) || Math.abs(v) > Math.abs(o[id])) o[id] = v; }); });
+    var cut = Date.now() - 180 * 864e5; Object.keys(o).forEach(function (id) { if (Math.abs(o[id]) < cut) delete o[id]; });
+    return o;
+  }
   async function waitSync() { for (var i = 0; i < 24 && syncing; i++) await new Promise(function (r) { setTimeout(r, 250); }); await sync(); }
 
   async function sync() {
-    if (!sb || !user || syncing || switching) return;
+    if (!sb || !user || switching) return;
+    if (syncing) { pendingSync = true; return; } /* Änderung während laufender Synchronisierung: danach sofort nachholen */
     syncing = true; setStatus('Synchronisiere …');
     var needReload = false;
     try {
@@ -219,6 +232,16 @@
         if (lv && Array.isArray(lv.items)) local[sk] = lv;
       });
       var H = getH(), toPush = {}, toDel = [];
+      var remoteTomb = (remote.heftdel && remote.heftdel.ids) || {}; delete remote.heftdel;
+      var tomb = mergeTomb(remoteTomb, getTomb());
+      Object.keys(tomb).forEach(function (id) {
+        if (tomb[id] < 0) return; var hk = 'heft:' + id;
+        if (hk in local) { inSyncRm = true; try { localStorage.removeItem(BK_PRE + id); } catch (e) {} inSyncRm = false; delete local[hk]; needReload = true; }
+        if (hk in remote) { toDel.push(hk); delete remote[hk]; }
+        delete H[hk];
+      });
+      setTomb(tomb);
+      if (Object.keys(tomb).length && hash({ ids: tomb }) !== hash({ ids: remoteTomb })) toPush.heftdel = { ids: tomb };
       var remoteHeft = Object.keys(remote).some(function (k) { return k.indexOf('heft:') === 0; });
       var keys = {}; Object.keys(local).concat(Object.keys(remote)).forEach(function (k) { keys[k] = 1; });
       Object.keys(keys).forEach(function (k) {
@@ -246,9 +269,9 @@
           if (k === 'nav') {
             if (h !== undefined && hl === h) { try { localStorage.removeItem('rs_nav'); } catch (e) {} delete H[k]; needReload = true; } else pushLocal();
           } else if (h !== undefined && k !== 'appstate' && !SP[k]) {
-            if (hl === h) { localStorage.removeItem(BK_PRE + k.slice(5)); delete H[k]; needReload = true; } else pushLocal();
+            if (hl === h) { inSyncRm = true; localStorage.removeItem(BK_PRE + k.slice(5)); inSyncRm = false; delete H[k]; needReload = true; } else pushLocal();
           } else if (k.indexOf('heft:') === 0 && h === undefined && isEmptyDefault(local[k]) && remoteHeft) {
-            localStorage.removeItem(BK_PRE + k.slice(5)); needReload = true;
+            inSyncRm = true; localStorage.removeItem(BK_PRE + k.slice(5)); inSyncRm = false; needReload = true;
           } else pushLocal();
         } else if (inR) {
           if (h !== undefined && hr === h && !SP[k]) { toDel.push(k); delete H[k]; } else applyRemote();
@@ -260,6 +283,7 @@
       setH(H);
       var wasHeft = needReload; if (wasHeft) rebuildIdx();
       setStatus('Synchronisiert um ' + new Date().toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' }) + ' Uhr.');
+      if (needReload && /^\/beta\/(beta\/)?loesen(\/|$)/.test(location.pathname)) needReload = false; /* Lösungsseite: nie neu laden (die angezeigte Lösung ginge verloren), die Daten sind schon gespeichert */
       if (needReload) {
         var lastRl = 0; try { lastRl = +sessionStorage.getItem('rs_last_reload') || 0; } catch (e) {}
         if (freshSync || Date.now() - lastRl > 20000) {
@@ -268,11 +292,12 @@
         }
       }
     } catch (e) {
-      freshSync = false; syncing = false;
+      freshSync = false; syncing = false; pendingSync = false; inSyncRm = false;
       if (await checkAlive()) setStatus('Synchronisierung fehlgeschlagen: ' + err(e));
       return;
     }
     freshSync = false; syncing = false;
+    if (pendingSync) { pendingSync = false; setTimeout(sync, 400); }
   }
   function schedulePush() {
     if (!user) return;
@@ -285,9 +310,9 @@
     var sp = window.schedulePersist;
     if (typeof sp === 'function') window.schedulePersist = function () { sp.apply(this, arguments); schedulePush(); };
     var os = Storage.prototype.setItem;
-    Storage.prototype.setItem = function (k) { if (switching && this === window.localStorage && isAcctKey(k)) return; os.apply(this, arguments); try { if (this === window.localStorage && typeof k === 'string' && k.indexOf('raetsel_heft') === 0) schedulePush(); } catch (e) {} };
+    Storage.prototype.setItem = function (k) { if (switching && this === window.localStorage && isAcctKey(k)) return; os.apply(this, arguments); try { if (this === window.localStorage && typeof k === 'string' && k.indexOf('raetsel_heft') === 0) { if (user && !inSyncRm && k.indexOf(BK_PRE) === 0) { var tid = k.slice(BK_PRE.length), tt = getTomb(); if (tt[tid] > 0) { tt[tid] = -Date.now(); setTomb(tt); } } schedulePush(); } } catch (e) {} };
     var orm = Storage.prototype.removeItem;
-    Storage.prototype.removeItem = function (k) { if (switching && this === window.localStorage && isAcctKey(k)) return; orm.apply(this, arguments); try { if (this === window.localStorage && typeof k === 'string' && k.indexOf(BK_PRE) === 0) schedulePush(); } catch (e) {} };
+    Storage.prototype.removeItem = function (k) { if (switching && this === window.localStorage && isAcctKey(k)) return; orm.apply(this, arguments); try { if (this === window.localStorage && typeof k === 'string' && k.indexOf(BK_PRE) === 0) { if (user && !inSyncRm && !switching) { var rid = k.slice(BK_PRE.length), rt2 = getTomb(); rt2[rid] = Date.now(); setTomb(rt2); } schedulePush(); } } catch (e) {} };
     function pull() {
       if (!user || document.visibilityState !== 'visible') return;
       var pm = $('print-modal'); if (pm && pm.getAttribute('data-open') === 'true') return;
@@ -327,7 +352,7 @@
     /* Lokaler Spielstand bleibt auch ohne Anmeldung erhalten */
     try { if (user) localStorage.setItem('rs_cloud_on', '1'); else localStorage.removeItem('rs_cloud_on'); } catch (e) {}
     renderBtn(); render();
-    if (!user) { toLogin(); return; }
+    if (!user) { if (claudeErrText) { var ce = claudeErrText; claudeErrText = ''; setTimeout(function () { msg(ce, 'error'); }, 150); } toLogin(); return; }
     anonSupport(false); try { document.documentElement.classList.remove('rs-anon-loesen'); } catch (e) {} try { sessionStorage.removeItem('rs_no_autopk'); } catch (e) {}
     reveal();
     if (ON_LOGIN) { if (view !== 'recovery' && !(needWelcome() && !inviteShown)) toApp(); return; }

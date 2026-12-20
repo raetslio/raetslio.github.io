@@ -7,7 +7,7 @@
 var INK = '#1f2326', MUTED = '#6a7276', ACC = '#3c5a6e', SOLINK = '#2f5a78';
 function T(x, y, s, fs, o) {
   o = o || {};
-  return '<text x="' + x.toFixed(2) + '" y="' + y.toFixed(2) + '" font-size="' + fs + '" font-weight="' + (o.w || 400) + '" fill="' + (o.fill || INK) + '" text-anchor="' + (o.a || 'start') + '"' + (o.ff ? ' font-family="' + o.ff + '"' : '') + '>' + esc(s).replace(/•/g, '<tspan font-family="Arial, Helvetica, sans-serif">•</tspan>') + '</text>';
+  return '<text x="' + x.toFixed(2) + '" y="' + y.toFixed(2) + '" font-size="' + fs + '" font-weight="' + (o.w || 400) + '" fill="' + (o.fill || INK) + '" text-anchor="' + (o.a || 'start') + '"' + (o.ff ? ' font-family="' + o.ff + '"' : '') + '>' + esc(s).replace(/\u2212/g, '–').replace(/•/g, '<tspan font-family="Arial, Helvetica, sans-serif">•</tspan>') + '</text>';
 }
 function wrap(text, widthMm, fs) {
   var max = Math.max(10, Math.floor(widthMm / (fs * 0.5))), words = String(text).split(/\s+/), lines = [], cur = '';
@@ -86,6 +86,7 @@ function puzzleSlot(it, per, i, rect) {
   var r = rect || slotRect(per, i), fs = per === 4 ? 4.2 : 5, o = '';
   o += '<rect x="' + r.x + '" y="' + r.y + '" width="9.5" height="7.2" rx="1.5" fill="' + ACC + '"/>' + T(r.x + 4.75, r.y + 5.3, String(it.no), 4.4, { w: 700, fill: '#fff', a: 'middle' });
   o += T(r.x + 12, r.y + 5.2, it.name, fs, { w: 700 });
+  if (bk.opts.showMeta) o += T(r.x + 12, r.y + 10.2, infoLine(it), per === 4 ? 2.9 : 3.3, { fill: MUTED });
   it.big = per === 1;
   return o + drawPuzzle(it, r.x, r.y + 14, r.w, r.h - 14, false, true);
 }
