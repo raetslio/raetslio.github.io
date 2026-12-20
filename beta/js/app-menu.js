@@ -194,8 +194,8 @@
     Array.prototype.forEach.call(document.querySelectorAll('.segmented:not([data-lq])'), function (box) {
       var bs = Array.prototype.slice.call(box.querySelectorAll(':scope > .seg-btn')); if (bs.length < 2) return;
       box.setAttribute('data-lq', '1'); box.classList.add('rs-lq');
-      /* Im Druckfenster derselbe Wähler wie in der unteren Leiste (ohne weiße Fläche und Rand) */
-      liquid(box, { cls: box.closest('#print-modal, #view-heft, #bk-add-sec') ? '' : 'rs-seg-pill', maxOver: 3, buttons: function () { return bs; }, active: function () { return box.querySelector(':scope > .seg-btn[aria-pressed="true"]'); } }).refresh();
+      /* Überall derselbe Wähler wie in der unteren Leiste (getönte Fläche, ruhige Markierung, ohne weiße Fläche und Rand) */
+      liquid(box, { cls: '', maxOver: 3, buttons: function () { return bs; }, active: function () { return box.querySelector(':scope > .seg-btn[aria-pressed="true"]'); } }).refresh();
     });
   }
   if (window.MutationObserver) new MutationObserver(function () { if (!lqPending) { lqPending = true; requestAnimationFrame(enhanceSegs); } }).observe(document.body, { childList: true, subtree: true });

@@ -157,3 +157,14 @@ html.rs-rot > #rs-turn#rs-turn#rs-turn { position: fixed; display: flex !importa
   .feedback-banner.rs-toast { left: calc(50% - 240px + 12px); right: calc(50% - 240px + 12px); }
   .modal-card { max-width: 480px; }
 }
+
+/* Alle Wähler (.segmented) wie die Leiste unten: gleiche Fläche, ruhige Markierung, kein Vergrößern, nichts ragt über den Rand */
+html .segmented.rs-lq { background: #e4e6e8; padding: 4px; gap: 2px; grid-auto-columns: minmax(0, 1fr); overflow: hidden; box-shadow: none; }
+html[data-theme="dark"] .segmented.rs-lq { background: #2b3035; }
+html .segmented.rs-lq .seg-btn, html .segmented.rs-lq .seg-btn[aria-pressed="true"], html .segmented.rs-lq .seg-btn.rs-am-hover { background: none; box-shadow: none; transform: none; font-weight: inherit; min-height: 36px; }
+html .segmented.rs-lq .seg-btn:not(.rs-icons *) { min-width: 0; padding-inline: 4px; overflow: hidden; text-overflow: ellipsis; }
+html .segmented.rs-lq .seg-btn[aria-pressed="true"], html .segmented.rs-lq .seg-btn.rs-am-hover { color: var(--primary); font-weight: 600; }
+html[data-theme="dark"] .segmented.rs-lq .seg-btn[aria-pressed="true"], html[data-theme="dark"] .segmented.rs-lq .seg-btn.rs-am-hover { color: #fff; }
+html .segmented.rs-lq .rs-am-pill { pointer-events: none; }
+html .segmented.rs-lq.rs-icons { grid-auto-columns: auto; }
+html .segmented.rs-lq.rs-icons .seg-btn { padding: 0; }
