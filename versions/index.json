@@ -4,8 +4,8 @@
  "versions": [
   {
    "v": "27.0.0",
-   "note": "Marker-Rückmeldung erst bei sichtbarer Seite",
-   "added": "2026-12-20T14:11:01Z"
+   "note": "Marker-Rückmeldung immer mit eigener Anzeige",
+   "added": "2026-12-20T14:16:07Z"
   },
   {
    "v": "4.21.0",

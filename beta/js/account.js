@@ -156,7 +156,6 @@
         if (!toast) toast = 'Marker: Code geprüft, passt nicht.';
         else if (code !== 'aus') { var back = ''; try { back = localStorage.getItem('rs_claude_dev'); } catch (e) { back = 'Fehler'; } if (back !== '1') toast = 'Marker: Code passt, aber der Browser speichert ihn nicht.'; }
         setTimeout(function () {
-          if (window.rsTopToast) { rsTopToast(toast, 'success'); return; }
           if (!document.body) return; /* Anmeldeseite hat keine Meldungsfunktion: eigene kleine Anzeige (vorübergehend, zur Fehlersuche) */
           var bx = document.createElement('div'); bx.textContent = toast; bx.style.cssText = 'position:fixed;top:12px;left:50%;transform:translateX(-50%);z-index:2147483647;max-width:90vw;padding:10px 14px;border-radius:12px;background:#23272a;color:#fff;font:14px/1.3 system-ui,sans-serif;text-align:center';
           document.body.appendChild(bx);
