@@ -153,7 +153,14 @@
         if (code === 'aus') { try { localStorage.removeItem('rs_claude_dev'); } catch (e) {} toast = 'Anmeldung mit Claude ist auf diesem Gerät ausgeschaltet.'; }
         else if (U.sha256(code) === CLAUDE_HASH) { try { localStorage.setItem('rs_claude_dev', '1'); } catch (e) {} toast = 'Anmeldung mit Claude ist auf diesem Gerät eingeschaltet.'; }
         history.replaceState(null, '', location.pathname + (i > 1 ? q.slice(0, i - 1) : '') + location.hash); /* Code nie in der Adresszeile lassen */
-        if (toast) setTimeout(function () { if (window.rsTopToast) rsTopToast(toast, 'success'); }, 900);
+        if (!toast) toast = 'Marker: Code geprüft, passt nicht.';
+        else if (code !== 'aus') { var back = ''; try { back = localStorage.getItem('rs_claude_dev'); } catch (e) { back = 'Fehler'; } if (back !== '1') toast = 'Marker: Code passt, aber der Browser speichert ihn nicht.'; }
+        setTimeout(function () {
+          if (window.rsTopToast) { rsTopToast(toast, 'success'); return; }
+          if (!document.body) return; /* Anmeldeseite hat keine Meldungsfunktion: eigene kleine Anzeige (vorübergehend, zur Fehlersuche) */
+          var bx = document.createElement('div'); bx.textContent = toast; bx.style.cssText = 'position:fixed;top:12px;left:50%;transform:translateX(-50%);z-index:2147483647;max-width:90vw;padding:10px 14px;border-radius:12px;background:#23272a;color:#fff;font:14px/1.3 system-ui,sans-serif;text-align:center';
+          document.body.appendChild(bx); setTimeout(function () { bx.remove(); }, 6000);
+        }, 900);
       }
       /* Rückkehr von Claude mit Fehler (z. B. Konto nicht als Testnutzer eingetragen) */
       var prov = null; try { prov = sessionStorage.getItem('rs_oauth_prov'); } catch (e) {}

@@ -4,8 +4,8 @@
  "versions": [
   {
    "v": "27.0.0",
-   "note": "Claude-Knopf in der Konten-Auswahl wieder entfernt",
-   "added": "2026-12-20T13:58:01Z"
+   "note": "Claude-Marker: sichtbare Rückmeldung auch auf der Anmeldeseite",
+   "added": "2026-12-20T14:06:31Z"
   },
   {
    "v": "4.21.0",
