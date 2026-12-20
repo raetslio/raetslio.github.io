@@ -4,7 +4,7 @@
    ====================================================================== */
 'use strict';
 
-var NEW_MODES = { start: 'view-start', raetslio: 'view-raetslio', binoxxo: 'view-binoxxo', labyrinth: 'view-labyrinth', hitori: 'view-hitori', mauer: 'view-mauer', magic: 'view-magic', heft: 'view-heft', verlauf: 'view-verlauf', spiele: 'view-spiele', loesen: 'view-loesen', support: 'view-support' };
+var NEW_MODES = { start: 'view-start', raetslio: 'view-raetslio', binoxxo: 'view-binoxxo', labyrinth: 'view-labyrinth', hitori: 'view-hitori', mauer: 'view-mauer', magic: 'view-magic', heft: 'view-heft', verlauf: 'view-verlauf', spiele: 'view-spiele', escape: 'view-escape', loesen: 'view-loesen', support: 'view-support' };
 var origSwitch = window.switchMode;
 window.switchMode = function (m) {
   var isNew = !!NEW_MODES[m];
@@ -16,6 +16,7 @@ window.switchMode = function (m) {
   if (m === 'heft') refreshUI();
   if (m === 'verlauf') hvRender();
   if (m === 'spiele') gvRender();
+  if (m === 'escape' && window.RSESC) window.RSESC.show();
   if (m === 'start' && window.RSSTART) window.RSSTART.render();
 };
 BX.init(); BX.bind(); MZ.init(); HT.init(); RL.init(); NXMG.init(); MW.init(); BK.init(); hvInit(); gvInit();
@@ -34,7 +35,8 @@ window.extGetState = function () {
     bx: bx.data ? { n: bx.n, diff: bx.diff, data: bx.data, entries: bx.entries, revealed: bx.revealed, wrong: bx.wrong || {}, extras: bx.extras || [] } : null,
     mz: mz.data ? { n: mz.n, hard: mz.hard || 0, data: mz.data, pos: mz.pos, trail: mz.trail, steps: mz.steps, won: mz.won, sol: mz.sol, extras: mz.extras || [] } : null,
     mzAuto: MZ.auto,
-    nx: nxState()
+    nx: nxState(),
+    esc: window.RSESC ? window.RSESC.get() : null
   };
 };
 window.extRestore = function (saved) {
@@ -59,6 +61,7 @@ window.extRestore = function (saved) {
       }
       if (typeof e.mzAuto === 'boolean') { MZ.auto = e.mzAuto; var ma = $('mz-auto'); if (ma) ma.checked = e.mzAuto; }
       if (e.nx) nxLoad(e.nx);
+      if (e.esc) { if (window.RSESC) window.RSESC.load(e.esc); else window.__rsEscPending = e.esc; }
     }
   } catch (err) {}
   try { window.renderSudokuGrid(); } catch (err) {}
@@ -71,7 +74,7 @@ else if (window.appState.mode && NEW_MODES[window.appState.mode]) window.switchM
    Eigene Adresse für jede Unterseite (/beta/sudoku/, /suchsel/, …)
    ====================================================================== */
 (function () {
-  var ROUTES = { start: 'start', raetslio: 'raetslio', sudoku: 'sudoku', wortsuche: 'suchsel', binoxxo: 'binoxxo', labyrinth: 'labyrinth', hitori: 'hitori', mauer: 'zahlenmauer', magic: 'magisches-quadrat', heft: 'heft', spiele: 'spiele', verlauf: 'verlauf', loesen: 'loesen', support: 'support' };
+  var ROUTES = { start: 'start', raetslio: 'raetslio', sudoku: 'sudoku', wortsuche: 'suchsel', binoxxo: 'binoxxo', labyrinth: 'labyrinth', hitori: 'hitori', mauer: 'zahlenmauer', magic: 'magisches-quadrat', heft: 'heft', spiele: 'spiele', escape: 'escape', verlauf: 'verlauf', loesen: 'loesen', support: 'support' };
   var SLUGS = {}; Object.keys(ROUTES).forEach(function (m) { SLUGS[ROUTES[m]] = m; });
   var META = {
     start: ["Startseite", "Alle Rätselarten, Spielverlauf, Druckverlauf und Rätselhefte von Rätslio? auf einen Blick."],
@@ -85,6 +88,7 @@ else if (window.appState.mode && NEW_MODES[window.appState.mode]) window.switchM
     magic: ["Magisches Quadrat", "Magische Quadrate online lösen und drucken: Alle Zeilen, Spalten und Diagonalen ergeben dieselbe Summe."],
     heft: ["Rätselheft", "Stelle dein eigenes Rätselheft aus Sudoku, Suchsel, Binoxxo und mehr zusammen – mit Lösungen und PDF-Export."],
     spiele: ["Spielverlauf", "Dein Spielverlauf bei Rätslio?: angefangene Rätsel öffnen und weiterspielen."],
+    escape: ["Escape", "Escape-Room mit Geschichte und vielen Rätseln (nur für Oberadmins)."],
     verlauf: ["Druckverlauf", "Dein Druckverlauf bei Rätslio?: zuletzt gedruckte Rätsel noch einmal öffnen oder drucken."],
     loesen: ["Lösen", "Lösungen zu deinem Rätselblatt ansehen: QR-Code scannen oder Kurzcode eingeben."],
     support: ["Hilfe", "Hilfe bei Rätslio?: Frage, Fehler oder Idee? Schreib uns direkt."]
