@@ -195,7 +195,12 @@
       var bs = Array.prototype.slice.call(box.querySelectorAll(':scope > .seg-btn')); if (bs.length < 2) return;
       box.setAttribute('data-lq', '1'); box.classList.add('rs-lq');
       /* Überall derselbe Wähler wie in der unteren Leiste (getönte Fläche, ruhige Markierung, ohne weiße Fläche und Rand) */
-      liquid(box, { cls: '', maxOver: 3, buttons: function () { return bs; }, active: function () { return box.querySelector(':scope > .seg-btn[aria-pressed="true"]'); } }).refresh();
+      var lastSel = null;
+      liquid(box, { cls: '', maxOver: 3, buttons: function () { return bs; }, active: function () { return box.querySelector(':scope > .seg-btn[aria-pressed="true"]'); },
+        onChange: function () { /* wie in der Leiste unten: der neu gewählte Eintrag hüpft */
+          var cur = box.querySelector(':scope > .seg-btn[aria-pressed="true"]');
+          if (cur && cur !== lastSel) { if (lastSel && !reduce()) { cur.classList.remove('rs-am-pop'); void cur.offsetWidth; cur.classList.add('rs-am-pop'); cur.addEventListener('animationend', function f() { cur.classList.remove('rs-am-pop'); cur.removeEventListener('animationend', f); }); } lastSel = cur; }
+        } }).refresh();
     });
   }
   if (window.MutationObserver) new MutationObserver(function () { if (!lqPending) { lqPending = true; requestAnimationFrame(enhanceSegs); } }).observe(document.body, { childList: true, subtree: true });

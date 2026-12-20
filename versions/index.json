@@ -4,8 +4,8 @@
  "versions": [
   {
    "v": "27.0.0",
-   "note": "Alle Wähler wie die Leiste unten",
-   "added": "2026-12-20T17:42:52Z"
+   "note": "Wähler: genau wie die Leiste unten (eine Markierung, Hüpfen, Größen und Farben)",
+   "added": "2026-12-20T17:50:16Z"
   },
   {
    "v": "4.21.0",

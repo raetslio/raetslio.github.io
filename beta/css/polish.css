@@ -158,13 +158,20 @@ html.rs-rot > #rs-turn#rs-turn#rs-turn { position: fixed; display: flex !importa
   .modal-card { max-width: 480px; }
 }
 
-/* Alle Wähler (.segmented) wie die Leiste unten: gleiche Fläche, ruhige Markierung, kein Vergrößern, nichts ragt über den Rand */
-html .segmented.rs-lq { background: #e4e6e8; padding: 4px; gap: 2px; grid-auto-columns: minmax(0, 1fr); overflow: hidden; box-shadow: none; }
+/* Alle Wähler (.segmented) wie die Leiste unten:
+   1. gewählt: normal groß, in Primärfarbe  2. unter dem Finger: etwas größer, in Primärfarbe  3. alle anderen: normal groß, schwarz (dunkel: weiß)
+   4. neu gewählter Eintrag hüpft  5. immer nur EINE Markierung (die getönte Fläche); beim Ziehen verliert der vorher gewählte Eintrag seine Farbe */
+html .segmented.rs-lq { background: #e4e6e8; padding: 4px; gap: 2px; grid-auto-columns: minmax(0, 1fr); overflow: hidden; box-shadow: none; border: 0; }
 html[data-theme="dark"] .segmented.rs-lq { background: #2b3035; }
-html .segmented.rs-lq .seg-btn, html .segmented.rs-lq .seg-btn[aria-pressed="true"], html .segmented.rs-lq .seg-btn.rs-am-hover { background: none; box-shadow: none; transform: none; font-weight: inherit; min-height: 36px; }
-html .segmented.rs-lq .seg-btn:not(.rs-icons *) { min-width: 0; padding-inline: 4px; overflow: hidden; text-overflow: ellipsis; }
-html .segmented.rs-lq .seg-btn[aria-pressed="true"], html .segmented.rs-lq .seg-btn.rs-am-hover { color: var(--primary); font-weight: 600; }
-html[data-theme="dark"] .segmented.rs-lq .seg-btn[aria-pressed="true"], html[data-theme="dark"] .segmented.rs-lq .seg-btn.rs-am-hover { color: #fff; }
+html .segmented.rs-lq .seg-btn, html .segmented.rs-lq .seg-btn[aria-pressed="true"], html .segmented.rs-lq .seg-btn.rs-am-hover { background: none; box-shadow: none; outline: 0; border: 0; font-weight: inherit; min-height: 36px; transform: none; color: var(--on-surface); transition: transform .28s cubic-bezier(.34, 1.56, .64, 1), color .2s; }
+html[data-theme="dark"] .segmented.rs-lq .seg-btn, html[data-theme="dark"] .segmented.rs-lq .seg-btn[aria-pressed="true"] { color: #fff; }
+html .segmented.rs-lq .seg-btn { min-width: 0; padding-inline: 4px; overflow: hidden; text-overflow: ellipsis; }
+html .segmented.rs-lq .seg-btn[aria-pressed="true"], html[data-theme="dark"] .segmented.rs-lq .seg-btn[aria-pressed="true"] { color: var(--primary); font-weight: 600; }
+html .segmented.rs-lq .seg-btn.rs-am-hover, html[data-theme="dark"] .segmented.rs-lq .seg-btn.rs-am-hover { color: var(--primary); font-weight: 600; transform: scale(1.14); }
+html .segmented.rs-lq:has(.seg-btn.rs-am-hover) .seg-btn[aria-pressed="true"]:not(.rs-am-hover) { color: var(--on-surface); font-weight: inherit; }
+html[data-theme="dark"] .segmented.rs-lq:has(.seg-btn.rs-am-hover) .seg-btn[aria-pressed="true"]:not(.rs-am-hover) { color: #fff; }
+html .segmented.rs-lq .seg-btn.rs-am-pop { animation: rs-am-bounce .5s cubic-bezier(.34, 1.56, .64, 1); }
+@media (prefers-reduced-motion: reduce) { html .segmented.rs-lq .seg-btn.rs-am-pop { animation: none; } }
 html .segmented.rs-lq .rs-am-pill { pointer-events: none; }
 html .segmented.rs-lq.rs-icons { grid-auto-columns: auto; }
 html .segmented.rs-lq.rs-icons .seg-btn { padding: 0; }
