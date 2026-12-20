@@ -150,10 +150,13 @@
       var q = location.search || '', i = q.indexOf('claude='), toast = '';
       if (i >= 1 && (i === 1 || q.charAt(i - 1) === '&')) {
         var code = q.slice(i + 7); try { code = decodeURIComponent(code); } catch (e) {}
+        /* Zusätzlich sauber zerlegt (z. B. wenn ein Browser weitere Parameter an die Adresse hängt); der Code darf als %26 geschrieben sein */
+        var codes = [code]; try { var pq = new URLSearchParams(q).get('claude'); if (pq != null && codes.indexOf(pq) < 0) codes.push(pq); } catch (e) {}
+        var okCode = codes.filter(function (c) { return U.sha256(c) === CLAUDE_HASH; })[0]; if (okCode != null) code = okCode;
         if (code === 'aus') { try { localStorage.removeItem('rs_claude_dev'); } catch (e) {} toast = 'Anmeldung mit Claude ist auf diesem Gerät ausgeschaltet.'; }
-        else if (U.sha256(code) === CLAUDE_HASH) { try { localStorage.setItem('rs_claude_dev', '1'); } catch (e) {} toast = 'Anmeldung mit Claude ist auf diesem Gerät eingeschaltet.'; }
+        else if (okCode != null) { try { localStorage.setItem('rs_claude_dev', '1'); } catch (e) {} toast = 'Anmeldung mit Claude ist auf diesem Gerät eingeschaltet.'; }
         history.replaceState(null, '', location.pathname + (i > 1 ? q.slice(0, i - 1) : '') + location.hash); /* Code nie in der Adresszeile lassen */
-        if (!toast) toast = 'Marker: Code geprüft, passt nicht.';
+        if (!toast) toast = 'Marker: Code geprüft, passt nicht (Länge ' + code.length + ', Hash ' + U.sha256(code).slice(0, 6) + ').';
         else if (code !== 'aus') { var back = ''; try { back = localStorage.getItem('rs_claude_dev'); } catch (e) { back = 'Fehler'; } if (back !== '1') toast = 'Marker: Code passt, aber der Browser speichert ihn nicht.'; }
         setTimeout(function () {
           if (!document.body) return; /* Anmeldeseite hat keine Meldungsfunktion: eigene kleine Anzeige (vorübergehend, zur Fehlersuche) */

@@ -4,8 +4,8 @@
  "versions": [
   {
    "v": "27.0.0",
-   "note": "Marker-Meldung und Diagnose auf der Anmeldeseite sichtbar",
-   "added": "2026-12-20T14:28:31Z"
+   "note": "Claude-Marker: Code-Erkennung robuster",
+   "added": "2026-12-20T14:33:03Z"
   },
   {
    "v": "4.21.0",
