@@ -4,8 +4,8 @@
  "versions": [
   {
    "v": "27.0.0",
-   "note": "QR-Anmeldung: erst Hinweis, dann Passwort",
-   "added": "2026-12-22T16:54:23Z"
+   "note": "QR-Scanner sichtbar, eigene Karte mit „Kamera aktivieren“",
+   "added": "2026-12-22T17:01:30Z"
   },
   {
    "v": "4.21.0",

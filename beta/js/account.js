@@ -2030,12 +2030,27 @@
       if (qrCam) return;
       if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) { msg('Dieses Gerät oder dieser Browser erlaubt keinen Kamerazugriff.', 'warning'); return; }
       autoPkDone = true; /* keine Passkey-Abfrage während des Scannens */
-      var el = document.createElement('div'); el.className = 'modal-backdrop rs-confirm'; el.setAttribute('data-open', 'true'); el.setAttribute('data-rs-confirm', '1'); el.setAttribute('role', 'dialog'); el.setAttribute('aria-modal', 'true');
-      el.innerHTML = '<div class="modal-card"><h2 class="section-title">QR-Code scannen</h2><p class="muted-note">Öffne auf deinem angemeldeten Gerät die Einstellungen, tippe auf „QR-Code erzeugen“ und halte den Code ins Bild.</p>' +
-        '<video muted playsinline style="width:100%;aspect-ratio:1;object-fit:cover;border-radius:12px;background:#000"></video><div class="rs-confirm-actions"><button type="button" class="btn">Abbrechen</button></div></div>';
+      var el = document.createElement('div'); el.id = 'rs-qrcam'; el.className = 'modal-backdrop rs-confirm'; el.setAttribute('data-open', 'true'); el.setAttribute('data-rs-confirm', '1'); el.setAttribute('role', 'dialog'); el.setAttribute('aria-modal', 'true'); el.style.zIndex = '1100';
+      el.innerHTML = '<div class="modal-card"><h2 class="section-title">Mit QR-Code anmelden</h2><p>Öffne auf deinem angemeldeten Gerät die Einstellungen und tippe oben auf „QR-Code erzeugen“. Aktiviere dann hier die Kamera und halte den Code ins Bild.</p>' +
+        '<div class="ls-cam" style="aspect-ratio:1;max-width:min(100%,45vh);flex:none" hidden><video muted playsinline></video></div>' +
+        '<div class="rs-confirm-actions"><button type="button" class="btn" data-a="no">Abbrechen</button><button type="button" class="btn btn-primary" data-a="go">Kamera aktivieren</button></div></div>';
       document.body.appendChild(el);
-      var cam = qrCam = { el: el, raf: 0, stream: null }, v = el.querySelector('video'), cv = document.createElement('canvas'), last = 0;
-      el.querySelector('button').onclick = qrStopCam;
+      var cam = qrCam = { el: el, raf: 0, stream: null }, v = el.querySelector('video'), box = el.querySelector('.ls-cam'), go = el.querySelector('[data-a="go"]'), cv = document.createElement('canvas'), last = 0;
+      el.querySelector('[data-a="no"]').onclick = qrStopCam;
+      go.onclick = function () {
+        go.disabled = true; go.textContent = 'Kamera wird gestartet …';
+        Promise.all([qrScript('/beta/js/vendor/jsQR.js', 'jsQR'), navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: 'environment' }, width: { ideal: 1280 } }, audio: false }).then(function (s) {
+          if (qrCam !== cam) s.getTracks().forEach(function (t) { t.stop(); }); else cam.stream = s;
+        })]).then(function () {
+          if (qrCam !== cam) return; box.hidden = false; go.style.display = 'none'; v.muted = true; v.srcObject = cam.stream;
+          return v.play().then(function () { cam.raf = requestAnimationFrame(loop); });
+        }).catch(function (e) {
+          if (qrCam !== cam) return;
+          if (cam.stream) { cam.stream.getTracks().forEach(function (t) { t.stop(); }); cam.stream = null; }
+          box.hidden = true; go.style.display = ''; go.disabled = false; go.textContent = 'Kamera aktivieren';
+          msg(e && e.name === 'NotAllowedError' ? 'Der Kamerazugriff wurde nicht erlaubt. Erlaube ihn in den Browser-Einstellungen.' : 'Die Kamera konnte nicht gestartet werden.', 'warning');
+        });
+      };
       function loop(now) {
         if (qrCam !== cam) return;
         if (now - last > 120 && v.readyState >= 2 && v.videoWidth) {
@@ -2051,14 +2066,6 @@
         }
         cam.raf = requestAnimationFrame(loop);
       }
-      Promise.all([qrScript('/beta/js/vendor/jsQR.js', 'jsQR'), navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: 'environment' }, width: { ideal: 1280 } }, audio: false }).then(function (s) {
-        if (qrCam !== cam) s.getTracks().forEach(function (t) { t.stop(); }); else cam.stream = s;
-      })]).then(function () {
-        if (qrCam !== cam) return; v.srcObject = cam.stream; return v.play().then(function () { cam.raf = requestAnimationFrame(loop); });
-      }).catch(function (e) {
-        if (qrCam !== cam) return; qrStopCam();
-        msg(e && e.name === 'NotAllowedError' ? 'Der Kamerazugriff wurde nicht erlaubt. Erlaube ihn in den Browser-Einstellungen.' : 'Die Kamera konnte nicht gestartet werden.', 'warning');
-      });
     }
   });
   /* ---------- Start ---------- */
