@@ -4,8 +4,8 @@
  "versions": [
   {
    "v": "27.0.0",
-   "note": "Schnee in den Einstellungen, Schneedecke beim Überscrollen",
-   "added": "2026-12-22T21:15:33Z"
+   "note": "Kein Schnee bei „Bewegung reduzieren“",
+   "added": "2026-12-22T21:21:06Z"
   },
   {
    "v": "4.21.0",

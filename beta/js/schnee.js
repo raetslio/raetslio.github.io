@@ -6,8 +6,14 @@
   function start() {
     var KEY = 'rs_snow', pref = null, on, c, g, b, F = [], W = 0, H = 0, last = 0, t = 0, raf = 0;
     try { pref = localStorage.getItem(KEY); } catch (e) {}
-    /* Ohne eigene Wahl bleibt der Schnee bei „Bewegung reduzieren“ aus */
-    on = pref ? pref === '1' : !(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches);
+    on = pref ? pref === '1' : true;
+    /* „Bewegung reduzieren“ (Gerät oder Rätslio-Einstellung): Schnee und Schneeflocke komplett ausblenden */
+    var mqStill = window.matchMedia ? matchMedia('(prefers-reduced-motion: reduce)') : null;
+    function still() {
+      var calm = false;
+      try { calm = localStorage.getItem('rs_calm') === '1'; } catch (e) {}
+      return !!(mqStill && mqStill.matches) || calm || document.documentElement.classList.contains('rs-calm');
+    }
     var st = document.createElement('style');
     st.textContent = '#rs-snow{position:fixed;left:0;top:0;pointer-events:none;z-index:2147483000}'
       + '#rs-snowbtn{width:40px;height:40px;flex:none;padding:8px;border:0;background:none;color:inherit;cursor:pointer}'
@@ -122,11 +128,13 @@
       }
     }
     var shown = null;
-    function sync() { var v = on && isDark(); if (v !== shown) apply(); }
+    function state() { return [on, isDark(), still()].join(); }
+    function sync() { if (state() !== shown) apply(); }
     function apply() {
       cancelAnimationFrame(raf); last = 0;
-      var dark = isDark(), active = shown = on && dark;
-      b.style.display = dark || canSwitch ? '' : 'none';
+      var dark = isDark(), calm = still(), active = on && dark && !calm;
+      shown = state();
+      b.style.display = !calm && (dark || canSwitch) ? '' : 'none';
       c.style.display = active ? '' : 'none';
       if (!active) { cc.remove(); var nv = document.getElementById('rs-appnav'); if (nv) nv.classList.remove('rs-snowy'); }
       if (active) raf = requestAnimationFrame(tick);
@@ -155,7 +163,8 @@
       requestAnimationFrame(function () { queued = false; place(); });
     }).observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ['class'] });
     window.addEventListener('resize', size);
-    new MutationObserver(function () { setTimeout(sync, 0); }).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+    new MutationObserver(function () { setTimeout(sync, 0); }).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme', 'class'] });
+    if (mqStill && mqStill.addEventListener) mqStill.addEventListener('change', sync);
     if (window.matchMedia) { var mq = matchMedia('(prefers-color-scheme: dark)'); if (mq.addEventListener) mq.addEventListener('change', function () { setTimeout(sync, 50); }); }
     window.addEventListener('load', sync); setTimeout(sync, 600);
     size(); place(); apply();
