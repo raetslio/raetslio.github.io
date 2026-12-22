@@ -4,8 +4,8 @@
  "versions": [
   {
    "v": "27.0.0",
-   "note": "QR-Scanner sichtbar, eigene Karte mit „Kamera aktivieren“",
-   "added": "2026-12-22T17:01:30Z"
+   "note": "Automatisch abmelden: eigene Auswahl im Rätslio-Stil",
+   "added": "2026-12-22T18:44:50Z"
   },
   {
    "v": "4.21.0",
