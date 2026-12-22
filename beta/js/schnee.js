@@ -45,7 +45,7 @@
     }
 
     /* liegender Schnee wie bei Claude: glatte Sichel auf der Oberkante, spitze Enden auf den Rundungen */
-    var age = 0, cc = document.createElement('canvas'), cg = cc.getContext('2d');
+    var cc = document.createElement('canvas'), cg = cc.getContext('2d');
     cc.id = 'rs-snowcap'; cc.setAttribute('aria-hidden', 'true');
     function geo() {
       var n = document.getElementById('rs-appnav'); if (!n || !n.getClientRects().length) return null;
@@ -61,7 +61,7 @@
       cc.style.left = -n.clientLeft + 'px'; cc.style.top = (-n.clientTop - P) + 'px'; cc.style.width = w + 'px'; cc.style.height = h + 'px';
       if (cc.width !== Math.round(w * d) || cc.height !== Math.round(h * d)) { cc.width = Math.round(w * d); cc.height = Math.round(h * d); }
       cg.setTransform(d, 0, 0, d, 0, 0); cg.clearRect(0, 0, w, h);
-      var r = { left: 0, right: w, top: P }, R = q.R, a0 = .2, pts = [], i, a, T = 1.2 + 5.8 * (1 - Math.exp(-age / 9));
+      var r = { left: 0, right: w, top: P }, R = q.R, a0 = .2, pts = [], i, a, T = 7;
       for (i = 0; i <= 24; i++) { a = a0 + (Math.PI / 2 - a0) * i / 24; pts.push([r.left + R - R * Math.cos(a), r.top + R - R * Math.sin(a), -Math.cos(a), -Math.sin(a)]); }
       for (var x = r.left + R + 3; x < r.right - R; x += 3) pts.push([x, r.top, 0, -1]);
       for (i = 24; i >= 0; i--) { a = a0 + (Math.PI / 2 - a0) * i / 24; pts.push([r.right - R + R * Math.cos(a), r.top + R - R * Math.sin(a), Math.cos(a), -Math.sin(a)]); }
@@ -95,7 +95,6 @@
       var wind = 5 * Math.sin(t * .23) + 3 * Math.sin(t * .61);
       g.clearRect(0, 0, W, H);
       var q = geo();
-      if (q) age += dt;
       for (var i = 0; i < F.length; i++) {
         var f = F[i];
         f.y += f.v * dt;

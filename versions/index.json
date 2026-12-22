@@ -4,8 +4,8 @@
  "versions": [
   {
    "v": "27.0.0",
-   "note": "Kein Schnee bei „Bewegung reduzieren“",
-   "added": "2026-12-22T21:21:06Z"
+   "note": "Schneedecke sofort in voller Höhe",
+   "added": "2026-12-22T21:26:36Z"
   },
   {
    "v": "4.21.0",
