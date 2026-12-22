@@ -288,7 +288,7 @@ body.rs-login > *:not(#acct-modal):not(#rs-qrcam):not(#rs-copy):not(#rs-toasts):
 body.rs-login #acct-modal { background-color: var(--background); }
 
 /* Konto-Seite (/beta/einstellungen/): Menü + Kopfzeile bleiben, das Konto-Fenster steht als Seiteninhalt darunter */
-body.rs-konto > *:not(#rs-copy):not([style*="2147483646"]):not(#rs-confirm):not(.rs-confirm):not(#rs-backdrop):not(#rs-drawer):not(.rs-appnav):not(.rs-appmore):not(.app-shell):not(#acct-modal):not(#rs-toasts):not(script):not(style) { display: none !important; }
+body.rs-konto > *:not(#rs-copy):not(#rs-snow):not(#rs-snowbtn):not([style*="2147483646"]):not(#rs-confirm):not(.rs-confirm):not(#rs-backdrop):not(#rs-drawer):not(.rs-appnav):not(.rs-appmore):not(.app-shell):not(#acct-modal):not(#rs-toasts):not(script):not(style) { display: none !important; }
 body.rs-konto .app-shell { padding-bottom: 0; }
 body.rs-konto .app-shell > *:not(.site-header) { display: none !important; }
 body.rs-konto .site-header .header-controls { display: none; }
