@@ -253,7 +253,7 @@
         m_methods: mailNotice + methodsBlock(),
         m_pw: mailNotice + mailBlock + pwBlock,
         m_extra: '<div id="acct-mfabox"></div><div class="panel-subblock" id="acct-atobox"></div>',
-        m_dev: alBlock() + sessBlock,
+        m_dev: sessBlock,
         m_del: delBlock,
         d_look: '<div class="acct-flat">' + themeBlock() + accentBlock() + fontBlock() + '</div>',
         d_use: dUse ? '<div class="acct-flat">' + dUse + '</div>' : '',

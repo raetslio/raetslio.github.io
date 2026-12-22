@@ -284,7 +284,7 @@
 }
 
 /* Anmeldeseite (/beta/login/): nur das Anmeldefenster zeigen */
-body.rs-login > *:not(#acct-modal):not(#rs-qrcam):not(#rs-copy):not(#rs-toasts):not(script):not(style) { display: none !important; }
+body.rs-login > *:not(#acct-modal):not(#rs-qrcam):not(#rs-copy):not(#rs-toasts):not(#rs-snow):not(#rs-snowbtn):not(script):not(style) { display: none !important; }
 body.rs-login #acct-modal { background-color: var(--background); }
 
 /* Konto-Seite (/beta/einstellungen/): Menü + Kopfzeile bleiben, das Konto-Fenster steht als Seiteninhalt darunter */
