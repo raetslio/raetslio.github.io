@@ -4,7 +4,7 @@
   var now = new Date(), m = now.getMonth() + 1;
   if (!(m === 12 || m === 1 || (m === 2 && now.getDate() <= 10))) return;
   function start() {
-    var KEY = 'rs_snow', pref = null, on, c, g, b, F = [], W = 0, H = 0, last = 0, t = 0, raf = 0;
+    var KEY = 'rs_snow', pref = null, on, c, g, b, F = [], B = [], W = 0, H = 0, last = 0, t = 0, raf = 0;
     try { pref = localStorage.getItem(KEY); } catch (e) {}
     on = pref ? pref === '1' : true;
     /* „Bewegung reduzieren“ (Gerät oder Rätslio-Einstellung): Schnee und Schneeflocke komplett ausblenden */
@@ -36,7 +36,7 @@
     }
     function size() {
       var d = window.devicePixelRatio || 1;
-      W = window.innerWidth; H = window.innerHeight;
+      W = window.innerWidth; H = Math.max(window.innerHeight, (window.screen && window.screen.height) || 0);
       c.width = W * d; c.height = H * d; c.style.width = W + 'px'; c.style.height = H + 'px';
       g.setTransform(d, 0, 0, d, 0, 0);
       var n = Math.min(240, Math.max(60, Math.round(W * H / 2667)));
@@ -44,9 +44,34 @@
       F.length = n;
     }
 
-    /* liegender Schnee wie bei Claude: glatte Sichel auf der Oberkante, spitze Enden auf den Rundungen */
+    /* liegender Schnee: Höhe je Pixel der Leiste; beginnt leer, jede Flocke bleibt an ihrer Stelle liegen */
+    var MAX = 7, h = new Float32Array(0), slide = new Uint8Array(0);
     var cc = document.createElement('canvas'), cg = cc.getContext('2d');
     cc.id = 'rs-snowcap'; cc.setAttribute('aria-hidden', 'true');
+    function fit(q) {
+      var w = Math.ceil(q.r.width) + 1;
+      if (w !== h.length) { h = new Float32Array(w); slide = new Uint8Array(w); }
+    }
+    /* an den Rundungen kann weniger liegen als oben auf der Fläche */
+    function lim(x) { return MAX * Math.max(0, Math.min(1, (Math.min(x, h.length - 1 - x) - 4) / 22)); }
+    function land(x, r) {
+      var half = Math.round(r * 3 + 1.5), peak = r * 1.1 + .5;
+      for (var k = -half; k <= half; k++) {
+        var i = x + k; if (i < 0 || i >= h.length) continue;
+        var u = 1 - (k * k) / ((half + 1) * (half + 1));
+        h[i] = Math.min(lim(i), h[i] + peak * u * u * (1 - .5 * h[i] / MAX));
+      }
+      /* kurz vor der Höchsthöhe rutscht diese Stelle ab */
+      if (x >= 0 && x < h.length && h[x] > lim(x) * .86 && lim(x) > 3) for (var j = Math.max(0, x - 22); j <= Math.min(h.length - 1, x + 22); j++) slide[j] = 1;
+    }
+    /* Abrutschen: die Stelle sinkt langsam hinter die Oberkante der Leiste und verschwindet dort */
+    function settle(dt) {
+      for (var i = 0; i < h.length; i++) {
+        if (!slide[i]) continue;
+        h[i] = Math.max(0, h[i] - dt * .55);
+        if (h[i] <= lim(i) * .45) slide[i] = 0;
+      }
+    }
     function geo() {
       var n = document.getElementById('rs-appnav'); if (!n || !n.getClientRects().length) return null;
       var r = n.getBoundingClientRect();
@@ -54,29 +79,23 @@
     }
     function topY(q, x) { var d = Math.min(x - q.r.left, q.r.right - x); return d < q.R ? q.r.top + q.R - Math.sqrt(Math.max(0, q.R * q.R - (q.R - d) * (q.R - d))) : q.r.top; }
     function cap(q) {
-      /* eigene Fläche IN der Leiste, damit die Decke beim Überscrollen (iPhone) fest mitwandert */
-      var n = q.n, P = 12, d = window.devicePixelRatio || 1, w = q.r.width, h = q.R + P;
+      var n = q.n, P = 12, d = window.devicePixelRatio || 1, w = q.r.width, ch = q.R + P;
       if (cc.parentNode !== n) n.appendChild(cc);
       n.classList.add('rs-snowy');
-      cc.style.left = -n.clientLeft + 'px'; cc.style.top = (-n.clientTop - P) + 'px'; cc.style.width = w + 'px'; cc.style.height = h + 'px';
-      if (cc.width !== Math.round(w * d) || cc.height !== Math.round(h * d)) { cc.width = Math.round(w * d); cc.height = Math.round(h * d); }
-      cg.setTransform(d, 0, 0, d, 0, 0); cg.clearRect(0, 0, w, h);
-      var r = { left: 0, right: w, top: P }, R = q.R, a0 = .2, pts = [], i, a, T = 7;
-      for (i = 0; i <= 24; i++) { a = a0 + (Math.PI / 2 - a0) * i / 24; pts.push([r.left + R - R * Math.cos(a), r.top + R - R * Math.sin(a), -Math.cos(a), -Math.sin(a)]); }
-      for (var x = r.left + R + 3; x < r.right - R; x += 3) pts.push([x, r.top, 0, -1]);
-      for (i = 24; i >= 0; i--) { a = a0 + (Math.PI / 2 - a0) * i / 24; pts.push([r.right - R + R * Math.cos(a), r.top + R - R * Math.sin(a), Math.cos(a), -Math.sin(a)]); }
-      var len = [0]; for (i = 1; i < pts.length; i++) len[i] = len[i - 1] + Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]);
-      var L = len[len.length - 1];
-      cg.beginPath();
-      pts.forEach(function (p, i) {
-        var s = len[i], e = Math.min(1, Math.min(s, L - s) / (R * 1.15)), k = Math.sin(e * Math.PI / 2);
-        var w = 1 + .09 * Math.sin(s / 23) + .06 * Math.sin(s / 9.5 + 2) + .04 * Math.sin(s / 51 + 1);
-        var h = T * k * w;
-        cg.lineTo(p[0] + p[2] * h * .6, p[1] + p[3] * h);
-      });
-      for (i = pts.length - 1; i >= 0; i--) cg.lineTo(pts[i][0], pts[i][1] + .8);
-      cg.closePath();
-      cg.fillStyle = '#e9eaeb'; cg.fill();
+      cc.style.left = -n.clientLeft + 'px'; cc.style.top = (-n.clientTop - P) + 'px'; cc.style.width = w + 'px'; cc.style.height = ch + 'px';
+      if (cc.width !== Math.round(w * d) || cc.height !== Math.round(ch * d)) { cc.width = Math.round(w * d); cc.height = Math.round(ch * d); }
+      cg.setTransform(d, 0, 0, d, 0, 0); cg.clearRect(0, 0, w, ch);
+      var loc = { r: { left: 0, right: w, top: P }, R: q.R }, N = h.length;
+      var sm = function (i) { return (h[i - 2] || 0) * .1 + (h[i - 1] || 0) * .2 + h[i] * .4 + (h[i + 1] || 0) * .2 + (h[i + 2] || 0) * .1; };
+      cg.fillStyle = '#e9eaeb';
+      for (var x = 0; x < N; x++) {
+        if (sm(x) < .12) continue;
+        var from = x; while (x < N && sm(x) >= .12) x++;
+        cg.beginPath();
+        for (var i = from; i < x; i++) cg.lineTo(i, topY(loc, i) - sm(i));
+        for (i = x - 1; i >= from; i--) cg.lineTo(i, topY(loc, i) + .8);
+        cg.closePath(); cg.fill();
+      }
     }
     /* je 6 unregelmäßige Flocken (kleine Kristallklumpen) einmal vorzeichnen */
     var rgb = '255,255,255', soft = [0, 1, 2, 3, 4, 5].map(function () {
@@ -95,15 +114,36 @@
       var wind = 5 * Math.sin(t * .23) + 3 * Math.sin(t * .61);
       g.clearRect(0, 0, W, H);
       var q = geo();
+      if (q) { fit(q); settle(dt); }
       for (var i = 0; i < F.length; i++) {
         var f = F[i];
+        var py = f.y;
         f.y += f.v * dt;
         f.x = (f.x + (Math.sin(t * f.f + f.p) * f.a + Math.sin(t * f.f * 2.7 + f.p * 3) * f.a * .35 + wind) * dt + W) % W;
-        if (q && f.x > q.r.left + 3 && f.x < q.r.right - 3 && f.y > topY(q, f.x) - 3 && f.y < topY(q, f.x) + 9) f = F[i] = flake(-5);
+        /* wer die Leiste berührt, bleibt dort liegen und fliegt nicht weiter */
+        if (q && f.x >= q.r.left && f.x <= q.r.right && f.y < q.r.bottom) {
+          var lx = Math.round(f.x - q.r.left);
+          if (f.y >= topY(q, f.x) - (h[lx] || 0)) {
+            if (lim(lx) > 0) land(lx, f.r);
+            f = F[i] = flake(-5);
+          }
+        }
         if (f.y > H + 4) f = F[i] = flake(-5);
         g.globalAlpha = f.o; var d = f.r * 4.6; g.save(); g.translate(f.x, f.y); g.rotate(t * f.w + f.p); g.drawImage(soft[f.k], -d / 2, -d / 2, d, d); g.restore();
       }
-      if (q) cap(q);
+      if (q) {
+        cap(q);
+        /* unter der Leiste schneit es weiter: eigene Flocken, die hinter der Leiste hervorkommen */
+        var low = q.r.bottom, m = H - low > 8 ? Math.round(W * (H - low) / 2667) : 0;
+        while (B.length < m) B.push(flake(low + Math.random() * (H - low)));
+        B.length = m;
+        for (var j = 0; j < m; j++) {
+          var u = B[j];
+          u.y += u.v * dt; u.x = (u.x + (Math.sin(t * u.f + u.p) * u.a + wind) * dt + W) % W;
+          if (u.y > H + 4) u = B[j] = flake(low);
+          var du = u.r * 4.6; g.globalAlpha = u.o; g.drawImage(soft[u.k], u.x - du / 2, u.y - du / 2, du, du);
+        }
+      }
       raf = requestAnimationFrame(tick);
     }
     /* dunkel = Seitenhintergrund ist dunkel (gilt für gewählte Darstellung und Geräteeinstellung) */
