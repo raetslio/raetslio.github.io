@@ -31,7 +31,7 @@
 
     function flake(y) {
       var z = Math.random();
-      return { x: Math.random() * W, y: y === undefined ? Math.random() * H : y, r: .7 + z * z * 1.5, v: 18 + z * 30 + Math.random() * 8, k: Math.random() * 6 | 0, w: (Math.random() - .5) * 1.6,
+      return { x: Math.random() * W, y: y === undefined ? Math.random() * H : y, r: .9 + z * z * 1.7, v: 18 + z * 30 + Math.random() * 8, k: Math.random() * 6 | 0, w: (Math.random() - .5) * 1.6,
         a: 6 + Math.random() * 16, f: .5 + Math.random() * 1.1, p: Math.random() * 7, o: .5 + z * .45 };
     }
     function size() {
@@ -39,23 +39,26 @@
       W = window.innerWidth; H = Math.max(window.innerHeight, (window.screen && window.screen.height) || 0);
       c.width = W * d; c.height = H * d; c.style.width = W + 'px'; c.style.height = H + 'px';
       g.setTransform(d, 0, 0, d, 0, 0);
-      var n = Math.min(240, Math.max(60, Math.round(W * H / 2667)));
+      var n = Math.min(210, Math.max(52, Math.round(W * H / 3100)));
       while (F.length < n) F.push(flake());
       F.length = n;
     }
 
-    /* liegender Schnee: Höhe je Pixel der Leiste; beginnt leer, jede Flocke bleibt an ihrer Stelle liegen */
+    /* liegender Schnee: Höhe je Pixel der Leiste; beginnt als dünne Schicht, jede Flocke bleibt an ihrer Stelle liegen */
     var MAX = 7, h = new Float32Array(0), slide = new Uint8Array(0);
     var cc = document.createElement('canvas'), cg = cc.getContext('2d');
     cc.id = 'rs-snowcap'; cc.setAttribute('aria-hidden', 'true');
     function fit(q) {
       var w = Math.ceil(q.r.width) + 1;
-      if (w !== h.length) { h = new Float32Array(w); slide = new Uint8Array(w); }
+      if (w !== h.length) { h = new Float32Array(w); slide = new Uint8Array(w);
+        /* von Anfang an eine dünne Schicht */
+        for (var i = 0; i < w; i++) h[i] = Math.min(lim(i), 1.6 + .25 * Math.sin(i / 11) + .2 * Math.sin(i / 4.3 + 1));
+      }
     }
     /* an den Rundungen kann weniger liegen als oben auf der Fläche */
     function lim(x) { return MAX * Math.max(0, Math.min(1, (Math.min(x, h.length - 1 - x) - 4) / 22)); }
     function land(x, r) {
-      var half = Math.round(r * 3 + 1.5), peak = r * 1.1 + .5;
+      var half = Math.round(r * 3.6 + 2.5), peak = r * 1.35 + .8;
       for (var k = -half; k <= half; k++) {
         var i = x + k; if (i < 0 || i >= h.length) continue;
         var u = 1 - (k * k) / ((half + 1) * (half + 1));
@@ -134,7 +137,7 @@
       if (q) {
         cap(q);
         /* unter der Leiste schneit es weiter: eigene Flocken, die hinter der Leiste hervorkommen */
-        var low = q.r.bottom, m = H - low > 8 ? Math.round(W * (H - low) / 2667) : 0;
+        var low = q.r.bottom, m = H - low > 8 ? Math.round(W * (H - low) / 3100) : 0;
         while (B.length < m) B.push(flake(low + Math.random() * (H - low)));
         B.length = m;
         for (var j = 0; j < m; j++) {
