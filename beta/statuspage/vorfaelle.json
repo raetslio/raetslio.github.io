@@ -10,18 +10,7 @@
     },
     {
       "id": "2026-12-25-hilfe-ohne-anmeldung",
-      "art": "fehler",
-      "titel": "Hilfe ohne Anmeldung unvollständig",
-      "status": "resolved",
-      "auswirkung": "minor",
-      "bereiche": [
-        "Support"
-      ],
-      "bereichStatus": "degraded_performance",
-      "beschreibung": "Ohne Anmeldung wurde auf der Hilfe-Seite in einem Tab nur der Knopf zur Anmeldung angezeigt.",
-      "betroffen": "4.20.1",
-      "nurBeta": false,
-      "behoben": true
+      "loeschen": true
     }
   ]
 }

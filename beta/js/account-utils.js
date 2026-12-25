@@ -81,7 +81,7 @@
     return err(e);
   }
   function pkDate(v) { try { return new Date(v).toLocaleDateString('de-DE'); } catch (e) { return ''; } }
-  function isEmptyDefault(d) { return d && (!d.items || !d.items.length) && (!d.extras || !d.extras.length) && /^Mein Heft$/.test(d.name || ''); }
+  function isEmptyDefault(d) { return d && (!d.items || !d.items.length) && (!d.extras || !d.extras.length) && /^(Mein Heft|Heft \d+)$/.test(d.name || ''); }
   function parseJ(t) { try { return JSON.parse(t); } catch (e) { return null; } }
   function hefteOf(data) {
     var out = [];

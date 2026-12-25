@@ -4,8 +4,8 @@
  "versions": [
   {
    "v": "27.0.0",
-   "note": "Statuspage: Vorfall zur Hilfe-Seite",
-   "added": "2026-12-25T17:33:50Z"
+   "note": "Leere nummerierte Hefte ignorieren",
+   "added": "2026-12-25T17:44:59Z"
   },
   {
    "v": "4.21.0",
