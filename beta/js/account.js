@@ -297,11 +297,25 @@
         return true;
       }
       var st = r.error.status, code = r.error.code || '', m = r.error.message || '';
+      /* Sitzung beendet (z. B. „Auf allen Geräten abmelden“): das ist kein gelöschtes Konto */
+      if (r.error.name === 'AuthSessionMissingError' || code === 'session_not_found') { signedOut(); return false; }
       if (st === 401 || st === 403 || st === 404 || /user_not_found|session_not_found|bad_jwt/i.test(code) || /does not exist|user not found|session.*not.*found|invalid jwt/i.test(m)) {
         await accountGone(); return false;
       }
     } catch (e) {}
     return true;
+  }
+  /* von woanders abgemeldet: Hinweis zeigen (bei Weiterleitung erst auf der Anmeldeseite) */
+  function signedOut() {
+    if (!user) return;
+    try { sessionStorage.setItem('rs_out', '1'); } catch (e) {}
+    clearTimeout(pushTimer);
+    loggedIn(null); view = 'login'; showOut();
+  }
+  function showOut() {
+    if (GATE && !ON_LOGIN) return; var f = null; try { f = sessionStorage.getItem('rs_out'); } catch (e) {} if (!f) return;
+    try { sessionStorage.removeItem('rs_out'); } catch (e) {}
+    view = 'login'; RSAUTH.open(); setTimeout(function () { msg('Du wurdest abgemeldet.', 'warning'); }, 60);
   }
   async function accountGone() {
     try { sessionStorage.setItem('rs_gone', '1'); } catch (e) {}
@@ -948,7 +962,7 @@
     var needReload = false;
     try {
       var res = await sb.from('user_data').select('k,v,updated_at'); if (res.error) throw res.error;
-      if ((!aliveChecked || Date.now() - aliveAt > 60000) && !(await checkAlive())) { syncing = false; return; }
+      if ((!aliveChecked || Date.now() - aliveAt > 55000) && !(await checkAlive())) { syncing = false; return; }
       var remote = {}; res.data.forEach(function (r) { remote[r.k] = r.v; });
       if ('profile' in remote) {
         var pa = remote.profile && remote.profile.avatar != null ? remote.profile.avatar : null, pn = remote.profile && remote.profile.name || ''; delete remote.profile;
@@ -1418,7 +1432,7 @@
         localStorage.removeItem('rs_pw_email');
       } catch (e) {}
       kaSkip = false; kaSel = -1; kaEdit = false;
-      noAutoPk(); await sb.auth.signOut(); loggedIn(null); view = 'login'; render(); msg('Abgemeldet.', 'info');
+      noAutoPk(); await sb.auth.signOut({ scope: 'local' }); loggedIn(null); view = 'login'; render(); msg('Abgemeldet.', 'info');
     },
     logoutAll: async function () {
       if (!(await rsConfirm('Du wirst auf allen Geräten abgemeldet, auch auf diesem. Danach musst du dich überall neu anmelden.', { title: 'Auf allen Geräten abmelden', ok: 'Überall abmelden', danger: true }))) return;
@@ -2095,11 +2109,14 @@
   if (configured && window.supabase) {
     try {
       sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY, { auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true, experimental: { passkey: true } } });
+      /* eigenes Abmelden merken, damit dafür kein „Du wurdest abgemeldet“ erscheint */
+      var selfOut = false, libSignOut = sb.auth.signOut.bind(sb.auth);
+      sb.auth.signOut = function (o) { selfOut = true; return libSignOut(o).finally(function () { setTimeout(function () { selfOut = false; }, 0); }); };
       sb.auth.onAuthStateChange(function (ev, session) {
         dbg('Ereignis ' + ev + ' Sitzung=' + !!session);
         if (ev === 'SIGNED_IN' && otpGate) return; /* Passwort-Anmeldung läuft: erst nach Code-Prüfung entscheiden */
         if (ev === 'PASSWORD_RECOVERY') { try { if (!pwKind()) sessionStorage.setItem('rs_welcome', 'recovery'); } catch (e) {} if (!inviteShown) showPw(session); }
-        else if (ev === 'SIGNED_OUT') { loggedIn(null); }
+        else if (ev === 'SIGNED_OUT') { if (user && !selfOut) signedOut(); else loggedIn(null); }
         else if (ev === 'USER_UPDATED' && session && user) { user = session.user; setTimeout(mailDonePopup, 300); }
         else if (ev === 'SIGNED_IN' && needWelcome() && !inviteShown && session) { showPw(session); }
         else if (ev === 'SIGNED_IN' && enforcePw(session)) { }
@@ -2110,7 +2127,7 @@
         if (r.data && r.data.session && enforcePw(r.data.session)) { }
         else if (r.data && r.data.session && needWelcome() && !inviteShown) { showPw(r.data.session); }
         else if (r.data && r.data.session) { loggedIn(r.data.session); setTimeout(sync, 400); }
-        else { loggedIn(null); showNoPw(); showGone(); if (LINKERR && ON_LOGIN) { view = 'login'; render(); msg('Dieser Link ist abgelaufen oder wurde schon benutzt (manche E-Mail-Programme öffnen Links vorab). Bitte lass dir eine neue Einladung senden oder wähle „Passwort vergessen?“.', 'warning'); } else autoPasskey(); }
+        else { loggedIn(null); showNoPw(); showGone(); showOut(); if (LINKERR && ON_LOGIN) { view = 'login'; render(); msg('Dieser Link ist abgelaufen oder wurde schon benutzt (manche E-Mail-Programme öffnen Links vorab). Bitte lass dir eine neue Einladung senden oder wähle „Passwort vergessen?“.', 'warning'); } else autoPasskey(); }
       });
     } catch (e) { sb = null; }
   }

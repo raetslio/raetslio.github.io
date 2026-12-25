@@ -25,11 +25,14 @@
   if (configured && window.supabase) {
     try {
       sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY, { auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true, experimental: { passkey: true } } });
+      /* eigenes Abmelden merken, damit dafür kein „Du wurdest abgemeldet“ erscheint */
+      var selfOut = false, libSignOut = sb.auth.signOut.bind(sb.auth);
+      sb.auth.signOut = function (o) { selfOut = true; return libSignOut(o).finally(function () { setTimeout(function () { selfOut = false; }, 0); }); };
       sb.auth.onAuthStateChange(function (ev, session) {
         dbg('Ereignis ' + ev + ' Sitzung=' + !!session);
         if (ev === 'SIGNED_IN' && otpGate) return; /* Passwort-Anmeldung läuft: erst nach Code-Prüfung entscheiden */
         if (ev === 'PASSWORD_RECOVERY') { try { if (!pwKind()) sessionStorage.setItem('rs_welcome', 'recovery'); } catch (e) {} if (!inviteShown) showPw(session); }
-        else if (ev === 'SIGNED_OUT') { loggedIn(null); }
+        else if (ev === 'SIGNED_OUT') { if (user && !selfOut) signedOut(); else loggedIn(null); }
         else if (ev === 'USER_UPDATED' && session && user) { user = session.user; setTimeout(mailDonePopup, 300); }
         else if (ev === 'SIGNED_IN' && needWelcome() && !inviteShown && session) { showPw(session); }
         else if (ev === 'SIGNED_IN' && enforcePw(session)) { }
@@ -40,7 +43,7 @@
         if (r.data && r.data.session && enforcePw(r.data.session)) { }
         else if (r.data && r.data.session && needWelcome() && !inviteShown) { showPw(r.data.session); }
         else if (r.data && r.data.session) { loggedIn(r.data.session); setTimeout(sync, 400); }
-        else { loggedIn(null); showNoPw(); showGone(); if (LINKERR && ON_LOGIN) { view = 'login'; render(); msg('Dieser Link ist abgelaufen oder wurde schon benutzt (manche E-Mail-Programme öffnen Links vorab). Bitte lass dir eine neue Einladung senden oder wähle „Passwort vergessen?“.', 'warning'); } else autoPasskey(); }
+        else { loggedIn(null); showNoPw(); showGone(); showOut(); if (LINKERR && ON_LOGIN) { view = 'login'; render(); msg('Dieser Link ist abgelaufen oder wurde schon benutzt (manche E-Mail-Programme öffnen Links vorab). Bitte lass dir eine neue Einladung senden oder wähle „Passwort vergessen?“.', 'warning'); } else autoPasskey(); }
       });
     } catch (e) { sb = null; }
   }

@@ -39,40 +39,25 @@
       W = window.innerWidth; H = Math.max(window.innerHeight, (window.screen && window.screen.height) || 0);
       c.width = W * d; c.height = H * d; c.style.width = W + 'px'; c.style.height = H + 'px';
       g.setTransform(d, 0, 0, d, 0, 0);
-      var n = Math.min(210, Math.max(52, Math.round(W * H / 3100)));
+      var n = Math.min(110, Math.max(28, Math.round(W * H / 6000)));
       while (F.length < n) F.push(flake());
       F.length = n;
     }
 
-    /* liegender Schnee: Höhe je Pixel der Leiste; beginnt als dünne Schicht, jede Flocke bleibt an ihrer Stelle liegen */
-    var MAX = 7, h = new Float32Array(0), slide = new Uint8Array(0);
+    /* fester Schneehaufen auf der unteren Leiste: runde, unterschiedlich hohe Hügel; er wächst nicht */
+    var h = new Float32Array(0);
     var cc = document.createElement('canvas'), cg = cc.getContext('2d');
     cc.id = 'rs-snowcap'; cc.setAttribute('aria-hidden', 'true');
     function fit(q) {
       var w = Math.ceil(q.r.width) + 1;
-      if (w !== h.length) { h = new Float32Array(w); slide = new Uint8Array(w);
-        /* von Anfang an eine dünne Schicht */
-        for (var i = 0; i < w; i++) h[i] = Math.min(lim(i), 1.6 + .25 * Math.sin(i / 11) + .2 * Math.sin(i / 4.3 + 1));
-      }
-    }
-    /* an den Rundungen kann weniger liegen als oben auf der Fläche */
-    function lim(x) { return MAX * Math.max(0, Math.min(1, (Math.min(x, h.length - 1 - x) - 4) / 22)); }
-    function land(x, r) {
-      var half = Math.round(r * 3.6 + 2.5), peak = r * 1.35 + .8;
-      for (var k = -half; k <= half; k++) {
-        var i = x + k; if (i < 0 || i >= h.length) continue;
-        var u = 1 - (k * k) / ((half + 1) * (half + 1));
-        h[i] = Math.min(lim(i), h[i] + peak * u * u * (1 - .5 * h[i] / MAX));
-      }
-      /* kurz vor der Höchsthöhe rutscht diese Stelle ab */
-      if (x >= 0 && x < h.length && h[x] > lim(x) * .86 && lim(x) > 3) for (var j = Math.max(0, x - 22); j <= Math.min(h.length - 1, x + 22); j++) slide[j] = 1;
-    }
-    /* Abrutschen: die Stelle sinkt langsam hinter die Oberkante der Leiste und verschwindet dort */
-    function settle(dt) {
-      for (var i = 0; i < h.length; i++) {
-        if (!slide[i]) continue;
-        h[i] = Math.max(0, h[i] - dt * .55);
-        if (h[i] <= lim(i) * .45) slide[i] = 0;
+      if (w === h.length) return;
+      h = new Float32Array(w);
+      for (var i = 0; i < w; i++) {
+        /* überall ähnlich viel Schnee, nur kleine, unregelmäßige Hügel */
+        var y = 8.5 + 1.6 * Math.sin(i / 14 + .6) + 1.1 * Math.sin(i / 7.3 + 2) + .9 * Math.sin(i / 31 + 4);
+        /* läuft erst kurz vor den Enden aus */
+        var e = Math.max(0, Math.min(1, (Math.min(i, w - 1 - i) - 3) / (q.R * .9)));
+        h[i] = y * Math.sin(e * Math.PI / 2);
       }
     }
     function geo() {
@@ -82,23 +67,23 @@
     }
     function topY(q, x) { var d = Math.min(x - q.r.left, q.r.right - x); return d < q.R ? q.r.top + q.R - Math.sqrt(Math.max(0, q.R * q.R - (q.R - d) * (q.R - d))) : q.r.top; }
     function cap(q) {
-      var n = q.n, P = 12, d = window.devicePixelRatio || 1, w = q.r.width, ch = q.R + P;
+      var n = q.n, P = 24, d = window.devicePixelRatio || 1, w = q.r.width, ch = q.R + P;
       if (cc.parentNode !== n) n.appendChild(cc);
       n.classList.add('rs-snowy');
       cc.style.left = -n.clientLeft + 'px'; cc.style.top = (-n.clientTop - P) + 'px'; cc.style.width = w + 'px'; cc.style.height = ch + 'px';
       if (cc.width !== Math.round(w * d) || cc.height !== Math.round(ch * d)) { cc.width = Math.round(w * d); cc.height = Math.round(ch * d); }
       cg.setTransform(d, 0, 0, d, 0, 0); cg.clearRect(0, 0, w, ch);
-      var loc = { r: { left: 0, right: w, top: P }, R: q.R }, N = h.length;
-      var sm = function (i) { return (h[i - 2] || 0) * .1 + (h[i - 1] || 0) * .2 + h[i] * .4 + (h[i + 1] || 0) * .2 + (h[i + 2] || 0) * .1; };
-      cg.fillStyle = '#e9eaeb';
-      for (var x = 0; x < N; x++) {
-        if (sm(x) < .12) continue;
-        var from = x; while (x < N && sm(x) >= .12) x++;
-        cg.beginPath();
-        for (var i = from; i < x; i++) cg.lineTo(i, topY(loc, i) - sm(i));
-        for (i = x - 1; i >= from; i--) cg.lineTo(i, topY(loc, i) + .8);
-        cg.closePath(); cg.fill();
+      var loc = { r: { left: 0, right: w, top: P }, R: q.R }, N = h.length, i;
+      var gr = cg.createLinearGradient(0, P - 14, 0, P + 9);
+      gr.addColorStop(0, '#ffffff'); gr.addColorStop(.55, '#eef4fa'); gr.addColorStop(1, '#bdd0e4');
+      cg.fillStyle = gr; cg.beginPath();
+      for (i = 3; i < N - 3; i++) cg.lineTo(i, topY(loc, i) - h[i]);
+      /* Unterkante hängt ungleichmäßig leicht über den Rand */
+      for (i = N - 4; i >= 3; i--) {
+        var e = Math.max(0, Math.min(1, (Math.min(i, N - 1 - i) - q.R * .8) / 26));
+        cg.lineTo(i, topY(loc, i) + .8 + e * (1.6 + 2.6 * Math.pow(Math.max(0, Math.sin(i / 17 + 1) * Math.sin(i / 41 + 2)), .6) + 1.2 * Math.max(0, Math.sin(i / 7.5))));
       }
+      cg.closePath(); cg.fill();
     }
     /* je 6 unregelmäßige Flocken (kleine Kristallklumpen) einmal vorzeichnen */
     var rgb = '255,255,255', soft = [0, 1, 2, 3, 4, 5].map(function () {
@@ -117,7 +102,7 @@
       var wind = 5 * Math.sin(t * .23) + 3 * Math.sin(t * .61);
       g.clearRect(0, 0, W, H);
       var q = geo();
-      if (q) { fit(q); settle(dt); }
+      if (q) fit(q);
       for (var i = 0; i < F.length; i++) {
         var f = F[i];
         var py = f.y;
@@ -127,7 +112,6 @@
         if (q && f.x >= q.r.left && f.x <= q.r.right && f.y < q.r.bottom) {
           var lx = Math.round(f.x - q.r.left);
           if (f.y >= topY(q, f.x) - (h[lx] || 0)) {
-            if (lim(lx) > 0) land(lx, f.r);
             f = F[i] = flake(-5);
           }
         }
@@ -137,7 +121,7 @@
       if (q) {
         cap(q);
         /* unter der Leiste schneit es weiter: eigene Flocken, die hinter der Leiste hervorkommen */
-        var low = q.r.bottom, m = H - low > 8 ? Math.round(W * (H - low) / 3100) : 0;
+        var low = q.r.bottom, m = H - low > 8 ? Math.round(W * (H - low) / 6000) : 0;
         while (B.length < m) B.push(flake(low + Math.random() * (H - low)));
         B.length = m;
         for (var j = 0; j < m; j++) {
