@@ -1,32 +1,6 @@
 {
   "vorfaelle": [
-    {
-      "id": "2026-12-25-test-beta",
-      "art": "fehler",
-      "test": true,
-      "titel": "TEST – Fehler nur in der BETA",
-      "status": "investigating",
-      "auswirkung": "minor",
-      "bereiche": [
-        "BETA"
-      ],
-      "bereichStatus": "partial_outage",
-      "nurBeta": true,
-      "beschreibung": "Dies ist nur ein Test, es gibt keinen echten Fehler.\n\nDieser Fehler war in Version 27.0.0 (nur in BETA, öffentlich nie) vorhanden."
-    },
-    {
-      "id": "2026-12-25-test-2fa",
-      "art": "fehler",
-      "test": true,
-      "titel": "TEST – Fehler bei der Anmeldung mit 2FA",
-      "status": "resolved",
-      "behoben": true,
-      "auswirkung": "major",
-      "bereiche": [
-        "2FA"
-      ],
-      "bereichStatus": "partial_outage",
-      "beschreibung": "Dies ist nur ein Test, die Anmeldung mit 2FA funktioniert normal.\n\nDieser Fehler war in Version 4.20.1 vorhanden. Behoben (evtl. aber noch in BETA. Ob die Korrektur schon öffentlich ist, erkennst du unter Einstellungen → Version: Ist deine Version neuer als 4.20.1, ist sie öffentlich, sonst noch nicht)."
-    }
+    {"id": "2026-12-25-test-beta", "loeschen": true},
+    {"id": "2026-12-25-test-2fa", "loeschen": true}
   ]
 }
