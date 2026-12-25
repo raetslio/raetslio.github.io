@@ -239,14 +239,18 @@ function rsCheck(id, wrong, empty, solved, hint, detail) {
 })();
 
 /* Hinweis oben am Bildschirm (z. B. „zum Rätselheft hinzugefügt“): per Wischen wegschieben, verschwindet nach 10 s */
-function rsTopToast(msg, kind) {
+function rsTopToast(msg, kind, link) {
   var old = document.getElementById('rs-toast'); if (old) old.remove();
   var d = document.createElement('div'); d.id = 'rs-toast'; d.className = 'feedback-banner ' + (kind || 'success') + ' rs-toast'; d.setAttribute('role', 'status'); d.setAttribute('aria-live', 'polite');
   d.textContent = msg;
+  if (link) {
+    var a = document.createElement('a'); a.href = link.href; a.textContent = link.text; a.style.cssText = 'color:inherit;text-decoration:underline;font-weight:700';
+    var sp = document.createElement('span'); sp.append(msg, a, link.after || ''); d.textContent = ''; d.appendChild(sp);
+  }
   document.body.appendChild(d);
   var t = setTimeout(close, 10000), sx = 0, sy = 0, dx = 0, dy = 0, drag = false;
   function close() { clearTimeout(t); d.style.transition = 'transform .2s, opacity .2s'; d.style.opacity = '0'; setTimeout(function () { d.remove(); }, 200); }
-  d.addEventListener('pointerdown', function (e) { drag = true; sx = e.clientX; sy = e.clientY; dx = dy = 0; d.style.transition = 'none'; try { d.setPointerCapture(e.pointerId); } catch (x) {} });
+  d.addEventListener('pointerdown', function (e) { if (e.target.tagName === 'A') return; drag = true; sx = e.clientX; sy = e.clientY; dx = dy = 0; d.style.transition = 'none'; try { d.setPointerCapture(e.pointerId); } catch (x) {} });
   d.addEventListener('pointermove', function (e) { if (!drag) return; dx = e.clientX - sx; dy = Math.min(0, e.clientY - sy); d.style.transform = 'translate(' + dx + 'px,' + dy + 'px)'; d.style.opacity = String(Math.max(.2, 1 - Math.max(Math.abs(dx) / 220, Math.abs(dy) / 90))); });
   function end() { if (!drag) return; drag = false; if (Math.abs(dx) > 70 || dy < -35) { d.style.transition = 'transform .2s, opacity .2s'; d.style.transform = 'translate(' + (dx > 0 ? 400 : dx < 0 ? -400 : 0) + 'px,' + (dy < -35 && Math.abs(dx) <= 70 ? -120 : dy) + 'px)'; close(); } else { d.style.transition = 'transform .2s, opacity .2s'; d.style.transform = 'none'; d.style.opacity = '1'; if (Math.abs(dx) < 4 && dy > -4) close(); } }
   d.addEventListener('pointerup', end); d.addEventListener('pointercancel', end);

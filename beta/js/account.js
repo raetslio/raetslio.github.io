@@ -636,7 +636,7 @@
         m_mails: mailsBlock(),
         erinnerung: '<div id="acct-rem"></div>',
         support: supportBlock,
-        version: (function () { var U = window.RSUPD; var mj = parseInt(window.RS_VERSION, 10) || 0; return '<div class="upd-hero">' + (mj ? '<img class="upd-logo" src="/beta/icons/version-' + mj + '.svg" alt="" width="140" height="140" onerror="this.remove()"><div class="upd-name">Rätslio ' + mj + '</div>' : '') + '<div class="upd-num">Version ' + esc(window.RS_VERSION || '') + '</div><div class="upd-st" id="upd-st">' + (U ? U.statusText() : '') + '</div></div><div class="upd-list"><button type="button" class="upd-btn" id="upd-b1" onclick="RSUPD.checkUi()"><span>Nach Update suchen</span><svg class="icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 11a8 8 0 0 0-14-4M4 5v4h4M4 13a8 8 0 0 0 14 4M20 19v-4h-4"/></svg></button><div class="upd-sep"></div><button type="button" class="upd-btn' + (U && U.isNewer() ? ' on' : '') + '" id="upd-b2" onclick="RSUPD.updateUi()"><span>Jetzt aktualisieren</span><svg class="icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7 11l5 5 5-5M5 20h14"/></svg></button></div><p class="upd-hint" id="upd-hint">' + (U ? U.hintText() : '') + '</p>'; })()
+        version: (function () { var U = window.RSUPD; var mj = parseInt(window.RS_VERSION, 10) || 0; return '<div class="upd-hero">' + (mj ? '<img class="upd-logo" src="/beta/icons/version-' + mj + '.svg" alt="" width="140" height="140" onerror="this.remove()"><div class="upd-name">Rätslio ' + mj + '</div>' : '') + '<div class="upd-num">Version ' + esc(window.RS_VERSION || '') + '</div><div class="upd-st" id="upd-st">' + (U ? U.statusText() : '') + '</div></div><div class="upd-list"><button type="button" class="upd-btn" id="upd-b1" onclick="RSUPD.checkUi()"><span>Nach Update suchen</span><svg class="icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 11a8 8 0 0 0-14-4M4 5v4h4M4 13a8 8 0 0 0 14 4M20 19v-4h-4"/></svg></button><div class="upd-sep"></div><button type="button" class="upd-btn' + (U && U.isNewer() ? ' on' : '') + '" id="upd-b2" onclick="RSUPD.updateUi()"><span>Jetzt aktualisieren</span><svg class="icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7 11l5 5 5-5M5 20h14"/></svg></button></div><p class="upd-hint" id="upd-hint">' + (U ? U.hintText() : '') + '</p><div class="upd-list"><button type="button" class="upd-btn" onclick="rsBetaTap(this)"><span>Beta-Version</span></button></div>'; })()
       };
       flatMode = false;
       var ico = function (d) { return '<svg class="icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + d + '</svg>'; };
@@ -1242,6 +1242,16 @@
   }
 
   /* ---------- Öffentliche API ---------- */
+  /* Knopf „Beta-Version“ (Einstellungen → Version) */
+  window.rsBetaTap = async function (btn) {
+    if (location.pathname.indexOf('/beta/') === 0) return rsTopToast('Du nutzt gerade die Beta-Version');
+    if (btn) btn.disabled = true;
+    var d = null;
+    try { d = (await sb.functions.invoke('beta', { body: { action: 'tester_status' } })).data; } catch (e) {}
+    if (btn) btn.disabled = false;
+    if (d && d.ok && d.tester) return rsTopToast('Du kannst bereits die Beta-Version nutzen, tippe ', 'success', { href: '/beta/', text: 'hier', after: ', um zur Beta-Seite zu kommen' });
+    location.href = '/beta/getbeta/';
+  };
   window.RSAUTH = {
     rpc: function (name, args) { return sb ? sb.rpc(name, args) : Promise.reject(new Error('offline')); },
     invoke: function (name, body) { return sb ? sb.functions.invoke(name, { body: body }) : Promise.reject(new Error('offline')); },

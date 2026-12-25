@@ -128,6 +128,16 @@
   }
 
   /* ---------- Öffentliche API ---------- */
+  /* Knopf „Beta-Version“ (Einstellungen → Version) */
+  window.rsBetaTap = async function (btn) {
+    if (location.pathname.indexOf('/beta/') === 0) return rsTopToast('Du nutzt gerade die Beta-Version');
+    if (btn) btn.disabled = true;
+    var d = null;
+    try { d = (await sb.functions.invoke('beta', { body: { action: 'tester_status' } })).data; } catch (e) {}
+    if (btn) btn.disabled = false;
+    if (d && d.ok && d.tester) return rsTopToast('Du kannst bereits die Beta-Version nutzen, tippe ', 'success', { href: '/beta/', text: 'hier', after: ', um zur Beta-Seite zu kommen' });
+    location.href = '/beta/getbeta/';
+  };
   window.RSAUTH = {
     rpc: function (name, args) { return sb ? sb.rpc(name, args) : Promise.reject(new Error('offline')); },
     invoke: function (name, body) { return sb ? sb.functions.invoke(name, { body: body }) : Promise.reject(new Error('offline')); },

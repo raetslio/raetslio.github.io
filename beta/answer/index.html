@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="de">
-<head><meta name="robots" content="noindex, nofollow"><style id="beta-hide">html{visibility:hidden!important}</style><script src="/beta/beta-guard.js?v=1798220700"></script>
+<head><meta name="robots" content="noindex, nofollow"><style id="beta-hide">html{visibility:hidden!important}</style><script src="/beta/beta-guard.js?v=1798222453"></script>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
   <meta name="robots" content="noindex, nofollow">
@@ -129,6 +129,20 @@
       (rep ? '<div class="card"><h2>Bisherige Antworten</h2>' + rep + '</div>' : '') +
       '<div class="card"><label for="txt">Deine Antwort an ' + esc(t.name || t.email) + '</label><textarea id="txt" maxlength="5000" placeholder="Schreibe hier. Anrede, Gruß und die ursprüngliche Nachricht ergänzt die Mail automatisch."></textarea>' +
       '<p style="margin:14px 0 0"><button class="btn" id="send" type="button">Antwort senden</button></p><p class="msg" id="msg" role="status"></p><p style="margin:14px 0 0"><button class="btn sec danger" id="delt" type="button">Nachricht löschen</button></p></div>';
+    if (t.topic === 'getBeta Anfrage') call({ action: 'tester_defaults' }).then(function (d) {  /* nur Oberadmin bekommt ok */
+      if (!d || !d.ok) return;
+      var c = document.createElement('div'); c.className = 'card';
+      c.innerHTML = '<div class="compose"><label for="bs">Betreff der Mail</label><input type="text" id="bs" maxlength="150"><label for="bt">Text der Mail</label><textarea id="bt" maxlength="5000" style="min-height:11rem"></textarea></div><p><button class="btn" type="button">Beta-Zugang erlauben</button></p><p class="msg" role="status"></p>';
+      app.querySelector('.card').after(c);
+      var a = c.querySelector('button'), m = c.querySelector('.msg'), s = c.querySelector('input'), x = c.querySelector('textarea');
+      s.value = d.subject; x.value = d.text;
+      a.onclick = async function () {
+        a.disabled = true;
+        var r = await call({ action: 'beta_allow', subject: s.value, text: x.value });
+        if (r.ok) { m.className = 'msg ok'; m.textContent = r.mailed ? 'Erlaubt. Die Mail wurde gesendet.' : 'Erlaubt, aber die Mail konnte nicht gesendet werden.'; }
+        else { a.disabled = false; m.className = 'msg err'; m.textContent = r.error || 'Das hat nicht geklappt.'; }
+      };
+    });
     var btn = document.getElementById('send'), txt = document.getElementById('txt'), msg = document.getElementById('msg');
     btn.onclick = async function () {
       var v = txt.value.trim(); if (v.length < 2) { msg.className = 'msg err'; msg.textContent = 'Bitte schreibe eine Antwort.'; return; }

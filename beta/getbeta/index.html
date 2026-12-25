@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="de">
+<head><meta name="robots" content="noindex, nofollow"><style id="beta-hide">html{visibility:hidden!important}</style><script src="/beta/beta-guard.js?v=1798222453"></script>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Beta-Version — Rätslio?</title>
+  <link rel="icon" href="/beta/favicon.ico">
+  <style>
+    :root { --bg: #f5f6f5; --card: #fff; --fg: #23272a; --btn: #3c5a6e; color-scheme: light; }
+    :root.dark { --bg: #1b1e20; --card: #262a2d; --fg: #eceeef; --btn: #4d7390; color-scheme: dark; }
+    body { margin: 0; background: var(--bg); color: var(--fg); font: 16px/1.5 system-ui, -apple-system, sans-serif; }
+    main { max-width: 28rem; margin: 8vh auto 0; padding: 0 16px; }
+    .card { background: var(--card); border-radius: 16px; padding: 20px; }
+    h1 { font-size: 1.4rem; margin: 0 0 8px; }
+    textarea { box-sizing: border-box; width: 100%; min-height: 7rem; margin: 6px 0 12px; padding: 10px; font: inherit; border-radius: 10px; border: 1px solid #9aa3a8; background: var(--bg); color: var(--fg); }
+    button { border: 0; border-radius: 10px; padding: 11px 18px; font: 600 15px system-ui, sans-serif; background: var(--btn); color: #fff; cursor: pointer; }
+    a { color: inherit; }
+  </style>
+  <script>(function () { try { var m = localStorage.getItem('rs_theme'); if (m === 'dark' || (m !== 'light' && matchMedia('(prefers-color-scheme: dark)').matches)) document.documentElement.classList.add('dark'); } catch (e) {} })();</script>
+</head>
+<body>
+  <main>
+    <div class="card">
+      <h1>Beta-Tester werden</h1>
+      <div id="box"><p>Lädt …</p></div>
+    </div>
+    <p><a href="/beta/einstellungen/">Zurück zu den Einstellungen</a></p>
+  </main>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="/beta/js/footer.js"></script>
+  <script>
+  (async function () {
+    var box = document.getElementById('box');
+    function done() { box.innerHTML = '<p>Du kannst jetzt die Beta-Version nutzen.</p><p><a href="/beta/">Zur Beta-Version</a></p>'; }
+    try {
+      var sb = window.supabase.createClient('https://dnhjzlnbuqmyqgjxxygx.supabase.co', 'sb_publishable_BrUErzbAbLbrL2LXEPBiuQ_1ijwQtWQ');
+      if (!(await sb.auth.getSession()).data.session) return location.replace('/beta/login/?next=' + encodeURIComponent('/beta/getbeta/'));
+      var call = async function (body) {
+        var r = await sb.functions.invoke('beta', { body: body });
+        if (r.data) return r.data;
+        return { ok: false, error: 'Das hat nicht geklappt. Bitte versuche es später erneut.' };
+      };
+      var st = await call({ action: 'tester_status' });
+      if (st.tester) return done();
+      box.innerHTML = '<p>Teste neue Versionen, bevor sie für alle erscheinen.</p><label for="msg">Deine Nachricht an den Support</label><textarea id="msg" maxlength="2000"></textarea><button type="button" id="go">Anfrage senden</button><p id="out" role="status"></p>';
+      var go = document.getElementById('go'), out = document.getElementById('out');
+      go.onclick = async function () {
+        var m = document.getElementById('msg').value.trim();
+        if (!m) { out.textContent = 'Bitte schreibe eine Nachricht.'; return; }
+        go.disabled = true; out.textContent = 'Wird gesendet …';
+        var r = await call({ action: 'tester_request', message: m });
+        if (r.ok && r.tester) return done();
+        if (r.ok && r.sent) { box.innerHTML = '<p>Deine Anfrage wurde gesendet. Du bekommst eine E-Mail, sobald du freigeschaltet bist.</p>'; return; }
+        go.disabled = false; out.textContent = r.error || 'Das hat nicht geklappt.';
+      };
+    } catch (e) { box.innerHTML = '<p>Keine Verbindung. Bitte lade die Seite neu.</p>'; }
+  })();
+  </script>
+</body>
+</html>
