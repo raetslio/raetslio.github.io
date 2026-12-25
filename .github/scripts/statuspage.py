@@ -58,10 +58,18 @@ def main():
         if len(teil) < 100:
             break
         seite += 1
-    for o in archiv['vorfaelle'].values():
-        o['status'] = live.get(o['atlassianId'], 'resolved' if seite <= 5 else o['status'])
+    weg = archiv.setdefault('geloescht', [])  # in Statuspage gelöscht: aus dem Archiv nehmen, nie neu anlegen
+    for key, o in list(archiv['vorfaelle'].items()):
+        if o['atlassianId'] in live:
+            o['status'] = live[o['atlassianId']]
+        elif seite <= 5:
+            del archiv['vorfaelle'][key]
+            weg.append(key)
+            print('Aus dem Archiv entfernt:', key)
 
     for key, v in eintraege.items():
+        if key in weg:
+            continue
         try:
             alt = archiv['vorfaelle'].get(key, {})
             pruef = hashlib.sha256(json.dumps(v, sort_keys=True).encode()).hexdigest()
