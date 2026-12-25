@@ -1,26 +1,3 @@
 {
-  "vorfaelle": [
-    {
-      "id": "2026-12-24-test",
-      "art": "fehler",
-      "test": true,
-      "titel": "TEST – bitte ignorieren",
-      "status": "resolved",
-      "auswirkung": "minor",
-      "bereiche": [
-        "Rätslio (das Rätsel)",
-        "Sudoku",
-        "Binoxxo",
-        "Zahlenmauer",
-        "Labyrinth",
-        "Magisches Quadrat",
-        "Suchsel",
-        "Hitori",
-        "Escape"
-      ],
-      "bereichStatus": "degraded_performance",
-      "beschreibung": "Test beendet: Dies war nur ein Test der automatischen Statusmeldungen. Alle Rätsel funktionieren normal.",
-      "behoben": true
-    }
-  ]
+  "vorfaelle": []
 }
