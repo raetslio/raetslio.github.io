@@ -130,7 +130,7 @@ else if (window.appState.mode && NEW_MODES[window.appState.mode]) window.switchM
     RSAUTH.show('login');
     var m = document.getElementById('acct-modal'); if (m) m.setAttribute('data-open', 'true');
     document.title = KONTO_TITLE; kontoMeta();
-    if (!fromPop && web && !/^\/beta\/einstellungen\/?/.test(location.pathname)) { try { history.pushState({ m: 'konto' }, '', '/beta/einstellungen/' + location.search); } catch (e) {} }
+    if (!fromPop && web && !/^\/beta\/einstellungen\/?/.test(location.pathname)) { try { history.pushState({ m: 'konto' }, '', '/beta/einstellungen/' + location.search + '#'); } catch (e) {} }
     window.scrollTo(0, 0);
     if (window.RSSTART && RSSTART.render) RSSTART.render();
     return true;

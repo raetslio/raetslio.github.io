@@ -405,7 +405,7 @@
   /* Beim Bereichswechsel immer die ganze Adresse setzen, egal auf welchem Weg die Einstellungen geöffnet wurden */
   function tabUrl() {
     if (!user || view !== 'login' || !document.body.classList.contains('rs-konto')) return;
-    try { history.replaceState(history.state, '', '/beta/einstellungen/' + location.search + (TAB_HASH[acctTab] ? '#' + TAB_HASH[acctTab] : '')); } catch (x) {}
+    try { history.replaceState(history.state, '', '/beta/einstellungen/' + location.search + '#' + (TAB_HASH[acctTab] || '')); } catch (x) {}
   }
   var hashPending = hashTab(); /* Bereich aus dem Link, wird beim ersten Aufbau geöffnet */
   function pkDetect() {
@@ -720,7 +720,7 @@
         '<div class="acct-pane">' + (parTab ? '<button type="button" class="acct-subback" onclick="RSAUTH.tab(\'' + parTab + '\')">‹ ' + parTtl + '</button>' : '') + '<h3 class="acct-pane-title">' + ttl + '</h3>' + (panes[acctTab] || '') + '</div></div>';
       if ((acctTab === 'erinnerung' || (acctTab === 'mail' && adventVorbei())) && window.RSREM) RSREM.mount();
       if (acctTab === 'support') helpMount();
-      if (onSettingsPath()) { try { history.replaceState(history.state, '', location.pathname + location.search + (TAB_HASH[acctTab] ? '#' + TAB_HASH[acctTab] : '')); } catch (x) {} }
+      if (onSettingsPath()) { try { history.replaceState(history.state, '', location.pathname + location.search + '#' + (TAB_HASH[acctTab] || '')); } catch (x) {} }
       try { var hd0 = document.querySelector('.site-header'); if (hd0) document.documentElement.style.setProperty('--rs-hdr', hd0.offsetHeight + 'px'); } catch (x) {}
       return;
     }

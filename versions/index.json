@@ -4,8 +4,8 @@
  "versions": [
   {
    "v": "27.0.0",
-   "note": "Bereichslink bei jedem Weg in die Einstellungen",
-   "added": "2026-12-25T21:28:26Z"
+   "note": "Leeres # in der Einstellungsübersicht",
+   "added": "2026-12-25T21:37:04Z"
   },
   {
    "v": "4.21.0",
