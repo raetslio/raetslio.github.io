@@ -4,8 +4,8 @@
  "versions": [
   {
    "v": "27.0.0",
-   "note": "Test-Vorfälle löschen",
-   "added": "2026-12-25T08:52:16Z"
+   "note": "Löschen gelöster Vorfälle repariert",
+   "added": "2026-12-25T08:55:39Z"
   },
   {
    "v": "4.21.0",
