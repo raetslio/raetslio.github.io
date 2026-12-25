@@ -6,7 +6,7 @@
   'use strict';
   var KEY = 'rs_escape_v2', NS = 'http://www.w3.org/2000/svg', GIFT_UNTIL = '2026-12-24';
   var $ = function (i) { return document.getElementById(i); };
-  var S = { v: 2, pref: { diff: 1, n: 10 }, game: null };
+  var S = { v: 2, pref: { diff: 1, n: 10, adapt: false }, game: null, stats: {} };
   var root = null, giftOk = false, msg = {}, tickT = null, ticks = 0, puzCache = null;
 
   /* ---------- Zufall (mulberry32) ---------- */
@@ -201,16 +201,41 @@
   function build(game) {
     var r = rng(game.seed), pool = [], out = [], i, last = '';
     while (out.length < game.n) {
-      if (!pool.length) { pool = shuf(r, POOL[game.diff]); if (pool[0] === last) pool.push(pool.shift()); }
-      last = pool.shift();
+      if (!pool.length) {
+        var base = POOL[game.diff];
+        if (game.w) base = base.reduce(function (a, t) { for (var k = Math.max(1, Math.min(3, +game.w[t] || 1)); k > 0; k--) a.push(t); return a; }, []);
+        pool = shuf(r, base); if (!game.w && pool[0] === last) pool.push(pool.shift());
+      }
+      var at0 = 0; if (game.w) while (at0 < pool.length - 1 && pool[at0] === last) at0++;
+      last = pool.splice(at0, 1)[0];
       var p = GEN[last](rng(game.seed * 31 + out.length * 977 + 7), game.diff); p.type = last; p.id = out.length; out.push(p);
     }
     return out;
   }
-  function puz() { var g = S.game; if (!g) return []; if (!puzCache || puzCache.key !== g.seed + ':' + g.n + ':' + g.diff) puzCache = { key: g.seed + ':' + g.n + ':' + g.diff, list: build(g) }; return puzCache.list; }
+  function puz() { var g = S.game; if (!g) return []; if (!puzCache || puzCache.key !== pkey(g)) puzCache = { key: pkey(g), list: build(g) }; return puzCache.list; }
+  function pkey(g) { return g.seed + ':' + g.n + ':' + g.diff + ':' + JSON.stringify(g.w || 0); }
+  /* Gewichte aus den eigenen Werten: je Rätselart +1 bei überdurchschnittlicher Zeit und +1 bei häufigen Hinweisen */
+  function weights() {
+    var keys = Object.keys(S.stats).filter(function (t) { return GEN[t] && S.stats[t].c > 0; }), w = {}, any = false;
+    if (!keys.length) return null;
+    var avg = keys.reduce(function (a, t) { return a + S.stats[t].s / S.stats[t].c; }, 0) / keys.length;
+    keys.forEach(function (t) {
+      var x = S.stats[t], v = 1 + (x.s / x.c > avg * 1.2 ? 1 : 0) + (x.h / x.c >= 0.5 ? 1 : 0);
+      if (v > 1) { w[t] = v; any = true; }
+    });
+    return any ? w : null;
+  }
+  /* Werte je Rätselart merken; ab 10 Rätseln wird halbiert, damit neuere Ergebnisse mehr zählen */
+  function note(p) {
+    var g = S.game, x = S.stats[p.type] || { c: 0, s: 0, h: 0 };
+    if (x.c >= 10) x = { c: x.c / 2, s: x.s / 2, h: x.h / 2 };
+    S.stats[p.type] = { c: x.c + 1, s: x.s + (g.t[p.id] || 0), h: x.h + (g.hints[p.id] || 0) };
+  }
   function newGame(diff, n) {
-    S.pref = { diff: diff, n: n };
-    S.game = { seed: 1 + Math.floor(Math.random() * 2000000000), diff: diff, n: n, idx: 0, solved: {}, hints: {}, g: {}, el: 0, done: false, skipped: 0 };
+    var adapt = !!S.pref.adapt, w = adapt ? weights() : null;
+    S.pref = { diff: diff, n: n, adapt: adapt };
+    S.game = { seed: 1 + Math.floor(Math.random() * 2000000000), diff: diff, n: n, idx: 0, solved: {}, hints: {}, g: {}, el: 0, done: false, skipped: 0, t: {}, adapt: adapt };
+    if (w) S.game.w = w;
     puzCache = null; msg = {}; save(); draw();
   }
 
@@ -221,10 +246,12 @@
   }
   function load(o) {
     if (!o || typeof o !== 'object' || o.v !== 2) return;
-    var p = o.pref || {}; S.pref = { diff: Math.max(0, Math.min(2, +p.diff || 0)), n: Math.max(5, Math.min(30, +p.n || 10)) };
+    var p = o.pref || {}; S.pref = { diff: Math.max(0, Math.min(2, +p.diff || 0)), n: Math.max(5, Math.min(30, +p.n || 10)), adapt: !!p.adapt };
+    if (o.stats && typeof o.stats === 'object') S.stats = o.stats;
     var g = o.game;
     if (g && typeof g === 'object' && g.seed && g.n >= 5 && g.n <= 30) {
-      S.game = { seed: +g.seed, diff: Math.max(0, Math.min(2, +g.diff || 0)), n: +g.n, idx: Math.max(0, Math.min(+g.n - 1, +g.idx || 0)), solved: g.solved && typeof g.solved === 'object' ? g.solved : {}, hints: g.hints && typeof g.hints === 'object' ? g.hints : {}, g: g.g && typeof g.g === 'object' ? g.g : {}, el: +g.el || 0, done: !!g.done, skipped: +g.skipped || 0 };
+      S.game = { seed: +g.seed, diff: Math.max(0, Math.min(2, +g.diff || 0)), n: +g.n, idx: Math.max(0, Math.min(+g.n - 1, +g.idx || 0)), solved: g.solved && typeof g.solved === 'object' ? g.solved : {}, hints: g.hints && typeof g.hints === 'object' ? g.hints : {}, g: g.g && typeof g.g === 'object' ? g.g : {}, el: +g.el || 0, done: !!g.done, skipped: +g.skipped || 0, t: g.t && typeof g.t === 'object' ? g.t : {}, adapt: !!g.adapt };
+      if (g.w && typeof g.w === 'object') S.game.w = g.w;
     } else S.game = null;
     puzCache = null; if (root) draw();
   }
@@ -344,7 +371,8 @@
     Array.prototype.forEach.call(c.querySelectorAll('.seg-btn'), function (b) { var on = +b.getAttribute('data-v') === pref.n ? 'true' : 'false'; if (b.getAttribute('aria-pressed') !== on) b.setAttribute('aria-pressed', on); });
     Array.prototype.forEach.call(d.querySelectorAll('.seg-btn'), function (b) { var on = +b.getAttribute('data-v') === pref.diff ? 'true' : 'false'; if (b.getAttribute('aria-pressed') !== on) b.setAttribute('aria-pressed', on); });
     var dd = $('esc-diff-desc'); if (dd) dd.textContent = DD[pref.diff];
-    var nt = $('esc-setnote'); if (nt) nt.classList.toggle('hidden', !(active() && (S.game.diff !== pref.diff || S.game.n !== pref.n)));
+    var nt = $('esc-setnote'); if (nt) nt.classList.toggle('hidden', !(active() && (S.game.diff !== pref.diff || S.game.n !== pref.n || !!S.game.adapt !== !!pref.adapt)));
+    var ad = $('esc-adapt'); if (ad) { ad.checked = !!pref.adapt; ad.onchange = function () { S.pref.adapt = ad.checked; setChanged(); }; }
   }
   function setChanged() { save(); drawSettings(); }
   function restart() {
@@ -392,7 +420,7 @@
   }
   function advance(p, skipped) {
     var g = S.game, th = TH[Math.min(TH.length - 1, Math.floor(g.idx * Math.min(TH.length, Math.max(1, Math.ceil(g.n / 5))) / g.n))];
-    g.solved[p.id] = skipped ? 2 : 1; msg = {}; if (!skipped) msg.find = 'Das Schloss springt auf! Du findest ' + pick(rng(g.seed + p.id), th.finds) + '.';
+    note(p); g.solved[p.id] = skipped ? 2 : 1; msg = {}; if (!skipped) msg.find = 'Das Schloss springt auf! Du findest ' + pick(rng(g.seed + p.id), th.finds) + '.';
     if (g.idx + 1 >= g.n) { g.done = true; save(); draw(); return; }
     g.idx++; save(); draw();
     try { root.scrollIntoView({ behavior: 'smooth', block: 'start' }); } catch (e) {}
@@ -483,7 +511,7 @@
   /* ---------- Zeit ---------- */
   function tick() {
     var g = S.game; if (!g || g.done || !root || giftNeeded() || document.visibilityState === 'hidden' || !root.offsetParent) return;
-    g.el += 1000; ticks++; var t = root.querySelector('.esc-timer'); if (t) t.textContent = fmtT(g.el);
+    g.el += 1000; ticks++; var cur = puz()[g.idx]; if (cur) g.t[cur.id] = (g.t[cur.id] || 0) + 1; var t = root.querySelector('.esc-timer'); if (t) t.textContent = fmtT(g.el);
     if (ticks % 10 === 0) { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} }
   }
 
@@ -503,14 +531,14 @@
     var done = counts(), started = done > 0 || hintsTotal() > 0 || Object.keys(g.g || {}).length > 0 || g.el >= 20000;
     return { id: 'escape_' + g.seed, type: 'escape', size: g.n, diff: g.diff, started: started, done: !!g.done, pct: g.done ? 100 : Math.min(99, Math.round(done / g.n * 100)),
       sig: hsh(JSON.stringify([g.idx, g.solved, g.hints, g.g, g.skipped, g.done])) + ':' + Math.floor(g.el / 30000),
-      data: { seed: g.seed, diff: g.diff, n: g.n }, state: { idx: g.idx, solved: g.solved, hints: g.hints, g: g.g, el: g.el, done: !!g.done, skipped: g.skipped } };
+      data: { seed: g.seed, diff: g.diff, n: g.n, w: g.w, adapt: g.adapt }, state: { t: g.t, idx: g.idx, solved: g.solved, hints: g.hints, g: g.g, el: g.el, done: !!g.done, skipped: g.skipped } };
   }
-  function fresh() { return { idx: 0, solved: {}, hints: {}, g: {}, el: 0, done: false, skipped: 0 }; }
+  function fresh() { return { idx: 0, solved: {}, hints: {}, g: {}, el: 0, done: false, skipped: 0, t: {} }; }
   function gvOpen(d, st) {
     st = st || fresh();
-    load({ v: 2, pref: S.pref, game: { seed: d.seed, diff: d.diff, n: d.n, idx: st.idx, solved: st.solved, hints: st.hints, g: st.g, el: st.el, done: st.done, skipped: st.skipped } });
+    load({ v: 2, pref: S.pref, game: { seed: d.seed, diff: d.diff, n: d.n, w: d.w, adapt: d.adapt, t: st.t, idx: st.idx, solved: st.solved, hints: st.hints, g: st.g, el: st.el, done: st.done, skipped: st.skipped } });
     msg = {}; save(); draw();
   }
-  window.RSESC = { gvSnap: gvSnap, gvOpen: gvOpen, fresh: fresh, restart: restart, get: function () { return S; }, load: load, show: function () { if (root) draw(); }, gen: function (seed, diff, n) { return build({ seed: seed, diff: diff, n: n }); } };
+  window.RSESC = { gvSnap: gvSnap, gvOpen: gvOpen, fresh: fresh, restart: restart, get: function () { return S; }, load: load, show: function () { if (root) draw(); }, gen: function (seed, diff, n, w) { return build({ seed: seed, diff: diff, n: n, w: w }); } };
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
 })();
