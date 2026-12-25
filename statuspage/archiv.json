@@ -1,21 +1,5 @@
 {
-  "vorfaelle": {
-    "2026-12-25-hilfe-ohne-anmeldung": {
-      "atlassianId": "vqyrkrqv9vdv",
-      "pruefsumme": "6f903e6013ec03ce6da868879dfb64c0f808a75b8ab17139fa2e1d9d4d00d7bc",
-      "status": "resolved",
-      "titel": "Hilfe ohne Anmeldung unvollständig",
-      "bereiche": [
-        "Support"
-      ],
-      "betroffen": "4.20.1",
-      "nurBeta": false,
-      "oeffentlichBeiBehebung": "4.20.1",
-      "komponenten": {
-        "hw63j6mm8py6": "operational"
-      }
-    }
-  },
+  "vorfaelle": {},
   "bereiche": [
     "2FA",
     "BETA",
@@ -41,20 +25,11 @@
     "Verläufe",
     "Zahlenmauer"
   ],
-  "alle": [
-    {
-      "atlassianId": "vqyrkrqv9vdv",
-      "titel": "Hilfe ohne Anmeldung unvollständig",
-      "status": "resolved",
-      "erstellt": "2026-12-25T17:34:10.122Z",
-      "bereiche": [
-        "Support"
-      ]
-    }
-  ],
+  "alle": [],
   "geloescht": [
     "2026-12-24-test",
     "2026-12-25-test-beta",
-    "2026-12-25-test-2fa"
+    "2026-12-25-test-2fa",
+    "2026-12-25-hilfe-ohne-anmeldung"
   ]
 }
