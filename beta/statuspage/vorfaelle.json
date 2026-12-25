@@ -5,7 +5,7 @@
       "art": "fehler",
       "test": true,
       "titel": "TEST – bitte ignorieren",
-      "status": "investigating",
+      "status": "resolved",
       "auswirkung": "minor",
       "bereiche": [
         "Rätslio (das Rätsel)",
@@ -19,7 +19,8 @@
         "Escape"
       ],
       "bereichStatus": "degraded_performance",
-      "beschreibung": "Dies ist nur ein Test der automatischen Statusmeldungen. Alle Rätsel funktionieren normal."
+      "beschreibung": "Test beendet: Dies war nur ein Test der automatischen Statusmeldungen. Alle Rätsel funktionieren normal.",
+      "behoben": true
     }
   ]
 }
