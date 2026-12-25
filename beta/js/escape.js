@@ -87,7 +87,7 @@
       return { kind: 'text', ph: 'Das Wort', title: pick(r, ['Der Spiegel', 'Die Spiegelschrift', 'Die verkehrte Tafel']), icon: 'mirror',
         story: d === 2 ? 'Die Schrift auf dem Spiegel ist rückwärts geschrieben und jeder Buchstabe um eins im Alphabet nach vorn verschoben.' : 'Im Spiegel steht ein Wort, aber die Reihenfolge der Buchstaben ist vertauscht: Es ist rückwärts geschrieben.',
         big: c, check: textAns(w).check, answer: w,
-        hints: [d === 2 ? 'Schiebe zuerst jeden Buchstaben im Alphabet um eins zurück.' : 'Lies das Wort von hinten nach vorn.', d === 2 ? 'Lies das Ergebnis dann von hinten nach vorn.' : 'Das Wort beginnt mit ' + w[0] + '.', 'Das Wort beginnt mit ' + w.slice(0, 2) + '.'] };
+        hints: d === 2 ? ['Zurückschieben heißt: Aus B wird A, aus C wird B und so weiter.', 'Fang hinten an: Aus dem letzten Zeichen ' + c[c.length - 1] + ' wird der erste Buchstabe ' + w[0] + '.', 'Das Wort beginnt mit ' + w.slice(0, 3) + '.'] : ['Fang beim letzten Buchstaben an und lies nach links.', 'Die ersten beiden Buchstaben sind ' + w.slice(0, 2) + '.', 'Die ersten drei Buchstaben sind ' + w.slice(0, 3) + '.'] };
     },
     a1z26: function (r, d) {
       var w = words(r, d === 0 ? 4 : 5, d === 0 ? 5 : d === 1 ? 7 : 9)[0], off = d === 2 ? RI(r, 1, 5) : 0;
@@ -95,7 +95,7 @@
       return { kind: 'text', ph: 'Das Wort', title: pick(r, ['Das Zahlenschloss', 'Die Nummernfolge', 'Die Schublade']), icon: 'num',
         story: 'An der Schublade hängt ein Zettel mit Zahlen. A ist 1, B ist 2 und so weiter.' + (off ? ' Auf jede Zahl wurde ' + off + ' addiert.' : ''),
         big: nums.join(' - '), check: textAns(w).check, answer: w,
-        hints: [off ? 'Ziehe von jeder Zahl ' + off + ' ab und zähle dann im Alphabet ab.' : 'Ersetze jede Zahl durch den Buchstaben an dieser Stelle im Alphabet.', 'Die erste Zahl ' + nums[0] + ' steht für ' + w[0] + '.', 'Das Wort beginnt mit ' + w.slice(0, 2) + '.'] };
+        hints: [off ? 'Ziehe von jeder Zahl ' + off + ' ab und zähle dann im Alphabet ab.' : 'Zum Abzählen helfen Ankerpunkte: E ist 5, J ist 10, O ist 15, T ist 20, Y ist 25.', 'Die erste Zahl ' + nums[0] + ' steht für ' + w[0] + '.', 'Das Wort beginnt mit ' + w.slice(0, 2) + '.'] };
     },
     morse: function (r, d) {
       var w = words(r, d === 0 ? 3 : d === 1 ? 5 : 6, d === 0 ? 5 : d === 1 ? 6 : 8)[0];
@@ -135,7 +135,7 @@
       while (s === w && t++ < 20) s = shuf(r, w.split('')).join('');
       return { kind: 'text', ph: 'Das Wort', title: pick(r, ['Die Buchstabensuppe', 'Das Durcheinander', 'Die Magnettafel']), icon: 'shuffle',
         story: 'Auf der Tafel liegen Magnetbuchstaben durcheinander. Bringe sie in die richtige Reihenfolge.', big: s.split('').join(' '), check: textAns(w).check, answer: w,
-        hints: ['Der erste Buchstabe ist ' + w[0] + '.', 'Das Wort beginnt mit ' + w.slice(0, 2) + '.', 'Der letzte Buchstabe ist ' + w[w.length - 1] + '.'] };
+        hints: ['Der erste Buchstabe ist ' + w[0] + '.', 'Der letzte Buchstabe ist ' + w[w.length - 1] + '.', 'Das Wort beginnt mit ' + w.slice(0, 3) + '.'] };
     },
     wall: function (r, d) {
       var mx = d === 0 ? 6 : d === 1 ? 10 : 15, b = [RI(r, 1, mx), RI(r, 1, mx), RI(r, 1, mx), RI(r, 1, mx)];
@@ -145,7 +145,7 @@
       if (d === 2) { rows[1] = [t0, 0]; rows[2] = [0, 0, 0]; rows[3] = [b[0], b[1], 0, b[3]]; }
       return { kind: 'text', ph: 'Zahl oben', title: pick(r, ['Die Zahlenmauer', 'Die Steinpyramide', 'Die Kellermauer']), icon: 'bricks',
         story: 'Jeder Stein der Mauer trägt die Summe der beiden Steine direkt darunter. Welche Zahl gehört in den obersten Stein?', wall: rows, check: numAns(top).check, answer: String(top),
-        hints: d === 2 ? ['Beginne unten links: Die beiden bekannten Steine ergeben zusammen den Stein darüber.', 'Den mittleren Stein der dritten Reihe findest du durch Abziehen: ' + t0 + ' minus den linken Stein daneben.', 'Danach ist der fehlende untere Stein der mittlere Stein minus ' + b[1] + '. Rechne dann nach rechts oben weiter.'] : d === 1 ? ['Der linke Stein unter der Spitze ist bekannt, der rechte fehlt noch.', 'Rechne den fehlenden Stein aus: ' + s[1] + ' + ' + s[2] + '.', 'Für die Spitze rechnest du ' + t0 + ' + (' + s[1] + ' + ' + s[2] + ').'] : ['Du brauchst nur die beiden Steine direkt unter der Spitze.', 'Jeder Stein ist die Summe der beiden darunter, das gilt auch für die Spitze.', 'Rechne ' + t0 + ' + ' + t1 + '.'] };
+        hints: d === 2 ? ['Beginne unten links: Die beiden bekannten Steine ergeben zusammen den Stein darüber.', 'Den mittleren Stein der dritten Reihe findest du durch Abziehen: ' + t0 + ' minus den linken Stein daneben.', 'Danach ist der fehlende untere Stein der mittlere Stein minus ' + b[1] + '. Rechne dann nach rechts oben weiter.'] : d === 1 ? ['Bevor du die Spitze berechnen kannst, brauchst du den fehlenden Stein direkt darunter.', 'Rechne den fehlenden Stein aus: ' + s[1] + ' + ' + s[2] + '.', 'Für die Spitze rechnest du ' + t0 + ' + (' + s[1] + ' + ' + s[2] + ').'] : ['Du brauchst nur die beiden Steine direkt unter der Spitze.', 'Rechne ' + t0 + ' + ' + t1 + '.', 'Die Zahl oben endet auf die Ziffer ' + (top % 10) + '.'] };
     },
     code: function (r, d) {
       var k = d === 2 ? 4 : 3, i, j, all = [];
@@ -157,7 +157,7 @@
         var g = pick(r, all), f = fb(g, code), nc = cand.filter(function (c) { var x = fb(g, c); return x[0] === f[0] && x[1] === f[1]; });
         if (nc.length < cand.length) { cl.push({ g: g, f: f }); cand = nc; }
       }
-      var ans = code.join(''), out = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9].filter(function (z) { return code.indexOf(z) < 0; }).sort(function (a, b) { var f = function (z) { return cl.some(function (x) { return x.g.indexOf(z) >= 0; }) ? 0 : 1; }; return f(a) - f(b); })[0];
+      var ans = code.join(''), out = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9].filter(function (z) { return code.indexOf(z) < 0; }).sort(function (a, b) { var f = function (z) { var z0 = cl.some(function (x) { return !x.f[0] && !x.f[1] && x.g.indexOf(z) >= 0; }); return z0 ? 2 : cl.some(function (x) { return x.g.indexOf(z) >= 0; }) ? 0 : 1; }; return f(a) - f(b); })[0];
       return { kind: 'text', ph: k + ' Ziffern', title: pick(r, ['Das Zahlenschloss', 'Der Tresor', 'Das Kombinationsschloss']), icon: 'safe',
         story: 'Am Tresor hängen ' + k + ' Probierzettel eines Vorgängers. Jeder Zettel zeigt einen Versuch und wie viele Ziffern richtig sind. Im Code kommt keine Ziffer doppelt vor.',
         clues: cl, check: numAns(ans).check, answer: ans,
@@ -190,7 +190,7 @@
               ['caesar', 'mirror', 'a1z26', 'morse', 'sequence', 'equation', 'anagram', 'wall', 'sudoku', 'lights', 'code'],
               ['caesar', 'a1z26', 'morse', 'sequence', 'equation', 'anagram', 'wall', 'sudoku', 'lights', 'code', 'mirror']];
   var ICONS = {
-    scroll: 'M6 4h11a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2V4zM9 9h7M9 13h7M9 16h4', mirror: 'M12 3c4 0 6 3 6 8s-2 8-6 8-6-3-6-8 2-8 6-8zM10 8c-1 1-1.5 2-1.5 3.5M12 20v2', num: 'M5 18V6l3 0M11 18l4-12M13 12h6M17 18V6',
+    scroll: 'M6 4h11a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2V4zM9 9h7M9 13h7M9 16h4', mirror: 'M12 3c4 0 6 3 6 8s-2 8-6 8-6-3-6-8 2-8 6-8zM10 8c-1 1-1.5 2-1.5 3.5M12 20v2', num: 'M10 4L8 20M16 4l-2 16M5 9h15M4 15h15',
     dots: 'M4 12h.01M8 12h4M15 12h.01M19 12h.01M4 17h6M13 17h.01', calc: 'M6 4h12v16H6zM9 8h6M9 12h.01M12 12h.01M15 12h.01M9 16h.01M12 16h.01M15 16h.01', shuffle: 'M4 7h4l8 10h4M4 17h4l3-4M13 11l3-4h4M18 5l2 2-2 2M18 15l2 2-2 2',
     bricks: 'M3 5h18v14H3zM3 10h18M3 15h18M9 5v5M15 10v5M9 15v4', safe: 'M4 4h16v16H4zM12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 12l2-2M20 9v2M20 14v2', grid: 'M4 4h16v16H4zM4 9.3h16M4 14.7h16M9.3 4v16M14.7 4v16', bulb: 'M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z'
   };
@@ -400,7 +400,7 @@
 
   function body(card, p, g) {
     if (p.kind === 'text') {
-      if (p.big) card.appendChild(h('div', { class: 'esc-big' + (p.morse ? ' morse' : ''), text: p.big }));
+      if (p.big) card.appendChild(p.morse ? h('div', { class: 'esc-big morse', role: 'img', 'aria-label': 'Morsecode: ' + p.big }, p.big.split('   ').map(morseSign)) : h('div', { class: 'esc-big', text: p.big }));
       if (p.morse) card.appendChild(morseTable());
       if (p.wall) card.appendChild(wall(p.wall));
       if (p.clues) card.appendChild(clues(p.clues));
@@ -412,9 +412,11 @@
     } else if (p.kind === 'sudoku') sudoku(card, p, g);
     else lights(card, p, g);
   }
+  /* Punkte und Striche werden gezeichnet: als Schriftzeichen verschmelzen die Striche je nach Gerät zu einer Linie */
+  function morseSign(code) { return h('span', { class: 'esc-ms' }, code.split('').map(function (c) { return h('i', { class: c === '.' || c === '·' ? 'dit' : 'dah' }); })); }
   function morseTable() {
     var d = h('details', { class: 'esc-nb' }, [h('summary', { text: 'Morse-Tabelle' })]), t = h('div', { class: 'esc-mt' });
-    Object.keys(MORSE).forEach(function (k) { t.appendChild(h('span', { text: k + ' ' + MORSE[k].replace(/\./g, '·').replace(/-/g, '–') })); });
+    Object.keys(MORSE).forEach(function (k) { t.appendChild(h('span', { class: 'esc-mk', role: 'img', 'aria-label': k + ' ' + MORSE[k] }, [h('b', { text: k }), morseSign(MORSE[k])])); });
     d.appendChild(t); return d;
   }
   function wall(rows) {
