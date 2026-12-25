@@ -239,7 +239,7 @@
     mailRestart: function () { try { localStorage.removeItem('rs_mail_pending'); } catch (x) {} if (user) user.new_email = ''; mailStage = 'form'; msg(''); render(); },
     mailNoticeClose: function () { try { localStorage.removeItem('rs_mail_notice'); } catch (x) {} render(); },
     secToggle: function (k, o) { secOpen[k] = !!o; },
-    tab: function (k) { acctTab = k; try { window.scrollTo({ top: 0, left: 0, behavior: 'instant' }); } catch (e) { try { window.scrollTo(0, 0); } catch (e2) {} } render(); if (k === 'support' && window.rsHilfeTab) window.rsHilfeTab('chat'); },
+    tab: function (k) { acctTab = k; try { window.scrollTo({ top: 0, left: 0, behavior: 'instant' }); } catch (e) { try { window.scrollTo(0, 0); } catch (e2) {} } render(); tabUrl(); if (k === 'support' && window.rsHilfeTab) window.rsHilfeTab('chat'); },
     tabReset: function () { acctTab = ''; hashPending = hashTab(); },
     supportSend: async function () {
       var b = $('acct-sup-send'), tx = $('acct-sup-text'), tp = $('acct-sup-topic'), out = $('acct-sup-msg'); if (!b || !tx) return;

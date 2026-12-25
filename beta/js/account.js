@@ -106,7 +106,7 @@
     if (!GATE || ON_LOGIN) return;
     if (ON_LOESEN) { anonSupport(true); try { document.documentElement.classList.add('rs-anon-loesen'); } catch (e) {} reveal(); return; }
     if (ON_SUPPORT) { anonSupport(true); reveal(); return; } /* Support bleibt ohne Anmeldung offen */
-    location.replace('/beta/login/?next=' + encodeURIComponent(location.pathname + location.search + (/^#[a-z#-]+$/.test(location.hash) ? location.hash : '')) + location.hash);
+    location.replace('/beta/login/?next=' + encodeURIComponent(location.pathname + location.search + (/^#([a-z#\/-]|%23)+$/.test(location.hash) ? location.hash : '')) + location.hash);
   }
   function toApp() { if (ON_LOGIN) { var n = nextUrl(); try { sessionStorage.removeItem('rs_next'); } catch (e) {} location.replace(n); } }
   function reveal() { if (typeof window.__rsReveal === 'function') window.__rsReveal(); }
@@ -392,15 +392,20 @@
   /* ---------- Face ID / Fingerabdruck (Passkeys) ---------- */
   /* Passkey nur anzeigen, wenn Browser UND Gerät ihn wirklich nutzen können (Face ID, Fingerabdruck, Geräte-PIN) */
   var flatMode = false, acctTab = '', pkDev = false, mailStage = 'form', mailNew = '', profDraft = '', secOpen = { sec: false, des: false, ab: false };
-  /* Adresse je Einstellungsbereich, z. B. /einstellungen/#profil oder /einstellungen/#sicherheit#methoden */
+  /* Adresse je Einstellungsbereich, z. B. /einstellungen/#profil oder /einstellungen/#sicherheit/methoden */
   var TAB_HASH = { profil: 'profil', design: 'darstellung', ab: 'arbeitsblaetter', sich: 'sicherheit', mail: 'erinnerungen', einl: 'einladen', support: 'hilfe', version: 'version',
-    m_methods: 'sicherheit#methoden', m_pw: 'sicherheit#passwort', m_extra: 'sicherheit#zusatz', m_dev: 'sicherheit#geraete', m_del: 'sicherheit#loeschen',
-    d_look: 'darstellung#design', d_use: 'darstellung#bedienung', d_pers: 'darstellung#personalisierung' };
+    m_methods: 'sicherheit/methoden', m_pw: 'sicherheit/passwort', m_extra: 'sicherheit/zusatz', m_dev: 'sicherheit/geraete', m_del: 'sicherheit/loeschen',
+    d_look: 'darstellung/design', d_use: 'darstellung/bedienung', d_pers: 'darstellung/personalisierung' };
   function onSettingsPath() { return /^\/beta\/einstellungen\/?(index\.html)?$/.test(location.pathname); }
   function hashTab() {
     if (!onSettingsPath()) return '';
-    var h = location.hash.slice(1).toLowerCase();
+    var h = location.hash.slice(1).toLowerCase().replace(/%23|#/g, '/'); /* alte Links mit zweitem # weiter erkennen */
     return Object.keys(TAB_HASH).filter(function (k) { return TAB_HASH[k] === h; })[0] || '';
+  }
+  /* Beim Bereichswechsel immer die ganze Adresse setzen, egal auf welchem Weg die Einstellungen geöffnet wurden */
+  function tabUrl() {
+    if (!user || view !== 'login' || !document.body.classList.contains('rs-konto')) return;
+    try { history.replaceState(history.state, '', '/beta/einstellungen/' + location.search + (TAB_HASH[acctTab] ? '#' + TAB_HASH[acctTab] : '')); } catch (x) {}
   }
   var hashPending = hashTab(); /* Bereich aus dem Link, wird beim ersten Aufbau geöffnet */
   function pkDetect() {
@@ -1366,7 +1371,7 @@
     mailRestart: function () { try { localStorage.removeItem('rs_mail_pending'); } catch (x) {} if (user) user.new_email = ''; mailStage = 'form'; msg(''); render(); },
     mailNoticeClose: function () { try { localStorage.removeItem('rs_mail_notice'); } catch (x) {} render(); },
     secToggle: function (k, o) { secOpen[k] = !!o; },
-    tab: function (k) { acctTab = k; try { window.scrollTo({ top: 0, left: 0, behavior: 'instant' }); } catch (e) { try { window.scrollTo(0, 0); } catch (e2) {} } render(); if (k === 'support' && window.rsHilfeTab) window.rsHilfeTab('chat'); },
+    tab: function (k) { acctTab = k; try { window.scrollTo({ top: 0, left: 0, behavior: 'instant' }); } catch (e) { try { window.scrollTo(0, 0); } catch (e2) {} } render(); tabUrl(); if (k === 'support' && window.rsHilfeTab) window.rsHilfeTab('chat'); },
     tabReset: function () { acctTab = ''; hashPending = hashTab(); },
     supportSend: async function () {
       var b = $('acct-sup-send'), tx = $('acct-sup-text'), tp = $('acct-sup-topic'), out = $('acct-sup-msg'); if (!b || !tx) return;

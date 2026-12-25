@@ -18,15 +18,20 @@
   /* ---------- Face ID / Fingerabdruck (Passkeys) ---------- */
   /* Passkey nur anzeigen, wenn Browser UND Gerät ihn wirklich nutzen können (Face ID, Fingerabdruck, Geräte-PIN) */
   var flatMode = false, acctTab = '', pkDev = false, mailStage = 'form', mailNew = '', profDraft = '', secOpen = { sec: false, des: false, ab: false };
-  /* Adresse je Einstellungsbereich, z. B. /einstellungen/#profil oder /einstellungen/#sicherheit#methoden */
+  /* Adresse je Einstellungsbereich, z. B. /einstellungen/#profil oder /einstellungen/#sicherheit/methoden */
   var TAB_HASH = { profil: 'profil', design: 'darstellung', ab: 'arbeitsblaetter', sich: 'sicherheit', mail: 'erinnerungen', einl: 'einladen', support: 'hilfe', version: 'version',
-    m_methods: 'sicherheit#methoden', m_pw: 'sicherheit#passwort', m_extra: 'sicherheit#zusatz', m_dev: 'sicherheit#geraete', m_del: 'sicherheit#loeschen',
-    d_look: 'darstellung#design', d_use: 'darstellung#bedienung', d_pers: 'darstellung#personalisierung' };
+    m_methods: 'sicherheit/methoden', m_pw: 'sicherheit/passwort', m_extra: 'sicherheit/zusatz', m_dev: 'sicherheit/geraete', m_del: 'sicherheit/loeschen',
+    d_look: 'darstellung/design', d_use: 'darstellung/bedienung', d_pers: 'darstellung/personalisierung' };
   function onSettingsPath() { return /^\/beta\/einstellungen\/?(index\.html)?$/.test(location.pathname); }
   function hashTab() {
     if (!onSettingsPath()) return '';
-    var h = location.hash.slice(1).toLowerCase();
+    var h = location.hash.slice(1).toLowerCase().replace(/%23|#/g, '/'); /* alte Links mit zweitem # weiter erkennen */
     return Object.keys(TAB_HASH).filter(function (k) { return TAB_HASH[k] === h; })[0] || '';
+  }
+  /* Beim Bereichswechsel immer die ganze Adresse setzen, egal auf welchem Weg die Einstellungen geöffnet wurden */
+  function tabUrl() {
+    if (!user || view !== 'login' || !document.body.classList.contains('rs-konto')) return;
+    try { history.replaceState(history.state, '', '/beta/einstellungen/' + location.search + (TAB_HASH[acctTab] ? '#' + TAB_HASH[acctTab] : '')); } catch (x) {}
   }
   var hashPending = hashTab(); /* Bereich aus dem Link, wird beim ersten Aufbau geöffnet */
   function pkDetect() {
