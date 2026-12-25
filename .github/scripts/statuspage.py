@@ -75,10 +75,11 @@ def main():
             if v.get('loeschen'):
                 aid = alt.get('atlassianId') or v.get('atlassianId')
                 if aid:
-                    # erst still auflösen, damit die Bereiche nicht beeinträchtigt stehen bleiben
-                    komp = {cid: 'operational' for cid in alt.get('komponenten', {})}
-                    api('PATCH', '/incidents/' + aid, {'incident': {'status': 'resolved', 'component_ids': list(komp),
-                        'components': komp, 'deliver_notifications': False}})
+                    # offene erst still auflösen (Bereiche zurücksetzen); gelöste lassen sich nicht mehr ändern
+                    if alt.get('status') not in FERTIG:
+                        komp = {cid: 'operational' for cid in alt.get('komponenten', {})}
+                        api('PATCH', '/incidents/' + aid, {'incident': {'status': 'resolved', 'component_ids': list(komp),
+                            'components': komp, 'deliver_notifications': False}})
                     api('DELETE', '/incidents/' + aid)
                     archiv['vorfaelle'].pop(key, None)
                     weg.append(key)
