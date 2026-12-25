@@ -1,0 +1,79 @@
+{
+  "vorfaelle": {
+    "2026-12-24-test": {
+      "atlassianId": "yrtfbghfqwcm",
+      "pruefsumme": "b87469f768399c231eb0b76b30fcf6192d807fa7d324d58940c207b00839bc04",
+      "status": "investigating",
+      "titel": "TEST – bitte ignorieren",
+      "bereiche": [
+        "Rätslio (das Rätsel)",
+        "Sudoku",
+        "Binoxxo",
+        "Zahlenmauer",
+        "Labyrinth",
+        "Magisches Quadrat",
+        "Suchsel",
+        "Hitori",
+        "Escape"
+      ],
+      "betroffen": null,
+      "nurBeta": false,
+      "oeffentlichBeiBehebung": null,
+      "komponenten": {
+        "dvmvnffqjhmh": "degraded_performance",
+        "1zlksnmtzdbl": "degraded_performance",
+        "r7pz52q5c642": "degraded_performance",
+        "07cq82dgvkq9": "degraded_performance",
+        "d3247sgprv00": "degraded_performance",
+        "wnls1llmks6t": "degraded_performance",
+        "l8hfvrzqb4l9": "degraded_performance",
+        "22r2xpp4hwyf": "degraded_performance",
+        "27ft2q973rms": "degraded_performance"
+      }
+    }
+  },
+  "bereiche": [
+    "2FA",
+    "BETA",
+    "Binoxxo",
+    "Escape",
+    "Hitori",
+    "Labyrinth",
+    "Login mit Claude",
+    "Login mit Email & Passwort",
+    "Login mit GitHub",
+    "Login mit Google",
+    "Login mit Passkey",
+    "Login mit QR-Code",
+    "Lösen",
+    "Magisches Quadrat",
+    "Rätselheft",
+    "Rätslio (das Rätsel)",
+    "Sonstiges",
+    "Suchsel",
+    "Sudoku",
+    "Support",
+    "Synchronisierung",
+    "Verläufe",
+    "Zahlenmauer"
+  ],
+  "alle": [
+    {
+      "atlassianId": "yrtfbghfqwcm",
+      "titel": "TEST – bitte ignorieren",
+      "status": "investigating",
+      "erstellt": "2026-12-25T08:15:05.124Z",
+      "bereiche": [
+        "Rätslio (das Rätsel)",
+        "Sudoku",
+        "Binoxxo",
+        "Zahlenmauer",
+        "Labyrinth",
+        "Magisches Quadrat",
+        "Suchsel",
+        "Hitori",
+        "Escape"
+      ]
+    }
+  ]
+}
