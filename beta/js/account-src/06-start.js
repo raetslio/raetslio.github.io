@@ -40,7 +40,15 @@
       });
       sb.auth.getSession().then(function (r) {
         dbg('getSession Sitzung=' + !!(r.data && r.data.session) + (r.error ? ' Fehler=' + r.error.message : ''));
-        if (r.data && r.data.session && enforcePw(r.data.session)) { }
+        var out = false; try { out = sessionStorage.getItem('rs_logout') === '1'; if (!(r.data && r.data.session)) sessionStorage.removeItem('rs_logout'); } catch (e) {}
+        if (out && r.data && r.data.session) { /* /logout: nur dieses Gerät abmelden */
+          loggedIn(r.data.session);
+          setTimeout(function () {
+            try { sessionStorage.removeItem('rs_logout'); } catch (e) {}
+            RSAUTH.logout(true).finally(function () { location.replace('/beta/login/'); });
+          }, 400);
+        }
+        else if (r.data && r.data.session && enforcePw(r.data.session)) { }
         else if (r.data && r.data.session && needWelcome() && !inviteShown) { showPw(r.data.session); }
         else if (r.data && r.data.session) { loggedIn(r.data.session); setTimeout(sync, 400); }
         else { loggedIn(null); showNoPw(); showGone(); showOut(); if (LINKERR && ON_LOGIN) { view = 'login'; render(); msg('Dieser Link ist abgelaufen oder wurde schon benutzt (manche E-Mail-Programme öffnen Links vorab). Bitte lass dir eine neue Einladung senden oder wähle „Passwort vergessen?“.', 'warning'); } else autoPasskey(); }
@@ -52,6 +60,11 @@
     var hasTok = false; try { hasTok = !!localStorage.getItem('sb-dnhjzlnbuqmyqgjxxygx-auth-token'); } catch (e) {}
     if (hasTok && !ON_LOGIN) reveal(); else if (!ON_LOGIN) toLogin(); else { lockModal(); render(); }
   }
+  /* Von Hand geänderter #Bereich in den Einstellungen */
+  window.addEventListener('hashchange', function () {
+    if (!user || view !== 'login' || !onSettingsPath()) return;
+    var k = hashTab(); if (k !== acctTab) RSAUTH.tab(k);
+  });
   /* Kontobereich: Layout beim Wechsel zwischen Handy- und PC-Breite neu aufbauen */
   (function () { try { var mq = window.matchMedia('(min-width: 99999px)'), f = function () { if (user && document.body.classList.contains('rs-konto') && view === 'login') render(); }; if (mq.addEventListener) mq.addEventListener('change', f); else if (mq.addListener) mq.addListener(f); } catch (e) {} })();
 })();

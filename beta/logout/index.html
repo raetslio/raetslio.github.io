@@ -1,0 +1,20 @@
+<!DOCTYPE html>
+<html lang="de">
+<head><meta name="robots" content="noindex, nofollow"><style id="beta-hide">html{visibility:hidden!important}</style><script src="/beta/beta-guard.js?v=1798232749"></script>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Abmelden — Rätslio?</title>
+  <style>body{margin:0;background:#f5f6f5;color:#23272a;font-family:system-ui,-apple-system,"Segoe UI",sans-serif;text-align:center}p{margin:40vh 16px 0}@media (prefers-color-scheme:dark){body{background:#1c2023;color:#e6e9e7}}</style>
+  <script>
+  /* Nur dieses Gerät abmelden, ohne Rückfrage: js/account.js erledigt das auf der Einstellungsseite */
+  (function () {
+    var has = false;
+    try { has = !!localStorage.getItem('sb-dnhjzlnbuqmyqgjxxygx-auth-token'); if (has) sessionStorage.setItem('rs_logout', '1'); } catch (e) {}
+    if (has) location.replace('/beta/einstellungen/'); else location.replace('/beta/login/');
+  })();
+  </script>
+  <script src="/beta/js/footer.js" defer></script>
+</head>
+<body><p>Du wirst abgemeldet …</p></body>
+</html>

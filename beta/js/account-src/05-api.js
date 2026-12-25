@@ -240,7 +240,7 @@
     mailNoticeClose: function () { try { localStorage.removeItem('rs_mail_notice'); } catch (x) {} render(); },
     secToggle: function (k, o) { secOpen[k] = !!o; },
     tab: function (k) { acctTab = k; try { window.scrollTo({ top: 0, left: 0, behavior: 'instant' }); } catch (e) { try { window.scrollTo(0, 0); } catch (e2) {} } render(); if (k === 'support' && window.rsHilfeTab) window.rsHilfeTab('chat'); },
-    tabReset: function () { acctTab = ''; },
+    tabReset: function () { acctTab = ''; hashPending = hashTab(); },
     supportSend: async function () {
       var b = $('acct-sup-send'), tx = $('acct-sup-text'), tp = $('acct-sup-topic'), out = $('acct-sup-msg'); if (!b || !tx) return;
       var say = function (t, k) { if (out) { out.textContent = t || ''; out.className = 'feedback-banner ' + (k || 'info') + (t ? '' : ' hidden'); } };
@@ -312,8 +312,8 @@
         msg('Einladung an ' + e + ' wurde gesendet.', 'success');
       } catch (x) { msg('Keine Verbindung zum Server.', 'error'); }
     },
-    logout: async function () {
-      if (!(await rsConfirm('Möchtest du dich wirklich abmelden?', { title: 'Abmelden?', ok: 'Abmelden', danger: true }))) return;
+    logout: async function (quiet) { /* quiet: Aufruf über /logout, ohne jede Rückfrage */
+      if (quiet !== true && !(await rsConfirm('Möchtest du dich wirklich abmelden?', { title: 'Abmelden?', ok: 'Abmelden', danger: true }))) return;
       try { if (location.pathname.indexOf('/beta/') === 0) localStorage.setItem('rs_beta_ok', String(Date.now())); } catch (e) {} /* Beta: Abmelden zum Testen der Anmeldeseite bleibt 12 Stunden erlaubt */
       clearTimeout(pushTimer); if (user) await sync();
       try { if (user) localStorage.removeItem(HK + '_' + user.id); } catch (e) {}
@@ -323,7 +323,7 @@
           var md = user.user_metadata || {}, nm = md.display_name || md.full_name || md.name || ue.split('@')[0], kl = kaGet(), ix = -1;
           kl.forEach(function (x, j) { if (x.e.toLowerCase() === ue) ix = j; });
           var pic = avatarUrl(); if (ix >= 0) { kl[ix].n = nm; if (pic) kl[ix].p = pic; else delete kl[ix].p; kaSet(kl); }
-          else if (await rsConfirm('Soll dieses Konto auf diesem Gerät gemerkt werden? Beim nächsten Mal meldest du dich dann mit einem Tipp und deinem Passwort an (und wenn aktiviert 2FA / Code per Email). Gespeichert werden nur Name, E-Mail und Profilbild, nie dein Passwort.', { title: 'Konto merken?', ok: 'Merken', cancel: 'Nicht merken' })) { var ne = { e: ue, n: nm }; if (pic) ne.p = pic; kl.push(ne); kaSet(kl); }
+          else if (quiet !== true && await rsConfirm('Soll dieses Konto auf diesem Gerät gemerkt werden? Beim nächsten Mal meldest du dich dann mit einem Tipp und deinem Passwort an (und wenn aktiviert 2FA / Code per Email). Gespeichert werden nur Name, E-Mail und Profilbild, nie dein Passwort.', { title: 'Konto merken?', ok: 'Merken', cancel: 'Nicht merken' })) { var ne = { e: ue, n: nm }; if (pic) ne.p = pic; kl.push(ne); kaSet(kl); }
         }
         localStorage.removeItem('rs_pw_email');
       } catch (e) {}

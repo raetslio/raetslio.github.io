@@ -3,6 +3,31 @@
    Arbeitsblatt, Lösungsblatt und PNG-Export für Sudoku und Suchsel.
    ====================================================================== */
 
+/* Druckvorschau in der Adresse: z. B. /sudoku/#druck (nicht bei Rätslio und Escape) */
+function printHashAllowed() {
+  return /\/(sudoku|suchsel|binoxxo|labyrinth|hitori|zahlenmauer|magisches-quadrat)\/(index\.html)?$/.test(location.pathname);
+}
+function setPrintHash(on) {
+  if (!printHashAllowed() || on === (location.hash === '#druck')) return;
+  try { history.replaceState(history.state, '', location.pathname + location.search + (on ? '#druck' : '')); } catch (e) {}
+}
+function syncPrintHash() {
+  var modal = document.getElementById('print-modal');
+  if (!modal) return;
+  var open = modal.getAttribute('data-open') === 'true';
+  if (location.hash === '#druck' && printHashAllowed()) { if (!open) openPrintModal(); }
+  else if (open && printHashAllowed()) closePrintModal();
+}
+window.addEventListener('hashchange', syncPrintHash);
+window.addEventListener('load', function () {
+  if (location.hash !== '#druck' || !printHashAllowed()) return;
+  var tries = 0;
+  (function wait() { /* erst öffnen, wenn die Anmeldung geprüft und die Seite sichtbar ist */
+    if (document.documentElement.classList.contains('rs-gating') && ++tries < 60) return setTimeout(wait, 100);
+    syncPrintHash();
+  })();
+});
+
 function openPrintModal() {
   var modal = document.getElementById('print-modal');
   if (!modal) return;
@@ -13,6 +38,7 @@ function openPrintModal() {
   var wsc = document.getElementById('print-with-solution'); if (wsc) wsc.checked = false;
   updatePrintModalModeUI();
   renderPrintPreview();
+  setPrintHash(true);
   var closeBtn = modal.querySelector('.modal-header .btn');
   if (closeBtn) closeBtn.focus();
 }
@@ -23,6 +49,7 @@ function closePrintModal() {
   var modal = document.getElementById('print-modal');
   if (!modal) return;
   modal.setAttribute('data-open', 'false');
+  setPrintHash(false);
   if (printModalOpener && typeof printModalOpener.focus === 'function' && document.body.contains(printModalOpener)) {
     printModalOpener.focus();
   }

@@ -18,6 +18,17 @@
   /* ---------- Face ID / Fingerabdruck (Passkeys) ---------- */
   /* Passkey nur anzeigen, wenn Browser UND Gerät ihn wirklich nutzen können (Face ID, Fingerabdruck, Geräte-PIN) */
   var flatMode = false, acctTab = '', pkDev = false, mailStage = 'form', mailNew = '', profDraft = '', secOpen = { sec: false, des: false, ab: false };
+  /* Adresse je Einstellungsbereich, z. B. /einstellungen/#profil oder /einstellungen/#sicherheit#methoden */
+  var TAB_HASH = { profil: 'profil', design: 'darstellung', ab: 'arbeitsblaetter', sich: 'sicherheit', mail: 'erinnerungen', einl: 'einladen', support: 'hilfe', version: 'version',
+    m_methods: 'sicherheit#methoden', m_pw: 'sicherheit#passwort', m_extra: 'sicherheit#zusatz', m_dev: 'sicherheit#geraete', m_del: 'sicherheit#loeschen',
+    d_look: 'darstellung#design', d_use: 'darstellung#bedienung', d_pers: 'darstellung#personalisierung' };
+  function onSettingsPath() { return /^\/beta\/einstellungen\/?(index\.html)?$/.test(location.pathname); }
+  function hashTab() {
+    if (!onSettingsPath()) return '';
+    var h = location.hash.slice(1).toLowerCase();
+    return Object.keys(TAB_HASH).filter(function (k) { return TAB_HASH[k] === h; })[0] || '';
+  }
+  var hashPending = hashTab(); /* Bereich aus dem Link, wird beim ersten Aufbau geöffnet */
   function pkDetect() {
     try {
       if (!window.PublicKeyCredential || typeof PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable !== 'function') return;
@@ -297,6 +308,7 @@
         });
         panes[pk] = h + '</div>' + (pk === 'sich' ? '<div class="acct-post"><button type="button" class="btn btn-logout" onclick="RSAUTH.logout()">' + provIcon('logout') + '<span>Abmelden</span></button></div>' : '');
       });
+      if (hashPending) { acctTab = hashPending; hashPending = ''; }
       var desk = !!(window.matchMedia && matchMedia('(min-width: 99999px)').matches);
       if (acctTab === 'erinnerung' && adventVorbei()) acctTab = 'mail';
       if (acctTab === 'erinnerung' && !(window.RSREM && RSREM.supported())) acctTab = '';
@@ -329,6 +341,7 @@
         '<div class="acct-pane">' + (parTab ? '<button type="button" class="acct-subback" onclick="RSAUTH.tab(\'' + parTab + '\')">‹ ' + parTtl + '</button>' : '') + '<h3 class="acct-pane-title">' + ttl + '</h3>' + (panes[acctTab] || '') + '</div></div>';
       if ((acctTab === 'erinnerung' || (acctTab === 'mail' && adventVorbei())) && window.RSREM) RSREM.mount();
       if (acctTab === 'support') helpMount();
+      if (onSettingsPath()) { try { history.replaceState(history.state, '', location.pathname + location.search + (TAB_HASH[acctTab] ? '#' + TAB_HASH[acctTab] : '')); } catch (x) {} }
       try { var hd0 = document.querySelector('.site-header'); if (hd0) document.documentElement.style.setProperty('--rs-hdr', hd0.offsetHeight + 'px'); } catch (x) {}
       return;
     }

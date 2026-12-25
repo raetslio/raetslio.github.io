@@ -106,7 +106,7 @@
     if (!GATE || ON_LOGIN) return;
     if (ON_LOESEN) { anonSupport(true); try { document.documentElement.classList.add('rs-anon-loesen'); } catch (e) {} reveal(); return; }
     if (ON_SUPPORT) { anonSupport(true); reveal(); return; } /* Support bleibt ohne Anmeldung offen */
-    location.replace('/beta/login/?next=' + encodeURIComponent(location.pathname + location.search) + location.hash);
+    location.replace('/beta/login/?next=' + encodeURIComponent(location.pathname + location.search + (/^#[a-z#-]+$/.test(location.hash) ? location.hash : '')) + location.hash);
   }
   function toApp() { if (ON_LOGIN) { var n = nextUrl(); try { sessionStorage.removeItem('rs_next'); } catch (e) {} location.replace(n); } }
   function reveal() { if (typeof window.__rsReveal === 'function') window.__rsReveal(); }
