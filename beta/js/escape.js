@@ -80,14 +80,14 @@
       return { kind: 'text', ph: 'Das Wort', title: pick(r, ['Die Geheimschrift', 'Der verschobene Zettel', 'Die Chiffre']), icon: 'scroll',
         story: 'Auf einem Zettel steht eine Geheimschrift. ' + (d === 0 ? 'Jeder Buchstabe wurde um ' + k + ' Stelle' + (k > 1 ? 'n' : '') + ' im Alphabet nach vorn geschoben.' : d === 1 ? 'Jeder Buchstabe wurde im Alphabet verschoben. ' + pair : 'Die Buchstaben wurden im Alphabet verschoben. Wie weit, steht nicht dabei.'),
         big: c, check: base.check, answer: w,
-        hints: ['Schiebe jeden Buchstaben im Alphabet zurück, nicht vor.', d === 2 ? 'Es ist ein Caesar-Code. ' + pair : 'Das erste Zeichen ist ' + c[0] + ', in Wirklichkeit ' + w[0] + '.', 'Das Wort beginnt mit ' + w[0] + ' und hat ' + w.length + ' Buchstaben.'] };
+        hints: [d === 2 ? 'Es ist ein Caesar-Code: Alle Buchstaben sind gleich weit verschoben. ' + pair : 'Schiebe jeden Buchstaben im Alphabet zurück, nicht vor.', 'Das erste Zeichen ' + c[0] + ' steht für ' + w[0] + '.', 'Das Wort beginnt mit ' + w.slice(0, 2) + '.'] };
     },
     mirror: function (r, d) {
       var w = words(r, d === 0 ? 4 : 5, d === 2 ? 9 : 7)[0], t = w.split('').reverse().join(''), k = d === 2 ? 1 : 0, c = k ? caesar(t, k) : t;
       return { kind: 'text', ph: 'Das Wort', title: pick(r, ['Der Spiegel', 'Die Spiegelschrift', 'Die verkehrte Tafel']), icon: 'mirror',
         story: d === 2 ? 'Die Schrift auf dem Spiegel ist rückwärts geschrieben und jeder Buchstabe um eins im Alphabet nach vorn verschoben.' : 'Im Spiegel steht ein Wort, aber die Reihenfolge der Buchstaben ist vertauscht: Es ist rückwärts geschrieben.',
         big: c, check: textAns(w).check, answer: w,
-        hints: ['Lies das Wort von hinten nach vorn.', d === 2 ? 'Schiebe erst jeden Buchstaben um eins zurück, dann lies rückwärts.' : 'Der letzte Buchstabe des Zettels ist der erste des Wortes.', 'Das Wort hat ' + w.length + ' Buchstaben und beginnt mit ' + w[0] + '.'] };
+        hints: [d === 2 ? 'Schiebe zuerst jeden Buchstaben im Alphabet um eins zurück.' : 'Lies das Wort von hinten nach vorn.', d === 2 ? 'Lies das Ergebnis dann von hinten nach vorn.' : 'Das Wort beginnt mit ' + w[0] + '.', 'Das Wort beginnt mit ' + w.slice(0, 2) + '.'] };
     },
     a1z26: function (r, d) {
       var w = words(r, d === 0 ? 4 : 5, d === 0 ? 5 : d === 1 ? 7 : 9)[0], off = d === 2 ? RI(r, 1, 5) : 0;
@@ -95,7 +95,7 @@
       return { kind: 'text', ph: 'Das Wort', title: pick(r, ['Das Zahlenschloss', 'Die Nummernfolge', 'Die Schublade']), icon: 'num',
         story: 'An der Schublade hängt ein Zettel mit Zahlen. A ist 1, B ist 2 und so weiter.' + (off ? ' Auf jede Zahl wurde ' + off + ' addiert.' : ''),
         big: nums.join(' - '), check: textAns(w).check, answer: w,
-        hints: ['Zähle das Alphabet ab: A=1, B=2, C=3 …' + (off ? ' Ziehe zuerst ' + off + ' ab.' : ''), 'Die erste Zahl ' + nums[0] + (off ? ' minus ' + off : '') + ' ergibt den Buchstaben ' + w[0] + '.', 'Das Wort hat ' + w.length + ' Buchstaben.'] };
+        hints: [off ? 'Ziehe von jeder Zahl ' + off + ' ab und zähle dann im Alphabet ab.' : 'Ersetze jede Zahl durch den Buchstaben an dieser Stelle im Alphabet.', 'Die erste Zahl ' + nums[0] + ' steht für ' + w[0] + '.', 'Das Wort beginnt mit ' + w.slice(0, 2) + '.'] };
     },
     morse: function (r, d) {
       var w = words(r, d === 0 ? 3 : d === 1 ? 5 : 6, d === 0 ? 5 : d === 1 ? 6 : 8)[0];
@@ -103,7 +103,7 @@
       return { kind: 'text', ph: 'Das Wort', title: pick(r, ['Das Funkgerät', 'Das Klopfzeichen', 'Der Lichtsignal-Code']), icon: 'dots',
         story: 'Das Funkgerät piept eine Nachricht in Morsecode. Ein Punkt ist kurz, ein Strich lang, größere Lücken trennen die Buchstaben.',
         big: big, morse: true, check: textAns(w).check, answer: w,
-        hints: ['Schaue in die Morse-Tabelle und suche Buchstabe für Buchstabe.', 'Der erste Buchstabe ist ' + w[0] + '.', 'Das Wort hat ' + w.length + ' Buchstaben und endet auf ' + w[w.length - 1] + '.'] };
+        hints: ['Öffne die Morse-Tabelle und übersetze Zeichengruppe für Zeichengruppe.', 'Der erste Buchstabe ist ' + w[0] + '.', 'Das Wort beginnt mit ' + w.slice(0, 2) + ' und endet auf ' + w[w.length - 1] + '.'] };
     },
     sequence: function (r, d) {
       var t = pick(r, d === 0 ? ['add', 'mul'] : d === 1 ? ['add', 'mul', 'sq', 'fib'] : ['mul', 'sq', 'fib', 'alt', 'tri']), s = [], nx, how, i;
@@ -114,12 +114,13 @@
       else if (t === 'alt') { var x0 = RI(r, 10, 30), p = RI(r, 3, 9), mn = RI(r, 1, 2); s = [x0]; for (i = 1; i < 6; i++) s.push(s[i - 1] + (i % 2 ? p : -mn)); how = 'Es wechseln sich +' + p + ' und -' + mn + ' ab.'; }
       else { for (i = 1; i <= 6; i++) s.push(i * (i + 1) / 2); how = 'Die Abstände sind 2, 3, 4, 5 … (Dreieckszahlen).'; }
       nx = s[5]; s = s.slice(0, 5);
+      var step = t === 'add' ? 'Rechne ' + s[4] + ' + ' + k + '.' : t === 'mul' ? 'Rechne ' + s[4] + ' · ' + m + '.' : t === 'sq' ? 'Als Nächstes kommt ' + (st + 5) + '·' + (st + 5) + (o ? ' plus ' + o : '') + '.' : t === 'fib' ? 'Rechne ' + s[3] + ' + ' + s[4] + '.' : t === 'alt' ? 'Jetzt ist wieder +' + p + ' dran: ' + s[4] + ' + ' + p + '.' : 'Der nächste Abstand ist 6: Rechne ' + s[4] + ' + 6.';
       if (t === 'add' || t === 'mul' || t === 'sq' || t === 'tri') { /* s[5] ist schon die nächste Zahl */ }
       if (t === 'fib') { s = s.slice(0, 5); nx = s[3] + s[4]; }
       if (t === 'alt') { nx = s[4] + (5 % 2 ? p : -mn); }
       return { kind: 'text', ph: 'Die nächste Zahl', title: pick(r, ['Die Zahlenreihe', 'Der Zahlenstrahl', 'Das Muster an der Wand']), icon: 'num',
         story: 'An der Wand stehen Zahlen nach einem festen Muster. Welche Zahl kommt als Nächstes?', big: s.join(',   ') + ',   ?', check: numAns(nx).check, answer: String(nx),
-        hints: ['Schaue, wie sich zwei Zahlen nebeneinander verändern.', how, 'Die gesuchte Zahl ist ' + nx + '.'] };
+        hints: ['Schaue, wie sich zwei Zahlen nebeneinander verändern.', how, step] };
     },
     equation: function (r, d) {
       var x = RI(r, 3, d === 0 ? 12 : 25), a = RI(r, 2, d === 0 ? 3 : 6), b = RI(r, 2, 15), c, text, step;
@@ -127,24 +128,24 @@
       else { var e2 = RI(r, 2, 9); c = (x + b) * a - e2; text = 'Ich denke mir eine Zahl, addiere ' + b + ', multipliziere mit ' + a + ' und ziehe ' + e2 + ' ab. Das Ergebnis ist ' + c + '.'; step = 'Rechne rückwärts: erst ' + e2 + ' dazu, durch ' + a + ' teilen, dann ' + b + ' abziehen.'; }
       return { kind: 'text', ph: 'Die Zahl', title: pick(r, ['Das Rechenschloss', 'Die Zahl des Alchemisten', 'Das Denkrätsel']), icon: 'calc',
         story: text + ' Welche Zahl habe ich mir gedacht?', check: numAns(x).check, answer: String(x),
-        hints: ['Rechne den Weg rückwärts.', step, 'Die Zahl ist kleiner als ' + (x + 5) + ' und größer als ' + (x - 3) + '.'] };
+        hints: ['Rechne den Weg rückwärts.', step, d < 2 ? 'Nach dem Abziehen bleibt ' + (c - b) + '. Teile das noch durch ' + a + '.' : 'Vor dem letzten Schritt steht die Zahl ' + (x + b) + '. Ziehe davon noch ' + b + ' ab.'] };
     },
     anagram: function (r, d) {
       var w = words(r, d === 0 ? 4 : 5, d === 0 ? 5 : d === 1 ? 7 : 9)[0], s = w, t = 0;
       while (s === w && t++ < 20) s = shuf(r, w.split('')).join('');
       return { kind: 'text', ph: 'Das Wort', title: pick(r, ['Die Buchstabensuppe', 'Das Durcheinander', 'Die Magnettafel']), icon: 'shuffle',
         story: 'Auf der Tafel liegen Magnetbuchstaben durcheinander. Bringe sie in die richtige Reihenfolge.', big: s.split('').join(' '), check: textAns(w).check, answer: w,
-        hints: ['Es ist ein Wort, das gut in ein Rätselzimmer passt.', 'Das Wort beginnt mit ' + w[0] + '.', 'Es beginnt mit ' + w.slice(0, 2) + ' und hat ' + w.length + ' Buchstaben.'] };
+        hints: ['Der erste Buchstabe ist ' + w[0] + '.', 'Das Wort beginnt mit ' + w.slice(0, 2) + '.', 'Der letzte Buchstabe ist ' + w[w.length - 1] + '.'] };
     },
     wall: function (r, d) {
       var mx = d === 0 ? 6 : d === 1 ? 10 : 15, b = [RI(r, 1, mx), RI(r, 1, mx), RI(r, 1, mx), RI(r, 1, mx)];
       var s = [b[0] + b[1], b[1] + b[2], b[2] + b[3]], top = s[0] + 2 * s[1] + s[2], t0 = s[0] + s[1], t1 = s[1] + s[2];
       var rows = [[top], [t0, t1], [s[0], s[1], s[2]], [b[0], 0, 0, b[3]]];
       rows[0] = [0]; rows[1] = d === 0 ? [t0, t1] : [t0, 0]; rows[2] = [s[0], d === 2 ? 0 : s[1], s[2]];
-      if (d === 2) { rows[1] = [t0, t1]; rows[2] = [s[0], 0, s[2]]; }
+      if (d === 2) { rows[1] = [t0, 0]; rows[2] = [0, 0, 0]; rows[3] = [b[0], b[1], 0, b[3]]; }
       return { kind: 'text', ph: 'Zahl oben', title: pick(r, ['Die Zahlenmauer', 'Die Steinpyramide', 'Die Kellermauer']), icon: 'bricks',
         story: 'Jeder Stein der Mauer trägt die Summe der beiden Steine direkt darunter. Welche Zahl gehört in den obersten Stein?', wall: rows, check: numAns(top).check, answer: String(top),
-        hints: ['Jeder Stein ist die Summe der beiden darunter.', 'Wenn zwei Steine einer Reihe bekannt sind, kannst du die Reihe darüber ausrechnen.', 'Die Zahl oben ist ' + top + '.'] };
+        hints: d === 2 ? ['Beginne unten links: Die beiden bekannten Steine ergeben zusammen den Stein darüber.', 'Den mittleren Stein der dritten Reihe findest du durch Abziehen: ' + t0 + ' minus den linken Stein daneben.', 'Danach ist der fehlende untere Stein der mittlere Stein minus ' + b[1] + '. Rechne dann nach rechts oben weiter.'] : d === 1 ? ['Der linke Stein unter der Spitze ist bekannt, der rechte fehlt noch.', 'Rechne den fehlenden Stein aus: ' + s[1] + ' + ' + s[2] + '.', 'Für die Spitze rechnest du ' + t0 + ' + (' + s[1] + ' + ' + s[2] + ').'] : ['Du brauchst nur die beiden Steine direkt unter der Spitze.', 'Jeder Stein ist die Summe der beiden darunter, das gilt auch für die Spitze.', 'Rechne ' + t0 + ' + ' + t1 + '.'] };
     },
     code: function (r, d) {
       var k = d === 2 ? 4 : 3, i, j, all = [];
@@ -156,25 +157,33 @@
         var g = pick(r, all), f = fb(g, code), nc = cand.filter(function (c) { var x = fb(g, c); return x[0] === f[0] && x[1] === f[1]; });
         if (nc.length < cand.length) { cl.push({ g: g, f: f }); cand = nc; }
       }
-      var ans = code.join('');
+      var ans = code.join(''), out = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9].filter(function (z) { return code.indexOf(z) < 0; }).sort(function (a, b) { var f = function (z) { return cl.some(function (x) { return x.g.indexOf(z) >= 0; }) ? 0 : 1; }; return f(a) - f(b); })[0];
       return { kind: 'text', ph: k + ' Ziffern', title: pick(r, ['Das Zahlenschloss', 'Der Tresor', 'Das Kombinationsschloss']), icon: 'safe',
         story: 'Am Tresor hängen ' + k + ' Probierzettel eines Vorgängers. Jeder Zettel zeigt einen Versuch und wie viele Ziffern richtig sind. Im Code kommt keine Ziffer doppelt vor.',
         clues: cl, check: numAns(ans).check, answer: ans,
-        hints: ['Beginne mit einem Zettel, bei dem keine Ziffer stimmt: Diese Ziffern sind nie im Code.', 'Mit „am richtigen Platz“ legst du Ziffern auf feste Stellen fest.', 'Die erste Ziffer ist ' + code[0] + '.'] };
+        hints: ['Die Ziffer ' + out + ' kommt im Code nicht vor.', 'Die Ziffer ' + code[1] + ' kommt im Code vor.', 'Die erste Ziffer ist ' + code[0] + '.'] };
     },
     sudoku: function (r, d) {
       var n = d === 2 ? 6 : 4, sd = sdGen(r, n, d === 0 ? 9 : d === 1 ? 6 : 15);
+      var free = [];
+      for (var y = 0; y < n; y++) for (var x = 0; x < n; x++) if (!sd.pz[y][x]) {
+        var cnt = 0; for (var v = 1; v <= n; v++) if (sdOk(sd.pz, n, sd.br, sd.bc, y, x, v)) cnt++;
+        free.push([y, x, cnt]);
+      }
+      free.sort(function (a, b) { return a[2] - b[2]; });
+      var e1 = free[0], e2 = free[1] || free[0];
       return { kind: 'sudoku', sd: sd, title: pick(r, ['Das Sudoku-Schloss', 'Die Zahlentafel', 'Das Rasterrätsel']), icon: 'grid',
         story: 'Fülle das Raster mit den Zahlen 1 bis ' + n + ' so, dass jede Zahl in jeder Zeile, Spalte und in jedem Kasten (' + sd.br + '×' + sd.bc + ') genau einmal vorkommt.',
-        hints: ['Suche eine Zeile oder Spalte, in der nur eine Zahl fehlt.', 'Rote Felder zeigen, dass eine Zahl doppelt vorkommt.', 'Es gibt immer nur eine richtige Lösung.'], answer: 'Das Raster' };
+        hints: ['Schau dir Zeile ' + (e1[0] + 1) + ', Spalte ' + (e1[1] + 1) + ' an: Welche Zahlen fehlen in Zeile, Spalte und Kasten noch?', 'In Zeile ' + (e1[0] + 1) + ', Spalte ' + (e1[1] + 1) + ' gehört eine ' + sd.sol[e1[0]][e1[1]] + '.', 'In Zeile ' + (e2[0] + 1) + ', Spalte ' + (e2[1] + 1) + ' gehört eine ' + sd.sol[e2[0]][e2[1]] + '.'], answer: 'Das Raster' };
     },
     lights: function (r, d) {
       var n = d === 0 ? 3 : d === 1 ? 4 : 5, st = new Array(n * n).fill(0), pr = [], i, tries = 0;
       function press(s, p) { var x = p % n, y = Math.floor(p / n); [[0, 0], [1, 0], [-1, 0], [0, 1], [0, -1]].forEach(function (o) { var a = x + o[0], b = y + o[1]; if (a >= 0 && a < n && b >= 0 && b < n) s[b * n + a] ^= 1; }); }
       do { st.fill(0); pr = shuf(r, st.map(function (_, k) { return k; })).slice(0, d === 0 ? 3 : d === 1 ? 5 : 7); pr.forEach(function (p) { press(st, p); }); tries++; } while (!st.some(function (x) { return x; }) && tries < 20);
+      function at(p) { return 'Zeile ' + (Math.floor(p / n) + 1) + ', Spalte ' + (p % n + 1); }
       return { kind: 'lights', n: n, st: st, title: pick(r, ['Die Lichtschalter', 'Das Lichter-aus-Rätsel', 'Die Lampentafel']), icon: 'bulb',
         story: 'Ein Klick auf eine Lampe schaltet sie und ihre Nachbarn oben, unten, links und rechts um. Schalte alle Lampen aus.',
-        hints: ['Die Reihenfolge der Klicks ist egal, und ein Feld musst du nie zweimal klicken.', 'Arbeite Reihe für Reihe von oben nach unten.', 'Zu Beginn gehört ein Klick auf Zeile ' + (Math.floor(pr[0] / n) + 1) + ', Spalte ' + (pr[0] % n + 1) + ' zur Lösung.'], answer: 'Alle Lampen aus' };
+        hints: ['Die Reihenfolge der Klicks ist egal, und ein Feld musst du nie zweimal klicken.', 'Drücke „Zurücksetzen“ und klicke dann auf ' + at(pr[0]) + '.', 'Vom Anfang aus („Zurücksetzen“) löst du es mit diesen Klicks: ' + pr.slice().sort(function (a, b) { return a - b; }).map(at).join('; ') + '.'], answer: 'Alle Lampen aus' };
     }
   };
   var POOL = [['caesar', 'mirror', 'a1z26', 'morse', 'sequence', 'equation', 'anagram', 'wall', 'sudoku', 'lights', 'code'],
