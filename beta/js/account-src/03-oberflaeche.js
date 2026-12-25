@@ -33,6 +33,17 @@
     if (!user || view !== 'login' || !document.body.classList.contains('rs-konto')) return;
     try { history.replaceState(history.state, '', '/beta/einstellungen/' + location.search + '#' + (TAB_HASH[acctTab] || '')); } catch (x) {}
   }
+  /* Vorübergehend zur Fehlersuche (nur Beta): vollständige Adresse in den Einstellungen anzeigen. Vor dem Deploy entfernen. */
+  function showUrl() {
+    if (location.pathname.indexOf('/beta/') !== 0) return;
+    var d = document.getElementById('rs-url');
+    if (!d) {
+      d = document.createElement('div'); d.id = 'rs-url';
+      d.style.cssText = 'position:fixed;left:8px;right:8px;top:calc(4px + env(safe-area-inset-top,0px));z-index:2147483647;padding:6px 8px;border-radius:8px;background:#000c;color:#fff;font:11px/1.4 monospace;word-break:break-all;pointer-events:none';
+      document.documentElement.appendChild(d);
+      setInterval(function () { var on = document.body.classList.contains('rs-konto'); d.style.display = on ? 'block' : 'none'; d.textContent = location.href + ' · v597'; }, 300);
+    }
+  }
   var hashPending = hashTab(); /* Bereich aus dem Link, wird beim ersten Aufbau geöffnet */
   function pkDetect() {
     try {
@@ -346,6 +357,7 @@
         '<div class="acct-pane">' + (parTab ? '<button type="button" class="acct-subback" onclick="RSAUTH.tab(\'' + parTab + '\')">‹ ' + parTtl + '</button>' : '') + '<h3 class="acct-pane-title">' + ttl + '</h3>' + (panes[acctTab] || '') + '</div></div>';
       if ((acctTab === 'erinnerung' || (acctTab === 'mail' && adventVorbei())) && window.RSREM) RSREM.mount();
       if (acctTab === 'support') helpMount();
+      showUrl();
       if (onSettingsPath()) { try { history.replaceState(history.state, '', location.pathname + location.search + '#' + (TAB_HASH[acctTab] || '')); } catch (x) {} }
       try { var hd0 = document.querySelector('.site-header'); if (hd0) document.documentElement.style.setProperty('--rs-hdr', hd0.offsetHeight + 'px'); } catch (x) {}
       return;

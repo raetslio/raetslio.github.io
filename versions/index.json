@@ -4,8 +4,8 @@
  "versions": [
   {
    "v": "27.0.0",
-   "note": "Leeres # in der Einstellungsübersicht",
-   "added": "2026-12-25T21:37:04Z"
+   "note": "Vorübergehende Adressanzeige zur Fehlersuche",
+   "added": "2026-12-25T21:43:33Z"
   },
   {
    "v": "4.21.0",
