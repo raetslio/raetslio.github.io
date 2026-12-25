@@ -1,37 +1,5 @@
 {
-  "vorfaelle": {
-    "2026-12-24-test": {
-      "atlassianId": "yrtfbghfqwcm",
-      "pruefsumme": "3d7b7c361b96d65c2cdbf8f3076a679b56838367161616906d4b6a5848c49445",
-      "status": "resolved",
-      "titel": "TEST – bitte ignorieren",
-      "bereiche": [
-        "Rätslio (das Rätsel)",
-        "Sudoku",
-        "Binoxxo",
-        "Zahlenmauer",
-        "Labyrinth",
-        "Magisches Quadrat",
-        "Suchsel",
-        "Hitori",
-        "Escape"
-      ],
-      "betroffen": null,
-      "nurBeta": false,
-      "oeffentlichBeiBehebung": "4.20.1",
-      "komponenten": {
-        "dvmvnffqjhmh": "operational",
-        "1zlksnmtzdbl": "operational",
-        "r7pz52q5c642": "operational",
-        "07cq82dgvkq9": "operational",
-        "d3247sgprv00": "operational",
-        "wnls1llmks6t": "operational",
-        "l8hfvrzqb4l9": "operational",
-        "22r2xpp4hwyf": "operational",
-        "27ft2q973rms": "operational"
-      }
-    }
-  },
+  "vorfaelle": {},
   "bereiche": [
     "2FA",
     "BETA",
@@ -57,23 +25,8 @@
     "Verläufe",
     "Zahlenmauer"
   ],
-  "alle": [
-    {
-      "atlassianId": "yrtfbghfqwcm",
-      "titel": "TEST – bitte ignorieren",
-      "status": "resolved",
-      "erstellt": "2026-12-25T08:15:05.124Z",
-      "bereiche": [
-        "Rätslio (das Rätsel)",
-        "Sudoku",
-        "Binoxxo",
-        "Zahlenmauer",
-        "Labyrinth",
-        "Magisches Quadrat",
-        "Suchsel",
-        "Hitori",
-        "Escape"
-      ]
-    }
+  "alle": [],
+  "geloescht": [
+    "2026-12-24-test"
   ]
 }
