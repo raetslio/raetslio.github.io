@@ -72,6 +72,19 @@ def main():
             continue
         try:
             alt = archiv['vorfaelle'].get(key, {})
+            if v.get('loeschen'):
+                aid = alt.get('atlassianId') or v.get('atlassianId')
+                if aid:
+                    # erst still auflösen, damit die Bereiche nicht beeinträchtigt stehen bleiben
+                    komp = {cid: 'operational' for cid in alt.get('komponenten', {})}
+                    api('PATCH', '/incidents/' + aid, {'incident': {'status': 'resolved', 'component_ids': list(komp),
+                        'components': komp, 'deliver_notifications': False}})
+                    api('DELETE', '/incidents/' + aid)
+                    archiv['vorfaelle'].pop(key, None)
+                    weg.append(key)
+                    speichern()
+                    print('Gelöscht:', key)
+                continue
             pruef = hashlib.sha256(json.dumps(v, sort_keys=True).encode()).hexdigest()
             if alt.get('pruefsumme') == pruef:
                 continue
