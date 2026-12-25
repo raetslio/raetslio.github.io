@@ -1,5 +1,36 @@
 {
-  "vorfaelle": {},
+  "vorfaelle": {
+    "2026-12-25-test-beta": {
+      "atlassianId": "w55g0y1wdr9x",
+      "pruefsumme": "6cada17de999b9b53254cc94fb429079df431f66348b3f8f0805df6734190b22",
+      "status": "investigating",
+      "titel": "TEST – Fehler nur in der BETA",
+      "bereiche": [
+        "BETA"
+      ],
+      "betroffen": null,
+      "nurBeta": true,
+      "oeffentlichBeiBehebung": null,
+      "komponenten": {
+        "dl92jjfhp924": "partial_outage"
+      }
+    },
+    "2026-12-25-test-2fa": {
+      "atlassianId": "fnm27wz29kt0",
+      "pruefsumme": "6a7b54e7fa10cbc05752578482ed7278354bdf23b1aa53069ea0d38df0bd8df2",
+      "status": "resolved",
+      "titel": "TEST – Fehler bei der Anmeldung mit 2FA",
+      "bereiche": [
+        "2FA"
+      ],
+      "betroffen": null,
+      "nurBeta": false,
+      "oeffentlichBeiBehebung": "4.20.1",
+      "komponenten": {
+        "ttjndrmf8hfs": "operational"
+      }
+    }
+  },
   "bereiche": [
     "2FA",
     "BETA",
@@ -25,7 +56,26 @@
     "Verläufe",
     "Zahlenmauer"
   ],
-  "alle": [],
+  "alle": [
+    {
+      "atlassianId": "fnm27wz29kt0",
+      "titel": "TEST – Fehler bei der Anmeldung mit 2FA",
+      "status": "resolved",
+      "erstellt": "2026-12-25T08:46:31.961Z",
+      "bereiche": [
+        "2FA"
+      ]
+    },
+    {
+      "atlassianId": "w55g0y1wdr9x",
+      "titel": "TEST – Fehler nur in der BETA",
+      "status": "investigating",
+      "erstellt": "2026-12-25T08:46:30.106Z",
+      "bereiche": [
+        "BETA"
+      ]
+    }
+  ],
   "geloescht": [
     "2026-12-24-test"
   ]
