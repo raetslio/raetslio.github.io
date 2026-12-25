@@ -4,8 +4,8 @@
  "versions": [
   {
    "v": "27.0.0",
-   "note": "Vorübergehende Adressanzeige zur Fehlersuche",
-   "added": "2026-12-25T21:43:33Z"
+   "note": "Sprung-Variante und Adressanzeige entfernt",
+   "added": "2026-12-25T21:56:23Z"
   },
   {
    "v": "4.21.0",
