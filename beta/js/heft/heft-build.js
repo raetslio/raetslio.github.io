@@ -133,12 +133,25 @@ function burst(cx, cy, r, rot) {
 function pencil(cx, cy, rot) {
   return '<g transform="rotate(' + rot + ' ' + cx + ' ' + cy + ')"><rect x="' + (cx - 49) + '" y="' + (cy - 4.5) + '" width="16" height="9" rx="2" fill="#ff8fa3"/><rect x="' + (cx - 35) + '" y="' + (cy - 4.5) + '" width="3" height="9" fill="#bfc5c9"/><rect x="' + (cx - 32) + '" y="' + (cy - 4.5) + '" width="62" height="9" fill="#ffd43b"/><rect x="' + (cx - 32) + '" y="' + (cy - 1.6) + '" width="62" height="1.2" fill="#f08c00"/><polygon points="' + (cx + 30) + ',' + (cy - 4.5) + ' ' + (cx + 49) + ',' + cy + ' ' + (cx + 30) + ',' + (cy + 4.5) + '" fill="#f1d3a8"/><polygon points="' + (cx + 43) + ',' + (cy - 1.4) + ' ' + (cx + 49) + ',' + cy + ' ' + (cx + 43) + ',' + (cy + 1.4) + '" fill="#2b2f33"/></g>';
 }
+// Strahlen enden rechnerisch am Blattrand (210 x 297), damit sie auf keinem Gerät aus dem Cover ragen.
+function coverRays() {
+  var cx = 105, cy = 125, T2 = Math.PI * 2, out = '';
+  function edge(a) { var c = Math.cos(a), s = Math.sin(a), t = Math.min(Math.abs(c) > 1e-9 ? 105 / Math.abs(c) : 1e9, s > 1e-9 ? (297 - cy) / s : s < -1e-9 ? cy / -s : 1e9); return [cx + t * c, cy + t * s]; }
+  var corners = [[210, 297], [0, 297], [0, 0], [210, 0]].map(function (p) { return { p: p, a: (Math.atan2(p[1] - cy, p[0] - cx) + T2) % T2 }; });
+  for (var i = 0; i < 28; i += 2) {
+    var a1 = T2 * i / 28, a2 = T2 * (i + 1) / 28, pts = [[cx, cy], edge(a1)];
+    corners.forEach(function (c) { if (c.a > a1 && c.a < a2) pts.push(c.p); });
+    pts.push(edge(a2));
+    out += '<polygon points="' + pts.map(function (p) { return p[0].toFixed(1) + ',' + p[1].toFixed(1); }).join(' ') + '" fill="#fff" fill-opacity="0.09"/>';
+  }
+  return out;
+}
 function magazineCover(pages) {
   var items = pages.items, art = coverArtOn(), o = '', FH = 'Outfit, Arial, sans-serif';
   coverReg = [];
   var cimg = coverImageOn(), cfull = cimg && bk.opts.coverImgMode === 'full';
   o += '<rect width="210" height="297" fill="' + ACC + '"/>';
-  var rays = ''; if (cfull) o += E('art', 'Bild (Hintergrund)', coverFull(), { nomove: true }); else for (var i = 0; i < 28; i += 2) { var a1 = Math.PI * 2 * i / 28, a2 = Math.PI * 2 * (i + 1) / 28; rays += '<polygon points="105,125 ' + (105 + 400 * Math.cos(a1)).toFixed(1) + ',' + (125 + 400 * Math.sin(a1)).toFixed(1) + ' ' + (105 + 400 * Math.cos(a2)).toFixed(1) + ',' + (125 + 400 * Math.sin(a2)).toFixed(1) + '" fill="#fff" fill-opacity="0.09"/>'; } if (!cfull) o += E('rays', 'Strahlen-Hintergrund', rays, { nomove: true });
+  var rays = ''; if (cfull) o += E('art', 'Bild (Hintergrund)', coverFull(), { nomove: true }); else rays = coverRays(); if (!cfull) o += E('rays', 'Strahlen-Hintergrund', rays, { nomove: true });
   o += E('banner', 'Kopfzeile (Rätselarten)', '<rect y="0" width="210" height="32" fill="#000" fill-opacity="0.18"/>' + T(105, 20, (pages.typeNames.join('  ·  ') || 'RÄTSEL').toUpperCase(), 4.4, { w: 700, fill: '#fff', a: 'middle' }));
   var fs = 25, tl = wrap(bk.opts.title, 186, fs * 1.25), y0 = art ? 66 : 118;
   if (tl.length > 3) { fs = 19; tl = wrap(bk.opts.title, 186, fs * 1.25); y0 = art ? 62 : 112; }
