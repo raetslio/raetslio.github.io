@@ -553,7 +553,7 @@
     cardBox.innerHTML = (lastPanes && lastPanes[cardKey === 'erinnerung' && adventVorbei() ? 'mail' : cardKey]) || '<p class="muted-note">Das ist auf diesem Gerät nicht verfügbar.</p>';
     if (cardKey === 'erinnerung' && window.RSREM) RSREM.mount();
   }
-  function render() { renderBody(); cardFill(); if (!user || (user && $('acct-captcha'))) capInit(); if (user) { loadPasskeys(); atoLoad(); mfaLoad(); qrLoad(); } }
+  function render() { renderBody(); cardFill(); if (window.RSKARTEN) setTimeout(RSKARTEN.restore, 0); if (!user || (user && $('acct-captcha'))) capInit(); if (user) { loadPasskeys(); atoLoad(); mfaLoad(); qrLoad(); } }
   /* Die Hilfe gibt es nur einmal (in #view-support). In den Einstellungen wird sie dorthin verschoben und vor jedem Neuzeichnen zurückgelegt. */
   var helpEl = null;
   function helpHome() {

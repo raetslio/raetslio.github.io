@@ -78,7 +78,7 @@
       this.disabled = true; var b = this; forward(em).then(function () { b.disabled = false; });
     };
     $('sc-clear').onclick = function () {
-      if (busy) return; if (window.RSKARTEN) RSKARTEN.close(); msgs = []; pending = null; sent = false; save();
+      if (busy) return; if (window.RSKARTEN) RSKARTEN.forget(); msgs = []; pending = null; sent = false; save();
       try { sessionStorage.removeItem(KEY); } catch (e) {}
       $('sc-log').textContent = ''; $('sc-mail').classList.add('hidden'); $('sc-email').value = ''; add('bot', HELLO);
     };
