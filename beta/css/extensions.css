@@ -809,13 +809,3 @@ html[data-theme="dark"] .sc-warn{background:#5a4a1c;color:#fff4d6}
 .sc-dlg-err:empty{display:none}
 .sc-dlg-row{display:flex;justify-content:flex-end;gap:8px}
 
-/* Sichere Einstellungskarten im KI-Support */
-.rs-karte{border:2px solid var(--primary);border-radius:16px;padding:14px;background:var(--surface-container-low);min-width:0}
-.rs-karte-kopf{display:flex;justify-content:space-between;align-items:center;gap:8px}
-.rs-karte-body{display:flex;flex-direction:column;gap:12px;min-width:0}
-.sc-log:has(.rs-karte){max-height:none}
-.sc-log>.rs-karte{flex:none;align-self:stretch}
-/* Weniger Leerraum zwischen den Teilen einer Karte */
-.rs-karte .panel-subblock{margin:0!important;padding:0!important;border:0!important;min-height:0!important}
-.rs-karte #acct-rem{gap:10px}
-.rs-karte-body{gap:8px}

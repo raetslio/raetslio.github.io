@@ -81,17 +81,7 @@
     /* Keine Antwort: Nachricht stehen lassen und gleich die Weiterleitung anbieten */
     if (!r || !r.ok) { var fehler = (r && r.error) || 'Das hat nicht geklappt.'; msgs.push({ role: 'assistant', content: fehler, err: 1 }); add('bot', fehler, 'warn'); save(); pending = { zus: 'Die KI hat nicht geantwortet.' }; askConsent(); return; }
     var m = { role: 'assistant', content: r.antwort }; msgs.push(m); answer(m); save();
-    if (r.karte) card(r.karte);
     if (r.weiterleiten) { pending = { zus: r.zusammenfassung || '' }; askConsent(); }
-  }
-  /* Die KI nennt nur den Kartennamen. Ohne Anmeldung gibt es keine Karte. */
-  function card(key) {
-    if (!(window.RSAUTH && RSAUTH.isLoggedIn && RSAUTH.isLoggedIn())) {
-      var d = add('bot', 'Zum Ändern von Einstellungen melde dich bitte zuerst an. ', 'info');
-      if (d) { var a = document.createElement('a'); a.href = '/beta/login/?next=%2Fsupport%2F'; a.textContent = 'Zur Anmeldung'; d.appendChild(a); }
-      return;
-    }
-    if (window.RSKARTEN) RSKARTEN.open(key);
   }
   /* Vor jeder Weiterleitung kommt eine Anklick-Frage: Erlauben oder Ablehnen. */
   function askConsent() {
@@ -128,7 +118,7 @@
       this.disabled = true; var b = this; forward(em).then(function () { b.disabled = false; });
     };
     $('sc-clear').onclick = function () {
-      if (busy) return; if (window.RSKARTEN) RSKARTEN.forget(); msgs = []; pending = null; sent = false; save();
+      if (busy) return; msgs = []; pending = null; sent = false; save();
       try { sessionStorage.removeItem(KEY); } catch (e) {}
       $('sc-log').textContent = ''; $('sc-mail').classList.add('hidden'); $('sc-email').value = ''; add('bot', HELLO);
     };

@@ -4,8 +4,8 @@
  "versions": [
   {
    "v": "27.0.0",
-   "note": "KI-Support: Antworten mit Daumen runter melden, KI-Hinweis",
-   "added": "2026-12-26T20:30:01Z"
+   "note": "KI-Support ohne Einstellungskarten",
+   "added": "2026-12-26T20:44:03Z"
   },
   {
    "v": "4.21.0",
