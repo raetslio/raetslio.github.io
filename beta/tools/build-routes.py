@@ -55,6 +55,6 @@ pathlib.Path('einstellungen').mkdir(exist_ok=True); pathlib.Path('einstellungen/
 for slug, (name, desc) in ROUTES.items():
     d = pathlib.Path(slug); d.mkdir(exist_ok=True); (d/'index.html').write_text(build(slug, name, desc), encoding='utf-8')
 # sitemap.xml
-urls = ''.join(f'  <url><loc>{BASE}/{s}/</loc></url>\n' for s in [*ROUTES, 'articles'] if s not in ('spiele', 'verlauf', 'support', 'loesen'))
+urls = ''.join(f'  <url><loc>{BASE}/{s}/</loc></url>\n' for s in ROUTES if s not in ('spiele', 'verlauf', 'support', 'loesen'))
 pathlib.Path('sitemap.xml').write_text('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + f'  <url><loc>{BASE}/</loc></url>\n' + urls + '</urlset>\n', encoding='utf-8')
 print('ok', len(ROUTES))

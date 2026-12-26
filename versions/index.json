@@ -4,8 +4,8 @@
  "versions": [
   {
    "v": "27.0.0",
-   "note": "Artikel erweitert, Knopf über Version",
-   "added": "2026-12-26T18:09:06Z"
+   "note": "Neue Seite Artikel (/articles)",
+   "added": "2026-12-26T20:01:28Z"
   },
   {
    "v": "4.21.0",
