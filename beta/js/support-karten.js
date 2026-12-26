@@ -2,7 +2,7 @@
    Felder der Einstellungen (mit Captcha, Bestätigung usw.). Eingaben gehen nie an die KI oder in den Chatverlauf. */
 (function () {
   var ACC = { profil: 'Profil', m_methods: 'Anmeldemethoden', m_pw: 'Passwort & E-Mail', m_extra: 'Zusätzliche Sicherheit', m_dev: 'Geräte', m_del: 'Konto löschen',
-    d_look: 'Design & Farbe', d_use: 'Bedienung', d_pers: 'Personalisierung', ab: 'Arbeitsblätter', erinnerung: 'Erinnerungen', einl: 'Einladen' };
+    d_look: 'Design & Farbe', d_use: 'Bedienung', d_pers: 'Personalisierung', ab: 'Arbeitsblätter', erinnerung: 'Erinnerungen', einl: 'Einladen', version: 'Version', abmelden: 'Abmelden' };
   var PUZ = { r_raetslio: ['settings-raetslio', 'Rätslio'], r_sudoku: ['settings-sudoku', 'Sudoku'], r_binoxxo: ['settings-binoxxo', 'Binoxxo'], r_mauer: ['settings-mauer', 'Zahlenmauer'],
     r_labyrinth: ['settings-labyrinth', 'Labyrinth'], r_magic: ['settings-magic', 'Magisches Quadrat'], r_hitori: ['settings-hitori', 'Hitori'], r_suchsel: ['settings-wortsuche', 'Suchsel'], r_escape: ['settings-escape', 'Escape'] };
   var card = null, moved = null, home = null, wasOpen = false;
