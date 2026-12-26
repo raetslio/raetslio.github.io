@@ -36,7 +36,7 @@
     }
     function size() {
       var d = window.devicePixelRatio || 1;
-      W = window.innerWidth; H = Math.max(window.innerHeight, (window.screen && window.screen.height) || 0);
+      var de = document.documentElement; W = de.clientWidth || window.innerWidth; /* innerWidth schrumpft beim Zoomen */ H = Math.max(de.clientHeight, window.innerHeight, (window.screen && window.screen.height) || 0);
       c.width = Math.round(W * d); c.height = Math.round(H * d); c.style.width = c.width / d + 'px'; c.style.height = c.height / d + 'px'; /* genau 1 Bildpunkt je Gerätepixel */
       g.setTransform(d, 0, 0, d, 0, 0);
       var n = Math.min(110, Math.max(28, Math.round(W * H / 6000)));
@@ -62,7 +62,8 @@
     }
     function geo() {
       var n = document.getElementById('rs-appnav'); if (!n || !n.getClientRects().length) return null;
-      var r = n.getBoundingClientRect();
+      /* Leiste relativ zur Zeichenfläche messen: stimmt auch beim Zoomen */
+      var a = n.getBoundingClientRect(), o = c.getBoundingClientRect(), r = { left: a.left - o.left, right: a.right - o.left, top: a.top - o.top, bottom: a.bottom - o.top, width: a.width, height: a.height };
       return { n: n, r: r, R: Math.min(parseFloat(getComputedStyle(n).borderTopLeftRadius) || 0, r.height / 2) };
     }
     function topY(q, x) { var d = Math.min(x - q.r.left, q.r.right - x); return d < q.R ? q.r.top + q.R - Math.sqrt(Math.max(0, q.R * q.R - (q.R - d) * (q.R - d))) : q.r.top; }
@@ -119,6 +120,11 @@
       }
       if (q) {
         cap(q);
+        /* Fläche der Leiste freiräumen: Flocken liegen nie über ihr */
+        var l = q.r.left, rt = q.r.right, tp = q.r.top, bt = q.r.bottom, R = q.R;
+        g.globalCompositeOperation = 'destination-out'; g.globalAlpha = 1; g.beginPath();
+        g.moveTo(l + R, tp); g.arcTo(rt, tp, rt, bt, R); g.arcTo(rt, bt, l, bt, R); g.arcTo(l, bt, l, tp, R); g.arcTo(l, tp, rt, tp, R); g.fill();
+        g.globalCompositeOperation = 'source-over';
         /* unter der Leiste schneit es weiter: eigene Flocken, die hinter der Leiste hervorkommen */
         var low = q.r.bottom, m = H - low > 8 ? Math.round(W * (H - low) / 6000) : 0;
         while (B.length < m) B.push(flake(low + Math.random() * (H - low)));

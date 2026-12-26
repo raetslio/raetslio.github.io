@@ -4,8 +4,8 @@
  "versions": [
   {
    "v": "27.0.0",
-   "note": "Schnee schärfer",
-   "added": "2026-12-26T21:14:35Z"
+   "note": "Schnee bleibt beim Zoomen hinter der Leiste",
+   "added": "2026-12-26T21:19:18Z"
   },
   {
    "v": "4.21.0",
