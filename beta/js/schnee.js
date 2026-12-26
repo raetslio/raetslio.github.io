@@ -37,7 +37,7 @@
     function size() {
       var d = window.devicePixelRatio || 1;
       W = window.innerWidth; H = Math.max(window.innerHeight, (window.screen && window.screen.height) || 0);
-      c.width = W * d; c.height = H * d; c.style.width = W + 'px'; c.style.height = H + 'px';
+      c.width = Math.round(W * d); c.height = Math.round(H * d); c.style.width = c.width / d + 'px'; c.style.height = c.height / d + 'px'; /* genau 1 Bildpunkt je Gerätepixel */
       g.setTransform(d, 0, 0, d, 0, 0);
       var n = Math.min(110, Math.max(28, Math.round(W * H / 6000)));
       while (F.length < n) F.push(flake());
@@ -70,12 +70,12 @@
       var n = q.n, P = 24, d = window.devicePixelRatio || 1, w = q.r.width, ch = q.R + P;
       if (cc.parentNode !== n) n.appendChild(cc);
       n.classList.add('rs-snowy');
-      cc.style.left = -n.clientLeft + 'px'; cc.style.top = (-n.clientTop - P) + 'px'; cc.style.width = w + 'px'; cc.style.height = ch + 'px';
+      cc.style.left = -n.clientLeft + 'px'; cc.style.top = (-n.clientTop - P) + 'px'; cc.style.width = Math.round(w * d) / d + 'px'; cc.style.height = Math.round(ch * d) / d + 'px';
       if (cc.width !== Math.round(w * d) || cc.height !== Math.round(ch * d)) { cc.width = Math.round(w * d); cc.height = Math.round(ch * d); }
       cg.setTransform(d, 0, 0, d, 0, 0); cg.clearRect(0, 0, w, ch);
       var loc = { r: { left: 0, right: w, top: P }, R: q.R }, N = h.length, i;
       var gr = cg.createLinearGradient(0, P - 14, 0, P + 9);
-      gr.addColorStop(0, '#ffffff'); gr.addColorStop(.55, '#eef4fa'); gr.addColorStop(1, '#bdd0e4');
+      gr.addColorStop(0, '#ffffff'); gr.addColorStop(.75, '#f7fafd'); gr.addColorStop(1, '#dce7f2');
       cg.fillStyle = gr; cg.beginPath();
       for (i = 3; i < N - 3; i++) cg.lineTo(i, topY(loc, i) - h[i]);
       /* Unterkante hängt ungleichmäßig leicht über den Rand */
@@ -91,9 +91,8 @@
         var x = k.getContext('2d');
         for (var i = 0; i < 7; i++) {
           var a = Math.random() * 6.28, q = i ? 4 + Math.random() * 10 : 0, px = 24 + Math.cos(a) * q, py = 24 + Math.sin(a) * q * .8;
-          var rr = i ? 4 + Math.random() * 6 : 12, gr = x.createRadialGradient(px, py, 0, px, py, rr);
-          gr.addColorStop(0, 'rgba(' + rgb + ',1)'); gr.addColorStop(.6, 'rgba(' + rgb + ',.85)'); gr.addColorStop(1, 'rgba(' + rgb + ',0)');
-          x.fillStyle = gr; x.fillRect(px - rr, py - rr, rr * 2, rr * 2);
+          var rr = i ? 3 + Math.random() * 4.5 : 9;
+          x.fillStyle = 'rgb(' + rgb + ')'; x.beginPath(); x.arc(px, py, rr, 0, 6.2832); x.fill(); /* harte Kante statt Verlauf, damit die Flocken scharf sind */
         }
         return k;
     });

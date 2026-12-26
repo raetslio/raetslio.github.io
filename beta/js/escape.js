@@ -153,13 +153,16 @@
       perms([], [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]);
       function fb(g, c) { var e = 0, m = 0; for (var a = 0; a < k; a++) { if (g[a] === c[a]) e++; else if (c.indexOf(g[a]) >= 0) m++; } return [e, m]; }
       var code = pick(r, all), cl = [], cand = all;
-      for (i = 0; i < 12 && cand.length > 1; i++) {
-        var g = pick(r, all), f = fb(g, code), nc = cand.filter(function (c) { var x = fb(g, c); return x[0] === f[0] && x[1] === f[1]; });
+      /* Zettel sammeln, bis nur noch ein Code passt. Ab dem 13. Versuch aus den noch passenden Codes, damit es sicher endet. Die Lösung steht nie auf einem Zettel. */
+      for (i = 0; cand.length > 1; i++) {
+        var g = pick(r, i < 12 ? all : cand);
+        if (g.join('') === code.join('')) continue;
+        var f = fb(g, code), nc = cand.filter(function (c) { var x = fb(g, c); return x[0] === f[0] && x[1] === f[1]; });
         if (nc.length < cand.length) { cl.push({ g: g, f: f }); cand = nc; }
       }
       var ans = code.join(''), out = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9].filter(function (z) { return code.indexOf(z) < 0; }).sort(function (a, b) { var f = function (z) { var z0 = cl.some(function (x) { return !x.f[0] && !x.f[1] && x.g.indexOf(z) >= 0; }); return z0 ? 2 : cl.some(function (x) { return x.g.indexOf(z) >= 0; }) ? 0 : 1; }; return f(a) - f(b); })[0];
       return { kind: 'text', ph: k + ' Ziffern', title: pick(r, ['Das Zahlenschloss', 'Der Tresor', 'Das Kombinationsschloss']), icon: 'safe',
-        story: 'Am Tresor hängen ' + k + ' Probierzettel eines Vorgängers. Jeder Zettel zeigt einen Versuch und wie viele Ziffern richtig sind. Im Code kommt keine Ziffer doppelt vor.',
+        story: 'Am Tresor hängen ' + cl.length + ' Probierzettel eines Vorgängers. Jeder Zettel zeigt einen Versuch und wie viele Ziffern richtig sind. Im Code kommt keine Ziffer doppelt vor.',
         clues: cl, check: numAns(ans).check, answer: ans,
         hints: ['Die Ziffer ' + out + ' kommt im Code nicht vor.', 'Die Ziffer ' + code[1] + ' kommt im Code vor.', 'Die erste Ziffer ist ' + code[0] + '.'] };
     },
