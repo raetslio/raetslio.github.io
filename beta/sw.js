@@ -7,7 +7,7 @@ const VERSION = 'beta-raetslio-v612';
 const APP_FILES = [
   './',
   'index.html',
-  'start/', 'raetslio/', 'sudoku/', 'suchsel/', 'binoxxo/', 'labyrinth/', 'hitori/', 'zahlenmauer/', 'magisches-quadrat/', 'heft/', 'spiele/', 'escape/', 'verlauf/', 'loesen/', 'articles/', 'support/', 'login/', 'einstellungen/', 'konto/',
+  'start/', 'raetslio/', 'sudoku/', 'suchsel/', 'binoxxo/', 'labyrinth/', 'hitori/', 'zahlenmauer/', 'magisches-quadrat/', 'heft/', 'spiele/', 'escape/', 'verlauf/', 'loesen/', 'support/', 'login/', 'einstellungen/', 'konto/',
   'app-body.html', 'manifest.webmanifest',
   'favicon.ico', 'icons/rl.ico', 'icons/rl-32.png', 'icons/rl-180.png', 'icons/maskottchen-teilen.png', 'icons/puenktchen-support-hell.svg', 'icons/version-27.svg', 'startbildschirm/icons/heim-180.png', 'startbildschirm/icons/heim-any-192.png', 'startbildschirm/icons/heim-any-512.png', 'icons/puenktchen-support-dunkel.svg', 'icons/rl-192.png', 'icons/rl-512.png', 'icons/icon.svg', 'icons/apple-touch-icon.png',
   'css/tokens.css', 'css/base.css', 'css/components.css', 'css/board.css', 'css/modals.css', 'css/extensions.css', 'css/fonts.css', 'css/sidebar.css', 'css/maskottchen.css', 'css/start.css', 'css/escape.css', 'css/heft-polish.css', 'css/redesign.css', 'css/polish.css',

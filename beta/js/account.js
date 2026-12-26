@@ -680,7 +680,6 @@
         ['mail', adventVorbei() ? 'Erinnerungen' : 'Erinnerungen &amp; E-Mails', ico('<path d="M6 9a6 6 0 0 1 12 0c0 6 2 7 2 7H4s2-1 2-7"/><path d="M10 20a2 2 0 0 0 4 0"/>'), 'Anmeldung &amp; Sicherheit'],
         ['einl', 'Einladen', ico('<circle cx="10" cy="8" r="4"/><path d="M3 21c0-3.9 3.1-7 7-7s7 3.1 7 7M18 8v6M15 11h6"/>'), 'Sonstiges'],
         ['support', 'Hilfe', ico('<circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.7.4-1 .9-1 1.7M12 17h.01"/>'), 'Sonstiges'],
-        ['artikel', 'Artikel', ico('<path d="M5 4h14v16H5zM8 8h8M8 12h8M8 16h5"/>'), 'Sonstiges'],
         ['version', 'Version', ico('<circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/>'), 'Sonstiges', '', window.RS_VERSION || '']
       ];
       /* Unterbereiche: [Schlüssel, Titel, Symbol, neue Karte davor?]. Leere Seiten werden nicht angezeigt. */
@@ -723,7 +722,7 @@
           if (s2[3]) navHtml += '<div class="acct-nav-group">' + s2[3] + '</div>';
           navHtml += '<div class="acct-nav-card' + (s2[4] ? ' acct-nav-' + s2[4] : '') + '">';
         }
-        navHtml += '<button type="button" class="acct-nav-btn" aria-current="' + (s2[0] === acctTab || s2[0] === parTab) + '" onclick="' + (s2[0] === 'artikel' ? 'location.href=\'/beta/articles/\'' : 'RSAUTH.tab(\'' + s2[0] + '\')') + '">' + s2[2] + '<span class="acct-nav-lbl">' + s2[1] + '</span>' + (s2[5] ? '<span class="acct-nav-val">' + esc(s2[5]) + '</span>' : '') + chev + '</button>';
+        navHtml += '<button type="button" class="acct-nav-btn" aria-current="' + (s2[0] === acctTab || s2[0] === parTab) + '" onclick="' + 'RSAUTH.tab(\'' + s2[0] + '\')' + '">' + s2[2] + '<span class="acct-nav-lbl">' + s2[1] + '</span>' + (s2[5] ? '<span class="acct-nav-val">' + esc(s2[5]) + '</span>' : '') + chev + '</button>';
       });
       navHtml += '</div><div class="acct-nav-out"><button type="button" class="btn btn-logout" onclick="RSAUTH.logout()">' + provIcon('logout') + '<span>Abmelden</span></button></div>';
       var topbar = '<div class="acct-topbar">' +

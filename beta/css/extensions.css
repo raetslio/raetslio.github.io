@@ -796,6 +796,18 @@ html[data-theme="dark"] .sc-warn{background:#5a4a1c;color:#fff4d6}
 .rs-ka-who>span:last-child{color:var(--on-surface-variant,#5c6468);font-size:.9rem}
 .sc-consent{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
 .sc-consent .btn{min-height:40px}
+.sc-log>.sc-down{flex:none;align-self:flex-start;width:32px;height:28px;margin:-5px 0 0 6px;padding:0;border:0;border-radius:8px;background:transparent;color:var(--on-surface-variant,#5c6468);display:flex;align-items:center;justify-content:center;cursor:pointer}
+.sc-log>.sc-down:hover{background:var(--surface-container-low,#eef1ef)}
+.sc-log>.sc-down.on{color:var(--primary,#3c5a6e);cursor:default}
+.sc-log>.sc-down.on svg{fill:currentColor;fill-opacity:.25}
+.sc-dlg{width:min(420px,calc(100vw - 32px));box-sizing:border-box;border:0;border-radius:20px;padding:20px;background:var(--surface-container-low,#eef1ef);color:var(--on-surface,#23272a);box-shadow:0 12px 40px rgba(0,0,0,.3)}
+.sc-dlg[open]{display:flex;flex-direction:column;gap:12px}
+.sc-dlg::backdrop{background:rgba(0,0,0,.45)}
+.sc-dlg h3,.sc-dlg p{margin:0}
+.sc-dlg textarea,.sc-dlg input{width:100%;box-sizing:border-box;resize:vertical}
+.sc-dlg-err{color:#c0392b}
+.sc-dlg-err:empty{display:none}
+.sc-dlg-row{display:flex;justify-content:flex-end;gap:8px}
 
 /* Sichere Einstellungskarten im KI-Support */
 .rs-karte{border:2px solid var(--primary);border-radius:16px;padding:14px;background:var(--surface-container-low);min-width:0}

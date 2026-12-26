@@ -3,12 +3,61 @@
   function $(i) { return document.getElementById(i); }
   var KEY = 'rs_chat_v1', msgs = [], busy = false, pending = null, sent = false;
   var HELLO = 'Hallo, ich bin Pünktchen, der KI-Support von Rätslio. Wobei kann ich dir helfen?';
-  function save() { try { sessionStorage.setItem(KEY, JSON.stringify(msgs.slice(-30))); } catch (e) {} }
+  function save() { try { sessionStorage.setItem(KEY, JSON.stringify(msgs.slice(-100))); } catch (e) {} }
   function add(role, text, kind) {
     var log = $('sc-log'); if (!log) return;
     var d = document.createElement('div'); d.className = 'sc-m sc-' + role + (kind ? ' sc-' + kind : ''); d.textContent = text;
     log.appendChild(d); log.scrollTop = log.scrollHeight; try { d.scrollIntoView({ block: 'nearest' }); } catch (e) {}
     return d;
+  }
+  /* Daumen nach unten unter jeder KI-Antwort: Grund erfragen, dann ganzen Verlauf an den Support senden */
+  var DAUMEN = '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 14V2"/><path d="M9 18.12 10 14H4.17a2 2 0 0 1-1.92-2.56l2.33-8A2 2 0 0 1 6.5 2H20a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2h-2.76a2 2 0 0 0-1.79 1.11L12 22a3.13 3.13 0 0 1-3-3.88Z"/></svg>';
+  function answer(m) {
+    add('bot', m.content, m.err ? 'warn' : '');
+    var log = $('sc-log'); if (!log || m.err) return;
+    var b = document.createElement('button'); b.type = 'button'; b.className = 'sc-down'; b.innerHTML = DAUMEN;
+    mark(b, m.bad); b.onclick = function () { if (!m.bad && !busy) rate(m, b); };
+    log.appendChild(b); log.scrollTop = log.scrollHeight;
+  }
+  function mark(b, bad) {
+    var t = bad ? 'Als schlecht gemeldet' : 'Antwort als schlecht markieren';
+    b.classList.toggle('on', !!bad); b.title = t; b.setAttribute('aria-label', t); b.setAttribute('aria-pressed', bad ? 'true' : 'false');
+  }
+  function report(m, grund, max) {
+    var lines = msgs.map(function (x) { var l = (x.role === 'user' ? 'Nutzer: ' : 'KI: ') + x.content; return x === m ? l.toUpperCase() : l; });
+    var head = 'Schlechte KI-Antwort (Daumen runter)\n\nGrund: ' + (grund || 'Kein Grund angegeben.') + '\n\nVerlauf (bemängelte Antwort in Großbuchstaben):\n';
+    var full = head + lines.join('\n\n');
+    if (full.length <= max) return full;
+    /* Kürzen: der Verlauf endet bei der bemängelten Antwort, ältestes fällt weg */
+    return head + '[gekürzt] ' + lines.slice(0, msgs.indexOf(m) + 1).join('\n\n').slice(-(max - head.length - 10));
+  }
+  function rate(m, btn) {
+    var authed = !!(window.RSAUTH && RSAUTH.isLoggedIn && RSAUTH.isLoggedIn());
+    var d = document.createElement('dialog'); d.className = 'sc-dlg'; d.setAttribute('aria-labelledby', 'sc-dlg-h');
+    d.innerHTML = '<h3 id="sc-dlg-h">Antwort als schlecht markieren</h3>'
+      + '<textarea class="input-control" rows="4" maxlength="1000" placeholder="Was war an der Antwort schlecht? (freiwillig)" aria-label="Grund"></textarea>'
+      + (authed ? '' : '<input class="input-control" type="email" autocomplete="email" maxlength="200" placeholder="Deine E-Mail-Adresse" aria-label="Deine E-Mail-Adresse">')
+      + '<p class="muted-note">Beim Senden geht der gesamte Chatverlauf zusammen mit deiner Begründung an den Support, um die Antworten zu verbessern.</p>'
+      + '<p class="sc-dlg-err" role="alert"></p>'
+      + '<div class="sc-dlg-row"><button type="button" class="btn btn-sm sc-dlg-no">Abbrechen</button><button type="button" class="btn btn-sm sc-dlg-yes">Senden</button></div>';
+    document.body.appendChild(d);
+    function close() { if (d.open) d.close(); d.remove(); }
+    d.addEventListener('cancel', function () { setTimeout(close, 0); });
+    d.querySelector('.sc-dlg-no').onclick = close;
+    var send = d.querySelector('.sc-dlg-yes');
+    send.onclick = async function () {
+      var err = d.querySelector('.sc-dlg-err'), mail = d.querySelector('input'), grund = d.querySelector('textarea').value.trim();
+      if (!window.RSAUTH || !RSAUTH.supportPost) { err.textContent = 'Der Support ist gerade nicht erreichbar.'; return; }
+      send.disabled = true; err.textContent = '';
+      var extra = { email: mail ? mail.value.trim() : '', hp: '' };
+      var r = await RSAUTH.supportPost('other', report(m, grund, 30000), 'KI-Support (Daumen runter)', extra);
+      /* Ältere Support-Funktion erlaubt nur 4000 Zeichen */
+      if (!r.ok && /zu lang/.test(r.text || '')) r = await RSAUTH.supportPost('other', report(m, grund, 4000), 'KI-Support (Daumen runter)', extra);
+      if (!r.ok) { send.disabled = false; err.textContent = r.text || 'Das Senden hat nicht geklappt.'; return; }
+      m.bad = 1; save(); mark(btn, 1); close();
+      add('bot', '✓ Danke! Deine Rückmeldung wurde an den Support gesendet.', 'ok');
+    };
+    d.showModal();
   }
   function transcript() {
     var t = msgs.map(function (m) { return (m.role === 'user' ? 'Nutzer: ' : 'KI: ') + m.content; }).join('\n');
@@ -30,8 +79,8 @@
     var r = await RSAUTH.chatPost(msgs.map(function (m) { return { role: m.role, content: m.content }; }));
     if (wait) wait.remove(); busy = false; $('sc-send').disabled = false;
     /* Keine Antwort: Nachricht stehen lassen und gleich die Weiterleitung anbieten */
-    if (!r || !r.ok) { var fehler = (r && r.error) || 'Das hat nicht geklappt.'; msgs.push({ role: 'assistant', content: fehler }); add('bot', fehler, 'warn'); save(); pending = { zus: 'Die KI hat nicht geantwortet.' }; askConsent(); return; }
-    msgs.push({ role: 'assistant', content: r.antwort }); add('bot', r.antwort); save();
+    if (!r || !r.ok) { var fehler = (r && r.error) || 'Das hat nicht geklappt.'; msgs.push({ role: 'assistant', content: fehler, err: 1 }); add('bot', fehler, 'warn'); save(); pending = { zus: 'Die KI hat nicht geantwortet.' }; askConsent(); return; }
+    var m = { role: 'assistant', content: r.antwort }; msgs.push(m); answer(m); save();
     if (r.karte) card(r.karte);
     if (r.weiterleiten) { pending = { zus: r.zusammenfassung || '' }; askConsent(); }
   }
@@ -69,7 +118,7 @@
   function init() {
     var s = $('sc-send'); if (!s || s._i) return; s._i = 1;
     try { msgs = JSON.parse(sessionStorage.getItem(KEY) || '[]') || []; } catch (e) { msgs = []; }
-    add('bot', HELLO); msgs.forEach(function (m) { add(m.role === 'user' ? 'user' : 'bot', m.content); });
+    add('bot', HELLO); msgs.forEach(function (m) { if (m.role === 'user') add('user', m.content); else answer(m); });
     s.onclick = function () { ask($('sc-text').value); };
     $('sc-text').addEventListener('keydown', function (e) { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); ask(this.value); } });
     $('sc-text').addEventListener('input', grow);
