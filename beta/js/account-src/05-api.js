@@ -268,6 +268,12 @@
     },
     isLoggedIn: function () { return !!user; },
     cardRender: function (key, box) { cardKey = key; cardBox = box; msg(''); render(); },
+    /* Andere offene Karte wird benutzt: nur nachladen, was leer ist; Eingaben bleiben stehen */
+    cardFocus: function (key, box) {
+      cardKey = key; cardBox = box;
+      var cap = $('acct-captcha'); if (cap) { cap.innerHTML = ''; capInit(); }
+      if (Array.prototype.some.call(box.querySelectorAll('div[id]'), function (d) { return d !== cap && !d.firstChild; })) { loadPasskeys(); atoLoad(); mfaLoad(); qrLoad(); if (key === 'erinnerung' && window.RSREM) RSREM.mount(); }
+    },
     cardEnd: function () { cardKey = ''; cardBox = null; },
     kaPick: function (i) { kaSel = i; msg(''); render(); },
     kaBack: function () { kaSel = -1; msg(''); render(); },

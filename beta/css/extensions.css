@@ -803,4 +803,3 @@ html[data-theme="dark"] .sc-warn{background:#5a4a1c;color:#fff4d6}
 .rs-karte-body{display:flex;flex-direction:column;gap:12px;min-width:0}
 .sc-log:has(.rs-karte){max-height:none}
 .sc-log>.rs-karte{flex:none;align-self:stretch}
-.sc-log>.rs-karte-wieder{flex:none;align-self:flex-start}
