@@ -348,6 +348,7 @@
           if (s2[3]) navHtml += '<div class="acct-nav-group">' + s2[3] + '</div>';
           navHtml += '<div class="acct-nav-card' + (s2[4] ? ' acct-nav-' + s2[4] : '') + '">';
         }
+        if (s2[0] === 'version') navHtml += '<a class="acct-nav-btn" href="/beta/articles/" style="text-decoration:none">' + ico('<path d="M5 4h14v16H5zM8 8h8M8 12h8M8 16h5"/>') + '<span class="acct-nav-lbl">Artikel</span>' + chev + '</a>';
         navHtml += '<button type="button" class="acct-nav-btn" aria-current="' + (s2[0] === acctTab || s2[0] === parTab) + '" onclick="' + 'RSAUTH.tab(\'' + s2[0] + '\')' + '">' + s2[2] + '<span class="acct-nav-lbl">' + s2[1] + '</span>' + (s2[5] ? '<span class="acct-nav-val">' + esc(s2[5]) + '</span>' : '') + chev + '</button>';
       });
       navHtml += '</div><div class="acct-nav-out"><button type="button" class="btn btn-logout" onclick="RSAUTH.logout()">' + provIcon('logout') + '<span>Abmelden</span></button></div>';
