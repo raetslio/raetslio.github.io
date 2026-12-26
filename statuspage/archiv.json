@@ -1,5 +1,25 @@
 {
-  "vorfaelle": {},
+  "vorfaelle": {
+    "2026-12-26-ki-ausfall": {
+      "atlassianId": "1rcxw7gmq073",
+      "pruefsumme": "2206ec296460c89f8609e68d8a6bc03043340976d83f0c471e98ed0b7ef8e20a",
+      "status": "resolved",
+      "titel": "KI-Funktionen antworteten nicht",
+      "bereiche": [
+        "Support",
+        "Suchsel",
+        "BETA"
+      ],
+      "betroffen": "27.0.0 (BETA) und der öffentlichen Version",
+      "nurBeta": false,
+      "oeffentlichBeiBehebung": null,
+      "komponenten": {
+        "hw63j6mm8py6": "operational",
+        "l8hfvrzqb4l9": "operational",
+        "dl92jjfhp924": "operational"
+      }
+    }
+  },
   "bereiche": [
     "2FA",
     "BETA",
@@ -25,7 +45,19 @@
     "Verläufe",
     "Zahlenmauer"
   ],
-  "alle": [],
+  "alle": [
+    {
+      "atlassianId": "1rcxw7gmq073",
+      "titel": "KI-Funktionen antworteten nicht",
+      "status": "resolved",
+      "erstellt": "2026-12-26T14:33:38.840Z",
+      "bereiche": [
+        "Suchsel",
+        "Support",
+        "BETA"
+      ]
+    }
+  ],
   "geloescht": [
     "2026-12-24-test",
     "2026-12-25-test-beta",
