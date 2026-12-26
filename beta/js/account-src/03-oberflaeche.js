@@ -169,7 +169,17 @@
       '<p class="muted-note" style="text-align:center;font-size:.8rem">Auf diesem Gerät werden nur Name, E-Mail und Profilbild gespeichert, nie dein Passwort.</p>';
     body.innerHTML = h;
   }
-  function render() { renderBody(); if (!user || (user && $('acct-captcha'))) capInit(); if (user) { loadPasskeys(); atoLoad(); mfaLoad(); qrLoad(); } }
+  /* Sichere Karte im KI-Support: zeigt einen Einstellungsbereich und wird bei jedem Neuzeichnen mit aufgebaut */
+  var cardKey = '', cardBox = null, lastPanes = null;
+  function cardFill() {
+    if (!cardKey) return;
+    var konto = document.body.classList.contains('rs-konto'), am = $('acct-modal'), body = $('acct-body');
+    if (!user || !cardBox || !cardBox.isConnected || (konto ? acctTab !== 'support' : am && am.getAttribute('data-open') === 'true')) { if (window.RSKARTEN) RSKARTEN.close(); return; }
+    if (!konto && body) body.innerHTML = ''; /* keine doppelten Feld-IDs */
+    cardBox.innerHTML = (lastPanes && lastPanes[cardKey === 'erinnerung' && adventVorbei() ? 'mail' : cardKey]) || '<p class="muted-note">Das ist auf diesem Gerät nicht verfügbar.</p>';
+    if (cardKey === 'erinnerung' && window.RSREM) RSREM.mount();
+  }
+  function render() { renderBody(); cardFill(); if (!user || (user && $('acct-captcha'))) capInit(); if (user) { loadPasskeys(); atoLoad(); mfaLoad(); qrLoad(); } }
   /* Die Hilfe gibt es nur einmal (in #view-support). In den Einstellungen wird sie dorthin verschoben und vor jedem Neuzeichnen zurückgelegt. */
   var helpEl = null;
   function helpHome() {
@@ -281,6 +291,7 @@
         version: (function () { var U = window.RSUPD; var mj = parseInt(window.RS_VERSION, 10) || 0; return '<div class="upd-hero">' + (mj ? '<img class="upd-logo" src="/beta/icons/version-' + mj + '.svg" alt="" width="140" height="140" onerror="this.remove()"><div class="upd-name">Rätslio ' + mj + '</div>' : '') + '<div class="upd-num">Version ' + esc(window.RS_VERSION || '') + '</div><div class="upd-st" id="upd-st">' + (U ? U.statusText() : '') + '</div></div><div class="upd-list"><button type="button" class="upd-btn" id="upd-b1" onclick="RSUPD.checkUi()"><span>Nach Update suchen</span><svg class="icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 11a8 8 0 0 0-14-4M4 5v4h4M4 13a8 8 0 0 0 14 4M20 19v-4h-4"/></svg></button><div class="upd-sep"></div><button type="button" class="upd-btn' + (U && U.isNewer() ? ' on' : '') + '" id="upd-b2" onclick="RSUPD.updateUi()"><span>Jetzt aktualisieren</span><svg class="icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7 11l5 5 5-5M5 20h14"/></svg></button></div><p class="upd-hint" id="upd-hint">' + (U ? U.hintText() : '') + '</p><div class="upd-list"><button type="button" class="upd-btn" onclick="rsBetaTap(this)"><span>Beta-Version</span></button></div>'; })()
       };
       flatMode = false;
+      lastPanes = panes;
       var ico = function (d) { return '<svg class="icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + d + '</svg>'; };
       var secs = [
         ['profil', 'Profil', ico('<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-8 8-8s8 3.6 8 8"/>'), '', 'pgrp'],

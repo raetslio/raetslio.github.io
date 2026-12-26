@@ -1,7 +1,7 @@
 /* Rätslio? – Service Worker (Offline-Nutzung)
    Diese Datei muss im Hauptordner neben index.html liegen und "sw.js" heißen.
    Bei Änderungen an der App die Versionsnummer erhöhen, dann wird der Zwischenspeicher erneuert. */
-const VERSION = 'beta-raetslio-v599';
+const VERSION = 'beta-raetslio-v600';
 
 /* Alle Dateien der App: werden bei der Installation geladen, damit sie offline bereitstehen. */
 const APP_FILES = [
@@ -20,7 +20,7 @@ const APP_FILES = [
   'js/print/print-extra.js', 'js/print/solution-link.js', 'js/heft/heft-loesung.js', 'js/vendor/qrcode.js', 'js/loesen.js', 'js/puzzles/sudoku-notes.js', 'js/puzzles/sudoku-motion.js', 'js/print/pdf-export.js',
   'js/history/print-history.js', 'js/history/play-history.js', 'js/history/share.js', 'js/history/extras.js',
   'js/puzzles/new-puzzles-logic.js', 'js/puzzles/new-puzzles-online.js', 'js/puzzles/new-puzzles-print.js', 'js/puzzles/raetslio-logic.js', 'js/puzzles/raetslio-online.js', 'js/puzzles/new-puzzles-registry.js', 'js/rs-zoom.js',
-  'js/escape.js', 'js/modes-init.js', 'js/pwa.js', 'js/rs-home.js', 'js/start.js', 'js/version.js', 'js/reminders.js', 'js/update-check.js', 'js/support-chat.js', 'js/stats.js', 'js/nav-config.js', 'js/favorit.js', 'js/app-menu.js', 'js/offline.js', 'js/account-utils.js', 'js/account.js'
+  'js/escape.js', 'js/modes-init.js', 'js/pwa.js', 'js/rs-home.js', 'js/start.js', 'js/version.js', 'js/reminders.js', 'js/update-check.js', 'js/support-chat.js', 'js/support-karten.js', 'js/stats.js', 'js/nav-config.js', 'js/favorit.js', 'js/app-menu.js', 'js/offline.js', 'js/account-utils.js', 'js/account.js'
 ];
 
 self.addEventListener('install', (event) => {

@@ -796,3 +796,8 @@ html[data-theme="dark"] .sc-warn{background:#5a4a1c;color:#fff4d6}
 .rs-ka-who>span:last-child{color:var(--on-surface-variant,#5c6468);font-size:.9rem}
 .sc-consent{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
 .sc-consent .btn{min-height:40px}
+
+/* Sichere Einstellungskarten im KI-Support */
+.rs-karte{border:2px solid var(--primary);border-radius:16px;padding:14px;background:var(--surface-container-low);min-width:0}
+.rs-karte-kopf{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.rs-karte-body{display:flex;flex-direction:column;gap:12px;min-width:0}

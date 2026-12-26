@@ -212,7 +212,7 @@
       try { c = await sb.auth.signInWithPassword({ email: user.email, password: pw, options: capOpt() }); } catch (x) { c = { error: x }; } finally { otpGate = false; }
       capReset();
       if (c.error) { msg(err(c.error), 'error'); return; }
-      mailNew = e; mailStage = 'send'; secOpen.sec = true; acctTab = 'm_pw'; render(); msg('');
+      mailNew = e; mailStage = 'send'; secOpen.sec = true; if (!cardKey) acctTab = 'm_pw'; render(); msg('');
       if (!capOn()) RSAUTH.mailSendCode();
     },
     mailSendCode: async function () {
@@ -267,6 +267,8 @@
       try { var r = await sb.functions.invoke('user-push', { body: Object.assign({ action: action }, body || {}) }); if (r.error) return { ok: false, error: 'Keine Verbindung zum Server.' }; return r.data || { ok: false }; } catch (e) { return { ok: false, error: 'Keine Verbindung zum Server.' }; }
     },
     isLoggedIn: function () { return !!user; },
+    cardRender: function (key, box) { cardKey = key; cardBox = box; msg(''); render(); },
+    cardEnd: function () { cardKey = ''; cardBox = null; },
     kaPick: function (i) { kaSel = i; msg(''); render(); },
     kaBack: function () { kaSel = -1; msg(''); render(); },
     kaOther: function () { kaSkip = true; kaSel = -1; kaEdit = false; msg(''); render(); },
