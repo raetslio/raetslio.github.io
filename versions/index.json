@@ -4,8 +4,8 @@
  "versions": [
   {
    "v": "27.0.0",
-   "note": "Alle Einstellungskarten bleiben offen",
-   "added": "2026-12-26T09:10:43Z"
+   "note": "Jede Einstellung hat ihre eigene Karte",
+   "added": "2026-12-26T14:04:49Z"
   },
   {
    "v": "4.21.0",

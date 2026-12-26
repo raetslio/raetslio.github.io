@@ -176,7 +176,7 @@
     var konto = document.body.classList.contains('rs-konto'), am = $('acct-modal'), body = $('acct-body');
     if (!user || !cardBox || !cardBox.isConnected || (konto ? acctTab !== 'support' : am && am.getAttribute('data-open') === 'true')) { if (window.RSKARTEN) RSKARTEN.close(); return; }
     if (!konto && body) body.innerHTML = ''; /* keine doppelten Feld-IDs */
-    cardBox.innerHTML = (lastPanes && lastPanes[cardKey === 'erinnerung' && adventVorbei() ? 'mail' : cardKey]) || '<p class="muted-note">Das ist auf diesem Gerät nicht verfügbar.</p>';
+    cardBox.innerHTML = (lastPanes && window.RSKARTEN && RSKARTEN.part(cardKey, lastPanes, adventVorbei())) || '<p class="muted-note">Das ist auf diesem Gerät nicht verfügbar.</p>';
     if (cardKey === 'erinnerung' && window.RSREM) RSREM.mount();
   }
   function render() { renderBody(); cardFill(); if (window.RSKARTEN) setTimeout(RSKARTEN.restore, 0); if (!user || (user && $('acct-captcha'))) capInit(); if (user) { loadPasskeys(); atoLoad(); mfaLoad(); qrLoad(); } }
@@ -292,6 +292,10 @@
       };
       flatMode = false;
       lastPanes = panes;
+      /* Einzelne Einstellungen als eigene Teile für die Karten im KI-Support */
+      Object.assign(panes, { d_theme: themeBlock(), d_accent: accentBlock(), d_font: fontBlock(), d_num: numBlock(), d_motion: motionBlock(), d_view: viewBlock(), d_fav: favBlock(), d_bar: barPickBlock(),
+        p_mail: mailBlock ? mailNotice + mailBlock : '', p_pw: pwBlock, p_link: methodsBlock().replace(pkBlock(), '').replace('<div id="acct-qrm" style="margin-top:12px"></div>', ''),
+        p_passkey: pkBlock(), p_qr: '<div id="acct-qrm"></div>', p_mfa: '<div id="acct-mfabox"></div>', p_ato: '<div class="panel-subblock" id="acct-atobox"></div>' });
       panes.abmelden = '<button type="button" class="btn btn-logout" onclick="RSAUTH.logout()">' + provIcon('logout') + '<span>Abmelden</span></button>'; /* nur für die Karte im KI-Support */
       var ico = function (d) { return '<svg class="icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + d + '</svg>'; };
       var secs = [
