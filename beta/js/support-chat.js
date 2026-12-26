@@ -29,7 +29,8 @@
     var wait = add('bot', 'Pünktchen schreibt …', 'wait');
     var r = await RSAUTH.chatPost(msgs.map(function (m) { return { role: m.role, content: m.content }; }));
     if (wait) wait.remove(); busy = false; $('sc-send').disabled = false;
-    if (!r || !r.ok) { msgs.pop(); var log = $('sc-log'); if (log && log.lastChild) log.lastChild.remove(); add('bot', (r && r.error) || 'Das hat nicht geklappt. Bitte versuche es erneut.', 'warn'); $('sc-text').value = text; return; }
+    /* Keine Antwort: Nachricht stehen lassen und gleich die Weiterleitung anbieten */
+    if (!r || !r.ok) { var fehler = (r && r.error) || 'Das hat nicht geklappt.'; msgs.push({ role: 'assistant', content: fehler }); add('bot', fehler, 'warn'); save(); pending = { zus: 'Die KI hat nicht geantwortet.' }; askConsent(); return; }
     msgs.push({ role: 'assistant', content: r.antwort }); add('bot', r.antwort); save();
     if (r.karte) card(r.karte);
     if (r.weiterleiten) { pending = { zus: r.zusammenfassung || '' }; askConsent(); }

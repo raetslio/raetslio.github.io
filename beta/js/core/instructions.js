@@ -3,7 +3,8 @@
    Eine einzige Textquelle für die Anzeige im Spiel und für den Druck.
    ====================================================================== */
 
-function getSudokuRules(size, subR, subC) {
+/* forPrint: auf dem Arbeitsblatt ohne die Bedienung am Bildschirm */
+function getSudokuRules(size, subR, subC, forPrint) {
   var hasBoxes = subR > 1 && subC > 1;
   var rules = [
     `Ziel: Fülle jedes leere Feld mit einer Zahl von 1 bis ${size}. Die vorgegebenen Zahlen bleiben stehen.`,
@@ -14,11 +15,11 @@ function getSudokuRules(size, subR, subC) {
   } else {
     rules.push(`Hier gibt es keine Blöcke, nur Zeilen und Spalten zählen (${size} lässt sich nicht in gleich große Blöcke teilen).`);
   }
-  rules.push('Bedienung: Tippe ein Feld an und wähle dann die Zahl im Zahlenfeld. Am Computer kannst du die Zahl auch tippen und mit den Pfeiltasten das Feld wechseln.');
+  if (!forPrint) rules.push('Bedienung: Tippe ein Feld an und wähle dann die Zahl im Zahlenfeld. Am Computer kannst du die Zahl auch tippen und mit den Pfeiltasten das Feld wechseln.');
   return rules;
 }
 
-function getWsRules(size, umlautDirect, dirs) {
+function getWsRules(size, umlautDirect, dirs, forPrint) {
   var dirNames = [];
   if (dirs.h) dirNames.push('waagerecht');
   if (dirs.v) dirNames.push('senkrecht');
@@ -31,6 +32,6 @@ function getWsRules(size, umlautDirect, dirs) {
   return [
     `Ziel: Finde alle Wörter aus der Liste im ${size}×${size}-Buchstabengitter.`,
     `Die Wörter laufen ${dirText}${dirs.r ? ' und können auch rückwärts geschrieben sein' : ' und sind immer von vorn nach hinten lesbar'}.`,
-    `Bedienung: Tippe den ersten Buchstaben eines Wortes an und danach den letzten Buchstaben. Das Wort wird dann markiert und in der Liste durchgestrichen. ${umlautText}`
+    forPrint ? `Markiere jedes gefundene Wort im Gitter und streiche es in der Liste durch. ${umlautText}` : `Bedienung: Tippe den ersten Buchstaben eines Wortes an und danach den letzten Buchstaben. Das Wort wird dann markiert und in der Liste durchgestrichen. ${umlautText}`
   ];
 }

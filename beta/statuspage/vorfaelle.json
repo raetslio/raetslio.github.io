@@ -11,6 +11,22 @@
     {
       "id": "2026-12-25-hilfe-ohne-anmeldung",
       "loeschen": true
+    },
+    {
+      "id": "2026-12-26-ki-ausfall",
+      "art": "fehler",
+      "titel": "KI-Funktionen antworteten nicht",
+      "status": "resolved",
+      "auswirkung": "minor",
+      "bereiche": [
+        "Support",
+        "Suchsel",
+        "BETA"
+      ],
+      "bereichStatus": "partial_outage",
+      "beschreibung": "Am 26.12.2026 antworteten die KI-Funktionen nicht, weil der KI-Dienst unsere Anfragen abgelehnt hat. Betroffen waren der KI-Support Pünktchen in der BETA und das Erzeugen von Suchsel-Wörtern per KI in der normalen Version und in der BETA. Der Fehler ist in beiden gelöst.",
+      "betroffen": "27.0.0 (BETA) und der öffentlichen Version",
+      "nurBeta": false
     }
   ]
 }

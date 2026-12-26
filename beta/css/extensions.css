@@ -803,3 +803,7 @@ html[data-theme="dark"] .sc-warn{background:#5a4a1c;color:#fff4d6}
 .rs-karte-body{display:flex;flex-direction:column;gap:12px;min-width:0}
 .sc-log:has(.rs-karte){max-height:none}
 .sc-log>.rs-karte{flex:none;align-self:stretch}
+/* Weniger Leerraum zwischen den Teilen einer Karte */
+.rs-karte .panel-subblock{margin:0!important;padding:0!important;border:0!important;min-height:0!important}
+.rs-karte #acct-rem{gap:10px}
+.rs-karte-body{gap:8px}

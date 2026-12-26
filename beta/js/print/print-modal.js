@@ -233,10 +233,10 @@ function buildA4SvgString(sheetType, includeGhostGuides) {
 
   curY += 5.0;
 
-  /* Instructions (Requirement 8: exact same text as online game mode!) */
+  /* Instructions (Regeln wie im Spiel, Bedienung für Papier) */
   var instrList = appState.mode === 'sudoku'
-    ? getSudokuRules(appState.sudoku.size, appState.sudoku.subR, appState.sudoku.subC)
-    : getWsRules(appState.ws.size, appState.ws.umlautDirect, appState.ws.dirs);
+    ? getSudokuRules(appState.sudoku.size, appState.sudoku.subR, appState.sudoku.subC, true)
+    : getWsRules(appState.ws.size, appState.ws.umlautDirect, appState.ws.dirs, true);
 
   var instrPt = p.instrPt;
   var instrMm = instrPt * 0.3528;
