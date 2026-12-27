@@ -63,7 +63,7 @@
     var b = $('ls-torch-btn'), t = track(), can = false; if (!b) return;
     try { can = !!(t && t.getCapabilities && t.getCapabilities().torch); } catch (e) {}
     b.classList.toggle('hidden', !can);
-    b.textContent = torch ? 'Taschenlampe aus' : 'Taschenlampe an'; b.setAttribute('aria-pressed', String(torch));
+    var label = torch ? 'Taschenlampe aus' : 'Taschenlampe an'; b.setAttribute('aria-label', label); b.setAttribute('title', label); b.setAttribute('aria-pressed', String(torch));
   }
   function toggleTorch() {
     var t = track(), on = !torch; if (!t) return;
