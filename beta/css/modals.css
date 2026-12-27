@@ -335,14 +335,19 @@ body.rs-login #rs-copy { position: static; margin-top: auto; flex: none; padding
 .ls-cam-idle { color: var(--on-surface-variant); font-size: 0.9rem; padding: var(--space-md); text-align: center; }
 /* Taschenlampe: runder Knopf wie im Kontrollzentrum; bei eingeschaltetem Licht sind die Farben umgekehrt */
 .ls-row .ls-torch { width: 48px; height: 48px; min-width: 48px; padding: 0; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; background: #fff; color: #000; border: 1px solid var(--outline); }
-.ls-row .ls-torch { touch-action: manipulation; -webkit-tap-highlight-color: transparent; transition: transform .1s; }
-.ls-row .ls-torch:active { transform: scale(.92); }
+.ls-row .ls-torch { position: relative; touch-action: manipulation; -webkit-tap-highlight-color: transparent; transition: none; }
+.ls-row .ls-torch:active { transform: none; }
 .ls-torch svg { height: 32px; width: auto; }
-.ls-knob { transition: transform .2s ease-out; }
-.ls-torch[aria-pressed="true"] .ls-knob { transform: translateY(-11.6px); }
-@media (prefers-reduced-motion: reduce) { .ls-knob, .ls-row .ls-torch { transition: none; } }
+.ls-knob { position: absolute; left: 50%; top: 50%; width: 3.2px; height: 3.2px; margin: 1.3px 0 0 -1.6px; border-radius: 50%; background: currentColor; transform: translateZ(0); transition: transform .25s ease-in-out; will-change: transform; }
+.ls-torch[aria-pressed="true"] .ls-knob { transform: translate3d(0, -4px, 0); }
+@media (prefers-reduced-motion: reduce) { .ls-knob { transition: none; } }
 .ls-row .ls-torch[aria-pressed="true"], html[data-theme="dark"] .ls-row .ls-torch { background: #000; color: #fff; }
 html[data-theme="dark"] .ls-row .ls-torch[aria-pressed="true"] { background: #fff; color: #000; }
+/* Kamera-Knopf: gleiche Optik wie die Taschenlampe */
+.ls-row .ls-cambtn { width: 48px; height: 48px; min-width: 48px; padding: 0; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; background: #fff; color: #000; border: 1px solid var(--outline); transform: none; transition: none; touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+.ls-cambtn svg { width: 28px; height: auto; }
+.ls-row .ls-cambtn[aria-pressed="true"], html[data-theme="dark"] .ls-row .ls-cambtn { background: #000; color: #fff; }
+html[data-theme="dark"] .ls-row .ls-cambtn[aria-pressed="true"] { background: #fff; color: #000; }
 .ls-sheet { display: block; width: 100%; max-width: 620px; height: auto; margin: 0 auto var(--space-md); background: #fff; border: 1px solid var(--outline); border-radius: 6px; }
 html.rs-no-loesen #tab-loesen, html.rs-no-loesen .st-tile[data-key="loesen"], html.rs-no-loesen .rs-am-item[data-page="loesen"], html.rs-no-loesen #rs-appnav button[data-tab="loesen"], html.rs-no-loesen #loesen-guide-box, html.rs-no-loesen #print-with-solution-wrap { display: none !important; }
 html.rs-anon-loesen #rs-appnav, html.rs-anon-loesen #rs-appmore, html.rs-anon-loesen #rs-menu-btn, html.rs-anon-loesen .rs-drawer, html.rs-anon-loesen .rs-backdrop { display: none !important; }

@@ -70,28 +70,41 @@
   function toggleTorch() {
     var t = track(), on = !torch; if (!t) return;
     torch = on; syncTorch();
-    torchQueue = torchQueue.then(function () { return t.applyConstraints({ advanced: [{ torch: on }] }); })
+    torchQueue = torchQueue.then(function () { return new Promise(function (ok) { requestAnimationFrame(function () { requestAnimationFrame(ok); }); }); }) /* erst die Animation starten, dann das Licht schalten */
+      .then(function () { return t.applyConstraints({ advanced: [{ torch: on }] }); })
       .catch(function () { if (t === track() && torch === on) { torch = !on; syncTorch(); msg('Die Taschenlampe konnte nicht geschaltet werden.', 'warning'); } });
   }
+  /* wanted: Kamera läuft oder startet gerade; der Knopf zeigt das sofort an */
+  var wanted = false, run = 0;
+  function syncCam() {
+    var b = $('ls-cam-btn'); if (!b) return;
+    var label = wanted ? 'Kamera stoppen' : 'Kamera starten';
+    b.setAttribute('aria-pressed', String(wanted)); b.setAttribute('aria-label', label); b.setAttribute('title', label);
+  }
   function stopCam() {
+    wanted = false; run++; syncCam();
     if (raf) { cancelAnimationFrame(raf); raf = 0; }
     if (stream) { stream.getTracks().forEach(function (t) { t.stop(); }); stream = null; }
     torch = false; syncTorch(); /* mit der Kamera geht auch das Licht aus */
-    var v = $('ls-video'), i = $('ls-cam-idle'), b = $('ls-cam-btn');
-    if (v) { v.srcObject = null; v.classList.add('hidden'); } if (i) i.classList.remove('hidden'); if (b) b.textContent = 'Kamera starten';
+    var v = $('ls-video'), i = $('ls-cam-idle');
+    if (v) { v.srcObject = null; v.classList.add('hidden'); } if (i) i.classList.remove('hidden');
   }
   function startCam() {
-    if (stream) { stopCam(); return; }
+    if (wanted) { stopCam(); msg(''); return; }
     if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) { msg('Dieses Gerät oder dieser Browser erlaubt keinen Kamerazugriff. Gib stattdessen den Kurzcode ein.', 'warning'); return; }
+    wanted = true; syncCam(); var mine = ++run;
     msg('Kamera wird gestartet …', 'info');
     Promise.all([loadJsQR(), navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: 'environment' }, width: { ideal: 1280 } }, audio: false })]).then(function (r) {
+      if (mine !== run) { r[1].getTracks().forEach(function (t) { t.stop(); }); return; } /* inzwischen abgebrochen */
       stream = r[1]; var v = $('ls-video'); v.srcObject = stream; v.setAttribute('playsinline', 'true'); v.muted = true;
       return v.play();
     }).then(function () {
-      $('ls-video').classList.remove('hidden'); $('ls-cam-idle').classList.add('hidden'); $('ls-cam-btn').textContent = 'Kamera stoppen';
+      if (mine !== run) return;
+      $('ls-video').classList.remove('hidden'); $('ls-cam-idle').classList.add('hidden'); 
       msg('Halte den QR-Code ins Bild.', 'info'); loop(0);
       syncTorch(); setTimeout(syncTorch, 600); /* manche Geräte melden das Licht erst kurz nach dem Start */
     }).catch(function (e) {
+      if (mine !== run) return;
       stopCam();
       msg(e && e.name === 'NotAllowedError' ? 'Der Kamerazugriff wurde nicht erlaubt. Erlaube ihn in den Browser-Einstellungen oder gib den Kurzcode ein.' : 'Die Kamera konnte nicht gestartet werden. Gib stattdessen den Kurzcode ein.', 'warning');
     });
