@@ -6,7 +6,7 @@
   'use strict';
   var SB = 'https://dnhjzlnbuqmyqgjxxygx.supabase.co', KEY = 'sb_publishable_BrUErzbAbLbrL2LXEPBiuQ_1ijwQtWQ';
   var ID_RE = /^[2-9A-HJ-NP-Za-km-z]{8}$/, $ = function (i) { return document.getElementById(i); };
-  var stream = null, raf = 0, jsqrLoading = null, busy = false;
+  var stream = null, raf = 0, jsqrLoading = null, busy = false, torch = false;
   var ERR = 'Dieser Code/QR-Code ist abgelaufen oder existiert nicht.';
 
   /* Akzeptiert Link, „ID-Q4h8-dT5s“, „Q4h8-dT5s“ oder „Q4h8dT5s“ */
@@ -57,9 +57,23 @@
     if (!jsqrLoading) jsqrLoading = new Promise(function (ok, no) { var s = document.createElement('script'); s.src = '/beta/js/vendor/jsQR.js'; s.onload = ok; s.onerror = function () { jsqrLoading = null; no(new Error('jsqr')); }; document.head.appendChild(s); });
     return jsqrLoading;
   }
+  /* Taschenlampe: Knopf nur, wenn die laufende Kamera ein Licht meldet. Den Zustand selbst merken (getSettings ist in manchen iOS-Versionen veraltet). */
+  function track() { return stream && stream.getVideoTracks()[0]; }
+  function syncTorch() {
+    var b = $('ls-torch-btn'), t = track(), can = false; if (!b) return;
+    try { can = !!(t && t.getCapabilities && t.getCapabilities().torch); } catch (e) {}
+    b.classList.toggle('hidden', !can);
+    b.textContent = torch ? 'Taschenlampe aus' : 'Taschenlampe an'; b.setAttribute('aria-pressed', String(torch));
+  }
+  function toggleTorch() {
+    var t = track(), on = !torch; if (!t) return;
+    t.applyConstraints({ advanced: [{ torch: on }] }).then(function () { if (t === track()) { torch = on; syncTorch(); } })
+      .catch(function () { msg('Die Taschenlampe konnte nicht geschaltet werden.', 'warning'); });
+  }
   function stopCam() {
     if (raf) { cancelAnimationFrame(raf); raf = 0; }
     if (stream) { stream.getTracks().forEach(function (t) { t.stop(); }); stream = null; }
+    torch = false; syncTorch(); /* mit der Kamera geht auch das Licht aus */
     var v = $('ls-video'), i = $('ls-cam-idle'), b = $('ls-cam-btn');
     if (v) { v.srcObject = null; v.classList.add('hidden'); } if (i) i.classList.remove('hidden'); if (b) b.textContent = 'Kamera starten';
   }
@@ -73,6 +87,7 @@
     }).then(function () {
       $('ls-video').classList.remove('hidden'); $('ls-cam-idle').classList.add('hidden'); $('ls-cam-btn').textContent = 'Kamera stoppen';
       msg('Halte den QR-Code ins Bild.', 'info'); loop(0);
+      syncTorch(); setTimeout(syncTorch, 600); /* manche Geräte melden das Licht erst kurz nach dem Start */
     }).catch(function (e) {
       stopCam();
       msg(e && e.name === 'NotAllowedError' ? 'Der Kamerazugriff wurde nicht erlaubt. Erlaube ihn in den Browser-Einstellungen oder gib den Kurzcode ein.' : 'Die Kamera konnte nicht gestartet werden. Gib stattdessen den Kurzcode ein.', 'warning');
@@ -101,6 +116,7 @@
     if (!$('view-loesen')) return;
     syncCode();
     $('ls-cam-btn').addEventListener('click', startCam);
+    $('ls-torch-btn').addEventListener('click', toggleTorch);
     function byCode() {
       if (!loggedIn()) { msg('Die Eingabe des Kurzcodes ist nur angemeldet möglich. Scanne den QR-Code oder melde dich an.', 'warning'); return; }
       var id = parse($('ls-code').value, false);
