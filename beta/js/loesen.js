@@ -65,10 +65,13 @@
     b.classList.toggle('hidden', !can);
     var label = torch ? 'Taschenlampe aus' : 'Taschenlampe an'; b.setAttribute('aria-label', label); b.setAttribute('title', label); b.setAttribute('aria-pressed', String(torch));
   }
+  /* Knopf sofort umschalten, das Licht folgt; Befehle nacheinander, damit schnelles Tippen nichts durcheinanderbringt */
+  var torchQueue = Promise.resolve();
   function toggleTorch() {
     var t = track(), on = !torch; if (!t) return;
-    t.applyConstraints({ advanced: [{ torch: on }] }).then(function () { if (t === track()) { torch = on; syncTorch(); } })
-      .catch(function () { msg('Die Taschenlampe konnte nicht geschaltet werden.', 'warning'); });
+    torch = on; syncTorch();
+    torchQueue = torchQueue.then(function () { return t.applyConstraints({ advanced: [{ torch: on }] }); })
+      .catch(function () { if (t === track() && torch === on) { torch = !on; syncTorch(); msg('Die Taschenlampe konnte nicht geschaltet werden.', 'warning'); } });
   }
   function stopCam() {
     if (raf) { cancelAnimationFrame(raf); raf = 0; }

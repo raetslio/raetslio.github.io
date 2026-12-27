@@ -335,7 +335,12 @@ body.rs-login #rs-copy { position: static; margin-top: auto; flex: none; padding
 .ls-cam-idle { color: var(--on-surface-variant); font-size: 0.9rem; padding: var(--space-md); text-align: center; }
 /* Taschenlampe: runder Knopf wie im Kontrollzentrum; bei eingeschaltetem Licht sind die Farben umgekehrt */
 .ls-row .ls-torch { width: 48px; height: 48px; min-width: 48px; padding: 0; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; background: #fff; color: #000; border: 1px solid var(--outline); }
-.ls-torch svg { width: 26px; height: 26px; }
+.ls-row .ls-torch { touch-action: manipulation; -webkit-tap-highlight-color: transparent; transition: transform .1s; }
+.ls-row .ls-torch:active { transform: scale(.92); }
+.ls-torch svg { height: 32px; width: auto; }
+.ls-knob { transition: transform .2s ease-out; }
+.ls-torch[aria-pressed="true"] .ls-knob { transform: translateY(-11.6px); }
+@media (prefers-reduced-motion: reduce) { .ls-knob, .ls-row .ls-torch { transition: none; } }
 .ls-row .ls-torch[aria-pressed="true"], html[data-theme="dark"] .ls-row .ls-torch { background: #000; color: #fff; }
 html[data-theme="dark"] .ls-row .ls-torch[aria-pressed="true"] { background: #fff; color: #000; }
 .ls-sheet { display: block; width: 100%; max-width: 620px; height: auto; margin: 0 auto var(--space-md); background: #fff; border: 1px solid var(--outline); border-radius: 6px; }
