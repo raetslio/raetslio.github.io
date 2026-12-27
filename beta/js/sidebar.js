@@ -81,61 +81,9 @@ try { if (location.pathname.split('/')[1] === 'beta') document.documentElement.c
   function sync() {
     var on = typing(document.activeElement);
     root.classList.toggle('rs-kb', on);
-    textBar(on ? document.activeElement : null);
     if (on && !watch) watch = setInterval(sync, 400);
     else if (!on && watch) { clearInterval(watch); watch = 0; }
   }
-  /* Eigene Leiste über der Texttastatur (Löschen links, Einfügen rechts); Apples Leiste lässt sich nicht ändern. Nur Touch-Geräte, nicht bei Zahlentastaturen. */
-  var bar = null, field = null;
-  function isText(el) {
-    var im = (el.getAttribute('inputmode') || '').toLowerCase();
-    return !/^(numeric|decimal|tel|none)$/.test(im) && !/^(number|tel|date|time|datetime-local|month|week)$/i.test(el.getAttribute('type') || '');
-  }
-  function place() {
-    var v = window.visualViewport; if (!bar || bar.hidden || !v) return;
-    /* iOS 26: Apples schwebende Leiste liegt über dem unteren Seitenrand, deshalb höher setzen */
-    var lift = window.CSS && CSS.supports('-webkit-touch-callout', 'none') && CSS.supports('anchor-name', '--a') ? 60 : 8;
-    bar.style.top = (v.offsetTop + v.height - bar.offsetHeight - lift) + 'px';
-  }
-  function put(text, all) {
-    var el = field; if (!el) return;
-    if (el.isContentEditable) { if (all) el.textContent = ''; else document.execCommand('insertText', false, text); }
-    else {
-      var s = null, e = null; try { s = el.selectionStart; e = el.selectionEnd; } catch (x) {}
-      var v = all ? '' : s == null ? el.value + text : el.value.slice(0, s) + text + el.value.slice(e);
-      if (el.maxLength > 0) v = v.slice(0, el.maxLength);
-      el.value = v;
-      if (s != null) { var c = all ? 0 : Math.min(s + text.length, v.length); el.setSelectionRange(c, c); }
-    }
-    el.dispatchEvent(new Event('input', { bubbles: true }));
-  }
-  function button(label, fn) {
-    var b = document.createElement('button'); b.type = 'button'; b.textContent = label;
-    b.style.cssText = 'border:0;background:none;color:inherit;font:600 1rem/1 inherit;padding:12px 18px;';
-    /* Fokus im Feld lassen, sonst schließt die Tastatur */
-    ['pointerdown', 'mousedown'].forEach(function (n) { b.addEventListener(n, function (ev) { ev.preventDefault(); }); });
-    b.addEventListener('click', function (ev) { ev.stopPropagation(); fn(); });
-    return b;
-  }
-  function textBar(el) {
-    if (!el || !isText(el) || !window.matchMedia || !matchMedia('(pointer: coarse)').matches) { if (bar) bar.hidden = true; field = null; return; }
-    field = el;
-    if (!bar) {
-      bar = document.createElement('div'); bar.id = 'rs-kbbar';
-      bar.style.cssText = 'position:fixed;left:10px;right:10px;z-index:2147483000;justify-content:space-between;border-radius:999px;background:var(--surface-container-low,#eee);color:var(--on-surface,#222);box-shadow:0 4px 16px rgba(0,0,0,.25);';
-      bar.appendChild(button('Löschen', function () { put('', true); }));
-      bar.appendChild(button('Einfügen', function () {
-        if (navigator.clipboard && navigator.clipboard.readText) navigator.clipboard.readText().then(function (t) { if (t) put(t, false); }).catch(function () {});
-      }));
-      /* am html-Element: auf der Kontoseite blendet CSS fremde Kinder von body aus */
-      root.appendChild(bar);
-    }
-    /* offene Dialoge (top layer) verdecken alles außerhalb, deshalb dort einhängen */
-    var host = el.closest('dialog') || root; if (bar.parentNode !== host) host.appendChild(bar);
-    bar.hidden = false; bar.style.display = 'flex'; place();
-  }
-  var hideStyle = document.createElement('style'); hideStyle.textContent = '#rs-kbbar[hidden]{display:none!important}@media print{#rs-kbbar{display:none!important}}'; document.head.appendChild(hideStyle);
-  if (window.visualViewport) ['resize', 'scroll'].forEach(function (n) { visualViewport.addEventListener(n, place); });
   document.addEventListener('focusin', function () { clearTimeout(tm); sync(); }, true);
   document.addEventListener('focusout', function () { clearTimeout(tm); tm = setTimeout(sync, 120); }, true);
   window.addEventListener('pageshow', sync);

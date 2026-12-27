@@ -7,7 +7,7 @@ import re, pathlib, html
 BASE = 'https://raetslio.github.io'
 ROUTES = {
  'raetslio': ('Rätslio', 'Rätslio online spielen und drucken: Zeichne einen Weg, dein Zwilling läuft auf der gespiegelten Hälfte mit vertauschten Richtungen mit – nur eine Lösung.'),
- 'sudoku': ('Sudoku', 'Sudoku online spielen oder drucken: in vielen Größen und vier Schwierigkeitsstufen, mit Notizen und Prüfen.'),
+ 'sudoku': ('Sudoku', 'Sudoku online spielen oder drucken: in vielen Größen und vier Schwierigkeitsstufen, mit Prüfen.'),
  'suchsel': ('Suchsel', 'Suchsel (Wortsuche) online lösen oder als Arbeitsblatt drucken – mit eigenen Wörtern, wählbarer Größe und Richtungen.'),
  'binoxxo': ('Binoxxo', 'Binoxxo (Takuzu) online spielen und drucken: Fülle das Gitter mit X und O nach den Binoxxo-Regeln.'),
  'labyrinth': ('Labyrinth', 'Labyrinthe online durchlaufen oder drucken – in verschiedenen Größen und Typen.'),

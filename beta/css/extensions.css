@@ -525,29 +525,6 @@
     grid-template-columns: 1fr !important;
   }
 }
-.sn-grid {
-  position: absolute;
-  inset: 1px;
-  display: grid;
-  pointer-events: none;
-  font-family: var(--font-label, 'Outfit', sans-serif);
-  font-weight: 600;
-  line-height: 1;
-  color: var(--on-surface-variant);
-}
-.sn-grid span {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
-.keypad-grid.notes-on {
-  outline: 2px dashed var(--secondary);
-  outline-offset: 4px;
-  border-radius: 6px;
-}
-.keypad-grid.notes-on .key-btn {
-  font-size: .8em;
-}
 #bk-format-hint {
   display:block;
   line-height:1.5;

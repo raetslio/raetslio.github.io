@@ -46,7 +46,7 @@
   function openShare(o) {
     var old = document.getElementById('qr-modal'); if (old) old.remove();
     var m = document.createElement('div'); m.id = 'qr-modal'; m.setAttribute('role', 'dialog'); m.setAttribute('aria-modal', 'true'); m.setAttribute('aria-label', o.title);
-    m.innerHTML = '<div class="qr-card"><img src="icons/icon.svg" width="64" height="64" alt="Rätslio?" style="display:block;margin:0 auto 8px;border-radius:14px"><img src="icons/maskottchen-teilen.png" width="96" height="96" alt="" style="display:block;margin:0 auto 10px"><h2 class="section-title" style="margin:0 0 4px"><strong></strong></h2><p class="muted-note" style="margin:0"></p>' +
+    m.innerHTML = '<div class="qr-card"><h2 class="section-title" style="margin:0 0 4px"><strong></strong></h2><p class="muted-note" style="margin:0"></p>' +
       '<textarea class="input-control" rows="3" readonly aria-label="Link"></textarea><div class="qr-act"></div></div>';
     m.querySelector('strong').textContent = o.title; m.querySelector('p').textContent = o.note; m.querySelector('textarea').value = o.url;
     var act = m.querySelector('.qr-act');
