@@ -75,7 +75,7 @@
       var v = document.getElementById(vid); if (!v || v.querySelector('.sh-tab')) return;
       var st = v.querySelector('aside .panel-stack'); if (!st) return;
       var d = document.createElement('div'); d.className = 'panel-subblock sh-tab';
-      d.innerHTML = '<span class="label">Rätsel teilen</span><p class="muted-note">Link zu diesem Rätsel.</p><button type="button" class="btn rs-ib" aria-label="Teilen" title="Teilen"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8.5 9H7.5A2.5 2.5 0 0 0 5 11.5v7A2.5 2.5 0 0 0 7.5 21h9a2.5 2.5 0 0 0 2.5-2.5v-7A2.5 2.5 0 0 0 16.5 9h-1M12 14V3M8.5 6.5L12 3l3.5 3.5"/></svg></button>';
+      d.innerHTML = '<button type="button" class="btn sh-btn"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8.5 9H7.5A2.5 2.5 0 0 0 5 11.5v7A2.5 2.5 0 0 0 7.5 21h9a2.5 2.5 0 0 0 2.5-2.5v-7A2.5 2.5 0 0 0 16.5 9h-1M12 14V3M8.5 6.5L12 3l3.5 3.5"/></svg><span>Rätsel teilen</span></button>';
       d.querySelector('button').addEventListener('click', function () { sharePuzzle(VIEW_TYPE[vid]); });
       st.appendChild(d);
     });

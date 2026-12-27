@@ -358,6 +358,14 @@ html[data-theme="dark"] .ls-row .ls-torch[aria-pressed="false"]::after, html[dat
 .btn.rs-ib span { font-size: 11px; line-height: 1.1; }
 .btn.rs-ib:has(span) svg { width: 20px; height: 20px; }
 html[data-theme="dark"] .btn.rs-ib { background: #000 !important; color: #fff !important; }
+/* Symbole ohne Kreis; Schließen-Kreuz immer oben rechts */
+.btn.rs-ib, html[data-theme="dark"] .btn.rs-ib { background: transparent !important; border: 0 !important; box-shadow: none !important; color: var(--on-surface) !important; }
+.bk-x, .bk-mclose { background: transparent !important; border: 0 !important; box-shadow: none !important; }
+.btn.sh-btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; }
+.btn.sh-btn svg { width: 20px; height: 20px; flex: none; }
+#qr-modal .qr-card, #rs-hidden-pop .modal-card { position: relative; }
+#qr-modal .qr-card h2, #rs-hidden-pop .modal-card h2 { padding-right: 48px; }
+#qr-modal .btn.rs-ib[aria-label="Schließen"], #rs-hidden-pop .btn.rs-ib[aria-label="Schließen"] { position: absolute; top: 6px; right: 6px; }
 .ls-sheet { display: block; width: 100%; max-width: 620px; height: auto; margin: 0 auto var(--space-md); background: #fff; border: 1px solid var(--outline); border-radius: 6px; }
 html.rs-no-loesen #tab-loesen, html.rs-no-loesen .st-tile[data-key="loesen"], html.rs-no-loesen .rs-am-item[data-page="loesen"], html.rs-no-loesen #rs-appnav button[data-tab="loesen"], html.rs-no-loesen #loesen-guide-box, html.rs-no-loesen #print-with-solution-wrap { display: none !important; }
 html.rs-anon-loesen #rs-appnav, html.rs-anon-loesen #rs-appmore, html.rs-anon-loesen #rs-menu-btn, html.rs-anon-loesen .rs-drawer, html.rs-anon-loesen .rs-backdrop { display: none !important; }
