@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="de">
-<head><meta name="robots" content="noindex, nofollow"><style id="beta-hide">html{visibility:hidden!important}</style><script src="/beta/beta-guard.js?v=1798406562"></script>
+<head><meta name="robots" content="noindex, nofollow"><style id="beta-hide">html{visibility:hidden!important}</style><script src="/beta/beta-guard.js?v=1798407367"></script>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="robots" content="noindex, nofollow">
@@ -40,7 +40,8 @@
     .num { flex:none; width:1.7em; height:1.7em; line-height:1.7em; text-align:center; border-radius:50%; background:var(--primary); color:var(--on-primary); font-size:.8rem; font-family:var(--font-label); }
   </style>
 <link rel="stylesheet" href="/beta/css/polish.css">
-<script src="/beta/js/footer.js" defer></script><script src="/beta/js/schnee.js" defer></script></head>
+<script src="/beta/js/footer.js" defer></script><script src="/beta/js/schnee.js" defer></script><style>.btn.rs-ib{width:52px;height:52px;padding:0;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;background:#fff;color:#000;border:1px solid rgba(0,0,0,.2)}html[data-theme="dark"] .btn.rs-ib{background:#000;color:#fff}@media (prefers-color-scheme:dark){html:not([data-theme="light"]) .btn.rs-ib{background:#000;color:#fff}}</style>
+</head>
 <body>
 <main>
   <header><img src="/beta/logo-icon.svg" alt=""><h1>Notfall: Konto übernommen?</h1><div class="sub">Rätslio? · Wiederherstellung mit Sicherheitscode</div></header>
@@ -103,7 +104,7 @@
         '<p class="note">Der Support erfährt automatisch, dass du den gültigen Sicherheitscode deines Kontos eingegeben hast und die Anfrage damit sehr wahrscheinlich vom echten Kontoinhaber kommt (der Code selbst wird nicht mitgesendet). Das kann helfen, wenn noch etwas gerettet werden muss.</p>' +
         '<label class="field-label" for="sm">Was ist passiert?</label><textarea class="input-control" id="sm" rows="6" maxlength="4000"></textarea>' +
         '<label class="field-label" for="sc">E-Mail-Adresse für die Antwort</label><input class="input-control" id="sc" type="email" autocomplete="email" value="' + esc(S.contact) + '"><p class="note">Wenn das Konto übernommen wurde, nimm besser eine andere Adresse als die des Kontos.</p>' +
-        '<button class="btn btn-primary" id="b-sup-go">Nachricht senden</button><button class="btn" id="b-back">Zurück</button>' + msg() + '</div>';
+        '<button class="btn rs-ib" id="b-sup-go" aria-label="Nachricht senden" title="Nachricht senden"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 3L3 10.5l7 3.5 3.5 7zM10 14L21 3"/></svg></button><button class="btn" id="b-back">Zurück</button>' + msg() + '</div>';
     } else if (S.step === 'restore') {
       h = '<div class="card"><h2>Neues Konto erstellen</h2><p class="note">Wähle eine E-Mail-Adresse und ein Passwort für das <b>neue</b> Konto. Die Daten des alten Kontos werden kopiert, das alte Konto bleibt unverändert bestehen.</p>' +
         '<label class="field-label" for="em">Neue E-Mail-Adresse</label><input class="input-control" id="em" type="email" autocomplete="email">' +

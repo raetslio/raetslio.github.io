@@ -348,6 +348,16 @@ html[data-theme="dark"] .ls-row .ls-torch[aria-pressed="true"] { background: #ff
 .ls-cambtn svg { width: 28px; height: auto; }
 .ls-row .ls-cambtn[aria-pressed="true"], html[data-theme="dark"] .ls-row .ls-cambtn { background: #000 !important; color: #fff !important; }
 html[data-theme="dark"] .ls-row .ls-cambtn[aria-pressed="true"] { background: #fff !important; color: #000 !important; }
+/* Aus = durchgestrichen (Strich mit schmaler Lücke in Knopffarbe, liegt auch über dem Schalter) */
+.ls-row .ls-cambtn { position: relative; }
+.ls-row .ls-torch[aria-pressed="false"]::after, .ls-row .ls-cambtn[aria-pressed="false"]::after { content: ""; position: absolute; z-index: 1; left: 50%; top: 50%; width: 2.5px; height: 36px; margin: -18px 0 0 -1.25px; border-radius: 2px; background: currentColor; box-shadow: 0 0 0 2px #fff; transform: rotate(-45deg); pointer-events: none; }
+html[data-theme="dark"] .ls-row .ls-torch[aria-pressed="false"]::after, html[data-theme="dark"] .ls-row .ls-cambtn[aria-pressed="false"]::after { box-shadow: 0 0 0 2px #000; }
+/* Runde Symbol-Knöpfe (statt Text) */
+.btn.rs-ib { flex: none !important; width: 52px !important; height: 52px !important; min-width: 52px !important; min-height: 52px !important; padding: 0 !important; border-radius: 50% !important; display: inline-flex; flex-direction: column; align-items: center; justify-content: center; background: #fff !important; color: #000 !important; border: 1px solid var(--outline) !important; }
+.btn.rs-ib svg { width: 24px; height: 24px; flex: none; margin: 0; }
+.btn.rs-ib span { font-size: 11px; line-height: 1.1; }
+.btn.rs-ib:has(span) svg { width: 20px; height: 20px; }
+html[data-theme="dark"] .btn.rs-ib { background: #000 !important; color: #fff !important; }
 .ls-sheet { display: block; width: 100%; max-width: 620px; height: auto; margin: 0 auto var(--space-md); background: #fff; border: 1px solid var(--outline); border-radius: 6px; }
 html.rs-no-loesen #tab-loesen, html.rs-no-loesen .st-tile[data-key="loesen"], html.rs-no-loesen .rs-am-item[data-page="loesen"], html.rs-no-loesen #rs-appnav button[data-tab="loesen"], html.rs-no-loesen #loesen-guide-box, html.rs-no-loesen #print-with-solution-wrap { display: none !important; }
 html.rs-anon-loesen #rs-appnav, html.rs-anon-loesen #rs-appmore, html.rs-anon-loesen #rs-menu-btn, html.rs-anon-loesen .rs-drawer, html.rs-anon-loesen .rs-backdrop { display: none !important; }

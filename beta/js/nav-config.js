@@ -181,7 +181,7 @@
     card.innerHTML = '<h2 class="section-title">Ausgeblendet</h2>' + (hl.length ? '' : '<p>Du hast keine Rätsel ausgeblendet.</p>');
     var list = document.createElement('div'); list.className = 'rsnav-hpop';
     hl.forEach(function (k) { var b = document.createElement('button'); b.type = 'button'; b.className = 'btn'; b.innerHTML = (IC[k] || '') + '<span>' + esc(LBL[k]) + '</span>'; b.addEventListener('click', function () { end(); if (typeof switchMode === 'function') switchMode(k); }); list.appendChild(b); });
-    var row = document.createElement('div'); row.className = 'rs-confirm-actions'; var no = document.createElement('button'); no.type = 'button'; no.className = 'btn'; no.textContent = 'Schließen'; row.appendChild(no);
+    var row = document.createElement('div'); row.className = 'rs-confirm-actions'; var no = document.createElement('button'); no.type = 'button'; no.className = 'btn rs-ib'; no.setAttribute('aria-label', 'Schließen'); no.title = 'Schließen'; no.innerHTML = '<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>'; row.appendChild(no);
     card.appendChild(list); card.appendChild(row); m.appendChild(card);
     function end() { document.removeEventListener('keydown', key, true); m.remove(); }
     function key(e) { if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); end(); } }

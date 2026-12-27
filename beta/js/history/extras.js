@@ -50,7 +50,7 @@
       '<textarea class="input-control" rows="3" readonly aria-label="Link"></textarea><div class="qr-act"></div></div>';
     m.querySelector('strong').textContent = o.title; m.querySelector('p').textContent = o.note; m.querySelector('textarea').value = o.url;
     var act = m.querySelector('.qr-act');
-    function btn(l, cls, fn) { var b = document.createElement('button'); b.type = 'button'; b.className = 'btn btn-sm ' + cls; b.textContent = l; b.addEventListener('click', fn); act.appendChild(b); }
+    function btn(l, cls, fn) { var b = document.createElement('button'); b.type = 'button'; b.className = 'btn btn-sm ' + cls; if (l === 'Teilen …') { b.className = 'btn rs-ib'; b.setAttribute('aria-label', 'Teilen'); b.title = 'Teilen'; b.innerHTML = '<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8.5 9H7.5A2.5 2.5 0 0 0 5 11.5v7A2.5 2.5 0 0 0 7.5 21h9a2.5 2.5 0 0 0 2.5-2.5v-7A2.5 2.5 0 0 0 16.5 9h-1M12 14V3M8.5 6.5L12 3l3.5 3.5"/></svg>'; } else if (l === 'Link kopieren' || l === 'Schließen') { b.className = 'btn rs-ib'; b.setAttribute('aria-label', l); b.title = l; b.innerHTML = l === 'Schließen' ? '<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>' : '<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="12" rx="2.5"/><path d="M15 6v-.5A2.5 2.5 0 0 0 12.5 3h-6A2.5 2.5 0 0 0 4 5.500v7A2.5 2.5 0 0 0 6.500 15h.1"/></svg>'; } else b.textContent = l; b.addEventListener('click', fn); act.appendChild(b); }
     btn('Link kopieren', 'btn-primary', function () { copy(o.url); });
     if (navigator.share) btn('Teilen …', '', function () {
       /* Nur Link und Titel, nie ein Bild als Anhang (die Vorschau kommt aus den Seiten-Metadaten) */
@@ -75,7 +75,7 @@
       var v = document.getElementById(vid); if (!v || v.querySelector('.sh-tab')) return;
       var st = v.querySelector('aside .panel-stack'); if (!st) return;
       var d = document.createElement('div'); d.className = 'panel-subblock sh-tab';
-      d.innerHTML = '<span class="label">Rätsel teilen</span><p class="muted-note">Link zu diesem Rätsel.</p><button type="button" class="btn">Teilen</button>';
+      d.innerHTML = '<span class="label">Rätsel teilen</span><p class="muted-note">Link zu diesem Rätsel.</p><button type="button" class="btn rs-ib" aria-label="Teilen" title="Teilen"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8.5 9H7.5A2.5 2.5 0 0 0 5 11.5v7A2.5 2.5 0 0 0 7.5 21h9a2.5 2.5 0 0 0 2.5-2.5v-7A2.5 2.5 0 0 0 16.5 9h-1M12 14V3M8.5 6.5L12 3l3.5 3.5"/></svg></button>';
       d.querySelector('button').addEventListener('click', function () { sharePuzzle(VIEW_TYPE[vid]); });
       st.appendChild(d);
     });

@@ -90,7 +90,7 @@ function gvRender() {
     if (it.type === 'escape' && it.state.el) info += ' · Zeit ' + gvFmtTime(Math.floor(it.state.el / 1000));
     if (it.type === 'sudoku' && it.state.elapsedSec) info += ' · Zeit ' + gvFmtTime(it.state.elapsedSec);
     var bar = it.type === 'maze' ? (it.done ? 100 : 0) : it.pct;
-    var b = function (a, l, cls) { return '<button type="button" class="btn btn-sm' + (cls ? ' ' + cls : '') + '" data-id="' + esc(it.id) + '" data-a="' + a + '">' + l + '</button>'; };
+    var b = function (a, l, cls) { var ib = a === 'share'; return '<button type="button" class="btn ' + (ib ? 'rs-ib' : 'btn-sm') + (cls ? ' ' + cls : '') + '" data-id="' + esc(it.id) + '" data-a="' + a + '"' + (ib ? ' aria-label="Teilen" title="Teilen"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8.5 9H7.5A2.5 2.5 0 0 0 5 11.5v7A2.5 2.5 0 0 0 7.5 21h9a2.5 2.5 0 0 0 2.5-2.5v-7A2.5 2.5 0 0 0 16.5 9h-1M12 14V3M8.5 6.5L12 3l3.5 3.5"/></svg>' : '>' + l) + '</button>'; };
     return '<div class="hv-item"><div style="flex:1;min-width:210px"><strong>' + TYPE_LABEL[it.type] + ' ' + sizeTxt(it.type, it.size) + '</strong>' + (hasDiff(it.type) ? ' · ' + DIFFS[it.diff] : '') +
       (cur.indexOf(it.id) >= 0 ? ' <span class="tag">Geöffnet</span>' : '') + (it.done ? ' <span class="tag">Gelöst</span>' : '') +
       '<br><span class="label">Zuletzt gespielt ' + dt + ' Uhr · ' + info + '</span><div class="gv-bar" role="img" aria-label="Fortschritt ' + bar + ' Prozent"><span style="width:' + bar + '%"></span></div></div>' +
