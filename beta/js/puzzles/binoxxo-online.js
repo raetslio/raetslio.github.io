@@ -17,7 +17,7 @@ window.BX = {
     g.addEventListener('click', function (e) {
       var c = e.target.closest('.bx-cell'); if (!c) return;
       var r = +c.dataset.r, cc = +c.dataset.c;
-      if (bx.revealed) { banner($('bx-feedback'), 'Die Lösung wird angezeigt – klicke auf „Lösung anzeigen“, um weiterzuspielen.', 'info'); return; }
+      if (bx.revealed) { banner($('bx-feedback'), 'Die Lösung wird angezeigt – klicke auf „Lösung ausblenden“, um weiterzuspielen.', 'info'); return; }
       var v = bx.entries[r][cc]; BX.set(r, cc, v < 0 ? 1 : v === 1 ? 0 : -1);
     });
     g.addEventListener('contextmenu', function (e) { var c = e.target.closest('.bx-cell'); if (!c) return; e.preventDefault(); BX.set(+c.dataset.r, +c.dataset.c, -1); });
@@ -50,6 +50,7 @@ window.BX = {
     BX.render();
   },
   render: function () {
+    rsEye('[onclick="BX.reveal()"]', !!bx.revealed);
     var n = bx.n, g = $('bx-grid'), cs = n <= 6 ? 56 : n <= 8 ? 48 : n <= 10 ? 42 : n <= 12 ? 36 : 32;
     g.style.setProperty('--bxn', n);
     var h = '';

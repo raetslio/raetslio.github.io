@@ -71,6 +71,7 @@ window.MZ = {
     MZ.draw();
   },
   draw: function () {
+    rsEye('[onclick="MZ.reveal()"]', !!mz.sol);
     var n = mz.n, pl = $('mz-pl'); if (!pl) return;
     var cx = (mz.pos % n + 0.5) * CS, cy = (Math.floor(mz.pos / n) + 0.5) * CS;
     pl.setAttribute('cx', cx); pl.setAttribute('cy', cy);

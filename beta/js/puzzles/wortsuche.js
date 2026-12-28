@@ -572,8 +572,7 @@ function updateWsMeta() {
   if (placed) placed.textContent = `${ws.placements.length} Wörter im Gitter`;
   var revBtn = document.getElementById('btn-ws-reveal');
   if (revBtn) {
-    var svgHtml = '<svg class="icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7z"/><circle cx="12" cy="12" r="3"/></svg>';
-    revBtn.innerHTML = svgHtml + (ws.revealed ? 'Lösung ausblenden' : 'Lösung anzeigen');
+    rsEye('#btn-ws-reveal', ws.revealed);
   }
 }
 

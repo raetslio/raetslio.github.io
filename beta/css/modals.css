@@ -396,3 +396,10 @@ html body .bx-grid > .bx-cell:last-child, html body .nx-grid > .nx-cell:last-chi
 .bk-actions.bk-actions > .btn.btn.rs-ib { flex: 1 1 0 !important; width: auto !important; min-width: 0 !important; height: 60px !important; border-radius: 999px !important; border: 1px solid var(--outline) !important; }
 .bk-actions > .btn.rs-ib[aria-label="Heft drucken"] { flex-direction: row; gap: 8px; }
 .bk-actions .btn.rs-ib em { font-style: normal; font-size: 16px; }
+/* Tipp-Knopf: Glühbirne neben dem Wort; im Dunkelmodus leuchten Birne und Strahlen gelb */
+.btn .rs-bulb { width: 22px; height: 22px; flex: none; margin-right: 6px; vertical-align: middle; }
+html[data-theme="dark"] .rs-bulb .rs-light { color: #ffd60a; }
+/* Symbole vor der Beschriftung bei den Rätsel-Knöpfen */
+.btn .rs-ic { width: 22px; height: 22px; flex: none; margin-right: 6px; vertical-align: middle; }
+.rs-ic .rs-slash { display: none; }
+.btn[aria-pressed="true"] .rs-ic .rs-slash { display: inline; }

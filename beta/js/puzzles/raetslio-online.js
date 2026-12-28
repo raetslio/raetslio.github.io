@@ -66,6 +66,7 @@ window.RL = {
   },
   undo: function () { if (rl.revealed || rl.path.length < 2) return; rl.path.pop(); banner($('rl-feedback'), ''); RL.render(); },
   render: function () {
+    rsEye('[onclick="RL.reveal()"]', !!rl.revealed);
     var d = rl.data; if (!d) return; rlNorm(d);
     var W = d.w, H = d.h, C = RL_C, n = d.n, K = d.k, path = rl.revealed ? d.solution : rl.path, an = rlAnalyze(d, path), tms = an.tms, h = '', i, j;
     function ctr(i) { return [(i % W) * C + C / 2, Math.floor(i / W) * C + C / 2]; }

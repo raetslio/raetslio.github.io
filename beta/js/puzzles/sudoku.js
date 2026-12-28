@@ -1,3 +1,9 @@
+/* Lösungs-Knopf: Auge durchgestrichen und „ausblenden“, solange die Lösung sichtbar ist */
+function rsEye(sel, on) {
+  var b = document.querySelector(sel); if (!b) return;
+  b.setAttribute('aria-pressed', on ? 'true' : 'false');
+  var l = b.querySelector('span'); if (l) l.textContent = on ? 'Lösung ausblenden' : 'Lösung anzeigen';
+}
 /* ======================================================================
    Sudoku
    Generator, Lösbarkeitsprüfung, Spielfeld, Tastenfeld, Eingabe und Zeitmessung.
@@ -673,7 +679,7 @@ function updateSudokuMeta() {
 
   var revealBtn = document.getElementById('btn-sudoku-reveal');
   if (revealBtn) {
-    revealBtn.textContent = s.revealed ? 'Lösung ausblenden' : 'Lösung anzeigen';
+    rsEye('#btn-sudoku-reveal', s.revealed);
   }
 }
 
@@ -776,18 +782,18 @@ function toggleSudokuReveal() {
 function resetSudokuEntries(btn) {
   if (btn && btn.dataset.armed !== 'true') {
     btn.dataset.armed = 'true';
-    btn.textContent = 'Nochmal klicken zum Leeren';
+    (btn.querySelector('span') || btn).textContent = 'Nochmal klicken zum Leeren';
     setTimeout(function () {
       if (btn.dataset.armed === 'true') {
         btn.dataset.armed = 'false';
-        btn.textContent = 'Eingaben leeren';
+        (btn.querySelector('span') || btn).textContent = 'Eingaben leeren';
       }
     }, 3000);
     return;
   }
   if (btn) {
     btn.dataset.armed = 'false';
-    btn.textContent = 'Eingaben leeren';
+    (btn.querySelector('span') || btn).textContent = 'Eingaben leeren';
   }
   var s = appState.sudoku;
   var n = s.size;

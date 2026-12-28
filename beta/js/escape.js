@@ -416,7 +416,7 @@
     var hn = g.hints[p.id] || 0;
     for (var i = 0; i < hn; i++) card.appendChild(h('div', { class: 'esc-hint', text: 'Hinweis ' + (i + 1) + ': ' + p.hints[i] }));
     var row = h('div', { class: 'esc-row' });
-    if (hn < 3) row.appendChild(h('button', { type: 'button', class: 'btn', text: hn ? 'Nächster Hinweis' : 'Hinweis', on: { click: function () { g.hints[p.id] = hn + 1; save(); draw(); } } }));
+    if (hn < 3) { var hb = h('button', { type: 'button', class: 'btn', on: { click: function () { g.hints[p.id] = hn + 1; save(); draw(); } } }); hb.innerHTML = '<svg class="rs-bulb" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><g class="rs-light"><path fill="currentColor" d="M12 6a5 5 0 0 0-3 9c.5.4.8 1 .8 1.8h4.4c0-.8.3-1.4.8-1.8a5 5 0 0 0-3-9z"/><path d="M12 1v1.5M3.5 4.5l1.2 1.2M20.5 4.5l-1.2 1.2M1.5 11H3M21 11h1.5"/></g><path d="M10 19.5h4M11 22h2"/></svg><span>' + (hn ? 'Nächster Hinweis' : 'Hinweis') + '</span>'; row.appendChild(hb); }
     else row.appendChild(h('button', { type: 'button', class: 'btn', text: 'Rätsel überspringen', on: { click: function () { if (window.confirm && !window.confirm('Rätsel überspringen? Das Schloss öffnet sich, zählt aber als übersprungen.')) return; g.skipped++; advance(p, true); } } }));
     card.appendChild(row);
     root.appendChild(card);
@@ -439,7 +439,7 @@
       var fb = h('p', { class: 'esc-fb' + (msg.bad ? ' bad' : ''), text: msg.bad || '', 'aria-live': 'polite' });
       function go() { if (!inp.value.trim()) return; if (p.check(inp.value)) advance(p, false); else { msg = { bad: 'Das passt nicht. Schau noch einmal genau hin.' }; fb.className = 'esc-fb bad'; fb.textContent = msg.bad; inp.select(); } }
       inp.addEventListener('keydown', function (e) { if (e.key === 'Enter') go(); });
-      card.appendChild(h('div', { class: 'esc-row' }, [inp, h('button', { type: 'button', class: 'btn btn-primary', text: 'Prüfen', on: { click: go } })])); card.appendChild(fb);
+      card.appendChild(h('div', { class: 'esc-row' }, [inp, (function (b) { b.innerHTML = '<svg class="rs-ic" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0zM7 12l3 3 7-7"/></svg><span>Prüfen</span>'; return b; })(h('button', { type: 'button', class: 'btn btn-primary', on: { click: go } }))])); card.appendChild(fb);
     } else if (p.kind === 'sudoku') sudoku(card, p, g);
     else lights(card, p, g);
   }

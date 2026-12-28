@@ -53,7 +53,7 @@ window.HT = {
     var g = $('ht-grid');
     g.addEventListener('click', function (e) {
       var c = e.target.closest('.nx-cell'); if (!c) return;
-      if (ht.revealed) { banner($('ht-feedback'), 'Die Lösung wird angezeigt – klicke auf „Lösung anzeigen“, um weiterzuspielen.', 'info'); return; }
+      if (ht.revealed) { banner($('ht-feedback'), 'Die Lösung wird angezeigt – klicke auf „Lösung ausblenden“, um weiterzuspielen.', 'info'); return; }
       var r = +c.dataset.r, cc = +c.dataset.c; HT.set(r, cc, ht.st[r][cc] === 1 ? 0 : 1);
     });
     g.addEventListener('contextmenu', function (e) { var c = e.target.closest('.nx-cell'); if (!c) return; e.preventDefault(); if (!ht.revealed) HT.set(+c.dataset.r, +c.dataset.c, ht.st[+c.dataset.r][+c.dataset.c] === 1 ? 0 : 1); });
@@ -73,6 +73,7 @@ window.HT = {
     banner($('ht-feedback'), ''); HT.render();
   },
   render: function () {
+    rsEye('[onclick="HT.reveal()"]', !!ht.revealed);
     var n = ht.n, g = $('ht-grid'), an = ht.revealed ? null : htAnalyze(ht.data.grid, ht.st, n, false), h = '';
     g.style.setProperty('--nxn', n);
     for (var r = 0; r < n; r++) for (var c = 0; c < n; c++) {
@@ -113,6 +114,7 @@ window.NXMG = {
     mg.data = mgCreate(mg.n, mg.diff); mg.extras = []; mg.entries = copyM(mg.data.givens); mg.revealed = false; banner($('mg-feedback'), ''); NXMG.build();
   },
   build: function () {
+    rsEye('[onclick="NXMG.reveal()"]', !!mg.revealed);
     var n = mg.n, g = $('mg-grid'), vals = mgVals(); g.style.setProperty('--nxn', n + 1); g.innerHTML = ''; mg.els = [];
     function sumEl(k) { var d = document.createElement('div'); d.className = 'nx-sum'; d.dataset.k = k; return d; }
     for (var r = 0; r < n; r++) {
@@ -180,6 +182,7 @@ window.MW = {
     banner($('mw-feedback'), ''); MW.build();
   },
   build: function () {
+    rsEye('[onclick="MW.reveal()"]', !!mw.revealed);
     var n = mw.n, box = $('mw-wrap'), vals = mwVals(); mw.els = [];
     box.innerHTML = '<div class="nw-pyr" style="--nwn:' + n + '"></div>'; var pyr = box.firstChild;
     for (var i = 0; i < n; i++) {
