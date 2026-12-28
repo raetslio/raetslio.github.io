@@ -379,3 +379,8 @@ html[data-theme="dark"]:not(.rs-vivid) .btn-primary, html[data-theme="dark"]:not
 .rs-actrow > .btn { flex: 1 1 0; min-width: 96px; max-width: 220px; }
 /* Alle Knöpfe unter den Rätseln sehen gleich aus */
 .rs-act2.rs-act2 .rs-actrow > .btn.btn { background: var(--surface-container) !important; color: var(--on-surface) !important; border: 1px solid var(--outline) !important; box-shadow: none !important; }
+/* Runde Ecken: Rahmen und die Felder innen (Binoxxo, Hitori, Magisches Quadrat) */
+html body .bx-grid.bx-grid, html body .nx-grid.nx-grid { border-radius: 16px; overflow: hidden; clip-path: inset(0 round 16px); padding: 4px; }
+html body .bx-grid > .bx-cell, html body .nx-grid > .nx-cell { border-radius: 8px; }
+html body .bx-grid > .bx-cell:first-child, html body .nx-grid > .nx-cell:first-child { border-top-left-radius: 12px; }
+html body .bx-grid > .bx-cell:last-child, html body .nx-grid > .nx-cell:last-child { border-bottom-right-radius: 12px; }
