@@ -404,3 +404,10 @@ html[data-theme="dark"] .rs-bulb .rs-light { color: #ffd60a; }
 .rs-ic .rs-slash { display: none; }
 .btn[aria-pressed="true"] .rs-ic .rs-slash { display: inline; }
 .btn .rs-ic.rs-ic-book { width: 26px; height: 30px; }
+/* Symbol und Text gemeinsam mittig, nichts ragt aus dem Knopf */
+.rs-act2.rs-act2 .rs-actrow { display: flex; width: 100%; }
+.rs-act2.rs-act2 .rs-actrow > .btn.btn { display: flex !important; flex-direction: row; align-items: center; justify-content: center !important; gap: 6px; flex: 1 1 auto !important; min-width: 0 !important; max-width: none; margin: 0; padding: 8px 10px !important; line-height: 1.2; text-align: center; white-space: normal; }
+.rs-act2.rs-act2 .rs-actrow > .btn.btn.hidden { display: none !important; }
+.rs-act2.rs-act2 .rs-actrow > .btn > svg { position: static; margin: 0 !important; flex: 0 0 auto; }
+.rs-act2.rs-act2 .rs-actrow > .btn > span { position: static; flex: 0 1 auto !important; width: auto; margin: 0; padding: 0; min-width: 0; text-align: center; }
+@media (max-width: 440px) { .rs-act2.rs-act2 .rs-actrow > .btn.btn { font-size: 14px; gap: 5px; padding: 8px 6px !important; } .rs-act2.rs-act2 .rs-actrow > .btn > svg { width: 20px; height: 20px; } }
