@@ -126,4 +126,21 @@
   }
   document.addEventListener('DOMContentLoaded', init); setTimeout(init, 0); setTimeout(init, 800);
   document.addEventListener('click', function (e) { if (e.target.closest && e.target.closest('#hilfe-t-chat,#tab-support,#rs-am-support')) setTimeout(init, 0); });
+
+  /* Hinweise zum KI-Support: Karte wie die Abmelde-Abfrage, mit x oben */
+  function info(from) {
+    var m = document.createElement('div');
+    m.id = 'sc-info-card'; m.className = 'modal-backdrop rs-confirm'; m.setAttribute('data-open', 'true');
+    m.setAttribute('role', 'dialog'); m.setAttribute('aria-modal', 'true'); m.setAttribute('aria-labelledby', 'sc-info-t');
+    m.innerHTML = '<div class="modal-card"><button type="button" class="sc-info-x" aria-label="Schließen">×</button><h2 id="sc-info-t" class="section-title">Hinweise</h2>'
+      + '<p>Der Chat ist nicht für Vertrauliches: Gib hier keine Passwörter, Codes oder persönlichen Daten ein.</p>'
+      + '<p>Pünktchen ist eine KI. Ihre Antworten können Fehler enthalten oder unvollständig sein, prüfe deshalb Wichtiges nach. Eine schlechte Antwort kannst du mit dem Daumen nach unten melden.</p></div>';
+    var x = m.querySelector('.sc-info-x');
+    function end() { document.removeEventListener('keydown', key, true); m.remove(); from.focus(); }
+    function key(e) { if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); end(); } else if (e.key === 'Tab') { e.preventDefault(); x.focus(); } }
+    x.onclick = end; m.onclick = function (e) { if (e.target === m) end(); };
+    document.addEventListener('keydown', key, true);
+    document.body.appendChild(m); x.focus();
+  }
+  document.addEventListener('click', function (e) { var b = e.target.closest && e.target.closest('#sc-info'); if (b) info(b); });
 })();
