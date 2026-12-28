@@ -700,6 +700,8 @@ body.rs-numdev #sudoku-keypad,body.rs-numdev #sudoku-keypad-hint,body.rs-numdev 
 .hilfe-tabs{display:flex;gap:22px;margin:0 0 14px;border-bottom:1px solid var(--outline-variant,#dde2df)}
 .hilfe-tab{padding:10px 2px;border:0;border-bottom:2px solid transparent;margin-bottom:-1px;background:transparent;color:var(--on-surface-variant,#5c6468);font:inherit;font-weight:600;cursor:pointer}
 .hilfe-tab[aria-selected="true"]{color:var(--on-surface,#23272a);border-bottom-color:var(--secondary,#4f6b53)}
+/* Leiste bleibt beim Scrollen unter der Kopfzeile stehen, wie in den Einstellungen */
+.hilfe-tabs{position:sticky;top:var(--rs-hdr,64px);z-index:25;background:var(--background);padding-top:6px}
 .hilfe-flat{padding:0 2px}
 .faq-sw{position:relative;margin:4px 0 8px}
 .faq-sw svg{position:absolute;left:4px;top:50%;width:20px;height:20px;margin-top:-10px;stroke:var(--on-surface-variant,#5c6468);pointer-events:none}
