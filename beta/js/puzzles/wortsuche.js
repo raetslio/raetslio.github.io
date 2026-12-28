@@ -192,6 +192,8 @@ function generateWordSearch() {
   var vectors = buildAllowedVectors(ws.dirs);
   var placements = [];
   var unplaced = [];
+  /* Eindeutigkeit immer in allen 8 Richtungen prüfen, auch in abgewählten: Jedes Wort darf nur auf einer einzigen Linie lesbar sein. */
+  var allVectors = buildAllowedVectors({ h: true, v: true, d: true, r: true });
 
   var alpha = ws.umlautDirect ? 'ABCDEFGHIJKLMNOPQRSTUVWXYZÄÖÜ' : 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
   var weights = ws.umlautDirect ? 'AAAAAAAAABCCCDDEEEEEEEEEEEFFGGGHHIIIIIIJJKKLLLMMMNNNNNNOOOOOOPPQRRRRRRSSSSSSTTTTTTUUUUVWWXYZZÄÖÜ' : alpha;
@@ -269,20 +271,20 @@ function generateWordSearch() {
     }
   }
 
-  uniqueOk = wsMakeUnique(grid, n, placements, vectors, weights);
+  uniqueOk = wsMakeUnique(grid, n, placements, allVectors, weights);
   }
 
   /* Garantie: Jedes Wort der Liste steht genau einmal im Gitter. Lässt sich ein Doppelfund nicht durch andere
      Füllbuchstaben beseitigen (Wort steckt in einem anderen, zu viele kurze Wörter), fliegt das kürzeste betroffene
      Wort aus dem Rätsel und wird als nicht platziert gemeldet. */
   for (var guard = 0; guard < 300 && !uniqueOk; guard++) {
-    var dups = wsDuplicateWords(grid, n, placements, vectors);
+    var dups = wsDuplicateWords(grid, n, placements, allVectors);
     if (!dups.length) { uniqueOk = true; break; }
     dups.sort(function (a, b) { return a.word.length - b.word.length; });
     var gone = dups[0];
     placements = placements.filter(function (pl) { return pl !== gone; });
     unplaced.push(gone.word);
-    uniqueOk = wsMakeUnique(grid, n, placements, vectors, weights) && !wsDuplicateWords(grid, n, placements, vectors).length;
+    uniqueOk = wsMakeUnique(grid, n, placements, allVectors, weights) && !wsDuplicateWords(grid, n, placements, allVectors).length;
   }
 
   ws.grid = grid;
@@ -293,7 +295,7 @@ function generateWordSearch() {
   ws.startCell = null;
 
   ws.ambiguous = !uniqueOk;
-  ws.contained = wsContainedWords(placements.map(function (pl) { return pl.word; }), !!ws.dirs.r);
+  ws.contained = wsContainedWords(placements.map(function (pl) { return pl.word; }), true);
   if (unplaced.length > 0) {
     showWsFeedback(`Hinweis: ${unplaced.length} Wort/Wörter konnten nicht eindeutig ins ${n}×${n}-Gitter gesetzt werden (${unplaced.slice(0, 4).join(', ')}${unplaced.length > 4 ? '…' : ''}).`, 'warning');
   } else if (ws.contained.length > 0) {

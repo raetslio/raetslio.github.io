@@ -110,3 +110,25 @@ test('Raetslio: Pruefung erkennt Hindernis, Kreuzung und fehlendes Ziel', () => 
   const r0 = Math.floor(sol[0] / W), cross = [sol[0], r0 * W + d.n - 1, r0 * W + d.n];
   assert.ok(ctx.rlAnalyze(d, cross).nConf > 0, 'Ueberschreiten der Mittellinie (Kreuzung) wird nicht erkannt');
 });
+
+/* ---------- Suchsel ---------- */
+test('Suchsel: jedes Wort ist in allen 8 Richtungen nur auf einer Linie lesbar', () => {
+  Object.assign(ctx, { appState: { ws: {} }, showWsFeedback() {}, hideWsFeedback() {} });
+  require('node:vm').runInContext('renderWsAll = function () {}; showWsFeedback = hideWsFeedback = function () {};', ctx);
+  const words = 'ROSE,ROSEN,LAGER,REGAL,OTTO,EI,AB,TOR,ROT,ANNA,NEST,EIS';
+  for (let i = 0; i < 200; i++) {
+    const ws = ctx.appState.ws = { size: 8 + (i % 5), wordsRaw: words, umlautDirect: false, dirs: { h: true, v: i % 2 === 0, d: i % 3 === 0, r: i % 4 === 0 } };
+    ctx.generateWordSearch();
+    const n = ws.size;
+    for (const p of ws.placements) {
+      const lines = new Set();
+      for (let r = 0; r < n; r++) for (let c = 0; c < n; c++) for (const dr of [-1, 0, 1]) for (const dc of [-1, 0, 1]) {
+        if (!dr && !dc) continue;
+        const cells = [];
+        for (let k = 0; k < p.word.length && (ws.grid[r + dr * k] || [])[c + dc * k] === p.word[k]; k++) cells.push((r + dr * k) * n + c + dc * k);
+        if (cells.length === p.word.length) lines.add(cells.sort((a, b) => a - b).join());
+      }
+      assert.equal(lines.size, 1, `${p.word} steht ${lines.size}-mal im Gitter`);
+    }
+  }
+});

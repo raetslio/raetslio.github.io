@@ -100,7 +100,7 @@ window.HT = {
     var p = opts[rnd(opts.length)], sh = !!ht.data.solution[p[0]][p[1]]; HT.set(p[0], p[1], sh ? 1 : 0);
     banner($('ht-feedback'), 'Tipp: Zeile ' + (p[0] + 1) + ', Spalte ' + (p[1] + 1) + (sh ? ' wird geschwärzt.' : ' bleibt sichtbar.'), 'info');
   },
-  reveal: function () { ht.revealed = !ht.revealed; ht.conf = null; HT.render(); banner($('ht-feedback'), ht.revealed ? 'Lösung wird angezeigt (eine mögliche Lösung).' : '', 'info'); },
+  reveal: function () { ht.revealed = !ht.revealed; ht.conf = null; HT.render(); banner($('ht-feedback'), ht.revealed ? 'Lösung wird angezeigt.' : '', 'info'); },
   clear: function () { ht.st = nRange(ht.n).map(function () { return new Array(ht.n).fill(0); }); ht.revealed = false; ht.conf = null; banner($('ht-feedback'), ''); HT.render(); }
 };
 
@@ -160,7 +160,7 @@ window.NXMG = {
     var inp = mg.els[p[0]][p[1]].querySelector('input'); if (inp) inp.value = mg.entries[p[0]][p[1]];
     NXMG.refresh(true); nxPersist(); banner($('mg-feedback'), 'Tipp: Zeile ' + (p[0] + 1) + ', Spalte ' + (p[1] + 1) + ' wurde ausgefüllt.', 'info');
   },
-  reveal: function () { mg.revealed = !mg.revealed; NXMG.build(); banner($('mg-feedback'), mg.revealed ? 'Lösung wird angezeigt (eine mögliche Lösung).' : '', 'info'); },
+  reveal: function () { mg.revealed = !mg.revealed; NXMG.build(); banner($('mg-feedback'), mg.revealed ? 'Lösung wird angezeigt.' : '', 'info'); },
   clear: function () { mg.entries = copyM(mg.data.givens); mg.revealed = false; banner($('mg-feedback'), ''); NXMG.build(); }
 };
 
@@ -208,7 +208,7 @@ window.MW = {
       pyr.appendChild(row);
     }
     $('mw-badge').textContent = n + ' Zeilen · ' + OP_LABEL[mw.op] + ' · ' + DIFFS[mw.diff];
-    $('mw-oprule').innerHTML = 'Rechenart <b>' + OP_LABEL[mw.op] + ' (' + OP_SIGN[mw.op] + ')</b>: Jeder Stein ist gleich ' + OP_DESC[mw.op] + ' der beiden Steine direkt darunter. Es kommen nur positive ganze Zahlen vor.';
+    $('mw-oprule').innerHTML = 'Rechenart <b>' + OP_LABEL[mw.op] + ' (' + OP_SIGN[mw.op] + ')</b>: Jeder Stein ist gleich ' + OP_DESC[mw.op] + ' der beiden Steine direkt darunter. ' + (mw.op === 'minus' ? 'Es kommen nur ganze Zahlen ab 0 vor.' : 'Es kommen nur positive ganze Zahlen vor.');
     nxChips('mw-ops', 'data-v', mw.op); nxChips('mw-sizes', 'data-v', n); nxChips('mw-diffs', 'data-v', mw.diff); MW.refresh(false); nxPersist();
   },
   refresh: function (announce) {
@@ -228,6 +228,6 @@ window.MW = {
     var inp = mw.els[p[0]][p[1]].querySelector('input'); if (inp) { inp.value = mw.entries[p[0]][p[1]]; mwFit(mw.els[p[0]][p[1]], String(inp.value).length); }
     MW.refresh(true); nxPersist(); banner($('mw-feedback'), 'Tipp: Ein Stein in Zeile ' + (p[0] + 1) + ' (von oben) wurde ausgefüllt.', 'info');
   },
-  reveal: function () { mw.revealed = !mw.revealed; MW.build(); banner($('mw-feedback'), mw.revealed ? 'Lösung wird angezeigt (eine mögliche Lösung).' : '', 'info'); },
+  reveal: function () { mw.revealed = !mw.revealed; MW.build(); banner($('mw-feedback'), mw.revealed ? 'Lösung wird angezeigt.' : '', 'info'); },
   clear: function () { mw.entries = mw.data.cells.map(function (r, i) { return r.map(function (v, j) { return mw.data.given[i][j] ? v : null; }); }); mw.revealed = false; banner($('mw-feedback'), ''); MW.build(); }
 };
