@@ -4,8 +4,8 @@
  "versions": [
   {
    "v": "27.0.0",
-   "note": "Rätsel-Knöpfe mittig",
-   "added": "2026-12-28T13:25:33Z"
+   "note": "Passwort anzeigen mit Auge",
+   "added": "2026-12-28T13:30:58Z"
   },
   {
    "v": "4.21.0",

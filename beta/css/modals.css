@@ -401,8 +401,6 @@ html body .bx-grid > .bx-cell:last-child, html body .nx-grid > .nx-cell:last-chi
 html[data-theme="dark"] .rs-bulb .rs-light { color: #ffd60a; }
 /* Symbole vor der Beschriftung bei den Rätsel-Knöpfen */
 .btn .rs-ic { width: 22px; height: 22px; flex: none; margin-right: 6px; vertical-align: middle; }
-.rs-ic .rs-slash { display: none; }
-.btn[aria-pressed="true"] .rs-ic .rs-slash { display: inline; }
 .btn .rs-ic.rs-ic-book { width: 26px; height: 30px; }
 /* Symbol und Text gemeinsam mittig, nichts ragt aus dem Knopf */
 .rs-act2.rs-act2 .rs-actrow { display: flex; width: 100%; }

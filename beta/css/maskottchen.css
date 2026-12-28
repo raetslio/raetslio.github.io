@@ -68,7 +68,7 @@ html.rs-offline .rs-offline-bar{display:flex}
 body.rs-login .rs-offline-bar:not(.rs-ob-login){display:none!important}
 .rs-ob-login{top:var(--space-sm,8px)}
 /* Anmeldeseite offline: Knöpfe zum Anmelden sperren (Umschalten der Ansicht und Passwort anzeigen bleiben) */
-html.rs-offline body.rs-login #acct-modal button:not([onclick*="RSAUTH.show("]):not([onclick*="toggle"]){opacity:.45;pointer-events:none}
+html.rs-offline body.rs-login #acct-modal button:not([onclick*="RSAUTH.show("]):not([onclick*="toggle"]):not(.rs-pw-eye){opacity:.45;pointer-events:none}
 .rs-ob-m{height:8rem;width:auto;overflow:visible;flex:none}
 .rs-ob-t{display:flex;flex-direction:column;align-items:flex-start;gap:4px;font-weight:600;font-size:1.05rem}
 .rs-ob-t svg{height:2.2rem;width:auto;flex:none}
