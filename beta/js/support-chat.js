@@ -117,8 +117,9 @@
       if (!/^[^\s@<>"',;]+@[^\s@<>"',;]+\.[^\s@<>"',;]{2,}$/.test(em)) { add('bot', 'Bitte gib eine gültige E-Mail-Adresse an.', 'warn'); return; }
       this.disabled = true; var b = this; forward(em).then(function () { b.disabled = false; });
     };
-    $('sc-clear').onclick = function () {
-      if (busy) return; msgs = []; pending = null; sent = false; save();
+    $('sc-clear').onclick = async function () {
+      if (busy || !(await rsConfirm('Möchtest du den Chat wirklich löschen?', { title: 'Chat löschen?', ok: 'Löschen', danger: true })) || busy) return;
+      msgs = []; pending = null; sent = false; save();
       try { sessionStorage.removeItem(KEY); } catch (e) {}
       $('sc-log').textContent = ''; $('sc-mail').classList.add('hidden'); $('sc-email').value = ''; add('bot', HELLO);
     };
