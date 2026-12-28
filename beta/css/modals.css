@@ -403,3 +403,4 @@ html[data-theme="dark"] .rs-bulb .rs-light { color: #ffd60a; }
 .btn .rs-ic { width: 22px; height: 22px; flex: none; margin-right: 6px; vertical-align: middle; }
 .rs-ic .rs-slash { display: none; }
 .btn[aria-pressed="true"] .rs-ic .rs-slash { display: inline; }
+.btn .rs-ic.rs-ic-book { width: 26px; height: 30px; }
