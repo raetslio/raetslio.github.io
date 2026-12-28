@@ -139,5 +139,14 @@ window.MZ = {
   },
   dpad: function (d) { if (MZ.auto) MZ.run(d); else { MZ.stopWalk(); MZ.move(d); } },
   reveal: function () { mz.sol = !mz.sol; MZ.draw(); },
+  /* Tipp: geht ein paar Schritte auf dem richtigen Weg (auch aus Sackgassen zurück) */
+  hint: function () {
+    if (!mz.data || mz.won) return;
+    MZ.stopWalk();
+    var path = MZ.pathTo(mz.n * mz.n - 1); if (!path) return;
+    var k = Math.min(path.length, Math.max(3, Math.round(mz.n / 5)));
+    path.slice(0, k).forEach(function (x) { MZ.stepTo(x); });
+    if (!mz.won) banner($('mz-feedback'), 'Tipp: Du bist ' + k + ' Schritte in Richtung Ziel gegangen.', 'info');
+  },
   current: function () { return mz.data ? { n: mz.n, open: mz.data.open, path: mz.data.path, h: mz.data.h } : null; }
 };

@@ -577,6 +577,18 @@ function updateWsMeta() {
   }
 }
 
+/* Tipp: markiert den ersten Buchstaben eines noch nicht gefundenen Wortes */
+function hintWs() {
+  var ws = appState.ws;
+  if (ws.revealed || !ws.placements) return;
+  var open = ws.placements.filter(function (p) { return ws.foundIds.indexOf(p.id) === -1; });
+  if (!open.length) return;
+  var p = open[Math.floor(Math.random() * open.length)];
+  ws.startCell = { r: p.sr, c: p.sc };
+  renderWsGrid();
+  showWsFeedback('Tipp: „' + p.word + '“ beginnt in Zeile ' + (p.sr + 1) + ', Spalte ' + (p.sc + 1) + ' (markiert). Tippe jetzt den letzten Buchstaben an.', 'info');
+}
+
 function toggleWsSolution() {
   appState.ws.revealed = !appState.ws.revealed;
   appState.ws.startCell = null;

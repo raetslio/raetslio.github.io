@@ -741,6 +741,26 @@ function clearWrongSudokuCells() {
   schedulePersist();
 }
 
+/* Tipp: füllt das gewählte offene oder falsche Feld, sonst ein zufälliges */
+function hintSudoku() {
+  var s = appState.sudoku, n = s.size;
+  if (s.revealed || !s.solution || s.solution.length !== n) return;
+  var opts = [], sel = null;
+  for (var r = 0; r < n; r++) for (var c = 0; c < n; c++) {
+    if (s.givens[r][c] > 0 || s.entries[r][c] === s.solution[r][c]) continue;
+    opts.push([r, c]);
+    if (s.selected && s.selected.r === r && s.selected.c === c) sel = [r, c];
+  }
+  if (!opts.length) { checkSudoku(); return; }
+  var p = sel || opts[Math.floor(Math.random() * opts.length)];
+  s.entries[p[0]][p[1]] = s.solution[p[0]][p[1]];
+  if (s.checkedStatus) s.checkedStatus[p[0]][p[1]] = null;
+  renderSudokuGrid();
+  updateSudokuMeta();
+  schedulePersist();
+  showSudokuFeedback('Tipp: Zeile ' + (p[0] + 1) + ', Spalte ' + (p[1] + 1) + ' wurde ausgefüllt.', 'info');
+}
+
 function toggleSudokuReveal() {
   appState.sudoku.revealed = !appState.sudoku.revealed;
   renderSudokuGrid();

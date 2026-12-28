@@ -369,3 +369,13 @@ html[data-theme="dark"] .btn.rs-ib { background: #000 !important; color: #fff !i
 .ls-sheet { display: block; width: 100%; max-width: 620px; height: auto; margin: 0 auto var(--space-md); background: #fff; border: 1px solid var(--outline); border-radius: 6px; }
 html.rs-no-loesen #tab-loesen, html.rs-no-loesen .st-tile[data-key="loesen"], html.rs-no-loesen .rs-am-item[data-page="loesen"], html.rs-no-loesen #rs-appnav button[data-tab="loesen"], html.rs-no-loesen #loesen-guide-box, html.rs-no-loesen #print-with-solution-wrap { display: none !important; }
 html.rs-anon-loesen #rs-appnav, html.rs-anon-loesen #rs-appmore, html.rs-anon-loesen #rs-menu-btn, html.rs-anon-loesen .rs-drawer, html.rs-anon-loesen .rs-backdrop { display: none !important; }
+
+/* Dunkelmodus: gefüllte Knöpfe im Schieferblau des Hellmodus statt Hellblau */
+html[data-theme="dark"]:not(.rs-vivid) .btn-primary, html[data-theme="dark"]:not(.rs-vivid) .chip-btn[aria-pressed="true"], html[data-theme="dark"]:not(.rs-vivid) .rs-movebtn.active, html[data-theme="dark"]:not(.rs-vivid) .bk-tabs button[aria-selected="true"], html[data-theme="dark"]:not(.rs-vivid) .sc-sendbtn, html[data-theme="dark"]:not(.rs-vivid) .esc-b, html[data-theme="dark"]:not(.rs-vivid) .esc-seg.on { background: #3c5a6e !important; color: #fff !important; }
+
+/* Knöpfe unter den Rätseln: oben Bearbeiten, unten Tipp · Prüfen · Lösung */
+.rs-act2.rs-act2 { display: flex; flex-direction: column; gap: 8px; }
+.rs-actrow { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
+.rs-actrow > .btn { flex: 1 1 0; min-width: 96px; max-width: 220px; }
+/* Alle Knöpfe unter den Rätseln sehen gleich aus */
+.rs-act2.rs-act2 .rs-actrow > .btn.btn { background: var(--surface-container) !important; color: var(--on-surface) !important; border: 1px solid var(--outline) !important; box-shadow: none !important; }

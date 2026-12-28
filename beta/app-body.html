@@ -41,7 +41,7 @@
     </div>
   </aside>
   <div class="app-shell">
-    <header class="site-header"><meta name="robots" content="noindex, nofollow"><style id="beta-hide">html{visibility:hidden!important}</style><script src="/beta/beta-guard.js?v=1798441075"></script>
+    <header class="site-header"><meta name="robots" content="noindex, nofollow"><style id="beta-hide">html{visibility:hidden!important}</style><script src="/beta/beta-guard.js?v=1798442861"></script>
       <button type="button" id="rs-menu-btn" class="rs-icon-btn" aria-label="Menü öffnen" aria-expanded="false" aria-controls="rs-drawer"><svg class="icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h10"/></svg></button>
       <div class="brand-block">
         <h1 class="headline" aria-label="Rätslio?">Rätslio<svg class="brand-mark" viewBox="0 0 512 512" aria-hidden="true" focusable="false"><rect width="512" height="512" rx="112" fill="#3c5a6e"/><g fill="none" stroke="#e2e9ee" stroke-opacity="0.28" stroke-width="6" stroke-linecap="round"><rect x="86" y="86" width="340" height="340" rx="26"/><path d="M199.3 86v340M312.7 86v340M86 199.3h340M86 312.7h340"/></g><path d="M190 204C190 150 226 120 262 120C300 120 330 146 330 184C330 226 288 240 270 264C262 276 262 290 262 308" fill="none" stroke="#ffffff" stroke-width="42" stroke-linecap="round" stroke-linejoin="round"/><circle cx="262" cy="376" r="30" fill="#d9946e"/></svg><span class="rs-tm" aria-hidden="true">™</span></h1>
@@ -171,20 +171,25 @@
             <div id="sudoku-keypad" class="keypad-grid"></div>
           </div>
 
-          <div class="board-actions">
-            <button type="button" class="btn btn-primary" onclick="checkSudoku()">
-              <svg class="icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M20 6L9 17l-5-5"/></svg>
-              Prüfen / Korrigieren
-            </button>
-            <button type="button" id="btn-clear-wrong" class="btn hidden" onclick="clearWrongSudokuCells()">
+          <div class="rs-act2 board-actions">
+            <div class="rs-actrow">
+              <button type="button" id="btn-clear-wrong" class="btn hidden" onclick="clearWrongSudokuCells()">
               <svg class="icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6"/></svg>
               Falsche leeren
             </button>
-            <button type="button" id="btn-sudoku-reveal" class="btn btn-sage" onclick="toggleSudokuReveal()">
+              <button type="button" class="btn" onclick="resetSudokuEntries(this)">Eingaben leeren</button>
+            </div>
+            <div class="rs-actrow">
+              <button type="button" class="btn" onclick="hintSudoku()">Tipp</button>
+              <button type="button" class="btn btn-primary" onclick="checkSudoku()">
+              <svg class="icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M20 6L9 17l-5-5"/></svg>
+              Prüfen / Korrigieren
+            </button>
+              <button type="button" id="btn-sudoku-reveal" class="btn btn-sage" onclick="toggleSudokuReveal()">
               <svg class="icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7z"/><circle cx="12" cy="12" r="3"/></svg>
               Lösung anzeigen
             </button>
-            <button type="button" class="btn" onclick="resetSudokuEntries(this)">Eingaben leeren</button>
+            </div>
           </div>
         </section>
         <div class="rs-actionbar" role="group" aria-label="Rätsel-Aktionen">
@@ -307,16 +312,21 @@
 
           <div class="ws-wordlist" id="ws-wordlist" aria-label="Zu suchende Wörter"></div>
 
-          <div class="board-actions">
-            <button type="button" id="btn-ws-reveal" class="btn btn-primary" onclick="toggleWsSolution()">
-              <svg class="icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7z"/><circle cx="12" cy="12" r="3"/></svg>
-              Lösung anzeigen
-            </button>
-            <button type="button" class="btn" onclick="resetWsProgress()">Eingaben leeren</button>
-            <button type="button" class="btn btn-sage" onclick="generateWordSearch()">
+          <div class="rs-act2 board-actions">
+            <div class="rs-actrow">
+              <button type="button" class="btn" onclick="resetWsProgress()">Eingaben leeren</button>
+              <button type="button" class="btn btn-sage" onclick="generateWordSearch()">
               <svg class="icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M23 4v6h-6M1 20v-6h6"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/></svg>
               Neu mischen
             </button>
+            </div>
+            <div class="rs-actrow">
+              <button type="button" class="btn" onclick="hintWs()">Tipp</button>
+              <button type="button" id="btn-ws-reveal" class="btn btn-primary" onclick="toggleWsSolution()">
+              <svg class="icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7z"/><circle cx="12" cy="12" r="3"/></svg>
+              Lösung anzeigen
+            </button>
+            </div>
           </div>
         </section>
                 <div class="rs-actionbar" role="group" aria-label="Rätsel-Aktionen">
@@ -363,11 +373,15 @@
           <div class="board-topbar"><div class="board-meta"><span id="bx-diff-tag" class="tag">–</span><span id="bx-progress-stat" class="stat-pill">–</span><span id="timer-binoxxo" class="stat-pill" title="Zeit">00:00</span></div></div>
           <div id="bx-feedback" class="feedback-banner info hidden" role="status" aria-live="polite"></div>
           <div class="bx-wrap"><div id="bx-grid" class="bx-grid" role="grid" aria-label="Binoxxo-Gitter"></div></div>
-          <div class="btn-row" style="display:flex;flex-wrap:wrap;gap:8px;margin-top:var(--space-md);justify-content:center">
-            <button type="button" class="btn btn-primary" onclick="BX.check()">Prüfen</button>
-            <button type="button" class="btn" onclick="BX.hint()">Tipp</button>
-            <button type="button" class="btn btn-sage" onclick="BX.reveal()">Lösung anzeigen</button>
-            <button type="button" class="btn" onclick="BX.clear()">Eingaben leeren</button>
+          <div class="rs-act2 btn-row" style="display:flex;flex-wrap:wrap;gap:8px;margin-top:var(--space-md);justify-content:center">
+            <div class="rs-actrow">
+              <button type="button" class="btn" onclick="BX.clear()">Eingaben leeren</button>
+            </div>
+            <div class="rs-actrow">
+              <button type="button" class="btn" onclick="BX.hint()">Tipp</button>
+              <button type="button" class="btn btn-primary" onclick="BX.check()">Prüfen</button>
+              <button type="button" class="btn btn-sage" onclick="BX.reveal()">Lösung anzeigen</button>
+            </div>
           </div>
         </section>
                 <div class="rs-actionbar" role="group" aria-label="Rätsel-Aktionen">
@@ -429,12 +443,16 @@
           <div class="board-topbar"><div class="board-meta"><span id="rl-diff-tag" class="tag">–</span><span id="rl-progress-stat" class="stat-pill">–</span><span id="timer-raetslio" class="stat-pill" title="Zeit">00:00</span></div></div>
           <div id="rl-feedback" class="feedback-banner info hidden" role="status" aria-live="polite"></div>
           <div id="rl-board" class="rl-wrap"></div>
-          <div class="btn-row" style="display:flex;flex-wrap:wrap;gap:8px;margin-top:var(--space-md);justify-content:center">
-            <button type="button" class="btn btn-primary" onclick="RL.check()">Prüfen</button>
-            <button type="button" class="btn" onclick="RL.undo()">Schritt zurück</button>
-            <button type="button" class="btn" onclick="RL.hint()">Tipp</button>
-            <button type="button" class="btn btn-sage" onclick="RL.reveal()">Lösung anzeigen</button>
-            <button type="button" class="btn" onclick="RL.clear()">Weg löschen</button>
+          <div class="rs-act2 btn-row" style="display:flex;flex-wrap:wrap;gap:8px;margin-top:var(--space-md);justify-content:center">
+            <div class="rs-actrow">
+              <button type="button" class="btn" onclick="RL.undo()">Schritt zurück</button>
+              <button type="button" class="btn" onclick="RL.clear()">Weg löschen</button>
+            </div>
+            <div class="rs-actrow">
+              <button type="button" class="btn" onclick="RL.hint()">Tipp</button>
+              <button type="button" class="btn btn-primary" onclick="RL.check()">Prüfen</button>
+              <button type="button" class="btn btn-sage" onclick="RL.reveal()">Lösung anzeigen</button>
+            </div>
           </div>
         </section>
         <div class="rs-actionbar" role="group" aria-label="Rätsel-Aktionen">
@@ -486,11 +504,15 @@
           <div class="board-topbar"><div class="board-meta"><span id="ht-diff-tag" class="tag">–</span><span id="ht-progress-stat" class="stat-pill">–</span><span id="timer-hitori" class="stat-pill" title="Zeit">00:00</span></div></div>
           <div id="ht-feedback" class="feedback-banner info hidden" role="status" aria-live="polite"></div>
           <div class="nx-wrap"><div id="ht-grid" class="nx-grid" role="grid" aria-label="Hitori-Gitter"></div></div>
-          <div class="btn-row" style="display:flex;flex-wrap:wrap;gap:8px;margin-top:var(--space-md);justify-content:center">
-            <button type="button" class="btn btn-primary" onclick="HT.check()">Prüfen</button>
-            <button type="button" class="btn" onclick="HT.hint()">Tipp</button>
-            <button type="button" class="btn btn-sage" onclick="HT.reveal()">Lösung anzeigen</button>
-            <button type="button" class="btn" onclick="HT.clear()">Eingaben leeren</button>
+          <div class="rs-act2 btn-row" style="display:flex;flex-wrap:wrap;gap:8px;margin-top:var(--space-md);justify-content:center">
+            <div class="rs-actrow">
+              <button type="button" class="btn" onclick="HT.clear()">Eingaben leeren</button>
+            </div>
+            <div class="rs-actrow">
+              <button type="button" class="btn" onclick="HT.hint()">Tipp</button>
+              <button type="button" class="btn btn-primary" onclick="HT.check()">Prüfen</button>
+              <button type="button" class="btn btn-sage" onclick="HT.reveal()">Lösung anzeigen</button>
+            </div>
           </div>
         </section>
                 <div class="rs-actionbar" role="group" aria-label="Rätsel-Aktionen">
@@ -546,11 +568,15 @@
           <div id="mg-info" class="label" style="text-align:center;margin-bottom:8px"></div>
           <div class="nx-wrap"><div id="mg-grid" class="nx-grid mg" role="group" aria-label="Magisches Quadrat"></div></div>
           <div id="mg-pad" class="nx-pad" aria-label="Zahlenfeld"></div>
-          <div class="btn-row" style="display:flex;flex-wrap:wrap;gap:8px;margin-top:var(--space-md);justify-content:center">
-            <button type="button" class="btn btn-primary" onclick="NXMG.check()">Prüfen</button>
-            <button type="button" class="btn" onclick="NXMG.hint()">Tipp</button>
-            <button type="button" class="btn btn-sage" onclick="NXMG.reveal()">Lösung anzeigen</button>
-            <button type="button" class="btn" onclick="NXMG.clear()">Eingaben leeren</button>
+          <div class="rs-act2 btn-row" style="display:flex;flex-wrap:wrap;gap:8px;margin-top:var(--space-md);justify-content:center">
+            <div class="rs-actrow">
+              <button type="button" class="btn" onclick="NXMG.clear()">Eingaben leeren</button>
+            </div>
+            <div class="rs-actrow">
+              <button type="button" class="btn" onclick="NXMG.hint()">Tipp</button>
+              <button type="button" class="btn btn-primary" onclick="NXMG.check()">Prüfen</button>
+              <button type="button" class="btn btn-sage" onclick="NXMG.reveal()">Lösung anzeigen</button>
+            </div>
           </div>
         </section>
                 <div class="rs-actionbar" role="group" aria-label="Rätsel-Aktionen">
@@ -610,11 +636,15 @@
           <p id="mw-oprule" class="muted-note" style="text-align:center;margin:0 0 8px"></p>
           <div id="mw-wrap" class="nw-wrap"></div>
           <div id="mw-pad" class="nx-pad" aria-label="Zahlenfeld"></div>
-          <div class="btn-row" style="display:flex;flex-wrap:wrap;gap:8px;margin-top:var(--space-md);justify-content:center">
-            <button type="button" class="btn btn-primary" onclick="MW.check()">Prüfen</button>
-            <button type="button" class="btn" onclick="MW.hint()">Tipp</button>
-            <button type="button" class="btn btn-sage" onclick="MW.reveal()">Lösung anzeigen</button>
-            <button type="button" class="btn" onclick="MW.clear()">Eingaben leeren</button>
+          <div class="rs-act2 btn-row" style="display:flex;flex-wrap:wrap;gap:8px;margin-top:var(--space-md);justify-content:center">
+            <div class="rs-actrow">
+              <button type="button" class="btn" onclick="MW.clear()">Eingaben leeren</button>
+            </div>
+            <div class="rs-actrow">
+              <button type="button" class="btn" onclick="MW.hint()">Tipp</button>
+              <button type="button" class="btn btn-primary" onclick="MW.check()">Prüfen</button>
+              <button type="button" class="btn btn-sage" onclick="MW.reveal()">Lösung anzeigen</button>
+            </div>
           </div>
         </section>
                 <div class="rs-actionbar" role="group" aria-label="Rätsel-Aktionen">
@@ -673,9 +703,14 @@
             <button type="button" class="btn rt" onclick="MZ.dpad(1)" aria-label="Rechts"><svg class="icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>
           </div>
           <label class="check-item" style="justify-content:center;margin-top:8px"><input type="checkbox" id="mz-auto" checked onchange="MZ.auto=this.checked"><span>Pfeilknöpfe laufen bis zur nächsten Kreuzung</span></label>
-          <div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:var(--space-md);justify-content:center">
-            <button type="button" class="btn btn-sage" onclick="MZ.reveal()">Lösung anzeigen</button>
-            <button type="button" class="btn" onclick="MZ.restart()">Eingaben leeren</button>
+          <div class="rs-act2" style="display:flex;flex-wrap:wrap;gap:8px;margin-top:var(--space-md);justify-content:center">
+            <div class="rs-actrow">
+              <button type="button" class="btn" onclick="MZ.restart()">Eingaben leeren</button>
+            </div>
+            <div class="rs-actrow">
+              <button type="button" class="btn" onclick="MZ.hint()">Tipp</button>
+              <button type="button" class="btn btn-sage" onclick="MZ.reveal()">Lösung anzeigen</button>
+            </div>
           </div>
         </section>
                 <div class="rs-actionbar" role="group" aria-label="Rätsel-Aktionen">
