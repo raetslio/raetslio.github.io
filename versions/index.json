@@ -4,8 +4,8 @@
  "versions": [
   {
    "v": "27.0.0",
-   "note": "Display anlassen: nur bei Rätseln, Lösen, Heft, Druckvorschau",
-   "added": "2026-12-29T21:44:59Z"
+   "note": "Display: „Nie ausgehen“ und Seiten in der Hinweiskarte",
+   "added": "2026-12-29T21:56:14Z"
   },
   {
    "v": "4.21.0",
