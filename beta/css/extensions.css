@@ -796,3 +796,7 @@ html[data-theme="dark"] .sc-warn{background:#5a4a1c;color:#fff4d6}
 #sc-info-card .modal-card{position:relative}
 #sc-info-card h2{padding-right:44px}
 .sc-info-x{position:absolute;top:10px;right:10px;width:40px;height:40px;border:0;border-radius:50%;background:transparent;color:inherit;font-size:1.6rem;line-height:1;cursor:pointer}
+
+/* Eigene Zahlen in Mauer und magischem Quadrat: so groß wie vorgegebene, aber blau */
+.nw-cell input, .nx-cell input { font: inherit !important; color: var(--primary) !important; -webkit-text-fill-color: var(--primary); }
+.nw-cell.conflict input, .nx-cell.conflict input { color: var(--error) !important; -webkit-text-fill-color: var(--error); }

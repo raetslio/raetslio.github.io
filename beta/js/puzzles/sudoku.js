@@ -779,22 +779,22 @@ function toggleSudokuReveal() {
   schedulePersist();
 }
 
-function resetSudokuEntries(btn) {
-  if (btn && btn.dataset.armed !== 'true') {
+/* „Eingaben leeren“: erst beim zweiten Klick (innerhalb von 3 Sekunden) */
+function rsLeeren(btn, run) {
+  var label = btn.querySelector('span') || btn;
+  clearTimeout(btn.rsArm);
+  if (btn.dataset.armed !== 'true') {
     btn.dataset.armed = 'true';
-    (btn.querySelector('span') || btn).textContent = 'Nochmal klicken zum Leeren';
-    setTimeout(function () {
-      if (btn.dataset.armed === 'true') {
-        btn.dataset.armed = 'false';
-        (btn.querySelector('span') || btn).textContent = 'Eingaben leeren';
-      }
-    }, 3000);
+    label.textContent = 'Nochmal klicken zum Leeren';
+    btn.rsArm = setTimeout(function () { btn.dataset.armed = 'false'; label.textContent = 'Eingaben leeren'; }, 3000);
     return;
   }
-  if (btn) {
-    btn.dataset.armed = 'false';
-    (btn.querySelector('span') || btn).textContent = 'Eingaben leeren';
-  }
+  btn.dataset.armed = 'false';
+  label.textContent = 'Eingaben leeren';
+  run();
+}
+
+function resetSudokuEntries() {
   var s = appState.sudoku;
   var n = s.size;
   for (var r = 0; r < n; r++) {

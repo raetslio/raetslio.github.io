@@ -41,7 +41,7 @@
     </div>
   </aside>
   <div class="app-shell">
-    <header class="site-header"><meta name="robots" content="noindex, nofollow"><style id="beta-hide">html{visibility:hidden!important}</style><script src="/beta/beta-guard.js?v=1798490564"></script>
+    <header class="site-header"><meta name="robots" content="noindex, nofollow"><style id="beta-hide">html{visibility:hidden!important}</style><script src="/beta/beta-guard.js?v=1798533258"></script>
       <button type="button" id="rs-menu-btn" class="rs-icon-btn" aria-label="Menü öffnen" aria-expanded="false" aria-controls="rs-drawer"><svg class="icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h10"/></svg></button>
       <div class="brand-block">
         <h1 class="headline" aria-label="Rätslio?">Rätslio<svg class="brand-mark" viewBox="0 0 512 512" aria-hidden="true" focusable="false"><rect width="512" height="512" rx="112" fill="#3c5a6e"/><g fill="none" stroke="#e2e9ee" stroke-opacity="0.28" stroke-width="6" stroke-linecap="round"><rect x="86" y="86" width="340" height="340" rx="26"/><path d="M199.3 86v340M312.7 86v340M86 199.3h340M86 312.7h340"/></g><path d="M190 204C190 150 226 120 262 120C300 120 330 146 330 184C330 226 288 240 270 264C262 276 262 290 262 308" fill="none" stroke="#ffffff" stroke-width="42" stroke-linecap="round" stroke-linejoin="round"/><circle cx="262" cy="376" r="30" fill="#d9946e"/></svg><span class="rs-tm" aria-hidden="true">™</span></h1>
@@ -174,7 +174,7 @@
           <div class="rs-act2 board-actions">
             <div class="rs-actrow">
               <button type="button" id="btn-clear-wrong" class="btn hidden" onclick="clearWrongSudokuCells()"><svg class="rs-ic" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 16l9-10 7 6-7 8H8zM9 11l7 6M13 20h8M3 3l5 5M8 3L3 8"/></svg><span>Falsche leeren</span></button>
-              <button type="button" class="btn" onclick="resetSudokuEntries(this)"><svg class="rs-ic" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M10 3h4M6 7l1 14h10l1-14M10 11v6M14 11v6"/></svg><span>Eingaben leeren</span></button>
+              <button type="button" class="btn" onclick="rsLeeren(this, resetSudokuEntries)"><svg class="rs-ic" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M10 3h4M6 7l1 14h10l1-14M10 11v6M14 11v6"/></svg><span>Eingaben leeren</span></button>
             </div>
             <div class="rs-actrow">
               <button type="button" class="btn" onclick="hintSudoku()"><svg class="rs-bulb" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><g class="rs-light"><path fill="currentColor" d="M12 6a5 5 0 0 0-3 9c.5.4.8 1 .8 1.8h4.4c0-.8.3-1.4.8-1.8a5 5 0 0 0-3-9z"/><path d="M12 1v1.5M3.5 4.5l1.2 1.2M20.5 4.5l-1.2 1.2M1.5 11H3M21 11h1.5"/></g><path d="M10 19.5h4M11 22h2"/></svg><span>Tipp</span></button>
@@ -305,7 +305,7 @@
 
           <div class="rs-act2 board-actions">
             <div class="rs-actrow">
-              <button type="button" class="btn" onclick="resetWsProgress()"><svg class="rs-ic" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M10 3h4M6 7l1 14h10l1-14M10 11v6M14 11v6"/></svg><span>Eingaben leeren</span></button>
+              <button type="button" class="btn" onclick="rsLeeren(this, function () { resetWsProgress(); })"><svg class="rs-ic" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M10 3h4M6 7l1 14h10l1-14M10 11v6M14 11v6"/></svg><span>Eingaben leeren</span></button>
               <button type="button" class="btn btn-sage" onclick="generateWordSearch()"><svg class="rs-ic" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h4l10 12h4M3 18h4L17 6h4M18 3l3 3-3 3M18 15l3 3-3 3"/></svg><span>Neu mischen</span></button>
             </div>
             <div class="rs-actrow">
@@ -360,7 +360,7 @@
           <div class="bx-wrap"><div id="bx-grid" class="bx-grid" role="grid" aria-label="Binoxxo-Gitter"></div></div>
           <div class="rs-act2 btn-row" style="display:flex;flex-wrap:wrap;gap:8px;margin-top:var(--space-md);justify-content:center">
             <div class="rs-actrow">
-              <button type="button" class="btn" onclick="BX.clear()"><svg class="rs-ic" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M10 3h4M6 7l1 14h10l1-14M10 11v6M14 11v6"/></svg><span>Eingaben leeren</span></button>
+              <button type="button" class="btn" onclick="rsLeeren(this, function () { BX.clear(); })"><svg class="rs-ic" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M10 3h4M6 7l1 14h10l1-14M10 11v6M14 11v6"/></svg><span>Eingaben leeren</span></button>
             </div>
             <div class="rs-actrow">
               <button type="button" class="btn" onclick="BX.hint()"><svg class="rs-bulb" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><g class="rs-light"><path fill="currentColor" d="M12 6a5 5 0 0 0-3 9c.5.4.8 1 .8 1.8h4.4c0-.8.3-1.4.8-1.8a5 5 0 0 0-3-9z"/><path d="M12 1v1.5M3.5 4.5l1.2 1.2M20.5 4.5l-1.2 1.2M1.5 11H3M21 11h1.5"/></g><path d="M10 19.5h4M11 22h2"/></svg><span>Tipp</span></button>
@@ -491,7 +491,7 @@
           <div class="nx-wrap"><div id="ht-grid" class="nx-grid" role="grid" aria-label="Hitori-Gitter"></div></div>
           <div class="rs-act2 btn-row" style="display:flex;flex-wrap:wrap;gap:8px;margin-top:var(--space-md);justify-content:center">
             <div class="rs-actrow">
-              <button type="button" class="btn" onclick="HT.clear()"><svg class="rs-ic" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M10 3h4M6 7l1 14h10l1-14M10 11v6M14 11v6"/></svg><span>Eingaben leeren</span></button>
+              <button type="button" class="btn" onclick="rsLeeren(this, function () { HT.clear(); })"><svg class="rs-ic" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M10 3h4M6 7l1 14h10l1-14M10 11v6M14 11v6"/></svg><span>Eingaben leeren</span></button>
             </div>
             <div class="rs-actrow">
               <button type="button" class="btn" onclick="HT.hint()"><svg class="rs-bulb" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><g class="rs-light"><path fill="currentColor" d="M12 6a5 5 0 0 0-3 9c.5.4.8 1 .8 1.8h4.4c0-.8.3-1.4.8-1.8a5 5 0 0 0-3-9z"/><path d="M12 1v1.5M3.5 4.5l1.2 1.2M20.5 4.5l-1.2 1.2M1.5 11H3M21 11h1.5"/></g><path d="M10 19.5h4M11 22h2"/></svg><span>Tipp</span></button>
@@ -555,7 +555,7 @@
           <div id="mg-pad" class="nx-pad" aria-label="Zahlenfeld"></div>
           <div class="rs-act2 btn-row" style="display:flex;flex-wrap:wrap;gap:8px;margin-top:var(--space-md);justify-content:center">
             <div class="rs-actrow">
-              <button type="button" class="btn" onclick="NXMG.clear()"><svg class="rs-ic" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M10 3h4M6 7l1 14h10l1-14M10 11v6M14 11v6"/></svg><span>Eingaben leeren</span></button>
+              <button type="button" class="btn" onclick="rsLeeren(this, function () { NXMG.clear(); })"><svg class="rs-ic" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M10 3h4M6 7l1 14h10l1-14M10 11v6M14 11v6"/></svg><span>Eingaben leeren</span></button>
             </div>
             <div class="rs-actrow">
               <button type="button" class="btn" onclick="NXMG.hint()"><svg class="rs-bulb" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><g class="rs-light"><path fill="currentColor" d="M12 6a5 5 0 0 0-3 9c.5.4.8 1 .8 1.8h4.4c0-.8.3-1.4.8-1.8a5 5 0 0 0-3-9z"/><path d="M12 1v1.5M3.5 4.5l1.2 1.2M20.5 4.5l-1.2 1.2M1.5 11H3M21 11h1.5"/></g><path d="M10 19.5h4M11 22h2"/></svg><span>Tipp</span></button>
@@ -623,7 +623,7 @@
           <div id="mw-pad" class="nx-pad" aria-label="Zahlenfeld"></div>
           <div class="rs-act2 btn-row" style="display:flex;flex-wrap:wrap;gap:8px;margin-top:var(--space-md);justify-content:center">
             <div class="rs-actrow">
-              <button type="button" class="btn" onclick="MW.clear()"><svg class="rs-ic" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M10 3h4M6 7l1 14h10l1-14M10 11v6M14 11v6"/></svg><span>Eingaben leeren</span></button>
+              <button type="button" class="btn" onclick="rsLeeren(this, function () { MW.clear(); })"><svg class="rs-ic" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M10 3h4M6 7l1 14h10l1-14M10 11v6M14 11v6"/></svg><span>Eingaben leeren</span></button>
             </div>
             <div class="rs-actrow">
               <button type="button" class="btn" onclick="MW.hint()"><svg class="rs-bulb" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><g class="rs-light"><path fill="currentColor" d="M12 6a5 5 0 0 0-3 9c.5.4.8 1 .8 1.8h4.4c0-.8.3-1.4.8-1.8a5 5 0 0 0-3-9z"/><path d="M12 1v1.5M3.5 4.5l1.2 1.2M20.5 4.5l-1.2 1.2M1.5 11H3M21 11h1.5"/></g><path d="M10 19.5h4M11 22h2"/></svg><span>Tipp</span></button>
@@ -690,7 +690,7 @@
           <label class="check-item" style="justify-content:center;margin-top:8px"><input type="checkbox" id="mz-auto" checked onchange="MZ.auto=this.checked"><span>Pfeilknöpfe laufen bis zur nächsten Kreuzung</span></label>
           <div class="rs-act2" style="display:flex;flex-wrap:wrap;gap:8px;margin-top:var(--space-md);justify-content:center">
             <div class="rs-actrow">
-              <button type="button" class="btn" onclick="MZ.restart()"><svg class="rs-ic" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M10 3h4M6 7l1 14h10l1-14M10 11v6M14 11v6"/></svg><span>Eingaben leeren</span></button>
+              <button type="button" class="btn" onclick="rsLeeren(this, function () { MZ.restart(); })"><svg class="rs-ic" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M10 3h4M6 7l1 14h10l1-14M10 11v6M14 11v6"/></svg><span>Eingaben leeren</span></button>
             </div>
             <div class="rs-actrow">
               <button type="button" class="btn" onclick="MZ.hint()"><svg class="rs-bulb" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><g class="rs-light"><path fill="currentColor" d="M12 6a5 5 0 0 0-3 9c.5.4.8 1 .8 1.8h4.4c0-.8.3-1.4.8-1.8a5 5 0 0 0-3-9z"/><path d="M12 1v1.5M3.5 4.5l1.2 1.2M20.5 4.5l-1.2 1.2M1.5 11H3M21 11h1.5"/></g><path d="M10 19.5h4M11 22h2"/></svg><span>Tipp</span></button>
