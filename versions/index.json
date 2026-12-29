@@ -4,8 +4,8 @@
  "versions": [
   {
    "v": "27.0.0",
-   "note": "Nur noch eine Lösung: Suchsel abgesichert",
-   "added": "2026-12-29T21:20:21Z"
+   "note": "Heft-Dateien per Ziehen und Loslassen öffnen",
+   "added": "2026-12-29T21:26:13Z"
   },
   {
    "v": "4.21.0",
