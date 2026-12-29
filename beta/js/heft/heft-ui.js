@@ -158,8 +158,8 @@ window.BK = {
     a.download = (bk.name || 'heft').replace(/[^\wäöüÄÖÜß-]+/g, '_') + '.raetselheft.json'; document.body.appendChild(a); a.click(); a.remove(); bkStatus('Heft als Datei gespeichert.', 'success');
   },
   /* gemeinsame Übernahme für „Aus Datei laden“ und Ziehen und Loslassen */
-  importData: function (d) {
-    bkSave(); var cut = d.items.length > BK_MAX; if (cut) d.items = d.items.slice(0, BK_MAX); d.id = newId(); d.name = (d.name || 'Importiertes Heft'); setBk(d); bkSave(); refreshUI(); bkStatus('Heft „' + bk.name + '“ geladen.' + (cut ? ' Es hatte mehr als ' + BK_MAX + ' Rätsel, nur die ersten ' + BK_MAX + ' wurden übernommen.' : ''), cut ? 'warning' : 'success');
+  importData: function (d, id) {
+    bkSave(); var cut = d.items.length > BK_MAX; if (cut) d.items = d.items.slice(0, BK_MAX); d.id = id || newId(); d.name = (d.name || 'Importiertes Heft'); setBk(d); bkSave(); refreshUI(); bkStatus('Heft „' + bk.name + '“ geladen.' + (cut ? ' Es hatte mehr als ' + BK_MAX + ' Rätsel, nur die ersten ' + BK_MAX + ' wurden übernommen.' : ''), cut ? 'warning' : 'success');
   },
   importBooklet: function (inp) {
     var f = inp.files && inp.files[0]; if (!f) return; var fr = new FileReader();

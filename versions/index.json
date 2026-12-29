@@ -4,8 +4,8 @@
  "versions": [
   {
    "v": "27.0.0",
-   "note": "Heft-Dateien per Ziehen und Loslassen öffnen",
-   "added": "2026-12-29T21:26:13Z"
+   "note": "Heft ablegen: Karte mittig, gleiche Namen, kein Scrollen",
+   "added": "2026-12-29T21:33:06Z"
   },
   {
    "v": "4.21.0",
