@@ -4,8 +4,8 @@
  "versions": [
   {
    "v": "27.0.0",
-   "note": "Heft ablegen: Karte mittig, gleiche Namen, kein Scrollen",
-   "added": "2026-12-29T21:33:06Z"
+   "note": "Display anlassen: nur bei Rätseln, Lösen, Heft, Druckvorschau",
+   "added": "2026-12-29T21:44:59Z"
   },
   {
    "v": "4.21.0",
