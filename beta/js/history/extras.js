@@ -4,7 +4,7 @@
 'use strict';
 (function () {
   var TM_KEY = 'raetsel_heft_zeiten', MODE_TYPE = { raetslio: 'raetslio', wortsuche: 'ws', binoxxo: 'binoxxo', labyrinth: 'maze', hitori: 'hitori', mauer: 'mauer', magic: 'magic' };
-  var VIEW_TYPE = { 'view-raetslio': 'raetslio', 'view-sudoku': 'sudoku', 'view-wortsuche': 'ws', 'view-binoxxo': 'binoxxo', 'view-labyrinth': 'maze', 'view-hitori': 'hitori', 'view-mauer': 'mauer', 'view-magic': 'magic' };
+  var VIEW_TYPE = { 'view-escape': 'escape', 'view-raetslio': 'raetslio', 'view-sudoku': 'sudoku', 'view-wortsuche': 'ws', 'view-binoxxo': 'binoxxo', 'view-labyrinth': 'maze', 'view-hitori': 'hitori', 'view-mauer': 'mauer', 'view-magic': 'magic' };
   var times = {}, dirty = 0, pills = {};
   try { times = JSON.parse(localStorage.getItem(TM_KEY) || '{}') || {}; } catch (e) { times = {}; }
   function tmSave() { dirty = 0; var k = Object.keys(times); if (k.length > 200) { k.slice(0, k.length - 200).forEach(function (x) { delete times[x]; }); } try { localStorage.setItem(TM_KEY, JSON.stringify(times)); } catch (e) {} }
@@ -60,8 +60,9 @@
     function close() { m.remove(); document.removeEventListener('keydown', key); }
     function key(e) { if (e.key === 'Escape') close(); }
     m.addEventListener('click', function (e) { if (e.target === m) close(); }); document.addEventListener('keydown', key);
-    document.body.appendChild(m); m.querySelector('.btn-primary').focus();
+    document.body.appendChild(m);
     if (window.rsQrShare) rsQrShare(m.querySelector('.qr-card'), o.url);
+    var first = act.querySelector('button'); if (first) first.focus();
   }
   window.openShareDialog = openShare;
   function siteUrl() { return location.origin + location.pathname; }
