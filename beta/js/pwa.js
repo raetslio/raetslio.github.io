@@ -53,3 +53,14 @@ if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
   }
   show(); document.addEventListener('DOMContentLoaded', show);
 })();
+
+/* iPhone/iPad, Home-Bildschirm-App: keine neuen Verlaufseinträge, damit Wischen vom Rand nicht zurückspringt. Android bleibt unverändert. */
+(function () {
+  if (window.navigator.standalone !== true) return;
+  history.pushState = function (s, t, u) { history.replaceState(s, t, u); };
+  window.addEventListener('click', function (e) {
+    var a = e.target.closest && e.target.closest('a[href]');
+    if (!a || e.defaultPrevented || e.button || e.metaKey || e.ctrlKey || a.hasAttribute('download') || (a.target && a.target !== '_self') || a.origin !== location.origin) return;
+    e.preventDefault(); location.replace(a.href);
+  });
+})();
