@@ -86,7 +86,7 @@
   /* Vor jeder Weiterleitung kommt eine Anklick-Frage: Erlauben oder Ablehnen. */
   function askConsent() {
     var log = $('sc-log'); if (!log) return;
-    var d = add('bot', 'Soll ich deine Nachricht an den Support weiterleiten?', 'info');
+    var d = add('bot', 'Soll ich deine Nachricht an den Support weiterleiten?', 'note');
     var row = document.createElement('div'); row.className = 'sc-consent';
     function mk(label, cls, fn) {
       var b = document.createElement('button'); b.type = 'button'; b.className = 'btn btn-sm ' + cls; b.textContent = label;
@@ -96,7 +96,7 @@
       add('user', 'Erlauben');
       var authed = !!(window.RSAUTH && RSAUTH.isLoggedIn && RSAUTH.isLoggedIn());
       if (authed) forward('');
-      else { $('sc-mail').classList.remove('hidden'); add('bot', 'Damit der Support dir antworten kann, gib bitte deine E-Mail-Adresse an.', 'info'); }
+      else { $('sc-mail').classList.remove('hidden'); add('bot', 'Damit der Support dir antworten kann, gib bitte deine E-Mail-Adresse an.', 'note'); }
     });
     mk('Ablehnen', 'sc-no', function () {
       add('user', 'Ablehnen'); pending = null; $('sc-mail').classList.add('hidden');
