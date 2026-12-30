@@ -44,7 +44,7 @@
     if (url.indexOf('#rs=') < 0) return;
     var act = box.querySelector('.qr-act'); if (!act) return;
     var b = el('button', 'btn rs-ib'); b.type = 'button'; b.title = 'Per QR-Code teilen'; b.setAttribute('aria-label', b.title); b.innerHTML = ICON;
-    var i = el('button', 'sc-info', 'i'); i.type = 'button'; i.setAttribute('aria-label', 'Erklärung zum QR-Code'); i.style.alignSelf = 'center'; i.onclick = info;
+    var i = el('button', 'sc-info', 'i'); i.type = 'button'; i.setAttribute('aria-label', 'Erklärung zum QR-Code'); i.style.cssText = 'position:absolute;top:-4px;right:-4px;margin:0;z-index:1;background:var(--background)'; i.onclick = info;
     var cv = el('canvas'); cv.setAttribute('role', 'img'); cv.setAttribute('aria-label', 'QR-Code des Rätsels'); cv.style.cssText = 'display:none;width:100%;max-width:340px;margin:10px auto 0;border-radius:8px';
     b.onclick = function () {
       if (cv.style.display !== 'none') { cv.style.display = 'none'; return; }
@@ -52,7 +52,7 @@
         .catch(function () { if (window.rsTopToast) rsTopToast('Der QR-Code konnte nicht erstellt werden.', 'info'); });
     };
     /* neben den anderen Symbolen, vor „Schließen“ */
-    var last = act.lastElementChild; act.insertBefore(b, last); act.insertBefore(i, last);
+    var pair = el('span'); pair.style.cssText = 'position:relative;display:inline-flex'; pair.appendChild(b); pair.appendChild(i); act.insertBefore(pair, act.lastElementChild);
     box.insertBefore(cv, act);
   };
 
