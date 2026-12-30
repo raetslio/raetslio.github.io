@@ -4,8 +4,8 @@
  "versions": [
   {
    "v": "27.0.0",
-   "note": "Escape Room: Teilen in den Rätsel-Einstellungen",
-   "added": "2026-12-30T10:59:48Z"
+   "note": "QR-Code teilen als Symbol",
+   "added": "2026-12-30T11:06:41Z"
   },
   {
    "v": "4.21.0",

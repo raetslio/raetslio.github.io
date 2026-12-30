@@ -42,17 +42,18 @@
   /* wird vom Teilen-Fenster aufgerufen */
   window.rsQrShare = function (box, url) {
     if (url.indexOf('#rs=') < 0) return;
-    var wrap = el('div'); wrap.style.cssText = 'margin:10px 0';
-    var row = el('div'); row.style.cssText = 'display:flex;align-items:center;justify-content:center;gap:10px';
-    var b = el('button', 'btn btn-sm', 'Per QR-Code teilen'); b.type = 'button';
-    var i = el('button', 'sc-info', 'i'); i.type = 'button'; i.setAttribute('aria-label', 'Erklärung zum QR-Code'); i.onclick = info;
+    var act = box.querySelector('.qr-act'); if (!act) return;
+    var b = el('button', 'btn rs-ib'); b.type = 'button'; b.title = 'Per QR-Code teilen'; b.setAttribute('aria-label', b.title); b.innerHTML = ICON;
+    var i = el('button', 'sc-info', 'i'); i.type = 'button'; i.setAttribute('aria-label', 'Erklärung zum QR-Code'); i.style.alignSelf = 'center'; i.onclick = info;
     var cv = el('canvas'); cv.setAttribute('role', 'img'); cv.setAttribute('aria-label', 'QR-Code des Rätsels'); cv.style.cssText = 'display:none;width:100%;max-width:340px;margin:10px auto 0;border-radius:8px';
     b.onclick = function () {
-      lib('/beta/js/vendor/qrcode.js', 'qrcode').then(function () { draw(url, cv); cv.style.display = 'block'; b.style.display = 'none'; cv.scrollIntoView({ block: 'nearest' }); })
+      if (cv.style.display !== 'none') { cv.style.display = 'none'; return; }
+      lib('/beta/js/vendor/qrcode.js', 'qrcode').then(function () { draw(url, cv); cv.style.display = 'block'; cv.scrollIntoView({ block: 'nearest' }); })
         .catch(function () { if (window.rsTopToast) rsTopToast('Der QR-Code konnte nicht erstellt werden.', 'info'); });
     };
-    row.appendChild(b); row.appendChild(i); wrap.appendChild(row); wrap.appendChild(cv);
-    box.insertBefore(wrap, box.querySelector('.qr-act'));
+    /* neben den anderen Symbolen, vor „Schließen“ */
+    var last = act.lastElementChild; act.insertBefore(b, last); act.insertBefore(i, last);
+    box.insertBefore(cv, act);
   };
 
   /* ---------- Empfangen ---------- */
