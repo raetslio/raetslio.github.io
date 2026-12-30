@@ -4,8 +4,8 @@
  "versions": [
   {
    "v": "27.0.0",
-   "note": "KI-Support: Weiterleitungs-Frage wieder lesbar",
-   "added": "2026-12-30T07:29:42Z"
+   "note": "Rätsel per QR-Code teilen und empfangen",
+   "added": "2026-12-30T10:54:03Z"
   },
   {
    "v": "4.21.0",

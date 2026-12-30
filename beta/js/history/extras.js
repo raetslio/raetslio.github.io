@@ -61,6 +61,7 @@
     function key(e) { if (e.key === 'Escape') close(); }
     m.addEventListener('click', function (e) { if (e.target === m) close(); }); document.addEventListener('keydown', key);
     document.body.appendChild(m); m.querySelector('.btn-primary').focus();
+    if (window.rsQrShare) rsQrShare(m.querySelector('.qr-card'), o.url);
   }
   window.openShareDialog = openShare;
   function siteUrl() { return location.origin + location.pathname; }
