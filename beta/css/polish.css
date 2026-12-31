@@ -194,3 +194,21 @@ html.rs-beta .bk-sheetwrap { top: 34px; }
 /* Tastatur offen (Eingabefeld hat Fokus): untere Leiste ausblenden, sonst rutscht sie auf dem iPhone über die Tastatur hoch */
 html.rs-kb .rs-appnav, html.rs-kb .rs-appmore { visibility: hidden; pointer-events: none; }
 
+
+/* Kopfzeile: alle Elemente als gleich große Kreise (Menü, Schnee, QR, Drucken, Profilbild) */
+header.site-header #rs-menu-btn,
+header.site-header .header-controls > button,
+header.site-header .header-controls #btn-open-print { width: 40px !important; height: 40px !important; min-width: 40px !important; min-height: 40px !important; flex: none; box-sizing: border-box; padding: 0 !important; border-radius: 50% !important; display: inline-flex; align-items: center; justify-content: center; }
+header.site-header #btn-open-print.hidden { display: none !important; }
+header.site-header .header-controls > #rs-snowbtn, header.site-header .header-controls > #rs-qrbtn { background: var(--rd-soft) !important; }
+header.site-header #rs-menu-btn .icon-svg, header.site-header .header-controls > button svg { width: 22px; height: 22px; margin: 0; }
+header.site-header #rs-avatar > * { width: 40px !important; height: 40px !important; }
+
+/* Konten- und PIN-Karte: „Abbrechen“ oben, beim Scrollen eine Leiste */
+.rs-confirm .modal-card.rs-has-bar { padding: 0 1.25rem var(--space-md) !important; }
+.rs-card-bar { position: sticky; top: 0; z-index: 3; order: -1; flex: none; display: flex; align-items: center; justify-content: space-between; gap: 10px; margin: 0 -1.25rem; padding: 12px 1.25rem 8px; border-bottom: 1px solid transparent; }
+.rs-card-bar.stuck { background: var(--surface-container-low); border-bottom-color: var(--outline-variant, #dde2df); }
+.rs-card-name { min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; font-family: var(--font-headline); font-weight: 600; font-size: 1.1rem; opacity: 0; }
+.rs-card-bar.stuck .rs-card-name { opacity: 1; }
+.rs-card-bar .btn { flex: none; width: auto; }
+.rs-confirm-actions:empty { display: none; }

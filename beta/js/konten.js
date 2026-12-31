@@ -368,9 +368,13 @@
     function key(e) { if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); end(); } }
     no.onclick = end; m.onclick = function (e) { if (e.target === m) end(); };
     document.addEventListener('keydown', key, true);
-    c.appendChild(el('h2', 'section-title', title)); c.appendChild(body); actions.appendChild(no); c.appendChild(actions); m.appendChild(c);
+    /* „Abbrechen“ sitzt oben; beim Scrollen wird daraus eine Leiste mit dem Titel */
+    var h = el('h2', 'section-title', title), bar = el('div', 'rs-card-bar'), name = el('span', 'rs-card-name');
+    name.setAttribute('aria-hidden', 'true'); bar.appendChild(name); bar.appendChild(no); c.classList.add('rs-has-bar');
+    c.addEventListener('scroll', function () { name.textContent = h.textContent; bar.classList.toggle('stuck', c.scrollTop > 4); }, { passive: true });
+    c.appendChild(bar); c.appendChild(h); c.appendChild(body); c.appendChild(actions); m.appendChild(c);
     (document.body.classList.contains('rs-login') ? document.getElementById('acct-modal') : document.body).appendChild(m); no.focus();
-    return { body: body, actions: actions, end: end, title: c.firstChild };
+    return { body: body, actions: actions, end: end, title: h };
   }
   function menu() { var box = el('div'); card('Konten').body.appendChild(box); render(box, false); }
   function avatar() {
@@ -412,15 +416,23 @@
     if (onPage('login') && (ss.getItem('rs_adding') || ss.getItem('rs_relogin'))) {
       document.documentElement.classList.add('rs-relogin');
       if (window.parent !== window) { var oa = setInterval(function () { if (!window.RSAUTH) return; clearInterval(oa); ['google', 'github'].forEach(function (n) { window.RSAUTH[n] = function () { window.rsKonten.oauth(n); }; }); }, 100); }
-      var c = button('Abbrechen', 'btn-primary');
-      var under = false; try { under = window.parent !== window && window.parent.document.documentElement.classList.contains('rs-beta'); } catch (e) {}
-      c.style.cssText = 'position:fixed;top:calc(env(safe-area-inset-top, 0px) + ' + (under ? 48 : 8) + 'px);left:8px;z-index:5000;width:auto;margin:0;opacity:1';
+      /* „Abbrechen“ sitzt oben in der Karte; beim Scrollen wird daraus eine Leiste */
+      var c = el('button', 'btn', 'Abbrechen'); c.type = 'button';
       c.onclick = function () { if (window.parent !== window && window.parent.rsKonten) { window.parent.rsKonten.closeRelogin(); return; } var p = ss.getItem('rs_prev') || ''; clearTab(); ss.setItem('rs_slot', find(load(), p) ? p : latest()); go('/beta/sudoku/'); };
-      document.documentElement.appendChild(c);
+      var bar = el('div', 'rs-card-bar'), name = el('span', 'rs-card-name', ss.getItem('rs_relogin') ? 'Erneut anmelden' : 'Anderes Konto');
+      name.setAttribute('aria-hidden', 'true'); bar.appendChild(name); bar.appendChild(c);
+      var mount = function () {
+        var card = document.querySelector('#acct-modal .modal-card');
+        if (!card || bar.parentNode === card) return;
+        card.insertBefore(bar, card.firstChild);
+        card.addEventListener('scroll', function () { bar.classList.toggle('stuck', card.scrollTop > 4); }, { passive: true });
+      };
+      new MutationObserver(mount).observe(document.body, { childList: true, subtree: true }); mount();
       var st = el('style'), R = 'html.rs-relogin body.rs-login #acct-modal';
       st.textContent = '#rs-snowbtn{display:none!important}html.rs-relogin,html.rs-relogin body{background:transparent!important}' +
-        R + '{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:' + (window.parent === window ? 'var(--background)' : 'transparent') + '!important;padding:64px 16px 16px!important}' +
-        R + ' .modal-card{max-width:420px!important;width:100%;height:auto!important;min-height:0!important;max-height:100%!important;overflow:auto!important;margin:0;background:var(--background);border-radius:20px!important;padding:20px!important;gap:10px}' +
+        R + '{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:' + (window.parent === window ? 'var(--background)' : 'transparent') + '!important;padding:16px!important}' +
+        R + ' .modal-card{max-width:420px!important;width:100%;height:auto!important;min-height:0!important;max-height:100%!important;overflow:auto!important;margin:0;background:var(--background);border-radius:20px!important;padding:0 20px 20px!important;gap:10px}' +
+        R + ' .rs-card-bar{margin:0 -20px;padding:12px 20px 8px}' + R + ' .rs-card-bar.stuck{background:var(--background)}' +
         R + ' .rs-login-logo,' + R + ' .rs-mascot-card,' + R + ' .modal-header,' + R + ' .rs-ka-back,' + R + ' #rs-copy{display:none!important}' +
         (ss.getItem('rs_relogin') ? R + ' #acct-title{display:none!important}' : '');
       document.head.appendChild(st);

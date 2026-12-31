@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="de">
-<head><meta name="robots" content="noindex, nofollow"><style id="beta-hide">html{visibility:hidden!important}</style><script src="/beta/beta-guard.js?v=1798722739"></script>
+<head><meta name="robots" content="noindex, nofollow"><style id="beta-hide">html{visibility:hidden!important}</style><script src="/beta/beta-guard.js?v=1798725143"></script>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
   <meta name="robots" content="noindex, nofollow">
@@ -56,7 +56,7 @@
     .tag.blk { color:var(--err); border:1px solid var(--err); } .tag.adm { color:var(--primary); border:1px solid var(--primary); }
     .compose { border-top:1px solid var(--line); margin-top:12px; padding-top:12px; } .compose textarea { min-height:130px; }
     #cm-pick { max-height:220px; overflow:auto; margin:6px 0; } .cm-u { display:flex; gap:8px; align-items:center; padding:5px 0; font-weight:400; overflow-wrap:anywhere; }
-    #cm-mode, #cm-at { width:100%; box-sizing:border-box; font:inherit; color:inherit; background:var(--bg); border:1px solid var(--line); border-radius:12px; padding:10px 12px; margin-bottom:10px; }
+    #cm-mode, #cm-at, #adm-role { display:block; width:100%; min-width:0; max-width:100%; text-overflow:ellipsis; box-sizing:border-box; font:inherit; color:inherit; background:var(--bg); border:1px solid var(--line); border-radius:12px; padding:10px 12px; margin-bottom:10px; }
     #cm-prev { width:100%; height:320px; border:1px solid var(--line); border-radius:12px; background:#fff; margin:8px 0; } #cm-t, #cm-f { width:100%; margin-bottom:10px; } #cm-s { margin-bottom:10px; }
     .snip { margin-top:6px; color:var(--muted); font-size:.92rem; overflow-wrap:anywhere; }
     .st-t{width:100%;border-collapse:collapse;font-size:.9rem}.st-t th,.st-t td{padding:6px 8px;text-align:left;border-bottom:1px solid var(--line)}.st-t th{font-weight:700}.st-t td.n,.st-t th.n{text-align:right;font-variant-numeric:tabular-nums}.st-w{overflow-x:auto}.st-b{display:inline-block;height:8px;border-radius:4px;background:var(--primary);vertical-align:middle;min-width:2px}.st-k{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px}.st-k div{border:1px solid var(--line);border-radius:12px;padding:10px}.st-k b{display:block;font-size:1.4rem}
@@ -641,7 +641,7 @@
             (a.fixed ? '' : '<button class="btn sec danger" data-rm="' + esc(a.email) + '" type="button">Entfernen</button>') + '</div>';
         }).join('') +
         '<div class="compose"><label for="adm-new">Neuen Admin hinzufügen (E-Mail seines Rätslio?-Kontos)</label><input type="text" id="adm-new" inputmode="email" autocomplete="off" maxlength="200" placeholder="name@beispiel.de">' +
-        '<label for="adm-role" style="margin-top:10px">Rolle</label><select id="adm-role"><option value="admin">Admin (voller Zugriff)</option><option value="support">Nur Support (Nachrichten lesen und beantworten, nichts löschen, keine Sicherheitsnachrichten)</option></select>' + '<p style="margin:12px 0 0"><button class="btn" id="adm-add" type="button">Hinzufügen</button></p><p class="msg ' + (cls || '') + '" id="adm-msg" role="status">' + esc(note || '') + '</p></div></div>';
+        '<label for="adm-role" style="margin-top:10px">Rolle</label><select id="adm-role"><option value="admin">Admin (voller Zugriff)</option><option value="support">Nur Support</option></select><p class="sub" style="margin:0">Nur Support: Nachrichten lesen und beantworten, nichts löschen, keine Sicherheitsnachrichten.</p>' + '<p style="margin:12px 0 0"><button class="btn" id="adm-add" type="button">Hinzufügen</button></p><p class="msg ' + (cls || '') + '" id="adm-msg" role="status">' + esc(note || '') + '</p></div></div>';
       document.getElementById('adm-add').onclick = async function () {
         var em = document.getElementById('adm-new').value.trim();
         var a = await call({ action: 'admin_add', email: em, role: document.getElementById('adm-role').value });
