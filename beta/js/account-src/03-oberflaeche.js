@@ -152,7 +152,9 @@
         '<input type="hidden" id="acct-email" value="' + esc(a.e) + '">' + field('acct-pw', 'Passwort', 'password', 'current-password') + capHtml() +
         '<button type="button" class="btn btn-primary" onclick="RSAUTH.login()">Weiter</button>' +
         '<div style="text-align:center"><button type="button" class="btn btn-sm" onclick="RSAUTH.kaForgot()">Passwort vergessen?</button></div>' +
-        (again ? '<button type="button" class="btn" onclick="RSAUTH.google()">Mit Google fortfahren</button><button type="button" class="btn" onclick="RSAUTH.github()">Mit GitHub fortfahren</button>' : '');
+        (again ? ['google', 'github'].filter(function (n) { var p = rsKonten.providers(again); return !p || p.indexOf(n) >= 0; }).map(function (n) {
+          return '<button type="button" class="btn" onclick="RSAUTH.' + n + '()" style="display:flex;align-items:center;justify-content:center;gap:8px">' + provIcon(n) + 'Mit ' + (n === 'google' ? 'Google' : 'GitHub') + ' fortfahren</button>';
+        }).join('') : '');
       var pw = $('acct-pw'); if (pw) { pw.addEventListener('keydown', function (e) { if (e.key === 'Enter') RSAUTH.login(); }); try { pw.focus(); } catch (e) {} }
       return;
     }

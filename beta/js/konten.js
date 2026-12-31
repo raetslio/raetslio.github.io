@@ -37,6 +37,7 @@
     if (changed) save(a);
   }
   touch();
+  (function () { var a = load(), changed = false; a.forEach(function (x) { if (!x.out && !x.lock && x.id && !rawGet.call(real, raw(x.s, TOKEN)) && !/access_token=|[?&]code=/.test(location.search + location.hash)) { x.out = true; changed = true; } }); if (changed) save(a); })();
   setInterval(function () { if (!document.hidden) touch(); }, 60000);
   document.addEventListener('visibilitychange', function () { if (!document.hidden) touch(); });
 
@@ -94,14 +95,14 @@
   window.addEventListener('storage', function (e) {
     if (e.key !== REG) return;
     var x = find(load(), cur);
-    if (x && (x.out || x.lock || x.hidden) && !rawGet.call(real, raw(cur, TOKEN)) && !onPage('login') && !onPage('select')) { location.replace('/beta/select/'); return; }
+    if (x && (x.out || x.lock || x.hidden) && !rawGet.call(real, raw(cur, TOKEN)) && !onPage('login') && !onPage('select')) { location.replace(x.lock || x.hidden ? '/beta/select/' : '/beta/login/'); return; }
     stamp();
   });
 
   /* 6) Abgemeldet und noch andere Konten da: zur Auswahl statt zur Anmeldeseite */
   if (onPage('login') && !ss.getItem('rs_adding') && !ss.getItem('rs_relogin')) {
     var me = find(load(), cur);
-    if ((me && me.lock) || (list().length > 1 && (!me || me.out))) location.replace('/beta/select/');
+    if (me && me.lock) location.replace('/beta/select/');
   }
 
   /* ---------- Wechseln, hinzufügen, vergessen ---------- */
@@ -199,7 +200,7 @@
     signedIn: function (u, photo) {
       if (!u || !u.id) return false;
       var a = load(), me = find(a, cur), other = a.filter(function (x) { return x.id === u.id && x.s !== cur; })[0];
-      var m = u.user_metadata || {}, data = { id: u.id, e: u.email || '', n: m.full_name || m.name || m.display_name || '', p: photo || m.avatar_url || m.picture || '', out: false, gone: false, last: Date.now() };
+      var m = u.user_metadata || {}, data = { id: u.id, e: u.email || '', n: m.full_name || m.name || m.display_name || '', p: photo || m.avatar_url || m.picture || '', prov: [].concat((u.app_metadata || {}).providers || [], (u.identities || []).map(function (i) { return i.provider; })), out: false, gone: false, last: Date.now() };
       var target = other ? other.s : (me && me.id && me.id !== u.id ? 'a' + Date.now().toString(36) : null);
       var slot = target === null ? cur : target, entry = find(a, slot);
       if (!entry) { entry = { s: slot }; a.push(entry); }
@@ -237,7 +238,9 @@
       var a = load(), x = find(a, cur); if (x && !x.out && !x.lock) { x.out = true; save(a); }
       avatar();
     },
-    relogin: function () { return ss.getItem('rs_relogin'); }
+    relogin: function () { return ss.getItem('rs_relogin'); },
+    /* womit sich ein Konto anmelden kann (leer = unbekannt) */
+    providers: function (email) { var x = load().filter(function (y) { return y.e === email && y.prov && y.prov.length; })[0]; return x ? x.prov : null; }
   };
 
   /* ---------- Oberfläche ---------- */
@@ -249,6 +252,9 @@
     n.style.cssText = 'width:' + size + 'px;height:' + size + 'px;border-radius:50%;flex:none;object-fit:cover;display:inline-flex;align-items:center;justify-content:center;background:var(--primary);color:var(--surface-container-low);font-weight:600';
     return n;
   }
+  var SYM = { off: '<path d="M12 3v9M7 6.5a8 8 0 1 0 10 0"/>', lock: '<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/>', check: '<path d="M5 12.5l4.5 4.5L19 7.5"/>', minus: '<circle cx="12" cy="12" r="9"/><path d="M8 12h8"/>' };
+  function sym(n) { var s = el('span'); s.style.cssText = 'display:inline-flex;flex:none'; s.innerHTML = '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + SYM[n] + '</svg>'; return s; }
+  function state(name, label) { var s = el('small'); s.style.cssText = 'display:inline-flex;align-items:center;gap:4px'; s.appendChild(sym(name)); s.appendChild(document.createTextNode(label)); return s; }
   function render(box, edit) {
     box.textContent = '';
     var l = list();
@@ -259,11 +265,11 @@
       txt.style.cssText = 'flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;line-height:1.3';
       txt.appendChild(el('b', '', x.n || x.e)); txt.appendChild(el('br')); txt.appendChild(el('small', '', x.e));
       if (!edit) main.appendChild(pic(x, 40)); main.appendChild(txt);
-      if (x.out) { main.appendChild(el('small', '', '⏻ abgemeldet')); }
-      else if (x.lock) main.appendChild(el('small', '', '🔒 PIN'));
-      else if (x.s === cur) main.appendChild(el('span', '', '✓'));
+      if (x.out) { main.appendChild(state('off', 'abgemeldet')); }
+      else if (x.lock) main.appendChild(state('lock', 'PIN'));
+      else if (x.s === cur) main.appendChild(sym('check'));
       if (edit) {
-        var min = el('button', 'btn btn-sm', '⊖'); min.type = 'button'; min.setAttribute('aria-label', 'Entfernen: ' + x.e); min.style.cssText = 'color:#ff453a;font-size:1.3rem';
+        var min = el('button', 'btn btn-sm'); min.appendChild(sym('minus')); min.type = 'button'; min.setAttribute('aria-label', 'Entfernen: ' + x.e); min.style.cssText = 'color:#ff453a';
         del.style.cssText = 'display:none;background:#c62828;color:#fff';
         min.onclick = function () { del.style.display = del.style.display === 'none' ? 'inline-flex' : 'none'; };
         del.onclick = function () { forget(x.s); render(box, list().length > 0); avatar(); };
@@ -300,15 +306,20 @@
   function avatar() {
     var head = document.querySelector('header.site-header .header-controls'), me = find(load(), cur), b = document.getElementById('rs-avatar');
     if (b) b.remove();
-    if (!head || !me || me.out || me.gone) return;
+    var modal = document.getElementById('acct-modal'), konto = document.body && document.body.classList.contains('rs-konto') && modal;
+    if ((!head && !konto) || !me || me.out || me.gone) return;
     b = el('button'); b.type = 'button'; b.id = 'rs-avatar'; b.title = 'Konten'; b.setAttribute('aria-label', 'Konten, angemeldet als ' + me.e);
     b.style.cssText = 'border:0;background:none;padding:4px;cursor:pointer;display:inline-flex;flex:none;order:99';
-    b.appendChild(pic(me, 34)); b.onclick = menu; head.appendChild(b);
+    b.appendChild(pic(me, 34)); b.onclick = menu;
+    if (konto) { b.style.cssText += ';position:fixed;right:56px;top:calc(env(safe-area-inset-top,0px) + ' + (document.documentElement.classList.contains('rs-beta') ? 44 : 10) + 'px);z-index:2147483001'; modal.appendChild(b); }
+    else head.appendChild(b);
   }
   function ready() {
     var box = document.getElementById('rs-select');
     if (box) { if (!list().length) location.replace('/beta/login/'); else render(box, false); return; }
     avatar();
+    var was = document.body.classList.contains('rs-konto');
+    new MutationObserver(function () { var now = document.body.classList.contains('rs-konto'); if (now !== was) { was = now; avatar(); } }).observe(document.body, { attributes: true, attributeFilter: ['class'] });
     var me = find(load(), cur);
     if (me && me.pinreset && !me.out && !onPage('login')) { update(cur, function (x) { delete x.pinreset; }); setPin(false); }
     if (onPage('login') && (ss.getItem('rs_adding') || ss.getItem('rs_relogin'))) {
