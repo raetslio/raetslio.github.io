@@ -108,11 +108,11 @@
     var ids = (user && user.identities) || [], have = ids.map(function (i) { return i.provider; });
     if (hasEmailLogin() && have.indexOf('email') < 0 && user && user.email) { ids = ids.concat([{ provider: 'email', synthetic: true }]); have.push('email'); }
     var rows = ids.map(function (i) {
-      return '<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin:4px 0"><span style="display:inline-flex;align-items:center;gap:8px">' + provIcon(i.provider) + provName(i.provider) + '</span>' +
+      return '<div' + (i.provider === 'github' ? ' class="rs-gh"' : '') + ' style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin:4px 0"><span style="display:inline-flex;align-items:center;gap:8px">' + provIcon(i.provider) + provName(i.provider) + '</span>' +
         (ids.filter(function (x) { return !x.synthetic; }).length > 1 && !i.synthetic ? '<button type="button" class="btn btn-sm" onclick="RSAUTH.unlink(\'' + i.provider + '\')">Trennen</button>' : '') + '</div>';
     }).join('');
     var add = ['google', 'github'].concat(claudeOn() ? ['custom:claude'] : []).filter(function (k) { return have.map(normProv).indexOf(normProv(k)) < 0; }).map(function (k) {
-      return '<button type="button" class="btn btn-sm" onclick="RSAUTH.link(\'' + k + '\')" style="display:inline-flex;align-items:center;gap:6px">' + provIcon(k) + provName(k) + ' verknüpfen</button>';
+      return '<button type="button" class="btn btn-sm' + (k === 'github' ? ' rs-gh' : '') + '" onclick="RSAUTH.link(\'' + k + '\')" style="display:inline-flex;align-items:center;gap:6px">' + provIcon(k) + provName(k) + ' verknüpfen</button>';
     }).join(' ');
     var addMail = (!hasEmailLogin() && user && user.email) ? '<div style="margin-top:10px"><span class="muted-note" style="display:block">E-Mail-Anmeldung hinzufügen: Lege ein Passwort für ' + esc(user.email) + ' fest, dann kannst du dich zusätzlich mit E-Mail und Passwort anmelden.</span>' + field('acct-addpw', 'Passwort (min. 8 Zeichen)', 'password', 'new-password') + '<button type="button" class="btn btn-sm" onclick="RSAUTH.addEmailLogin()">E-Mail &amp; Passwort hinzufügen</button></div>' : '';
     return '<div class="panel-subblock"><span class="label">Anmeldemethoden</span>' + rows + (add ? '<div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:8px">' + add + '</div>' : '') + addMail + pkBlock() + '<div id="acct-qrm" style="margin-top:12px"></div></div>';

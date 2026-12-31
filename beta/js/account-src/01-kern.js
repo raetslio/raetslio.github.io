@@ -89,6 +89,19 @@
   var otpGate = false, otpEmail = '', otpStage = 'send';
   var configured = SUPABASE_URL.indexOf('DEIN-PROJEKT') < 0 && SUPABASE_ANON_KEY.indexOf('DEIN-ANON') < 0;
 
+  /* GitHub-Anmeldung: standardmäßig ausgeblendet, Schalter auf /answer (Tabelle login_flags). Alles mit Klasse rs-gh. */
+  (function () {
+    var st = document.createElement('style'); st.textContent = 'html:not(.rs-gh-on) .rs-gh{display:none!important}'; document.head.appendChild(st);
+    function set(on) { document.documentElement.classList.toggle('rs-gh-on', on); }
+    try { set(localStorage.getItem('rs_gh') === '1'); } catch (e) {}
+    fetch(SUPABASE_URL + '/rest/v1/login_flags?name=eq.github&select=aktiv', { headers: { apikey: SUPABASE_ANON_KEY }, cache: 'no-store' })
+      .then(function (r) { return r.ok ? r.json() : null; }).then(function (d) {
+        if (!d) return;
+        var on = !!(d[0] && d[0].aktiv); set(on);
+        try { localStorage.setItem('rs_gh', on ? '1' : '0'); } catch (e) {}
+      }).catch(function () {});
+  })();
+
   /* ---------- Anmeldepflicht ---------- */
   var ON_LOGIN = /^\/beta\/login\/?(index\.html)?$/.test(location.pathname);
   var ON_KONTO = /^\/beta\/einstellungen\/?(index\.html)?$/.test(location.pathname); /* eigene Konto-Seite */

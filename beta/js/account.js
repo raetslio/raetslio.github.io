@@ -89,6 +89,19 @@
   var otpGate = false, otpEmail = '', otpStage = 'send';
   var configured = SUPABASE_URL.indexOf('DEIN-PROJEKT') < 0 && SUPABASE_ANON_KEY.indexOf('DEIN-ANON') < 0;
 
+  /* GitHub-Anmeldung: standardmäßig ausgeblendet, Schalter auf /answer (Tabelle login_flags). Alles mit Klasse rs-gh. */
+  (function () {
+    var st = document.createElement('style'); st.textContent = 'html:not(.rs-gh-on) .rs-gh{display:none!important}'; document.head.appendChild(st);
+    function set(on) { document.documentElement.classList.toggle('rs-gh-on', on); }
+    try { set(localStorage.getItem('rs_gh') === '1'); } catch (e) {}
+    fetch(SUPABASE_URL + '/rest/v1/login_flags?name=eq.github&select=aktiv', { headers: { apikey: SUPABASE_ANON_KEY }, cache: 'no-store' })
+      .then(function (r) { return r.ok ? r.json() : null; }).then(function (d) {
+        if (!d) return;
+        var on = !!(d[0] && d[0].aktiv); set(on);
+        try { localStorage.setItem('rs_gh', on ? '1' : '0'); } catch (e) {}
+      }).catch(function () {});
+  })();
+
   /* ---------- Anmeldepflicht ---------- */
   var ON_LOGIN = /^\/beta\/login\/?(index\.html)?$/.test(location.pathname);
   var ON_KONTO = /^\/beta\/einstellungen\/?(index\.html)?$/.test(location.pathname); /* eigene Konto-Seite */
@@ -335,11 +348,11 @@
     var ids = (user && user.identities) || [], have = ids.map(function (i) { return i.provider; });
     if (hasEmailLogin() && have.indexOf('email') < 0 && user && user.email) { ids = ids.concat([{ provider: 'email', synthetic: true }]); have.push('email'); }
     var rows = ids.map(function (i) {
-      return '<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin:4px 0"><span style="display:inline-flex;align-items:center;gap:8px">' + provIcon(i.provider) + provName(i.provider) + '</span>' +
+      return '<div' + (i.provider === 'github' ? ' class="rs-gh"' : '') + ' style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin:4px 0"><span style="display:inline-flex;align-items:center;gap:8px">' + provIcon(i.provider) + provName(i.provider) + '</span>' +
         (ids.filter(function (x) { return !x.synthetic; }).length > 1 && !i.synthetic ? '<button type="button" class="btn btn-sm" onclick="RSAUTH.unlink(\'' + i.provider + '\')">Trennen</button>' : '') + '</div>';
     }).join('');
     var add = ['google', 'github'].concat(claudeOn() ? ['custom:claude'] : []).filter(function (k) { return have.map(normProv).indexOf(normProv(k)) < 0; }).map(function (k) {
-      return '<button type="button" class="btn btn-sm" onclick="RSAUTH.link(\'' + k + '\')" style="display:inline-flex;align-items:center;gap:6px">' + provIcon(k) + provName(k) + ' verknüpfen</button>';
+      return '<button type="button" class="btn btn-sm' + (k === 'github' ? ' rs-gh' : '') + '" onclick="RSAUTH.link(\'' + k + '\')" style="display:inline-flex;align-items:center;gap:6px">' + provIcon(k) + provName(k) + ' verknüpfen</button>';
     }).join(' ');
     var addMail = (!hasEmailLogin() && user && user.email) ? '<div style="margin-top:10px"><span class="muted-note" style="display:block">E-Mail-Anmeldung hinzufügen: Lege ein Passwort für ' + esc(user.email) + ' fest, dann kannst du dich zusätzlich mit E-Mail und Passwort anmelden.</span>' + field('acct-addpw', 'Passwort (min. 8 Zeichen)', 'password', 'new-password') + '<button type="button" class="btn btn-sm" onclick="RSAUTH.addEmailLogin()">E-Mail &amp; Passwort hinzufügen</button></div>' : '';
     return '<div class="panel-subblock"><span class="label">Anmeldemethoden</span>' + rows + (add ? '<div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:8px">' + add + '</div>' : '') + addMail + pkBlock() + '<div id="acct-qrm" style="margin-top:12px"></div></div>';
@@ -529,7 +542,7 @@
         '<button type="button" class="btn btn-primary" onclick="RSAUTH.login()">Weiter</button>' +
         '<div style="text-align:center"><button type="button" class="btn btn-sm" onclick="RSAUTH.kaForgot()">Passwort vergessen?</button></div>' +
         (again ? ['google', 'github'].filter(function (n) { var p = rsKonten.providers(again); return !p || p.indexOf(n) >= 0; }).map(function (n) {
-          return '<button type="button" class="btn" onclick="rsKonten.oauth(\'' + n + '\')" style="display:flex;align-items:center;justify-content:center;gap:8px">' + provIcon(n) + 'Mit ' + (n === 'google' ? 'Google' : 'GitHub') + ' fortfahren</button>';
+          return '<button type="button" class="btn' + (n === 'github' ? ' rs-gh' : '') + '" onclick="rsKonten.oauth(\'' + n + '\')" style="display:flex;align-items:center;justify-content:center;gap:8px">' + provIcon(n) + 'Mit ' + (n === 'google' ? 'Google' : 'GitHub') + ' fortfahren</button>';
         }).join('') : '');
       var pw = $('acct-pw'); if (pw) { pw.addEventListener('keydown', function (e) { if (e.key === 'Enter') RSAUTH.login(); }); try { pw.focus(); } catch (e) {} }
       return;
@@ -773,7 +786,7 @@
       (pkOk() ? (reg ? '' : '<button type="button" class="btn" onclick="RSAUTH.passkeyLogin()" style="display:flex;align-items:center;justify-content:center;gap:8px">' + provIcon('key') + 'Mit Passkey anmelden</button>') : '') +
       (reg ? '' : '<button type="button" class="btn" onclick="RSAUTH.qrScan()" style="display:flex;align-items:center;justify-content:center;gap:8px">' + QR_ICON + 'Mit QR-Code anmelden</button>') +
       '<button type="button" class="btn" onclick="RSAUTH.google()" style="display:flex;align-items:center;justify-content:center;gap:8px">' + provIcon('google') + 'Mit Google fortfahren</button>' +
-      '<button type="button" class="btn" onclick="RSAUTH.github()" style="display:flex;align-items:center;justify-content:center;gap:8px">' + provIcon('github') + 'Mit GitHub fortfahren</button>' +
+      '<button type="button" class="btn rs-gh" onclick="RSAUTH.github()" style="display:flex;align-items:center;justify-content:center;gap:8px">' + provIcon('github') + 'Mit GitHub fortfahren</button>' +
       (claudeOn() ? '<button type="button" class="btn" onclick="RSAUTH.claude()" style="display:flex;align-items:center;justify-content:center;gap:8px">' + provIcon('claude') + 'Mit Claude fortfahren</button>' : '') +
       '<div style="display:flex;flex-wrap:wrap;gap:8px;justify-content:space-between">' +
       '<button type="button" class="btn btn-sm" onclick="RSAUTH.show(\'' + (reg ? 'login' : 'register') + '\')">' + (reg ? 'Schon ein Konto? Anmelden' : 'Neu hier? Registrieren') + '</button>' +
@@ -1699,7 +1712,7 @@
   function atoPaint() {
     var box = $('acct-atobox'); if (!box || !user) return;
     var h = '<span class="label">Notfall-Code (Konto-Übernahme)</span>';
-    if (!hasEmailLogin()) { box.innerHTML = h + '<p class="muted-note">Der Notfall-Code braucht ein Konto mit E-Mail und Passwort. Er ist für Konten, die nur über Google oder GitHub angemeldet werden, nicht verfügbar.</p>'; return; }
+    if (!hasEmailLogin()) { box.innerHTML = h + '<p class="muted-note">Der Notfall-Code braucht ein Konto mit E-Mail und Passwort. Er ist für Konten, die nur über Google<span class="rs-gh"> oder GitHub</span> angemeldet werden, nicht verfügbar.</p>'; return; }
     var i = atoInfo && atoInfo.uid === user.id ? atoInfo : null;
     h += '<p class="muted-note">Falls jemand dein Konto übernimmt und du E-Mail und Passwort nicht mehr hast: Mit einem 30-stelligen Code (mehr brauchst du nicht) kannst du dich auf <b>raetslio.github.io/ato/</b> auf allen Geräten abmelden, das Konto löschen oder ein neues Konto mit den gleichen Daten erstellen. Zum Erstellen, Erneuern und Deaktivieren brauchst du dein Passwort.</p>';
     if (atoCode) {

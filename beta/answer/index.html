@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="de">
-<head><meta name="robots" content="noindex, nofollow"><style id="beta-hide">html{visibility:hidden!important}</style><script src="/beta/beta-guard.js?v=1798732228"></script>
+<head><meta name="robots" content="noindex, nofollow"><style id="beta-hide">html{visibility:hidden!important}</style><script src="/beta/beta-guard.js?v=1798734426"></script>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
   <meta name="robots" content="noindex, nofollow">
@@ -632,6 +632,15 @@
     isSuper = true; if (document.getElementById('ulist')) renderUsers();
     isSup = true; var tn = document.querySelector('.tabs'); if (tn && !tn.querySelector('a[href="/beta/hist/"]')) tn.insertAdjacentHTML('beforeend', '<a href="/beta/hist/">Protokoll</a>');
     showTesters();
+    (async function () { /* Anmeldemethode GitHub */
+      var g = document.createElement('div'); g.className = 'card'; box.parentNode.insertBefore(g, box.nextSibling);
+      async function draw(r) {
+        g.innerHTML = '<h2>Anmeldung mit GitHub</h2>' + (r.ok ? '<p class="sub" style="margin:0 0 10px">' + (r.on ? 'Sichtbar.' : 'Überall ausgeblendet.') + '</p><button class="btn sec" type="button">' + (r.on ? 'Ausblenden' : 'Wieder aktivieren') + '</button>' : '<p class="msg err">' + esc(r.error || 'Fehler') + '</p>');
+        var b = g.querySelector('button');
+        if (b) b.onclick = async function () { b.disabled = true; draw(await call({ action: 'github_set', on: !r.on })); };
+      }
+      draw(await call({ action: 'github_get' }));
+    })();
     async function load(note, cls) {
       var r = await call({ action: 'admins_list' });
       if (!r.ok) { box.innerHTML = '<div class="card"><h2>Admins</h2><p class="msg err">' + esc(r.error || 'Fehler') + '</p></div>'; return; }
