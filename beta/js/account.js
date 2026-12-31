@@ -522,17 +522,26 @@
     if (kaSel >= 0) {
       var a = list[kaSel]; t.textContent = 'Anmelden';
       body.innerHTML = '<button type="button" class="rs-ka-back" onclick="RSAUTH.kaBack()"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg>Konten</button>' +
+        (again ? '<h2 class="section-title" style="margin:0">Erneut anmelden</h2><p style="margin:0">' + (rsKonten.pinReset() ? 'Du hast die PIN vergessen. Melde dich neu an, danach legst du eine neue PIN fest.' : 'Dieses Konto ist abgemeldet. Melde dich an, um zu ihm zu wechseln.') + '</p>' : '') +
         '<div class="rs-ka-who">' + kaAv(a, 72) + '<b>' + esc(a.n || a.e) + '</b><span>' + esc(a.e) + '</span></div>' +
         '<input type="hidden" id="acct-email" value="' + esc(a.e) + '">' + field('acct-pw', 'Passwort', 'password', 'current-password') + capHtml() +
         '<button type="button" class="btn btn-primary" onclick="RSAUTH.login()">Weiter</button>' +
         '<div style="text-align:center"><button type="button" class="btn btn-sm" onclick="RSAUTH.kaForgot()">Passwort vergessen?</button></div>' +
         (again ? ['google', 'github'].filter(function (n) { var p = rsKonten.providers(again); return !p || p.indexOf(n) >= 0; }).map(function (n) {
-          return '<button type="button" class="btn" onclick="RSAUTH.' + n + '()" style="display:flex;align-items:center;justify-content:center;gap:8px">' + provIcon(n) + 'Mit ' + (n === 'google' ? 'Google' : 'GitHub') + ' fortfahren</button>';
+          return '<button type="button" class="btn" onclick="rsKonten.oauth(\'' + n + '\')" style="display:flex;align-items:center;justify-content:center;gap:8px">' + provIcon(n) + 'Mit ' + (n === 'google' ? 'Google' : 'GitHub') + ' fortfahren</button>';
         }).join('') : '');
       var pw = $('acct-pw'); if (pw) { pw.addEventListener('keydown', function (e) { if (e.key === 'Enter') RSAUTH.login(); }); try { pw.focus(); } catch (e) {} }
       return;
     }
     t.textContent = 'Willkommen zurück';
+    if (window.rsKonten) { /* dieselbe Liste wie im Konten-Menü */
+      body.innerHTML = '<p class="muted-note" style="text-align:center">Wähle ein Konto.</p><div id="rs-kalist"></div>' +
+        '<button type="button" class="btn btn-primary" onclick="RSAUTH.kaOther()">Mit einem anderen Konto anmelden</button>' +
+        '<button type="button" class="btn" onclick="RSAUTH.qrScan()" style="display:flex;align-items:center;justify-content:center;gap:8px">' + QR_ICON + 'Mit QR-Code anmelden</button>' +
+        '<p class="muted-note" style="text-align:center;font-size:.8rem">Auf diesem Gerät werden nur Name, E-Mail und Profilbild angezeigt, nie dein Passwort.</p>';
+      rsKonten.render($('rs-kalist'));
+      return;
+    }
     var h = '<div class="rs-ka-top">' + (kaEdit ? '<button type="button" class="rs-ka-check" onclick="RSAUTH.kaEditTog()" aria-label="Fertig"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></button>' : '') + '</div>' +
       '<p class="muted-note" style="text-align:center">Wähle ein Konto, um dich anzumelden.</p><div class="rs-ka-list' + (kaEdit ? ' rs-ka-edit' : '') + '">';
     list.forEach(function (a, i) {
