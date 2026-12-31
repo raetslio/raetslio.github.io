@@ -53,7 +53,7 @@ jobs:
           fehler=0
           flag_fuer() { v=$(awk -v s="[functions.$1]" '$0==s{a=1;next} /^\[/{a=0} a&&/verify_jwt/{print $3}' supabase/config.toml); [ "$v" = "false" ] && echo "--no-verify-jwt" || echo ""; }
           # 1) "beta" und "twofa": nur Beta/neue Version nutzt sie (twofa gibt es live noch nicht)
-          for f in beta twofa; do
+          for f in beta twofa konto-pin; do
             [ -f "supabase/functions/$f/index.ts" ] || continue
             echo "== $f"; supabase functions deploy "$f" --project-ref "$PROJECT_REF" $(flag_fuer "$f") --use-api || fehler=1
           done
