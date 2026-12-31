@@ -58,29 +58,73 @@
 
   /* ---------- Empfangen ---------- */
   function scan() {
-    var stream = null, raf = 0, done = false;
-    var k = card('Rätsel empfangen', stop);
-    var note = el('p', '', 'Halte die Kamera auf den QR-Code eines Rätsels.');
-    var v = el('video'); v.muted = true; v.setAttribute('playsinline', ''); v.style.cssText = 'width:100%;aspect-ratio:1;object-fit:cover;border-radius:12px;background:#000';
-    k.body.appendChild(note); k.body.appendChild(v);
-    function stop() { done = true; cancelAnimationFrame(raf); if (stream) stream.getTracks().forEach(function (t) { t.stop(); }); }
-    var cv = el('canvas'), g = cv.getContext('2d', { willReadFrequently: true }), t = 0;
-    function tick(now) {
-      if (done) return;
-      if (!k.root.isConnected) return stop();
-      raf = requestAnimationFrame(tick);
-      if (now - t < 150 || !v.videoWidth) return;
-      t = now;
-      var f = Math.min(1, 1000 / Math.max(v.videoWidth, v.videoHeight)), w = Math.round(v.videoWidth * f), h = Math.round(v.videoHeight * f);
-      cv.width = w; cv.height = h; g.drawImage(v, 0, 0, w, h);
-      var q = window.jsQR(g.getImageData(0, 0, w, h).data, w, h, { inversionAttempts: 'dontInvert' });
-      if (!q || !q.data) return;
-      if (q.data.indexOf('#rs=') < 0 && q.data.indexOf('RS1-') !== 0) { note.textContent = 'Das ist kein Rätsel-QR-Code.'; return; }
-      k.end(); shOpenCode(q.data).then(function (ok) { if (window.rsTopToast) rsTopToast(ok ? 'Das geteilte Rätsel wurde geöffnet.' : 'Das Rätsel konnte nicht geöffnet werden.', 'info'); });
+    var stream = null, raf = 0, done = false, run = 0, wanted = false, torch = false, t = 0, busy = false;
+    var k = card('Rätsel empfangen', close);
+    var note = el('p', '', '');
+    var box = el('div', 'ls-cam'); box.style.aspectRatio = '1';
+    var v = el('video', 'hidden'); v.muted = true; v.setAttribute('playsinline', '');
+    var idle = el('div', 'ls-cam-idle', 'Hier erscheint das Kamerabild.');
+    box.appendChild(v); box.appendChild(idle);
+    k.body.appendChild(note); k.body.appendChild(box);
+    /* dieselben Knöpfe wie auf der Seite „Lösen“ */
+    function copy(id) { var o = document.getElementById(id); if (!o) return el('button'); var n = o.cloneNode(true); n.removeAttribute('id'); return n; }
+    var row = el('div', 'ls-row'), camBtn = copy('ls-cam-btn'), torchBtn = copy('ls-torch-btn');
+    row.appendChild(camBtn); row.appendChild(torchBtn); k.body.appendChild(row);
+    function label(b, text, on) { b.setAttribute('aria-label', text); b.title = text; b.setAttribute('aria-pressed', String(on)); }
+    function track() { return stream && stream.getVideoTracks()[0]; }
+    function syncTorch() {
+      var tr = track(), can = false;
+      try { can = !!(tr && tr.getCapabilities && tr.getCapabilities().torch); } catch (e) {}
+      torchBtn.classList.toggle('hidden', !can); label(torchBtn, torch ? 'Taschenlampe aus' : 'Taschenlampe an', torch);
     }
-    lib('/beta/js/vendor/jsQR.js', 'jsQR').then(function () { return navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: 'environment' } } }); })
-      .then(function (s) { stream = s; if (done) return stop(); v.srcObject = s; v.play().catch(function () {}); raf = requestAnimationFrame(tick); })
-      .catch(function () { v.style.display = 'none'; note.textContent = 'Die Kamera ist nicht verfügbar. Erlaube Rätslio den Kamerazugriff in den Einstellungen deines Geräts oder Browsers.'; });
+    var torchQueue = Promise.resolve();
+    torchBtn.onclick = function () {
+      var tr = track(), on = !torch; if (!tr) return;
+      torch = on; syncTorch();
+      torchQueue = torchQueue.then(function () { return new Promise(function (ok) { requestAnimationFrame(function () { requestAnimationFrame(ok); }); }); })
+        .then(function () { return tr.applyConstraints({ advanced: [{ torch: on }] }); })
+        .catch(function () { if (tr === track() && torch === on) { torch = !on; syncTorch(); note.textContent = 'Die Taschenlampe konnte nicht geschaltet werden.'; } });
+    };
+    function stopCam() {
+      wanted = false; run++; cancelAnimationFrame(raf); busy = false;
+      if (stream) stream.getTracks().forEach(function (x) { x.stop(); });
+      stream = null; torch = false; syncTorch(); label(camBtn, 'Kamera starten', false);
+      v.srcObject = null; v.classList.add('hidden'); idle.classList.remove('hidden');
+    }
+    function fail() { stopCam(); note.textContent = 'Die Kamera ist nicht verfügbar. Erlaube Rätslio den Kamerazugriff in den Einstellungen deines Geräts oder Browsers.'; }
+    function startCam() {
+      wanted = true; var mine = ++run; label(camBtn, 'Kamera stoppen', true);
+      note.textContent = 'Halte die Kamera auf den QR-Code eines Rätsels.';
+      lib('/beta/js/qr-decode.js', 'rsQrDecode').then(function () { return window.rsQrDecode.load(); })
+        .then(function () { if (mine === run) return navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: 'environment' } } }); })
+        .then(function (s) {
+          if (!s) return;
+          if (mine !== run || done) { s.getTracks().forEach(function (x) { x.stop(); }); return; }
+          stream = s; v.srcObject = s; v.classList.remove('hidden'); idle.classList.add('hidden'); v.play().catch(function () {});
+          syncTorch(); setTimeout(syncTorch, 600); raf = requestAnimationFrame(tick);
+        }).catch(function () { if (mine === run) fail(); });
+    }
+    camBtn.onclick = function () { if (wanted) { stopCam(); note.textContent = ''; } else startCam(); };
+    function close() { done = true; stopCam(); }
+    var cv = el('canvas'), g = cv.getContext('2d', { willReadFrequently: true });
+    function tick(now) {
+      if (done || !stream) return;
+      if (!k.root.isConnected) return close();
+      raf = requestAnimationFrame(tick);
+      if (busy || now - t < 150 || !v.videoWidth) return;
+      t = now; busy = true;
+      var f = Math.min(1, 1000 / Math.max(v.videoWidth, v.videoHeight)), w = Math.round(v.videoWidth * f), h = Math.round(v.videoHeight * f), mine = run;
+      if (cv.width !== w || cv.height !== h) { cv.width = w; cv.height = h; }
+      g.drawImage(v, 0, 0, w, h);
+      window.rsQrDecode.read(g.getImageData(0, 0, w, h)).then(function (text) {
+        if (mine !== run || done) return;
+        busy = false;
+        if (!text) return;
+        if (text.indexOf('#rs=') < 0 && text.indexOf('RS1-') !== 0) { note.textContent = 'Das ist kein Rätsel-QR-Code.'; return; }
+        k.end(); shOpenCode(text).then(function (ok) { if (window.rsTopToast) rsTopToast(ok ? 'Das geteilte Rätsel wurde geöffnet.' : 'Das Rätsel konnte nicht geöffnet werden.', 'info'); });
+      });
+    }
+    syncTorch(); startCam();
     document.addEventListener('visibilitychange', function hidden() { if (done) document.removeEventListener('visibilitychange', hidden); else if (document.hidden) { document.removeEventListener('visibilitychange', hidden); k.end(); } });
   }
 

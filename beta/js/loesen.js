@@ -53,9 +53,9 @@
 
   /* ---------- Kamera ---------- */
   function loadJsQR() {
-    if (window.jsQR) return Promise.resolve();
-    if (!jsqrLoading) jsqrLoading = new Promise(function (ok, no) { var s = document.createElement('script'); s.src = '/beta/js/vendor/jsQR.js'; s.onload = ok; s.onerror = function () { jsqrLoading = null; no(new Error('jsqr')); }; document.head.appendChild(s); });
-    return jsqrLoading;
+    if (window.rsQrDecode) return window.rsQrDecode.load();
+    if (!jsqrLoading) jsqrLoading = new Promise(function (ok, no) { var s = document.createElement('script'); s.src = '/beta/js/qr-decode.js'; s.onload = ok; s.onerror = function () { jsqrLoading = null; s.remove(); no(new Error('jsqr')); }; document.head.appendChild(s); });
+    return jsqrLoading.then(function () { return window.rsQrDecode.load(); });
   }
   /* Taschenlampe: Knopf nur, wenn die laufende Kamera ein Licht meldet. Den Zustand selbst merken (getSettings ist in manchen iOS-Versionen veraltet). */
   function track() { return stream && stream.getVideoTracks()[0]; }
@@ -114,15 +114,19 @@
       if (!stream) return;
       var v = $('ls-video');
       if (now - last > 120 && v.readyState >= 2 && v.videoWidth) {
-        var cv = $('ls-canvas'), sc = Math.min(1, 720 / v.videoWidth), w = Math.round(v.videoWidth * sc), h = Math.round(v.videoHeight * sc);
-        cv.width = w; cv.height = h; var cx = cv.getContext('2d', { willReadFrequently: true }); cx.drawImage(v, 0, 0, w, h);
-        var q = window.jsQR(cx.getImageData(0, 0, w, h).data, w, h, { inversionAttempts: 'dontInvert' });
-        if (q && q.data) {
-          var id = parse(q.data, true);
-          if (id) { stopCam(); show(id); return; }
-          msg('Das ist kein Rätslio-QR-Code.', 'warning');
-        }
-        last = now;
+        var cv = $('ls-canvas'), sc = Math.min(1, 720 / v.videoWidth), w = Math.round(v.videoWidth * sc), h = Math.round(v.videoHeight * sc), mine = run;
+        if (cv.width !== w || cv.height !== h) { cv.width = w; cv.height = h; }
+        var cx = cv.getContext('2d', { willReadFrequently: true }); cx.drawImage(v, 0, 0, w, h);
+        window.rsQrDecode.read(cx.getImageData(0, 0, w, h)).then(function (text) {
+          if (mine !== run || !stream) return; /* Kamera inzwischen gestoppt */
+          if (text) {
+            var id = parse(text, true);
+            if (id) { stopCam(); show(id); return; }
+            msg('Das ist kein Rätslio-QR-Code.', 'warning');
+          }
+          loop(now);
+        });
+        return;
       }
       loop(last);
     });
