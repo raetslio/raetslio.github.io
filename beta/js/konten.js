@@ -241,7 +241,7 @@
       var slot = target === null ? cur : target, entry = find(a, slot);
       if (!entry) { entry = { s: slot }; a.push(entry); }
       Object.keys(data).forEach(function (k) { if (data[k] !== '') entry[k] = data[k]; });
-      entry.hidden = false; delete entry.lock;
+      entry.hidden = false; entry.last = Date.now(); delete entry.lock; delete entry.out; delete entry.gone; /* sonst gilt das Konto auf der nächsten Seite weiter als abgemeldet */
       var reg = find(a, cur); if (target !== null) move(target);
       if (target !== null && reg && !reg.id) a.splice(a.indexOf(reg), 1);
       save(a); ss.removeItem('rs_adding'); ss.removeItem('rs_relogin');

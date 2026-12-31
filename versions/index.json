@@ -4,8 +4,8 @@
  "versions": [
   {
    "v": "27.0.0",
-   "note": "Schnee läuft über Anmelde-Karten weiter",
-   "added": "2026-12-31T12:28:53Z"
+   "note": "Anmeldung sprang zurück zur Anmeldeseite",
+   "added": "2026-12-31T12:39:08Z"
   },
   {
    "v": "4.21.0",

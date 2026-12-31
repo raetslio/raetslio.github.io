@@ -100,7 +100,8 @@
     var n = '/beta/sudoku/', q = null;
     try { q = new URLSearchParams(location.search).get('next'); if (q) sessionStorage.setItem('rs_next', q); else q = sessionStorage.getItem('rs_next'); } catch (e) {}
     if (q && q.charAt(0) === '/' && q.charAt(1) !== '/' && q.indexOf('/beta/login') !== 0) n = q;
-    return n;
+    /* ?k= (Konto-Nummer) aus dem alten Ziel entfernen: Es gilt das Konto, das sich gerade angemeldet hat */
+    return n.replace(/([?&])k=\d+(&|(?=#)|$)/, '$1$2').replace(/[?&](?=#|$)/, '');
   }
   function toLogin() {
     if (!GATE || ON_LOGIN) return;
