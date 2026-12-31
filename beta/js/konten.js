@@ -415,6 +415,19 @@
     }
     if (onPage('login') && (ss.getItem('rs_adding') || ss.getItem('rs_relogin'))) {
       document.documentElement.classList.add('rs-relogin');
+      /* Anmeldekarte im Fenster: Hell/Dunkel wie die Seite darunter, nicht wie das Gerät */
+      if (window.parent !== window) try {
+        var outer = window.parent.document.documentElement, inner = document.documentElement;
+        var sync = function () {
+          var d = outer.getAttribute('data-theme') === 'dark';
+          inner.style.colorScheme = window.frameElement.style.colorScheme = d ? 'dark' : 'light';
+          if ((inner.getAttribute('data-theme') === 'dark') === d) return;
+          if (d) inner.setAttribute('data-theme', 'dark'); else inner.removeAttribute('data-theme');
+          if (typeof applyAccent === 'function' && typeof appState !== 'undefined') applyAccent(appState.accent);
+        };
+        [outer, inner].forEach(function (n) { new MutationObserver(sync).observe(n, { attributes: true, attributeFilter: ['data-theme'] }); });
+        sync();
+      } catch (e) {}
       if (window.parent !== window) { var oa = setInterval(function () { if (!window.RSAUTH) return; clearInterval(oa); ['google', 'github'].forEach(function (n) { window.RSAUTH[n] = function () { window.rsKonten.oauth(n); }; }); }, 100); }
       /* „Abbrechen“ sitzt oben in der Karte; beim Scrollen wird daraus eine Leiste */
       var c = el('button', 'btn', 'Abbrechen'); c.type = 'button';
