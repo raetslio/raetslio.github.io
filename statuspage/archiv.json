@@ -18,6 +18,31 @@
         "l8hfvrzqb4l9": "operational",
         "dl92jjfhp924": "operational"
       }
+    },
+    "2026-12-31-anmeldung-zurueck": {
+      "atlassianId": "v839tc16nchs",
+      "pruefsumme": "ac8c449cde011df46faf343694f88772eadf092b9b1db4363a97b6a88cfccb5d",
+      "status": "resolved",
+      "titel": "Nach der Anmeldung erschien wieder die Anmeldeseite",
+      "bereiche": [
+        "Login mit Email & Passwort",
+        "Login mit Passkey",
+        "Login mit QR-Code",
+        "Login mit Google",
+        "Login mit GitHub",
+        "BETA"
+      ],
+      "betroffen": "27.0.0 (BETA)",
+      "nurBeta": true,
+      "oeffentlichBeiBehebung": "4.20.1",
+      "komponenten": {
+        "pn9yg5cv1f8g": "operational",
+        "2z9byj4cs1wc": "operational",
+        "kwjnkg0fw4l1": "operational",
+        "w2z9sr0490fw": "operational",
+        "ncnfxnl3m77q": "operational",
+        "dl92jjfhp924": "operational"
+      }
     }
   },
   "bereiche": [
@@ -46,6 +71,20 @@
     "Zahlenmauer"
   ],
   "alle": [
+    {
+      "atlassianId": "v839tc16nchs",
+      "titel": "Nach der Anmeldung erschien wieder die Anmeldeseite",
+      "status": "resolved",
+      "erstellt": "2026-12-31T12:39:24.789Z",
+      "bereiche": [
+        "Login mit Email & Passwort",
+        "Login mit Passkey",
+        "Login mit QR-Code",
+        "Login mit Google",
+        "Login mit GitHub",
+        "BETA"
+      ]
+    },
     {
       "atlassianId": "1rcxw7gmq073",
       "titel": "KI-Funktionen antworteten nicht",
