@@ -4,8 +4,8 @@
  "versions": [
   {
    "v": "27.0.0",
-   "note": "Anmeldung sprang zurück zur Anmeldeseite",
-   "added": "2026-12-31T12:39:08Z"
+   "note": "Mails an Nutzer: mehrere, eigene HTML-Datei, geplant",
+   "added": "2026-12-31T12:44:34Z"
   },
   {
    "v": "4.21.0",

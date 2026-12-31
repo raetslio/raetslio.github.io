@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="de">
-<head><meta name="robots" content="noindex, nofollow"><style id="beta-hide">html{visibility:hidden!important}</style><script src="/beta/beta-guard.js?v=1798720748"></script>
+<head><meta name="robots" content="noindex, nofollow"><style id="beta-hide">html{visibility:hidden!important}</style><script src="/beta/beta-guard.js?v=1798721074"></script>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
   <meta name="robots" content="noindex, nofollow">
@@ -55,6 +55,9 @@
     .acts { display:flex; flex-wrap:wrap; gap:8px; margin-top:10px; }
     .tag.blk { color:var(--err); border:1px solid var(--err); } .tag.adm { color:var(--primary); border:1px solid var(--primary); }
     .compose { border-top:1px solid var(--line); margin-top:12px; padding-top:12px; } .compose textarea { min-height:130px; }
+    #cm-pick { max-height:220px; overflow:auto; margin:6px 0; } .cm-u { display:flex; gap:8px; align-items:center; padding:5px 0; font-weight:400; overflow-wrap:anywhere; }
+    #cm-mode, #cm-at { width:100%; box-sizing:border-box; font:inherit; color:inherit; background:var(--bg); border:1px solid var(--line); border-radius:12px; padding:10px 12px; margin-bottom:10px; }
+    #cm-prev { width:100%; height:320px; border:1px solid var(--line); border-radius:12px; background:#fff; margin:8px 0; } #cm-t, #cm-f { width:100%; margin-bottom:10px; } #cm-s { margin-bottom:10px; }
     .snip { margin-top:6px; color:var(--muted); font-size:.92rem; overflow-wrap:anywhere; }
     .st-t{width:100%;border-collapse:collapse;font-size:.9rem}.st-t th,.st-t td{padding:6px 8px;text-align:left;border-bottom:1px solid var(--line)}.st-t th{font-weight:700}.st-t td.n,.st-t th.n{text-align:right;font-variant-numeric:tabular-nums}.st-w{overflow-x:auto}.st-b{display:inline-block;height:8px;border-radius:4px;background:var(--primary);vertical-align:middle;min-width:2px}.st-k{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px}.st-k div{border:1px solid var(--line);border-radius:12px;padding:10px}.st-k b{display:block;font-size:1.4rem}
 </style>
@@ -219,16 +222,81 @@
     var h = tabs('usr') + '<div class="card"><h2>Alle Nutzer (' + users.length + (needle ? ', ' + list.length + ' Treffer' : '') + ')</h2><input type="search" id="q" placeholder="Suchen nach E-Mail oder Name" value="' + esc(q) + '" aria-label="Nutzer suchen"></div><div id="ulist">';
     list.forEach(function (x) { h += userRow(x); });
     app.innerHTML = h + '</div>';
+    if (isSuper) { var uc = document.getElementById('ulist').closest('.card') || document.getElementById('ulist'); uc.parentNode.insertBefore(composer(), uc); drawPick(); }
     var qi = document.getElementById('q');
     qi.oninput = function () { q = qi.value; renderUsers(); };
     if (had) { qi.focus(); try { qi.setSelectionRange(pos, pos); } catch (e) {} }
     document.getElementById('ulist').onclick = onUserClick;
+  }
+  /* Mails an einen, ausgewählte oder alle Nutzer (nur Oberadmin). Die Karte bleibt beim Neuzeichnen der Liste erhalten. */
+  var isSuper = false, sel = {}, comp = null, fileHtml = '';
+  function composer() {
+    if (comp) return comp;
+    comp = document.createElement('div'); comp.className = 'card';
+    comp.innerHTML = '<h2 style="margin:0 0 10px;font-size:1.05rem">Nachricht senden</h2>' +
+      '<label for="cm-mode">Empfänger</label><select id="cm-mode"><option value="ids">Ausgewählte Nutzer</option><option value="all">Alle Nutzer</option></select>' +
+      '<div id="cm-pickbox"><input type="search" id="cm-q" placeholder="Nutzer suchen" aria-label="Nutzer suchen"><div id="cm-pick"></div><div class="sub" id="cm-count"></div></div>' +
+      '<label for="cm-s">Betreff</label><input type="text" id="cm-s" maxlength="150" placeholder="Bei Datei: leer = Titel der Datei">' +
+      '<div id="cm-textbox"><label for="cm-t">Nachricht</label><textarea id="cm-t" maxlength="5000" placeholder="Anrede und Gruß ergänzt die Mail automatisch."></textarea></div>' +
+      '<label for="cm-f">Oder eigene Mail als HTML-Datei (ersetzt Text und Layout)</label><input type="file" id="cm-f" accept=".html,.htm,text/html">' +
+      '<div id="cm-prevbox" hidden><iframe id="cm-prev" sandbox="" title="Vorschau der Mail"></iframe><button class="btn sec" id="cm-nofile" type="button">Datei entfernen</button></div>' +
+      '<label for="cm-at">Senden am (leer = sofort)</label><input type="datetime-local" id="cm-at" step="60">' +
+      '<p style="margin:12px 0 0"><button class="btn" id="cm-go" type="button">Senden</button></p><p class="msg" id="cm-msg" role="status"></p>' +
+      '<details id="cm-jobs"><summary>Geplante und gesendete Mails</summary><div id="cm-list"></div></details>';
+    function el(i) { return comp.querySelector('#cm-' + i); }
+    function say(t, cls) { el('msg').className = 'msg ' + (cls || ''); el('msg').textContent = t; }
+    function disarm() { var g = el('go'); delete g.dataset.armed; g.textContent = el('at').value ? 'Planen' : 'Senden'; say(''); }
+    function noFile() { fileHtml = ''; el('f').value = ''; el('prevbox').hidden = true; el('textbox').hidden = false; disarm(); }
+    comp.addEventListener('input', function (e) { if (e.target.id !== 'cm-q') disarm(); });
+    el('mode').onchange = function () { drawPick(); disarm(); };
+    el('q').oninput = drawPick;
+    el('pick').onchange = function (e) { if (e.target.checked) sel[e.target.value] = 1; else delete sel[e.target.value]; drawPick(); disarm(); };
+    el('nofile').onclick = noFile;
+    el('f').onchange = async function () {
+      var f = this.files[0]; if (!f) return noFile();
+      if (f.size > 300000) { noFile(); say('Die Datei ist zu groß (höchstens 300 KB).', 'err'); return; }
+      fileHtml = await f.text(); el('prev').srcdoc = fileHtml; el('prevbox').hidden = false; el('textbox').hidden = true; disarm();
+    };
+    el('go').onclick = async function () {
+      var all = el('mode').value === 'all', ids = Object.keys(sel), at = el('at').value, when = at ? new Date(at) : null, txt = el('t').value.trim();
+      if (!all && !ids.length) { say('Bitte wähle mindestens einen Nutzer.', 'err'); return; }
+      if (!fileHtml && txt.length < 2) { say('Bitte schreibe eine Nachricht oder lade eine Datei hoch.', 'err'); return; }
+      if (when && !(when.getTime() > Date.now())) { say('Der Zeitpunkt muss in der Zukunft liegen.', 'err'); return; }
+      if (!this.dataset.armed) { this.dataset.armed = '1'; this.textContent = 'Ja, ' + (when ? 'planen' : 'jetzt senden'); say('Bitte bestätige: Die Mail geht ' + (when ? 'am ' + fmt(when) : 'sofort') + ' an ' + (all ? 'alle Nutzer' : ids.length + ' Nutzer') + '.'); return; }
+      this.disabled = true; say('Wird gespeichert …');
+      var r = await call({ action: 'mail_create', mode: all ? 'all' : 'ids', ids: ids, subject: el('s').value.trim(), text: fileHtml ? '' : txt, html: fileHtml, at: when ? when.toISOString() : null });
+      this.disabled = false; disarm();
+      if (!r.ok) { say(r.error || 'Das hat nicht geklappt.', 'err'); return; }
+      el('s').value = el('t').value = el('at').value = ''; noFile(); sel = {}; drawPick();
+      say(when ? 'Geplant für ' + fmt(when) + '.' : 'Versand gestartet. Den Stand siehst du unten.', 'ok'); jobs();
+    };
+    async function jobs() {
+      var r = await call({ action: 'mail_list' }), box = el('list');
+      if (!r.ok) { box.textContent = r.error || 'Nicht erreichbar.'; return; }
+      var names = { pending: 'wartet', sending: 'wird gesendet', done: 'fertig', cancelled: 'abgebrochen' };
+      box.innerHTML = r.jobs.map(function (j) {
+        return '<div style="padding:8px 0;border-top:1px solid var(--line)"><b>' + esc(j.subject || 'Ohne Betreff') + '</b><div class="sub">' + esc(fmt(j.send_at)) + ' · ' + (j.mode === 'all' ? 'alle Nutzer' : j.total + ' Empfänger') + (j.file ? ' · Datei' : '') + ' · ' + (names[j.status] || '') + ' · ' + j.sent + ' gesendet' + (j.failed ? ', ' + j.failed + ' fehlgeschlagen' : '') + '</div>' +
+          (j.status === 'pending' ? '<button class="btn sec danger" type="button" data-job="' + esc(j.id) + '">Abbrechen</button>' : '') + '</div>';
+      }).join('') || '<p class="sub">Noch keine.</p>';
+    }
+    el('jobs').ontoggle = function () { if (this.open) jobs(); };
+    el('list').onclick = async function (e) { var id = e.target.getAttribute('data-job'); if (!id) return; e.target.disabled = true; var r = await call({ action: 'mail_cancel', job: id }); if (!r.ok) say(r.error || 'Das hat nicht geklappt.', 'err'); jobs(); };
+    return comp;
+  }
+  function drawPick() {
+    var c = composer(), all = c.querySelector('#cm-mode').value === 'all', n = c.querySelector('#cm-q').value.trim().toLowerCase();
+    c.querySelector('#cm-pickbox').hidden = all;
+    c.querySelector('#cm-pick').innerHTML = users.filter(function (x) { return !n || (x.email + ' ' + x.name).toLowerCase().indexOf(n) >= 0; }).map(function (x) {
+      return '<label class="cm-u"><input type="checkbox" value="' + esc(x.id) + '"' + (sel[x.id] ? ' checked' : '') + '> <span>' + esc(x.name ? x.name + ' · ' + x.email : x.email) + '</span></label>';
+    }).join('');
+    c.querySelector('#cm-count').textContent = Object.keys(sel).length + ' ausgewählt';
   }
   function find(id) { for (var i = 0; i < users.length; i++) if (users[i].id === id) return users[i]; }
   async function onUserClick(e) {
     var b = e.target.closest && e.target.closest('button[data-a]'); if (!b) return;
     var card = b.closest('.card'), x = find(card.getAttribute('data-uid')), a = b.getAttribute('data-a'); if (!x) return;
     var id = x.id;
+    if (a === 'msg' && isSuper) { panel = null; sel = {}; sel[id] = 1; var c = composer(); c.querySelector('#cm-mode').value = 'ids'; drawPick(); c.scrollIntoView({ behavior: 'smooth' }); return; }
     function val(pre) { var el = document.getElementById(pre + '-' + id); return el ? el.value.trim() : ''; }
     function say(t, cls) { var m = card.querySelector('.msg'); if (m) { m.className = 'msg ' + (cls || ''); m.textContent = t; } }
     function done(t, cls) { panel = null; notes[id] = { t: t, cls: cls || 'ok' }; renderUsers(); }
@@ -561,6 +629,7 @@
       var pb = document.getElementById('pushbox'); if (pb) pb.innerHTML = '';
     }
     if (!w.super) { box.innerHTML = ''; return; }
+    isSuper = true; if (document.getElementById('ulist')) renderUsers();
     isSup = true; var tn = document.querySelector('.tabs'); if (tn && !tn.querySelector('a[href="/beta/hist/"]')) tn.insertAdjacentHTML('beforeend', '<a href="/beta/hist/">Protokoll</a>');
     showTesters();
     async function load(note, cls) {
