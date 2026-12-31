@@ -106,6 +106,47 @@
     }).catch(function () { offer('von Rätslio'); }); /* ohne Internet ist die Art unbekannt */
   }
 
+  /* ---------- QR-Code aus einem Bild lesen (auch für „Lösen“) ---------- */
+  var picking = false;
+  function readImage(file) {
+    return lib('/beta/js/qr-decode.js', 'rsQrDecode').then(function () { return window.rsQrDecode.load(); }).then(function () {
+      return new Promise(function (ok, no) {
+        var url = URL.createObjectURL(file), img = new Image();
+        img.onload = function () { URL.revokeObjectURL(url); ok(img); };
+        img.onerror = function () { URL.revokeObjectURL(url); no(); };
+        img.src = url;
+      });
+    }).then(function (img) {
+      var sizes = [1000, 600, 1800]; /* große Fotos in mehreren Größen versuchen */
+      return (function next(i) {
+        if (i >= sizes.length) return '';
+        var f = Math.min(1, sizes[i] / Math.max(img.width, img.height)), w = Math.max(1, Math.round(img.width * f)), h = Math.max(1, Math.round(img.height * f));
+        var cv = el('canvas'); cv.width = w; cv.height = h;
+        var g = cv.getContext('2d', { willReadFrequently: true }); g.fillStyle = '#fff'; g.fillRect(0, 0, w, h); g.drawImage(img, 0, 0, w, h);
+        return window.rsQrDecode.read(g.getImageData(0, 0, w, h)).then(function (t) { return t || next(i + 1); });
+      })(0);
+    });
+  }
+  /* runder Knopf wie die Taschenlampe; before läuft, sobald ein Bild gewählt ist (Kamera stoppen) */
+  function imageButton(model, before, done) {
+    var b = model.cloneNode(false); b.removeAttribute('id'); b.removeAttribute('aria-pressed'); b.classList.remove('hidden'); b.type = 'button';
+    b.title = 'Bild mit QR-Code auswählen'; b.setAttribute('aria-label', b.title);
+    b.innerHTML = '<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V4M7 9l5-5 5 5M4 15v4a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-4"/></svg>';
+    b.onclick = function () {
+      var i = el('input'); i.type = 'file'; i.accept = 'image/*'; i.style.display = 'none';
+      picking = true;
+      i.addEventListener('cancel', function () { picking = false; i.remove(); });
+      i.onchange = function () {
+        var file = i.files && i.files[0]; picking = false; i.remove(); if (!file) return;
+        before();
+        readImage(file).then(function (t) { done(t, t ? '' : 'In diesem Bild wurde kein QR-Code gefunden.'); }, function () { done('', 'Das Bild konnte nicht gelesen werden.'); });
+      };
+      document.body.appendChild(i); i.click();
+    };
+    return b;
+  }
+  window.rsQrImageButton = imageButton;
+
   /* ---------- Empfangen ---------- */
   function scan() {
     var stream = null, raf = 0, done = false, run = 0, wanted = false, torch = false, t = 0, busy = false;
@@ -119,7 +160,17 @@
     /* dieselben Knöpfe wie auf der Seite „Lösen“ */
     function copy(id) { var o = document.getElementById(id); if (!o) return el('button'); var n = o.cloneNode(true); n.removeAttribute('id'); return n; }
     var row = el('div', 'ls-row'), camBtn = copy('ls-cam-btn'), torchBtn = copy('ls-torch-btn');
-    row.appendChild(camBtn); row.appendChild(torchBtn); k.body.appendChild(row);
+    row.appendChild(camBtn); row.appendChild(torchBtn);
+    row.appendChild(imageButton(torchBtn, function () { stopCam(); note.textContent = 'Das Bild wird geprüft …'; }, function (text, error) {
+      if (done) return;
+      if (error) note.textContent = error; else handle(text);
+    }));
+    k.body.appendChild(row);
+    function handle(text) {
+      var c = classify(text);
+      if (c.kind !== 'raetsel') { k.end(); if (c.kind === 'loesung') loesungCard(c.id); else show(c, text); return; }
+      k.end(); shOpenCode(text).then(function (ok) { if (window.rsTopToast) rsTopToast(ok ? 'Das geteilte Rätsel wurde geöffnet.' : 'Das Rätsel konnte nicht geöffnet werden.', 'info'); });
+    }
     function label(b, text, on) { b.setAttribute('aria-label', text); b.title = text; b.setAttribute('aria-pressed', String(on)); }
     function track() { return stream && stream.getVideoTracks()[0]; }
     function syncTorch() {
@@ -170,13 +221,11 @@
         if (mine !== run || done) return;
         busy = false;
         if (!text) return;
-        var c = classify(text);
-        if (c.kind !== 'raetsel') { k.end(); if (c.kind === 'loesung') loesungCard(c.id); else show(c, text); return; }
-        k.end(); shOpenCode(text).then(function (ok) { if (window.rsTopToast) rsTopToast(ok ? 'Das geteilte Rätsel wurde geöffnet.' : 'Das Rätsel konnte nicht geöffnet werden.', 'info'); });
+        handle(text);
       });
     }
     syncTorch(); startCam();
-    document.addEventListener('visibilitychange', function hidden() { if (done) document.removeEventListener('visibilitychange', hidden); else if (document.hidden) { document.removeEventListener('visibilitychange', hidden); k.end(); } });
+    document.addEventListener('visibilitychange', function hidden() { if (done) document.removeEventListener('visibilitychange', hidden); else if (document.hidden && !picking) { document.removeEventListener('visibilitychange', hidden); k.end(); } });
   }
 
   /* Knopf oben neben der Schneeflocke */

@@ -109,6 +109,11 @@
       msg(e && e.name === 'NotAllowedError' ? 'Der Kamerazugriff wurde nicht erlaubt. Erlaube ihn in den Browser-Einstellungen oder gib den Kurzcode ein.' : 'Die Kamera konnte nicht gestartet werden. Gib stattdessen den Kurzcode ein.', 'warning');
     });
   }
+  function handle(text) {
+    var c = window.rsQrCards.classify(text), id = c.kind === 'loesung' && parse(c.id, false);
+    msg('');
+    if (id) show(id); else window.rsQrCards.show(c, text);
+  }
   function loop(last) {
     raf = requestAnimationFrame(function (now) {
       if (!stream) return;
@@ -120,9 +125,7 @@
         window.rsQrDecode.read(cx.getImageData(0, 0, w, h)).then(function (text) {
           if (mine !== run || !stream) return; /* Kamera inzwischen gestoppt */
           if (text) {
-            var c = window.rsQrCards.classify(text), id = c.kind === 'loesung' && parse(c.id, false);
-            stopCam(); msg('');
-            if (id) show(id); else window.rsQrCards.show(c, text);
+            stopCam(); handle(text);
             return;
           }
           loop(now);
@@ -142,6 +145,10 @@
     syncCode();
     $('ls-cam-btn').addEventListener('click', startCam);
     $('ls-torch-btn').addEventListener('click', toggleTorch);
+    var torchBtn = $('ls-torch-btn');
+    torchBtn.parentNode.insertBefore(window.rsQrImageButton(torchBtn, function () { stopCam(); msg('Das Bild wird geprüft …', 'info'); }, function (text, error) {
+      if (error) msg(error, 'warning'); else handle(text);
+    }), torchBtn.nextSibling);
     function byCode() {
       if (!loggedIn()) { msg('Die Eingabe des Kurzcodes ist nur angemeldet möglich. Scanne den QR-Code oder melde dich an.', 'warning'); return; }
       var id = parse($('ls-code').value, false);
