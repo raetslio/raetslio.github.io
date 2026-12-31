@@ -152,7 +152,7 @@
         '<input type="hidden" id="acct-email" value="' + esc(a.e) + '">' + field('acct-pw', 'Passwort', 'password', 'current-password') + capHtml() +
         '<button type="button" class="btn btn-primary" onclick="RSAUTH.login()">Weiter</button>' +
         '<div style="text-align:center"><button type="button" class="btn btn-sm" onclick="RSAUTH.kaForgot()">Passwort vergessen?</button></div>' +
-        (again ? '<button type="button" class="btn" onclick="RSAUTH.google()">Mit Google fortfahren</button>' : '');
+        (again ? '<button type="button" class="btn" onclick="RSAUTH.google()">Mit Google fortfahren</button><button type="button" class="btn" onclick="RSAUTH.github()">Mit GitHub fortfahren</button>' : '');
       var pw = $('acct-pw'); if (pw) { pw.addEventListener('keydown', function (e) { if (e.key === 'Enter') RSAUTH.login(); }); try { pw.focus(); } catch (e) {} }
       return;
     }

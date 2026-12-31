@@ -4,8 +4,8 @@
  "versions": [
   {
    "v": "27.0.0",
-   "note": "Konten: Google beim erneuten Anmelden, Hinweistext",
-   "added": "2026-12-31T06:55:40Z"
+   "note": "Konten: Abbrechen wieder oben links",
+   "added": "2026-12-31T07:08:18Z"
   },
   {
    "v": "4.21.0",

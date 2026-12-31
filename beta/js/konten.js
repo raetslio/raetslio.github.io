@@ -112,7 +112,7 @@
   function token() { try { return JSON.parse(rawGet.call(real, raw(cur, TOKEN))).access_token; } catch (e) { return ''; } }
   function api(body) {
     return fetch(API, { method: 'POST', headers: { apikey: KEY, Authorization: 'Bearer ' + (body.action === 'unlock' ? KEY : token()), 'Content-Type': 'application/json' }, body: JSON.stringify(body) })
-      .then(function (r) { return r.json(); }).catch(function () { return { error: 'Keine Verbindung. Bitte versuche es mit Internet erneut.' }; });
+      .then(function (r) { return r.status === 404 ? { error: 'Die PIN-Funktion ist auf dem Server noch nicht eingerichtet (konto-pin).' } : r.json().then(function (j) { if (!r.ok && !j.error) j.error = 'Serverfehler ' + r.status + (j.message ? ': ' + j.message : ''); return j; }); }).catch(function () { return { error: 'Keine Verbindung. Bitte versuche es mit Internet erneut.' }; });
   }
   function bytes(s) { return Uint8Array.from(atob(s), function (c) { return c.charCodeAt(0); }); }
   function text(a) { return btoa(String.fromCharCode.apply(null, new Uint8Array(a))); }
@@ -213,13 +213,15 @@
     },
     settingsHtml: function () {
       var me = find(load(), cur); if (!me) return '';
-      var o = [['', 'Normal (ohne Schutz)'], ['out', 'Als abgemeldet werten'], ['hide', 'Nicht im Menü anzeigen'], ['pin', 'PIN verlangen']].map(function (p) { return '<option value="' + p[0] + '"' + ((me.prot || '') === p[0] ? ' selected' : '') + '>' + p[1] + '</option>'; }).join('');
+      var o = [['', 'Angemeldet bleiben'], ['out', 'Dieses Konto abmelden'], ['hide', 'Abmelden und aus der Liste ausblenden'], ['pin', 'Mit PIN sperren']].map(function (p) { return '<option value="' + p[0] + '"' + ((me.prot || '') === p[0] ? ' selected' : '') + '>' + p[1] + '</option>'; }).join('');
       return '<div class="panel-subblock"><span class="label">Beim Wechsel zu einem anderen Konto</span><select class="select-control" aria-label="Schutz beim Kontowechsel" onchange="rsKonten.protect(this)">' + o + '</select>' +
-        '<button type="button" class="btn btn-sm" onclick="rsKonten.changePin()">PIN festlegen oder ändern</button>' +
+        '<button type="button" class="btn btn-sm rs-pinbtn" onclick="rsKonten.changePin()"' + (me.prot === 'pin' ? '' : ' hidden style="display:none"') + '>PIN ändern</button>' +
         '<p class="muted-note">Gilt für dieses Konto auf diesem Gerät. Ausgeblendete Konten holst du über „Anderes Konto“ zurück.</p></div>';
     },
     protect: async function (sel) {
-      var v = sel.value, apply = function () { update(cur, function (x) { x.prot = v; }); };
+      var v = sel.value, btn = sel.parentNode.querySelector('.rs-pinbtn');
+      var show = function (on) { btn.hidden = !on; btn.style.display = on ? '' : 'none'; };
+      var apply = function () { update(cur, function (x) { x.prot = v; }); show(v === 'pin'); };
       if (v !== 'pin') { apply(); return; }
       var me = find(load(), cur); sel.value = me.prot || '';
       var r = await api({ action: 'status' });
@@ -311,11 +313,12 @@
     if (me && me.pinreset && !me.out && !onPage('login')) { update(cur, function (x) { delete x.pinreset; }); setPin(false); }
     if (onPage('login') && (ss.getItem('rs_adding') || ss.getItem('rs_relogin'))) {
       if (ss.getItem('rs_relogin')) document.documentElement.classList.add('rs-relogin');
-      var c = el('button', 'btn', 'Abbrechen'); c.type = 'button';
-      c.style.cssText = 'position:fixed;top:calc(env(safe-area-inset-top) + 8px);left:8px;z-index:5000';
+      var c = button('Abbrechen', 'btn-primary');
+      c.style.cssText = 'position:fixed;top:calc(env(safe-area-inset-top, 0px) + 8px);left:8px;z-index:5000;width:auto;margin:0;opacity:1';
       c.onclick = function () { var p = ss.getItem('rs_prev') || ''; clearTab(); ss.setItem('rs_slot', find(load(), p) ? p : latest()); go('/beta/sudoku/'); };
       (document.getElementById('acct-modal') || document.body).appendChild(c);
-      var st = el('style'); st.textContent = 'html.rs-relogin body.rs-login #acct-modal{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:rgba(0,0,0,.5)!important;padding:64px 16px 16px!important;overflow:auto}' +
+      var st = el('style'); st.textContent = '#rs-snowbtn{display:none!important}' +
+        'html.rs-relogin body.rs-login #acct-modal{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:rgba(0,0,0,.5)!important;padding:64px 16px 16px!important;overflow:auto}' +
         'html.rs-relogin body.rs-login #acct-modal .modal-card{max-width:420px!important;max-height:100%!important;margin:auto;overflow:auto!important;background:var(--background);border-radius:24px;padding:20px!important}';
       document.head.appendChild(st);
     }
