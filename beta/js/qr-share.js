@@ -2,6 +2,8 @@
 'use strict';
 (function () {
   var ICON = '<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM17.5 14v7M14 17.5h7"/></svg>';
+  /* Empfangen: wie das Symbol von „Lösen“, unten rechts Plus statt Haken */
+  var RECV_ICON = '<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8V5a2 2 0 0 1 2-2h3M16 3h3a2 2 0 0 1 2 2v3M21 16v3a2 2 0 0 1-2 2h-3M8 21H5a2 2 0 0 1-2-2v-3"/><rect x="7" y="7" width="4" height="4" rx=".6"/><rect x="13" y="7" width="4" height="4" rx=".6"/><rect x="7" y="13" width="4" height="4" rx=".6"/><path d="M15.5 13v5M13 15.5h5"/></svg>';
   var libs = {};
   function lib(src, name) {
     if (window[name]) return Promise.resolve();
@@ -233,7 +235,7 @@
   if (head) {
     var st = el('style'); st.textContent = 'header.site-header .header-controls #btn-open-print{width:40px!important;height:40px!important;min-width:0;min-height:0;padding:0}#rs-qrbtn{width:40px;height:40px;flex:none;padding:8px;border:0;background:none;color:inherit;cursor:pointer}body.rs-login #rs-qrbtn{display:none}@media print{#rs-qrbtn{display:none!important}}';
     document.head.appendChild(st);
-    var btn = el('button'); btn.type = 'button'; btn.id = 'rs-qrbtn'; btn.title = 'Rätsel per QR-Code empfangen'; btn.setAttribute('aria-label', btn.title); btn.innerHTML = ICON; btn.onclick = scan;
+    var btn = el('button'); btn.type = 'button'; btn.id = 'rs-qrbtn'; btn.title = 'Rätsel per QR-Code empfangen'; btn.setAttribute('aria-label', btn.title); btn.innerHTML = RECV_ICON; btn.onclick = scan;
     var snow = document.getElementById('rs-snowbtn');
     head.insertBefore(btn, snow && snow.parentNode === head ? snow.nextSibling : head.firstChild);
   }
