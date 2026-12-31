@@ -7,7 +7,7 @@ on:
     branches: [main, master]
     paths: ['js/version.js']
   workflow_run:   # der Entpack-Workflow pusht mit GITHUB_TOKEN und löst andere Workflows nicht aus
-    workflows: ['ZIP entpacken']
+    workflows: ['ZIP entpacken', 'Beta veröffentlichen']
     types: [completed]
   workflow_dispatch:
 permissions:
