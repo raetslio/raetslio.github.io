@@ -4,8 +4,8 @@
  "versions": [
   {
    "v": "27.0.0",
-   "note": "PIN beim Kontowechsel: 5 Fehlversuche melden ab",
-   "added": "2026-12-31T14:53:11Z"
+   "note": "PIN-Karte bis unten, Eingabe mittig",
+   "added": "2026-12-31T15:00:47Z"
   },
   {
    "v": "4.21.0",

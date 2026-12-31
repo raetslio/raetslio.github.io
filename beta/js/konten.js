@@ -3,7 +3,7 @@
    Der erste Bereich ('') nutzt die bisherigen Schlüssel, dort ändert sich nichts. */
 'use strict';
 (function () {
-  var REG = 'rs_slots', TOKEN = 'sb-dnhjzlnbuqmyqgjxxygx-auth-token', WEEK = 7 * 864e5;
+  var HIST = 'rs_sync_hash', REG = 'rs_slots', TOKEN = 'sb-dnhjzlnbuqmyqgjxxygx-auth-token', WEEK = 7 * 864e5;
   var real, ss, SP = Storage.prototype, rawGet = SP.getItem, rawSet = SP.setItem, rawDel = SP.removeItem, rawKey = SP.key;
   try { real = window.localStorage; ss = window.sessionStorage; rawGet.call(real, REG); } catch (e) { return; }
 
@@ -144,14 +144,21 @@
     update(cur, function (x) { if (lock) x.lock = lock; else { x.out = true; x.hidden = me.prot === 'hide'; } }); /* Sperren nicht möglich: sicherheitshalber abmelden */
     rawDel.call(real, raw(cur, TOKEN));
   }
+  /* 5x falsche PIN: wie ein normales Abmelden (Anmeldeseite, lokale Kontodaten weg, keine neue PIN), dazu die Hinweiskarte */
+  async function pinLogout(x) {
+    update(x.s, function (y) { delete y.lock; delete y.pinreset; y.out = true; });
+    rawDel.call(real, raw(x.s, TOKEN));
+    if (x.id) rawDel.call(real, raw(x.s, HIST + '_' + x.id));
+    rawDel.call(real, raw(x.s, 'rs_pw_email'));
+    if (x.s !== cur) await leave();
+    clearTab(); ss.setItem('rs_slot', x.s); ss.setItem('rs_pinfail', x.n || x.e); ss.setItem('rs_no_autopk', '1');
+    go('/beta/login/');
+  }
   function askPin(x) {
-    function relogin() { update(x.s, function (y) { delete y.lock; y.out = true; y.pinreset = true; }); k.end(); select(x.s); }
+    function relogin() { update(x.s, function (y) { delete y.lock; y.out = true; if (lost.textContent === 'Vergessen?') y.pinreset = true; }); k.end(); select(x.s); }
     var k = keypad('PIN für ' + (x.n || x.e), async function (pin) {
       var r = await api({ action: 'unlock', id: x.lock.id, pin: pin });
-      if (!r.secret && r.gone && /Fehlversuche/.test(r.error)) { /* 5x falsch: abmelden, neu laden, danach Hinweiskarte */
-        update(x.s, function (y) { delete y.lock; y.out = true; });
-        ss.setItem('rs_pinfail', x.n || x.e); location.reload(); return;
-      }
+      if (!r.secret && r.gone && /Fehlversuche/.test(r.error)) { await pinLogout(x); return; }
       if (!r.secret) { k.say(r.error || 'Fehlgeschlagen.'); if (r.gone) { k.hideGrid(); lost.textContent = 'Neu anmelden'; } return false; }
       try {
         var val = new TextDecoder().decode(await crypto.subtle.decrypt({ name: 'AES-GCM', iv: bytes(x.lock.iv) }, await aes(r.secret), bytes(x.lock.data)));
@@ -336,10 +343,16 @@
     input.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;opacity:0;font-size:16px;border:0;caret-color:transparent';
     function draw() { dots.textContent = ''; for (var i = 0; i < 6; i++) { var d = el('span'); d.style.cssText = 'width:15px;height:15px;border-radius:50%;box-sizing:border-box;border:2px solid currentColor' + (i < input.value.length ? ';background:currentColor' : ''); dots.appendChild(d); } }
     function focus() { if (open && m.isConnected) input.focus({ preventScroll: true }); }
-    /* Karte direkt über der Tastatur */
-    function place() { m.style.top = vv.offsetTop + 'px'; m.style.height = vv.height + 'px'; m.style.bottom = 'auto'; }
-    m.style.alignItems = 'flex-end'; m.style.setProperty('align-items', 'flex-end', 'important'); m.style.padding = '8px';
-    if (vv) { vv.addEventListener('resize', place); vv.addEventListener('scroll', place); place(); }
+    /* Karte reicht immer bis ganz unten, die Eingabe sitzt mittig im sichtbaren Teil (mit und ohne Tastatur) */
+    var cardEl = c.body.parentNode;
+    function css(n, o) { Object.keys(o).forEach(function (k) { n.style.setProperty(k, o[k], 'important'); }); }
+    css(m, { 'align-items': 'stretch', 'justify-content': 'center', padding: '8px 8px 0' });
+    css(cardEl, { display: 'flex', 'flex-direction': 'column', width: '100%', height: '100%', 'max-height': 'none', margin: '0', 'border-radius': '20px 20px 0 0', 'box-shadow': '0 100vh 0 0 var(--surface-container-low)', 'text-align': 'center' });
+    css(c.title, { 'margin-top': 'auto' }); css(c.actions, { position: 'static', 'justify-content': 'center' }); css(c.body, { 'margin-bottom': 'auto' });
+    /* verdeckte Höhe (Tastatur) unten freihalten */
+    function place() { var hidden = vv ? Math.max(0, window.innerHeight - vv.height - vv.offsetTop) : 0; m.style.top = (vv ? vv.offsetTop : 0) + 'px'; cardEl.style.setProperty('padding-bottom', 'calc(' + hidden + 'px + 16px + env(safe-area-inset-bottom, 0px))', 'important'); }
+    if (vv) { vv.addEventListener('resize', place); vv.addEventListener('scroll', place); }
+    place();
     input.oninput = async function () {
       if (busy) { input.value = input.value.slice(0, 6); return; }
       input.value = input.value.replace(/\D/g, '').slice(0, 6); draw();
