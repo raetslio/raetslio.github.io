@@ -45,6 +45,8 @@ jobs:
             liste="$alle"
           else
             vor="${{ github.event.before }}"
+            # Nach "Beta veröffentlichen": Stand vor dem Veröffentlichen (auch wenn danach noch andere Commits kamen)
+            if [ "${{ github.event_name }}" = "workflow_run" ]; then vor="${{ github.event.workflow_run.head_sha }}"; fi
             if [ -z "$vor" ] || [ "$vor" = "0000000000000000000000000000000000000000" ] || ! git cat-file -e "$vor" 2>/dev/null; then vor="HEAD~1"; fi
             geaendert=$(git diff --name-only "$vor" HEAD -- supabase/functions supabase/config.toml || true)
             echo "Geänderte Dateien:"; echo "$geaendert"
