@@ -30,7 +30,6 @@ function shFreshState(type, d) {
   if (type === 'ws') return { foundIds: [] };
   if (type === 'binoxxo') return { entries: d.data.givens.map(function (r) { return r.slice(); }) };
   if (type === 'maze') return { pos: 0, trail: [0], steps: 0, won: false };
-  if (type === 'escape') return window.RSESC.fresh();
   return { entries: NXT[type].fresh(d.data) };
 }
 async function shOpenCode(text) {
@@ -50,7 +49,6 @@ async function shCreate(id) {
   try { await navigator.clipboard.writeText(link); gvMsg('Link kopiert. Wer ihn öffnet, bekommt dasselbe Rätsel – ohne deinen Fortschritt.', 'success'); }
   catch (e) { ta.focus(); ta.select(); gvMsg('Link erstellt – bitte unten kopieren.', 'info'); }
   box.scrollIntoView({ block: 'nearest' });
-  if (window.openShareDialog) openShareDialog({ title: TYPE_LABEL[it.type] + ' teilen', note: 'Wer den Link öffnet, bekommt dasselbe Rätsel – ohne Lösung und ohne deinen Fortschritt.', url: link });
 }
 function shHash() {
   if (location.hash.indexOf('#rs=') !== 0) return;

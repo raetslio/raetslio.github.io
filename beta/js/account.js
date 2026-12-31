@@ -89,38 +89,22 @@
   var otpGate = false, otpEmail = '', otpStage = 'send';
   var configured = SUPABASE_URL.indexOf('DEIN-PROJEKT') < 0 && SUPABASE_ANON_KEY.indexOf('DEIN-ANON') < 0;
 
-  /* GitHub-Anmeldung: standardmäßig ausgeblendet, Schalter auf /answer (Tabelle login_flags). Alles mit Klasse rs-gh. */
-  (function () {
-    var st = document.createElement('style'); st.textContent = 'html:not(.rs-gh-on) .rs-gh{display:none!important}'; document.head.appendChild(st);
-    function set(on) { document.documentElement.classList.toggle('rs-gh-on', on); }
-    try { set(localStorage.getItem('rs_gh') === '1'); } catch (e) {}
-    fetch(SUPABASE_URL + '/rest/v1/login_flags?name=eq.github&select=aktiv', { headers: { apikey: SUPABASE_ANON_KEY }, cache: 'no-store' })
-      .then(function (r) { return r.ok ? r.json() : null; }).then(function (d) {
-        if (!d) return;
-        var on = !!(d[0] && d[0].aktiv); set(on);
-        try { localStorage.setItem('rs_gh', on ? '1' : '0'); } catch (e) {}
-      }).catch(function () {});
-  })();
-
   /* ---------- Anmeldepflicht ---------- */
   var ON_LOGIN = /^\/beta\/login\/?(index\.html)?$/.test(location.pathname);
   var ON_KONTO = /^\/beta\/einstellungen\/?(index\.html)?$/.test(location.pathname); /* eigene Konto-Seite */
   var ON_SUPPORT = /^\/beta\/support\/?(index\.html)?$/.test(location.pathname); /* Support auch ohne Anmeldung */
-  var ON_LOESEN = /^\/beta\/loesen\/?(index\.html)?$/.test(location.pathname) && /[?&]id=/.test(location.search); /* QR-Link: Lösungen auch ohne Anmeldung */
   function anonSupport(on) { try { document.documentElement.classList.toggle('rs-anon-support', !!on); } catch (e) {} }
   var GATE = true; /* true = ohne Anmeldung kein Zugriff auf die Rätselseiten */
   function nextUrl() {
     var n = '/beta/sudoku/', q = null;
     try { q = new URLSearchParams(location.search).get('next'); if (q) sessionStorage.setItem('rs_next', q); else q = sessionStorage.getItem('rs_next'); } catch (e) {}
     if (q && q.charAt(0) === '/' && q.charAt(1) !== '/' && q.indexOf('/beta/login') !== 0) n = q;
-    /* ?k= (Konto-Nummer) aus dem alten Ziel entfernen: Es gilt das Konto, das sich gerade angemeldet hat */
-    return n.replace(/([?&])k=\d+(&|(?=#)|$)/, '$1$2').replace(/[?&](?=#|$)/, '');
+    return n;
   }
   function toLogin() {
     if (!GATE || ON_LOGIN) return;
-    if (ON_LOESEN) { anonSupport(true); try { document.documentElement.classList.add('rs-anon-loesen'); } catch (e) {} reveal(); return; }
     if (ON_SUPPORT) { anonSupport(true); reveal(); return; } /* Support bleibt ohne Anmeldung offen */
-    location.replace('/beta/login/?next=' + encodeURIComponent(location.pathname + location.search + (/^#([a-z#\/-]|%23)+$/.test(location.hash) ? location.hash : '')) + location.hash);
+    location.replace('/beta/login/?next=' + encodeURIComponent(location.pathname + location.search) + location.hash);
   }
   function toApp() { if (ON_LOGIN) { var n = nextUrl(); try { sessionStorage.removeItem('rs_next'); } catch (e) {} location.replace(n); } }
   function reveal() { if (typeof window.__rsReveal === 'function') window.__rsReveal(); }
@@ -140,67 +124,6 @@
   var freshSync = false;
   /* Nach der Rückkehr von Google/GitHub: War es ein bereits bestehendes Konto (Identität deutlich jünger als das Konto), wurde es verknüpft */
   /* Mitteilung überlebt ein Neuladen (Sync/Kontowechsel): erst nach dem Anzeigen (10 s) verwerfen, spätestens nach 2 Min. */
-  /* ---- Anmeldung mit Claude (Test, nur auf Geräten mit Marker) ----
-     Marker setzen: /?claude=<Code> (Code als SHA-256 im Quelltext, nicht im Klartext), ausschalten: /?claude=aus.
-     Der echte Schutz ist die Testnutzer-Liste der OAuth-App in der Claude Console: andere Konten lehnt Anthropic ab. */
-  var CLAUDE_HASH = 'aa1674b8819d54ad1016338f9d6fad63b28ba4df660ea0ae6e3d1230db15d55a', claudeErrText = '';
-  function claudeOn() { try { return localStorage.getItem('rs_claude_dev') === '1'; } catch (e) { return false; } }
-  /* Diagnose nur auf Geräten mit Claude-Marker: letzte Schritte der Anmeldung, bleibt beim Neuladen erhalten und steht unten auf der Anmeldeseite */
-  function dbgShow() {
-    if (!claudeOn() || typeof ON_LOGIN === 'undefined' || !ON_LOGIN || !document.body) return;
-    var a = []; try { a = JSON.parse(sessionStorage.getItem('rs_dbg') || '[]'); } catch (e) {} if (!a.length) return;
-    var p = document.getElementById('rs-dbg');
-    if (!p) { p = document.createElement('pre'); p.id = 'rs-dbg'; p.style.cssText = 'font:11px/1.4 monospace;white-space:pre-wrap;word-break:break-all;margin:16px auto;padding:8px;border:1px dashed #999;max-width:560px;opacity:.9'; document.body.appendChild(p); }
-    p.textContent = 'Diagnose (nur mit Claude-Marker)\n' + a.join('\n');
-  }
-  function dbg(t) {
-    if (!claudeOn()) return;
-    try { var a = JSON.parse(sessionStorage.getItem('rs_dbg') || '[]'); a.push(new Date().toTimeString().slice(0, 8) + ' ' + String(t).slice(0, 140)); sessionStorage.setItem('rs_dbg', JSON.stringify(a.slice(-16))); } catch (e) {}
-    try { dbgShow(); } catch (e) {}
-  }
-  function normProv(p) { return String(p || '').replace(/^custom:/, ''); }
-  function claudeBoot() {
-    try {
-      var q = location.search || '', i = q.indexOf('claude='), toast = '';
-      if (i >= 1 && (i === 1 || q.charAt(i - 1) === '&')) {
-        var code = q.slice(i + 7); try { code = decodeURIComponent(code); } catch (e) {}
-        /* Zusätzlich sauber zerlegt (z. B. wenn ein Browser weitere Parameter an die Adresse hängt); der Code darf als %26 geschrieben sein */
-        var codes = [code]; try { var pq = new URLSearchParams(q).get('claude'); if (pq != null && codes.indexOf(pq) < 0) codes.push(pq); } catch (e) {}
-        var okCode = codes.filter(function (c) { return U.sha256(c) === CLAUDE_HASH; })[0]; if (okCode != null) code = okCode;
-        if (code === 'aus') { try { localStorage.removeItem('rs_claude_dev'); } catch (e) {} toast = 'Anmeldung mit Claude ist auf diesem Gerät ausgeschaltet.'; }
-        else if (okCode != null) { try { localStorage.setItem('rs_claude_dev', '1'); } catch (e) {} toast = 'Anmeldung mit Claude ist auf diesem Gerät eingeschaltet.'; }
-        history.replaceState(null, '', location.pathname + (i > 1 ? q.slice(0, i - 1) : '') + location.hash); /* Code nie in der Adresszeile lassen */
-        if (!toast) toast = 'Marker: Code geprüft, passt nicht (Länge ' + code.length + ', Hash ' + U.sha256(code).slice(0, 6) + ').';
-        else if (code !== 'aus') { var back = ''; try { back = localStorage.getItem('rs_claude_dev'); } catch (e) { back = 'Fehler'; } if (back !== '1') toast = 'Marker: Code passt, aber der Browser speichert ihn nicht.'; }
-        setTimeout(function () {
-          if (!document.body) return; /* Anmeldeseite hat keine Meldungsfunktion: eigene kleine Anzeige (vorübergehend, zur Fehlersuche) */
-          var bx = document.createElement('div'); bx.textContent = toast; bx.style.cssText = 'position:fixed;top:12px;left:50%;transform:translateX(-50%);z-index:2147483647;max-width:90vw;padding:10px 14px;border-radius:12px;background:#23272a;color:#fff;font:14px/1.3 system-ui,sans-serif;text-align:center';
-          document.documentElement.appendChild(bx); /* nicht in body: dort blendet css/modals.css auf der Anmeldeseite alles aus */
-          /* Die Beta hält die Seite bis zur Prüfung unsichtbar: Meldung erst ab Sichtbarkeit 8 Sekunden zeigen (spätestens nach 40 s weg) */
-          var seen = 0, tries = 0, iv2 = setInterval(function () {
-            var vis = true; try { vis = getComputedStyle(document.documentElement).visibility !== 'hidden'; } catch (e) {}
-            if (vis) seen++; if (seen >= 16 || ++tries > 80) { clearInterval(iv2); bx.remove(); }
-          }, 500);
-        }, 900);
-      }
-      /* Rückkehr von Claude mit Fehler (z. B. Konto nicht als Testnutzer eingetragen) */
-      var prov = null; try { prov = sessionStorage.getItem('rs_oauth_prov'); } catch (e) {}
-      if (prov === 'custom:claude') {
-        var pr = new URLSearchParams((location.search || '').replace(/^\?/, '') + '&' + (location.hash || '').replace(/^#/, '')), er = pr.get('error') || pr.get('error_code');
-        if (er) {
-          try { sessionStorage.removeItem('rs_oauth_prov'); sessionStorage.removeItem('rs_fresh_login'); } catch (e) {}
-          var d = (pr.get('error_description') || '').replace(/\+/g, ' ').slice(0, 160);
-          claudeErrText = 'Die Anmeldung mit Claude hat nicht geklappt. Sie ist noch in der Testphase und nur für eingeladene Claude-Konten möglich.' + (d ? ' (' + d + ')' : '');
-          var sp = new URLSearchParams((location.search || '').replace(/^\?/, '')), hp = new URLSearchParams((location.hash || '').replace(/^#/, ''));
-          ['error', 'error_code', 'error_description'].forEach(function (k) { sp.delete(k); hp.delete(k); });
-          var qs = sp.toString(), hs = hp.toString();
-          history.replaceState(null, '', location.pathname + (qs ? '?' + qs : '') + (hs ? '#' + hs : ''));
-        }
-      }
-    } catch (e) {}
-  }
-  claudeBoot();
-  try { dbg('Seite ' + location.pathname + (location.search ? ' ?' + location.search.replace(/(code|claude)=[^&]*/g, '$1=…').slice(1, 60) : '') + ' prov=' + (sessionStorage.getItem('rs_oauth_prov') || '-')); setTimeout(dbgShow, 800); setTimeout(dbgShow, 2500); } catch (e) {}
   function noteSet(text, kind) { try { sessionStorage.setItem('rs_note', JSON.stringify({ t: text, k: kind, at: Date.now() })); } catch (e) {} }
   function noteShow() {
     var n = null; try { n = JSON.parse(sessionStorage.getItem('rs_note') || 'null'); } catch (e) {}
@@ -218,7 +141,7 @@
     var lp = null; try { lp = sessionStorage.getItem('rs_link_prov'); } catch (e) {}
     if (lp && user) {
       try { sessionStorage.removeItem('rs_link_prov'); } catch (e) {}
-      var li = (user.identities || []).filter(function (i) { return normProv(i.provider) === normProv(lp); })[0];
+      var li = (user.identities || []).filter(function (i) { return i.provider === lp; })[0];
       if (li) {
         var le = li.identity_data && li.identity_data.email, mail = user.email || '';
         var other = le && mail && le.toLowerCase() !== mail.toLowerCase();
@@ -230,7 +153,7 @@
     var prov = null; try { prov = sessionStorage.getItem('rs_oauth_prov'); } catch (e) {}
     if (!prov || !user) return;
     try { sessionStorage.removeItem('rs_oauth_prov'); } catch (e) {}
-    var idn = (user.identities || []).filter(function (i) { return normProv(i.provider) === normProv(prov); })[0];
+    var idn = (user.identities || []).filter(function (i) { return i.provider === prov; })[0];
     if (!idn || !idn.created_at || !user.created_at) return;
     if (new Date(idn.created_at) - new Date(user.created_at) > 120000) {
       noteSet('Es gab bereits ein Konto mit dieser E-Mail-Adresse. Es wurde mit ' + provName(prov) + ' verknüpft – du bist in deinem bestehenden Konto angemeldet.', 'success');
@@ -311,25 +234,11 @@
         return true;
       }
       var st = r.error.status, code = r.error.code || '', m = r.error.message || '';
-      /* Sitzung beendet (z. B. „Auf allen Geräten abmelden“): das ist kein gelöschtes Konto */
-      if (r.error.name === 'AuthSessionMissingError' || code === 'session_not_found') { signedOut(); return false; }
       if (st === 401 || st === 403 || st === 404 || /user_not_found|session_not_found|bad_jwt/i.test(code) || /does not exist|user not found|session.*not.*found|invalid jwt/i.test(m)) {
         await accountGone(); return false;
       }
     } catch (e) {}
     return true;
-  }
-  /* von woanders abgemeldet: Hinweis zeigen (bei Weiterleitung erst auf der Anmeldeseite) */
-  function signedOut() {
-    if (!user) return;
-    try { sessionStorage.setItem('rs_out', '1'); } catch (e) {}
-    clearTimeout(pushTimer);
-    loggedIn(null); view = 'login'; showOut();
-  }
-  function showOut() {
-    if (GATE && !ON_LOGIN) return; var f = null; try { f = sessionStorage.getItem('rs_out'); } catch (e) {} if (!f) return;
-    try { sessionStorage.removeItem('rs_out'); } catch (e) {}
-    view = 'login'; RSAUTH.open(); setTimeout(function () { msg('Du wurdest abgemeldet.', 'warning'); }, 60);
   }
   async function accountGone() {
     try { sessionStorage.setItem('rs_gone', '1'); } catch (e) {}
@@ -348,14 +257,14 @@
     var ids = (user && user.identities) || [], have = ids.map(function (i) { return i.provider; });
     if (hasEmailLogin() && have.indexOf('email') < 0 && user && user.email) { ids = ids.concat([{ provider: 'email', synthetic: true }]); have.push('email'); }
     var rows = ids.map(function (i) {
-      return '<div' + (i.provider === 'github' ? ' class="rs-gh"' : '') + ' style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin:4px 0"><span style="display:inline-flex;align-items:center;gap:8px">' + provIcon(i.provider) + provName(i.provider) + '</span>' +
+      return '<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin:4px 0"><span style="display:inline-flex;align-items:center;gap:8px">' + provIcon(i.provider) + provName(i.provider) + '</span>' +
         (ids.filter(function (x) { return !x.synthetic; }).length > 1 && !i.synthetic ? '<button type="button" class="btn btn-sm" onclick="RSAUTH.unlink(\'' + i.provider + '\')">Trennen</button>' : '') + '</div>';
     }).join('');
-    var add = ['google', 'github'].concat(claudeOn() ? ['custom:claude'] : []).filter(function (k) { return have.map(normProv).indexOf(normProv(k)) < 0; }).map(function (k) {
-      return '<button type="button" class="btn btn-sm' + (k === 'github' ? ' rs-gh' : '') + '" onclick="RSAUTH.link(\'' + k + '\')" style="display:inline-flex;align-items:center;gap:6px">' + provIcon(k) + provName(k) + ' verknüpfen</button>';
+    var add = ['google', 'github'].filter(function (k) { return have.indexOf(k) < 0; }).map(function (k) {
+      return '<button type="button" class="btn btn-sm" onclick="RSAUTH.link(\'' + k + '\')" style="display:inline-flex;align-items:center;gap:6px">' + provIcon(k) + provName(k) + ' verknüpfen</button>';
     }).join(' ');
     var addMail = (!hasEmailLogin() && user && user.email) ? '<div style="margin-top:10px"><span class="muted-note" style="display:block">E-Mail-Anmeldung hinzufügen: Lege ein Passwort für ' + esc(user.email) + ' fest, dann kannst du dich zusätzlich mit E-Mail und Passwort anmelden.</span>' + field('acct-addpw', 'Passwort (min. 8 Zeichen)', 'password', 'new-password') + '<button type="button" class="btn btn-sm" onclick="RSAUTH.addEmailLogin()">E-Mail &amp; Passwort hinzufügen</button></div>' : '';
-    return '<div class="panel-subblock"><span class="label">Anmeldemethoden</span>' + rows + (add ? '<div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:8px">' + add + '</div>' : '') + addMail + pkBlock() + '<div id="acct-qrm" style="margin-top:12px"></div></div>';
+    return '<div class="panel-subblock"><span class="label">Anmeldemethoden</span>' + rows + (add ? '<div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:8px">' + add + '</div>' : '') + addMail + pkBlock() + '</div>';
   }
   function markFresh() { try { sessionStorage.setItem('rs_fresh_login', '1'); } catch (e) {} }
   function consumeFresh() {
@@ -406,22 +315,6 @@
   /* ---------- Face ID / Fingerabdruck (Passkeys) ---------- */
   /* Passkey nur anzeigen, wenn Browser UND Gerät ihn wirklich nutzen können (Face ID, Fingerabdruck, Geräte-PIN) */
   var flatMode = false, acctTab = '', pkDev = false, mailStage = 'form', mailNew = '', profDraft = '', secOpen = { sec: false, des: false, ab: false };
-  /* Adresse je Einstellungsbereich, z. B. /einstellungen/#profil oder /einstellungen/#sicherheit/methoden */
-  var TAB_HASH = { profil: 'profil', design: 'darstellung', ab: 'arbeitsblaetter', sich: 'sicherheit', mail: 'erinnerungen', einl: 'einladen', support: 'hilfe', version: 'version',
-    m_methods: 'sicherheit/methoden', m_pw: 'sicherheit/passwort', m_extra: 'sicherheit/zusatz', m_dev: 'sicherheit/geraete', m_del: 'sicherheit/loeschen',
-    d_look: 'darstellung/design', d_use: 'darstellung/bedienung', d_pers: 'darstellung/personalisierung' };
-  function onSettingsPath() { return /^\/beta\/einstellungen\/?(index\.html)?$/.test(location.pathname); }
-  function hashTab() {
-    if (!onSettingsPath()) return '';
-    var h = location.hash.slice(1).toLowerCase().replace(/%23|#/g, '/'); /* alte Links mit zweitem # weiter erkennen */
-    return Object.keys(TAB_HASH).filter(function (k) { return TAB_HASH[k] === h; })[0] || '';
-  }
-  /* Beim Bereichswechsel immer die ganze Adresse setzen, egal auf welchem Weg die Einstellungen geöffnet wurden */
-  function tabUrl() {
-    if (!user || view !== 'login' || !document.body.classList.contains('rs-konto')) return;
-    try { history.replaceState(history.state, '', '/beta/einstellungen/' + location.search + '#' + (TAB_HASH[acctTab] || '')); } catch (x) {}
-  }
-  var hashPending = hashTab(); /* Bereich aus dem Link, wird beim ersten Aufbau geöffnet */
   function pkDetect() {
     try {
       if (!window.PublicKeyCredential || typeof PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable !== 'function') return;
@@ -431,6 +324,7 @@
         var em = document.getElementById('acct-email'), pw = document.getElementById('acct-pw');
         if ((em && em.value) || (pw && pw.value)) return; /* nichts überschreiben, was gerade getippt wird */
         if (typeof render === 'function' && document.getElementById('acct-body')) render();
+        if (typeof checkPk === 'function') checkPk();
       }).catch(function () { pkDev = false; });
     } catch (e) { pkDev = false; }
   }
@@ -474,8 +368,8 @@
     try { return new Date().toLocaleDateString('sv-SE', { timeZone: 'Europe/Berlin' }) > '2026-12-24'; } catch (e) { return false; }
   }
   function mailsBlock() {
-    if (adventVorbei()) return '';
     return '<div class="panel-subblock"><span class="label">E-Mails von Rätslio</span>' +
+      mailsRow('acct-mail-news', 'news_optout', 'Neuigkeiten per E-Mail erhalten', 'Eine kurze Mail, wenn es etwas Neues in Rätslio gibt.') +
       (adventVorbei() ? '' : mailsRow('acct-mail-advent', 'advent_optout', 'Adventskalender per E-Mail erhalten', 'Jeden Morgen ein neues Türchen. Nach einer Abmeldung über den Link in einer Mail kannst du hier wieder zusagen.') )+ '</div>';
   }
   function otpToggleHtml() {
@@ -522,72 +416,8 @@
   function capNeed() { if (capOn() && !capToken) { msg('Bitte bestätige zuerst das Captcha.', 'warning'); return true; } return false; }
   function capOpt() { return capOn() ? { captchaToken: capToken } : {}; }
 
-  /* Gespeicherte Konten (nur E-Mail und Name auf diesem Gerät, nie das Passwort) */
-  var KA = 'rs_known_accts', kaEdit = false, kaSel = -1, kaSkip = false;
-  function kaGet() { try { var a = JSON.parse(localStorage.getItem(KA) || '[]'); return Array.isArray(a) ? a.filter(function (x) { return x && typeof x.e === 'string' && x.e; }) : []; } catch (e) { return []; } }
-  function kaSet(a) { try { localStorage.setItem(KA, JSON.stringify(a)); } catch (e) {} }
-  function kaColor(e) { var cs = ['#6f93ab', '#d9946e', '#7a9b86', '#9b86b0', '#c97b84', '#8a9aa6'], h = 0; for (var i = 0; i < e.length; i++) h = (h * 31 + e.charCodeAt(i)) >>> 0; return cs[h % cs.length]; }
-  function kaAv(a, sz) { if (a.p && /^(data:image\/|https:\/\/)/.test(a.p)) return '<img class="rs-ka-av" src="' + esc(a.p) + '" alt="" referrerpolicy="no-referrer" style="width:' + sz + 'px;height:' + sz + 'px;object-fit:cover;background:' + kaColor(a.e) + '">'; var n = (a.n || a.e).charAt(0).toUpperCase(); return '<span class="rs-ka-av" style="width:' + sz + 'px;height:' + sz + 'px;background:' + kaColor(a.e) + ';font-size:' + Math.round(sz * .42) + 'px">' + esc(n) + '</span>'; }
-  function renderPicker(body, t) {
-    var list = kaGet(); if (kaSel >= list.length) kaSel = -1;
-    var again = window.rsKonten && rsKonten.relogin();
-    if (again && kaSel < 0) list.forEach(function (a, i) { if (a.e === again) kaSel = i; });
-    if (kaSel >= 0) {
-      var a = list[kaSel]; t.textContent = 'Anmelden';
-      body.innerHTML = '<button type="button" class="rs-ka-back" onclick="RSAUTH.kaBack()"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg>Konten</button>' +
-        (again ? '<h2 class="section-title" style="margin:0">Erneut anmelden</h2><p style="margin:0">' + (rsKonten.pinReset() ? 'Du hast die PIN vergessen. Melde dich neu an, danach legst du eine neue PIN fest.' : 'Dieses Konto ist abgemeldet. Melde dich an, um zu ihm zu wechseln.') + '</p>' : '') +
-        '<div class="rs-ka-who">' + kaAv(a, 72) + '<b>' + esc(a.n || a.e) + '</b><span>' + esc(a.e) + '</span></div>' +
-        '<input type="hidden" id="acct-email" value="' + esc(a.e) + '">' + field('acct-pw', 'Passwort', 'password', 'current-password') + capHtml() +
-        '<button type="button" class="btn btn-primary" onclick="RSAUTH.login()">Weiter</button>' +
-        '<div style="text-align:center"><button type="button" class="btn btn-sm" onclick="RSAUTH.kaForgot()">Passwort vergessen?</button></div>' +
-        (again ? ['google', 'github'].filter(function (n) { var p = rsKonten.providers(again); return !p || p.indexOf(n) >= 0; }).map(function (n) {
-          return '<button type="button" class="btn' + (n === 'github' ? ' rs-gh' : '') + '" onclick="rsKonten.oauth(\'' + n + '\')" style="display:flex;align-items:center;justify-content:center;gap:8px">' + provIcon(n) + 'Mit ' + (n === 'google' ? 'Google' : 'GitHub') + ' fortfahren</button>';
-        }).join('') : '');
-      var pw = $('acct-pw'); if (pw) { pw.addEventListener('keydown', function (e) { if (e.key === 'Enter') RSAUTH.login(); }); try { pw.focus(); } catch (e) {} }
-      return;
-    }
-    t.textContent = 'Willkommen zurück';
-    var h = '<div class="rs-ka-top">' + (kaEdit ? '<button type="button" class="rs-ka-check" onclick="RSAUTH.kaEditTog()" aria-label="Fertig"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></button>' : '') + '</div>' +
-      '<p class="muted-note" style="text-align:center">Wähle ein Konto, um dich anzumelden.</p><div class="rs-ka-list' + (kaEdit ? ' rs-ka-edit' : '') + '">';
-    list.forEach(function (a, i) {
-      h += '<div class="rs-ka-row" id="rs-ka-r' + i + '"><div class="rs-ka-in">' +
-        (kaEdit ? '<button type="button" class="rs-ka-min" onclick="RSAUTH.kaRow(' + i + ')" aria-label="Entfernen"><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><circle cx="12" cy="12" r="11" fill="#ff453a"/><path d="M7 12h10" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/></svg></button>' : '') +
-        '<button type="button" class="rs-ka-main"' + (kaEdit ? ' tabindex="-1"' : ' onclick="RSAUTH.kaPick(' + i + ')"') + '>' + kaAv(a, 44) + '<span class="rs-ka-txt"><b>' + esc(a.n || a.e) + '</b><span>' + esc(a.e) + '</span></span>' +
-        (kaEdit ? '' : '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="rs-ka-chev"><path d="M9 6l6 6-6 6"/></svg>') + '</button></div>' +
-        (kaEdit ? '<button type="button" class="rs-ka-del" onclick="RSAUTH.kaDel(' + i + ')">Entfernen</button>' : '') + '</div>';
-    });
-    h += '</div><button type="button" class="btn" onclick="RSAUTH.kaEditTog()">' + (kaEdit ? 'Fertig' : 'Konten bearbeiten') + '</button>' +
-      '<button type="button" class="btn btn-primary" onclick="RSAUTH.kaOther()">Mit einem anderen Konto anmelden</button>' +
-      '<button type="button" class="btn" onclick="RSAUTH.qrScan()" style="display:flex;align-items:center;justify-content:center;gap:8px">' + QR_ICON + 'Mit QR-Code anmelden</button>' +
-      '<p class="muted-note" style="text-align:center;font-size:.8rem">Auf diesem Gerät werden nur Name, E-Mail und Profilbild gespeichert, nie dein Passwort.</p>';
-    body.innerHTML = h;
-  }
-  /* Sichere Karte im KI-Support: zeigt einen Einstellungsbereich und wird bei jedem Neuzeichnen mit aufgebaut */
-  var cardKey = '', cardBox = null, lastPanes = null;
-  function cardFill() {
-    if (!cardKey) return;
-    var konto = document.body.classList.contains('rs-konto'), am = $('acct-modal'), body = $('acct-body');
-    if (!user || !cardBox || !cardBox.isConnected || (konto ? acctTab !== 'support' : am && am.getAttribute('data-open') === 'true')) { if (window.RSKARTEN) RSKARTEN.close(); return; }
-    if (!konto && body) body.innerHTML = ''; /* keine doppelten Feld-IDs */
-    cardBox.innerHTML = (lastPanes && window.RSKARTEN && RSKARTEN.part(cardKey, lastPanes, adventVorbei())) || '<p class="muted-note">Das ist auf diesem Gerät nicht verfügbar.</p>';
-    if (cardKey === 'erinnerung' && window.RSREM) RSREM.mount();
-  }
-  function render() { renderBody(); cardFill(); if (window.RSKARTEN) setTimeout(RSKARTEN.restore, 0); if (!user || (user && $('acct-captcha'))) capInit(); if (user) { loadPasskeys(); atoLoad(); mfaLoad(); qrLoad(); } }
-  /* Die Hilfe gibt es nur einmal (in #view-support). In den Einstellungen wird sie dorthin verschoben und vor jedem Neuzeichnen zurückgelegt. */
-  var helpEl = null;
-  function helpHome() {
-    var home = document.getElementById('view-support');
-    if (helpEl && home && helpEl.parentNode !== home) home.appendChild(helpEl);
-  }
-  function helpMount() {
-    var slot = document.getElementById('acct-help');
-    if (!slot || !document.body.classList.contains('rs-konto')) return;
-    if (!helpEl) helpEl = document.querySelector('#view-support > .main-column');
-    if (helpEl) slot.appendChild(helpEl);
-  }
-  window.rsHelpHome = helpHome;
+  function render() { renderBody(); if (!user || (user && $('acct-captcha'))) capInit(); if (user) { loadPasskeys(); atoLoad(); mfaLoad(); } }
   function renderBody() {
-    helpHome();
     var body = $('acct-body'), t = $('acct-title'); if (!body) return;
     if (ON_LOGIN) { /* Logo oben auf der Anmeldeseite (Kopie aus der Kopfzeile) */
       var lc = body.closest('.modal-card');
@@ -618,6 +448,15 @@
         '<input id="acct-avatar-file" type="file" accept="image/*" style="display:none" onchange="RSAUTH.setAvatar(this)"></div>' +
         '<div class="field-group"><label class="field-label" for="acct-name">Anzeigename (optional)</label><input id="acct-name" class="input-control" type="text" maxlength="40" autocomplete="nickname" placeholder="' + esc(user.email.split('@')[0]) + '" value="' + esc(profDraft || nameCustom) + '" oninput="RSAUTH.nameDraft(this.value)"></div>' +
         '<button type="button" class="btn btn-primary" onclick="RSAUTH.profDone()">Fertig</button><button type="button" class="btn btn-sm" onclick="RSAUTH.profSkip()">Überspringen</button>';
+      return;
+    }
+    if (user && view === 'pksetup') {
+      t.textContent = 'Passkey einrichten';
+      body.innerHTML = '<div style="display:flex;justify-content:center;color:var(--sage,#7a9a7e)">' + provIcon('key').replace(/width="18" height="18"/, 'width="56" height="56"') + '</div>' +
+        '<p style="margin:0;text-align:center">Dein Konto ist erstellt. Möchtest du jetzt einen <b>Passkey</b> einrichten? Dann meldest du dich auf diesem Gerät mit Face ID, Fingerabdruck oder Geräte-PIN an – ohne Passwort.</p>' +
+        '<button type="button" class="btn btn-primary" onclick="RSAUTH.passkeyAdd()" style="display:flex;align-items:center;justify-content:center;gap:8px">' + provIcon('key') + 'Passkey jetzt einrichten</button>' +
+        '<button type="button" class="btn btn-sm" onclick="RSAUTH.passkeySkip()">Später</button>' +
+        '<p class="muted-note">Du kannst das auch später unter „Einstellungen“ tun. Dein Passwort funktioniert weiterhin.</p>';
       return;
     }
     if (user) {
@@ -653,42 +492,35 @@
         '<label style="display:flex;gap:8px;align-items:flex-start;margin:6px 0"><input type="checkbox" style="margin-top:3px"' + (inviteCustom() ? ' checked' : '') + ' onchange="RSAUTH.inviteCustom(this.checked)"><span>Eigene Nachricht statt des Standardtexts senden<span class="muted-note" style="display:block">Ohne Haken geht die Einladung mit dem Standardtext raus.</span></span></label>' +
         (inviteCustom() ? '<div class="field-group"><textarea id="acct-invite-msg" class="input-control" rows="3" maxlength="300" oninput="RSAUTH.inviteMsg(this.value)">' + esc(inviteMsgGet()) + '</textarea></div>' : '') + '</div>' +
         '<div class="panel-subblock"><span class="label">Jemanden einladen</span><p class="muted-note">Wir senden eine E-Mail mit einem Link zur Anmeldung bei Rätslio?.</p>' + field('acct-invite', 'E-Mail der eingeladenen Person', 'email', 'off') + '<button type="button" class="btn" onclick="RSAUTH.invite()">Einladung senden</button></div>' + invitePreview();
-      var supportBlock = '<div id="acct-help"></div>'; /* hier wird die Hilfe (Chat und Formular) eingehängt */
+      var supportBlock = '<div class=\"panel-subblock\" id=\"acct-support\"><p class=\"muted-note\">Frage, Fehler oder Idee? Schreib uns direkt.</p><div id=\"acct-sup-msg\" class=\"feedback-banner info hidden\" role=\"status\" aria-live=\"polite\"></div><div class=\"field-group\"><label class=\"field-label\" for=\"acct-sup-topic\">Worum geht es?</label><select id=\"acct-sup-topic\" class=\"input-control\"><option value=\"question\">Frage</option><option value=\"bug\">Fehler melden</option><option value=\"idea\">Idee / Wunsch</option><option value=\"other\">Sonstiges</option></select></div><div class=\"field-group\"><label class=\"field-label\" for=\"acct-sup-text\">Nachricht</label><textarea id=\"acct-sup-text\" class=\"input-control\" rows=\"7\" maxlength=\"4000\" placeholder=\"Beschreibe kurz, was du erlebt hast oder dir wünschst.\" style=\"resize:vertical\"></textarea></div><button type=\"button\" id=\"acct-sup-send\" class=\"btn btn-primary\" onclick=\"RSAUTH.supportSend()\">Nachricht senden</button></div>';
       flatMode = true;
-      var dUse = (wakeBlock() + numBlock() + motionBlock() + viewBlock()).replace(/^\s+|\s+$/g, '');
-      var dPers = favBlock() + barPickBlock();
+      var dUse = (barPickBlock() + numBlock() + viewBlock()).replace(/^\s+|\s+$/g, '');
       var panes = {
         profil: mailNotice + '<div class="panel-subblock">' + profileBlock() + '</div>' + '<div class="panel-subblock"><p id="acct-sync" class="muted-note">' + esc(lastMsg || 'Deine Rätselstände, Hefte und Arbeitsblatt-Einstellungen werden auf allen Geräten synchronisiert.') + '</p><button type="button" class="btn btn-primary" onclick="RSAUTH.syncNow()">Jetzt synchronisieren</button></div>',
         ab: abBlock(),
         m_methods: mailNotice + methodsBlock(),
         m_pw: mailNotice + mailBlock + pwBlock,
-        m_extra: '<div id="acct-mfabox"></div><div class="panel-subblock" id="acct-atobox"></div>' + (window.rsKonten ? rsKonten.settingsHtml() : ''),
+        m_extra: '<div id="acct-otpbox">' + (hasEmailLogin() ? '<div class="panel-subblock"><span class="label">Zusätzliche Sicherheit</span>' + otpToggleHtml() + '</div>' : '') + '</div><div id="acct-mfabox"></div><div class="panel-subblock" id="acct-atobox"></div>',
         m_dev: sessBlock,
         m_del: delBlock,
-        d_look: '<div class="acct-flat">' + themeBlock() + accentBlock() + fontBlock() + '</div>',
+        d_look: '<div class="acct-flat">' + themeBlock() + accentBlock() + fontBlock() + iconBlock() + '</div>',
         d_use: dUse ? '<div class="acct-flat">' + dUse + '</div>' : '',
-        d_pers: '<div class="acct-flat">' + dPers + '</div>',
+        d_fav: '<div class="acct-flat">' + favBlock() + '</div>',
         einl: inviteBlock,
         m_mails: mailsBlock(),
         erinnerung: '<div id="acct-rem"></div>',
         support: supportBlock,
-        version: (function () { var U = window.RSUPD; var mj = parseInt(window.RS_VERSION, 10) || 0; return '<div class="upd-hero">' + (mj ? '<img class="upd-logo" src="/beta/icons/version-' + mj + '.svg" alt="" width="140" height="140" onerror="this.remove()"><div class="upd-name">Rätslio ' + mj + '</div>' : '') + '<div class="upd-num">Version ' + esc(window.RS_VERSION || '') + '</div><div class="upd-st" id="upd-st">' + (U ? U.statusText() : '') + '</div></div><div class="upd-list"><button type="button" class="upd-btn" id="upd-b1" onclick="RSUPD.checkUi()"><span>Nach Update suchen</span><svg class="icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 11a8 8 0 0 0-14-4M4 5v4h4M4 13a8 8 0 0 0 14 4M20 19v-4h-4"/></svg></button><div class="upd-sep"></div><button type="button" class="upd-btn' + (U && U.isNewer() ? ' on' : '') + '" id="upd-b2" onclick="RSUPD.updateUi()"><span>Jetzt aktualisieren</span><svg class="icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7 11l5 5 5-5M5 20h14"/></svg></button></div><p class="upd-hint" id="upd-hint">' + (U ? U.hintText() : '') + '</p><div class="upd-list"><button type="button" class="upd-btn" onclick="rsBetaTap(this)"><span>Beta-Version</span></button></div>'; })()
+        version: (function () { var U = window.RSUPD; return '<div class="upd-card"><div class="upd-lbl">Rätslio</div><div class="upd-num">' + esc(window.RS_VERSION || '') + '</div><div class="upd-st" id="upd-st">' + (U ? U.statusText() : '') + '</div></div><div class="upd-list"><button type="button" class="upd-btn" id="upd-b1" onclick="RSUPD.checkUi()"><span>Nach Update suchen</span><svg class="icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 11a8 8 0 0 0-14-4M4 5v4h4M4 13a8 8 0 0 0 14 4M20 19v-4h-4"/></svg></button><div class="upd-sep"></div><button type="button" class="upd-btn' + (U && U.isNewer() ? ' on' : '') + '" id="upd-b2" onclick="RSUPD.updateUi()"><span>Jetzt aktualisieren</span><svg class="icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7 11l5 5 5-5M5 20h14"/></svg></button></div><p class="upd-hint" id="upd-hint">' + (U ? U.hintText() : '') + '</p>'; })()
       };
       flatMode = false;
-      lastPanes = panes;
-      /* Einzelne Einstellungen als eigene Teile für die Karten im KI-Support */
-      Object.assign(panes, { d_theme: themeBlock(), d_accent: accentBlock(), d_font: fontBlock(), d_num: numBlock(), d_motion: motionBlock(), d_view: viewBlock(), d_fav: favBlock(), d_bar: barPickBlock(),
-        p_mail: mailBlock ? mailNotice + mailBlock : '', p_pw: pwBlock, p_link: methodsBlock().replace(pkBlock(), '').replace('<div id="acct-qrm" style="margin-top:12px"></div>', ''),
-        p_passkey: pkBlock(), p_qr: '<div id="acct-qrm"></div>', p_mfa: '<div id="acct-mfabox"></div>', p_ato: '<div class="panel-subblock" id="acct-atobox"></div>' });
-      panes.abmelden = '<button type="button" class="btn btn-logout" onclick="RSAUTH.logout()">' + provIcon('logout') + '<span>Abmelden</span></button>'; /* nur für die Karte im KI-Support */
       var ico = function (d) { return '<svg class="icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + d + '</svg>'; };
       var secs = [
         ['profil', 'Profil', ico('<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-8 8-8s8 3.6 8 8"/>'), '', 'pgrp'],
         ['design', 'Darstellung', IC_DS, 'Website'],
         ['ab', 'Arbeitsblätter', IC_AB, 'Website'],
         ['sich', 'Anmeldung &amp; Sicherheit', ico('<path d="M12 3l8 3v6c0 4.5-3.2 7.8-8 9-4.8-1.2-8-4.5-8-9V6z"/><path d="m9 12 2 2 4-4"/>'), 'Anmeldung &amp; Sicherheit'],
-        ['mail', adventVorbei() ? 'Erinnerungen' : 'Erinnerungen &amp; E-Mails', ico('<path d="M6 9a6 6 0 0 1 12 0c0 6 2 7 2 7H4s2-1 2-7"/><path d="M10 20a2 2 0 0 0 4 0"/>'), 'Anmeldung &amp; Sicherheit'],
-        ['einl', 'Einladen', ico('<circle cx="10" cy="8" r="4"/><path d="M3 21c0-3.9 3.1-7 7-7s7 3.1 7 7M18 8v6M15 11h6"/>'), 'Sonstiges'],
+        ['mail', 'Erinnerungen &amp; E-Mails', ico('<path d="M6 9a6 6 0 0 1 12 0c0 6 2 7 2 7H4s2-1 2-7"/><path d="M10 20a2 2 0 0 0 4 0"/>'), 'Anmeldung &amp; Sicherheit'],
+        ['einl', 'Einladen', ico('<circle cx="10" cy="8" r="4"/><path d="M2 21c0-4 3.5-7 8-7M18 8v6M15 11h6"/>'), 'Sonstiges'],
         ['support', 'Hilfe', ico('<circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.7.4-1 .9-1 1.7M12 17h.01"/>'), 'Sonstiges'],
         ['version', 'Version', ico('<circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/>'), 'Sonstiges', '', window.RS_VERSION || '']
       ];
@@ -696,26 +528,22 @@
       var remOk = !!(window.RSREM && RSREM.supported());
       var kids = {
         sich: [['m_methods', 'Anmeldemethoden', ico('<path d="M4 6h16v12H4z"/><path d="m4 7 8 6 8-6"/>')], ['m_pw', 'Passwort &amp; E-Mail', provIcon('key')], ['m_extra', 'Zusätzliche Sicherheit', ico('<path d="M12 3l8 3v6c0 4.5-3.2 7.8-8 9-4.8-1.2-8-4.5-8-9V6z"/>')], ['m_dev', 'Geräte', ico('<rect x="7" y="2.5" width="10" height="19" rx="2"/><path d="M11 18.5h2"/>')], ['m_del', 'Konto löschen', ico('<path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/>'), 1]],
-        design: [['d_look', 'Design &amp; Farbe', IC_DS], ['d_use', 'Bedienung', ico('<path d="M4 8h10M18 8h2M4 16h2M10 16h10"/><circle cx="16" cy="8" r="2"/><circle cx="8" cy="16" r="2"/>')], ['d_pers', 'Personalisierung', ico('<path d="M4 20h4L19.5 8.5a2.1 2.1 0 0 0-3-3L5 17z"/><path d="M14.5 7.5l3 3"/>')]],
+        design: [['d_look', 'Design &amp; Farbe', IC_DS], ['d_use', 'Bedienung', ico('<path d="M4 8h10M18 8h2M4 16h2M10 16h10"/><circle cx="16" cy="8" r="2"/><circle cx="8" cy="16" r="2"/>')], ['d_fav', 'Lieblingsrätsel', ico('<path d="M12 20s-7-4.5-7-10a4 4 0 0 1 7-2.5A4 4 0 0 1 19 10c0 5.5-7 10-7 10z"/>')]],
         mail: [['erinnerung', 'Erinnerungen', ico('<path d="M6 9a6 6 0 0 1 12 0c0 6 2 7 2 7H4s2-1 2-7"/><path d="M10 20a2 2 0 0 0 4 0"/>')], ['m_mails', 'E-Mails von Rätslio', ico('<path d="M4 6h16v12H4z"/><path d="m4 7 8 6 8-6"/>')]]
       };
-      /* Nach dem Adventskalender gibt es keine E-Mail-Einstellungen mehr: „Erinnerungen“ zeigt direkt die Erinnerungen */
-      if (adventVorbei()) { delete kids.mail; panes.mail = remOk ? panes.erinnerung : ''; if (!remOk) secs = secs.filter(function (s2) { return s2[0] !== 'mail'; }); }
       var chev = '<svg class="acct-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>';
       var parentOf = {}, kidTitle = {};
       Object.keys(kids).forEach(function (pk) {
         kids[pk] = kids[pk].filter(function (k) { return k[0] === 'erinnerung' ? remOk : !!String(k[0] === 'm_pw' ? mailBlock + pwBlock : (panes[k[0]] || '')).replace(/\s+/g, ''); });
-        var h = (pk === 'design' ? '<div class="acct-pre">' + themeBlock() + '</div>' : '') + '<div class="acct-nav-card">';
+        var h = '<div class="acct-nav-card">';
         kids[pk].forEach(function (k, i) {
           if (k[3] && i) h += '</div><div class="acct-nav-card">';
           parentOf[k[0]] = pk; kidTitle[k[0]] = k[1];
           h += '<button type="button" class="acct-nav-btn" onclick="RSAUTH.tab(\'' + k[0] + '\')">' + k[2] + '<span class="acct-nav-lbl">' + k[1] + '</span>' + chev + '</button>';
         });
-        panes[pk] = h + '</div>' + (pk === 'sich' ? '<div class="acct-post"><button type="button" class="btn btn-logout" onclick="RSAUTH.logout()">' + provIcon('logout') + '<span>Abmelden</span></button></div>' : '');
+        panes[pk] = h + '</div>';
       });
-      if (hashPending) { acctTab = hashPending; hashPending = ''; }
-      var desk = !!(window.matchMedia && matchMedia('(min-width: 99999px)').matches);
-      if (acctTab === 'erinnerung' && adventVorbei()) acctTab = 'mail';
+      var desk = !!(window.matchMedia && matchMedia('(min-width: 760px)').matches);
       if (acctTab === 'erinnerung' && !(window.RSREM && RSREM.supported())) acctTab = '';
       if (acctTab && !panes[acctTab]) acctTab = '';
       if (!acctTab && desk) acctTab = 'profil';
@@ -732,7 +560,7 @@
           if (s2[3]) navHtml += '<div class="acct-nav-group">' + s2[3] + '</div>';
           navHtml += '<div class="acct-nav-card' + (s2[4] ? ' acct-nav-' + s2[4] : '') + '">';
         }
-        navHtml += '<button type="button" class="acct-nav-btn" aria-current="' + (s2[0] === acctTab || s2[0] === parTab) + '" onclick="' + 'RSAUTH.tab(\'' + s2[0] + '\')' + '">' + s2[2] + '<span class="acct-nav-lbl">' + s2[1] + '</span>' + (s2[5] ? '<span class="acct-nav-val">' + esc(s2[5]) + '</span>' : '') + chev + '</button>';
+        navHtml += '<button type="button" class="acct-nav-btn" aria-current="' + (s2[0] === acctTab || s2[0] === parTab) + '" onclick="' + (s2[0] === 'support' ? 'location.href=\'/beta/support/\'' : 'RSAUTH.tab(\'' + s2[0] + '\')') + '">' + s2[2] + '<span class="acct-nav-lbl">' + s2[1] + '</span>' + (s2[5] ? '<span class="acct-nav-val">' + esc(s2[5]) + '</span>' : '') + chev + '</button>';
       });
       navHtml += '</div><div class="acct-nav-out"><button type="button" class="btn btn-logout" onclick="RSAUTH.logout()">' + provIcon('logout') + '<span>Abmelden</span></button></div>';
       var topbar = '<div class="acct-topbar">' +
@@ -744,9 +572,7 @@
         '</div>';
       body.innerHTML = '<div class="acct-layout" data-tab="' + acctTab + '">' + topbar + pcard + '<nav class="acct-nav" aria-label="Kontobereiche">' + navHtml + '</nav>' +
         '<div class="acct-pane">' + (parTab ? '<button type="button" class="acct-subback" onclick="RSAUTH.tab(\'' + parTab + '\')">‹ ' + parTtl + '</button>' : '') + '<h3 class="acct-pane-title">' + ttl + '</h3>' + (panes[acctTab] || '') + '</div></div>';
-      if ((acctTab === 'erinnerung' || (acctTab === 'mail' && adventVorbei())) && window.RSREM) RSREM.mount();
-      if (acctTab === 'support') helpMount();
-      if (onSettingsPath()) { try { history.replaceState(history.state, '', location.pathname + location.search + '#' + (TAB_HASH[acctTab] || '')); } catch (x) {} }
+      if (acctTab === 'erinnerung' && window.RSREM) RSREM.mount();
       try { var hd0 = document.querySelector('.site-header'); if (hd0) document.documentElement.style.setProperty('--rs-hdr', hd0.offsetHeight + 'px'); } catch (x) {}
       return;
     }
@@ -767,21 +593,18 @@
         '<button type="button" class="btn btn-primary" onclick="RSAUTH.forgot()">Link senden</button><button type="button" class="btn btn-sm" onclick="RSAUTH.show(\'login\')">Zurück zur Anmeldung</button>';
       return;
     }
-    if (!user && view === 'login' && !kaSkip && kaGet().length && (!window.rsKonten || rsKonten.relogin())) { renderPicker /* „Willkommen zurück“ nur noch als Anmelde-Karte */(body, t); return; }
     var reg = view === 'register';
     t.textContent = reg ? 'Registrieren' : 'Anmelden';
-    body.innerHTML = '<p class="muted-note">' + (GATE ? 'Bitte melde dich an oder registriere dich, um Rätslio? zu nutzen. Deine Rätselstände, Hefte und Arbeitsblätter sind dann auf allen Geräten verfügbar.' : 'Freiwillig: Mit Konto sind deine Rätselstände, Hefte und Arbeitsblätter auf allen Geräten verfügbar.') + '</p>' + field('acct-email', 'E-Mail', 'email', 'email') + field('acct-pw', 'Passwort' + (reg ? ' (min. 8 Zeichen)' : ''), 'password', reg ? 'new-password' : 'current-password') + capHtml() +
+    body.innerHTML = '<p class="muted-note">' + (GATE ? 'Bitte melde dich an oder registriere dich, um Rätslio? zu nutzen. Deine Rätselstände, Hefte und Arbeitsblätter sind dann auf allen Geräten verfügbar.' : 'Freiwillig: Mit Konto sind deine Rätselstände, Hefte und Arbeitsblätter auf allen Geräten verfügbar.') + '</p>' + field('acct-email', 'E-Mail', 'email', 'email') + field('acct-pw', 'Passwort' + (reg ? ' (min. 8 Zeichen)' : ''), 'password', reg ? 'new-password' : 'current-password') + (reg ? '<label style="display:flex;gap:8px;align-items:flex-start;margin:10px 0"><input type="checkbox" id="acct-news-off" style="margin-top:3px"><span>Ich möchte keine E-Mails mit Neuigkeiten von Rätslio bekommen</span></label>' : '') + capHtml() +
       '<button type="button" class="btn btn-primary" onclick="RSAUTH.' + (reg ? 'register' : 'login') + '()">' + (reg ? 'Konto erstellen' : 'Anmelden') + '</button>' +
       '<div class="muted-note" style="display:flex;align-items:center;gap:12px;width:100%;max-width:none;margin:2px 0;font-size:1rem"><span style="flex:1;height:1px;background:currentColor;opacity:.25"></span>oder<span style="flex:1;height:1px;background:currentColor;opacity:.25"></span></div>' +
       (pkOk() ? (reg ? '' : '<button type="button" class="btn" onclick="RSAUTH.passkeyLogin()" style="display:flex;align-items:center;justify-content:center;gap:8px">' + provIcon('key') + 'Mit Passkey anmelden</button>') : '') +
-      (reg ? '' : '<button type="button" class="btn" onclick="RSAUTH.qrScan()" style="display:flex;align-items:center;justify-content:center;gap:8px">' + QR_ICON + 'Mit QR-Code anmelden</button>') +
       '<button type="button" class="btn" onclick="RSAUTH.google()" style="display:flex;align-items:center;justify-content:center;gap:8px">' + provIcon('google') + 'Mit Google fortfahren</button>' +
-      '<button type="button" class="btn rs-gh" onclick="RSAUTH.github()" style="display:flex;align-items:center;justify-content:center;gap:8px">' + provIcon('github') + 'Mit GitHub fortfahren</button>' +
-      (claudeOn() ? '<button type="button" class="btn" onclick="RSAUTH.claude()" style="display:flex;align-items:center;justify-content:center;gap:8px">' + provIcon('claude') + 'Mit Claude fortfahren</button>' : '') +
+      '<button type="button" class="btn" onclick="RSAUTH.github()" style="display:flex;align-items:center;justify-content:center;gap:8px">' + provIcon('github') + 'Mit GitHub fortfahren</button>' +
       '<div style="display:flex;flex-wrap:wrap;gap:8px;justify-content:space-between">' +
       '<button type="button" class="btn btn-sm" onclick="RSAUTH.show(\'' + (reg ? 'login' : 'register') + '\')">' + (reg ? 'Schon ein Konto? Anmelden' : 'Neu hier? Registrieren') + '</button>' +
       (reg ? '' : '<button type="button" class="btn btn-sm" onclick="RSAUTH.show(\'forgot\')">Passwort vergessen?</button>') + '</div>' +
-      '<div style="text-align:center"><a class="btn btn-sm" href="/beta/support/">Hilfe &amp; Support</a></div>';
+      '<div style="text-align:center"><a class="btn btn-sm" href="/beta/support/">Hilfe &amp; FAQ</a></div>';
     var pw = $('acct-pw'); if (pw) pw.addEventListener('keydown', function (e) { if (e.key === 'Enter') (reg ? RSAUTH.register : RSAUTH.login)(); });
   }
   function val(id) { var e = $(id); return e ? e.value : ''; }
@@ -841,6 +664,8 @@
   function guestSnap() { return parseJ(localStorage.getItem(NS_PRE + 'guest')); }
   function guestSummary() { var g = guestSnap(); if (!g) return null; var sm = summarize(g); return (sm.nH || sm.nV || sm.nS) ? { snap: g, sm: sm } : null; }
   function checkImport() { /* Konto ist Pflicht: keine Nachfrage mehr zur Übernahme von Gerätedaten */ }
+  /* Konto nur mit Passkey: nach der E-Mail-Bestätigung gleich den Passkey einrichten lassen */
+  function pkNewMail() { try { return localStorage.getItem('rs_pk_new') || ''; } catch (e) { return ''; } }
   /* Nach dem Erstellen eines Kontos: Name und Profilbild abfragen (optional) */
   function profNewMail() { try { return localStorage.getItem('rs_prof_new') || ''; } catch (e) { return ''; } }
   function checkProf() {
@@ -855,6 +680,13 @@
     if (profNewMail() !== String(user.email || '').toLowerCase()) return;
     if (view === 'recovery' || view === 'import' || needWelcome()) return;
     view = 'profsetup'; RSAUTH.open();
+  }
+  function checkPk() {
+    if (!user || switching || !pkNewMail()) return;
+    if (pkNewMail() !== String(user.email || '').toLowerCase()) return;
+    if (view === 'recovery' || view === 'import' || view === 'profsetup' || needWelcome()) return; /* nie ein anderes Fenster verdrängen */
+    if (!pkOk()) { try { localStorage.removeItem('rs_pk_new'); } catch (e) {} return; }
+    view = 'pksetup'; RSAUTH.open();
   }
   function themeBlock() {
     var cur = (window.appState && appState.theme) || 'system';
@@ -914,17 +746,69 @@
     function o(v, t) { return '<option value="' + v + '"' + (f === v ? ' selected' : '') + '>' + t + '</option>'; }
     return '<div class="panel-subblock"><span class="label">Schrift</span><select class="select-control" aria-label="Schrift" onchange="RSAUTH.setFont(this.value)">' + o('sans', 'Rätslio Sans (Standard)') + o('classic', 'Outfit und Hanken Grotesk') + '</select><p class="muted-note">Nur die gewählte Schrift wird geladen. Gilt nur auf diesem Gerät.</p></div>';
   }
-  /* Startbildschirm-Icon: immer dasselbe (kein Auswahl-Menü mehr). Rätslio-Blau mit dezentem Raster, weißem Zeichen und orangem Pünktchen: iOS dunkelt es im Dunkelmodus selbst ab. Gilt für neu hinzugefügte Web-Apps. */
-  function hiApply() {
+  var HI = { 'punktchen-blau': 'Pünktchen', 'logo-dunkel': 'Logo' };
+  var HIG = [['', ['punktchen-blau', 'logo-dunkel']]];
+  var HILEG = { punktchen: 'punktchen-blau', 'punktchen-hell': 'punktchen-blau', 'punktchen-dunkel': 'punktchen-blau', 'punktchen-dark': 'punktchen-blau', logo: 'logo-dunkel', 'logo-hell': 'logo-dunkel' };
+  function hiApply(n) {
     try {
+      if (!HI[n]) return;
       Array.prototype.slice.call(document.querySelectorAll('link[rel="apple-touch-icon"],link[rel="apple-touch-icon-precomposed"]')).forEach(function (l) { l.parentNode.removeChild(l); });
-      var a = document.createElement('link'); a.rel = 'apple-touch-icon'; a.setAttribute('sizes', '180x180'); a.href = '/beta/startbildschirm/icons/heim-180.png?v=beta1'; document.head.appendChild(a);
+      var a = document.createElement('link'); a.rel = 'apple-touch-icon'; a.setAttribute('sizes', '180x180'); a.href = '/beta/startbildschirm/icons/' + n + '-180.png?v=2'; document.head.appendChild(a);
       var m = document.querySelector('link[rel="manifest"]');
       if (!m) { m = document.createElement('link'); m.rel = 'manifest'; document.head.appendChild(m); }
-      m.href = '/beta/manifest.webmanifest';
+      m.href = '/beta/startbildschirm/' + n + '/beta/manifest.webmanifest';
     } catch (e) {}
   }
-  hiApply();
+  function hiSt(on) { return 'display:flex;flex-direction:column;align-items:center;gap:6px;background:none;border:0;padding:5px;border-radius:20px;cursor:pointer;color:inherit;font:inherit;box-shadow:' + (on ? '0 0 0 3px var(--accent,#3c5a6e)' : 'none'); }
+  function hiGet() {
+    try {
+      var q = /[?&]hi=([a-z-]+)/.exec(location.search);
+      if (q) { var w = HI[q[1]] ? q[1] : HILEG[q[1]]; if (w) localStorage.setItem('rs_homeicon', w); }
+      var v = localStorage.getItem('rs_homeicon'); if (HILEG[v]) v = HILEG[v];
+      return HI[v] ? v : '';
+    } catch (e) { return ''; }
+  }
+  function hiStandalone() { try { return (window.matchMedia && matchMedia('(display-mode: standalone)').matches) || navigator.standalone === true; } catch (e) { return false; } }
+  function hiDev() { var u = navigator.userAgent || ''; return (/iPhone|iPad|iPod/.test(u) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1)) ? 'ios' : /Android/.test(u) ? 'and' : 'pc'; }
+  function hiHelp(n) {
+    var d = hiDev(), st = hiStandalone(), path = '/beta/einstellungen/?hi=' + n, btn = '', steps;
+    var warn = '<p class="muted-note">Ein Icon, das schon auf dem Startbildschirm liegt, ändert sich nicht von selbst. Dein Konto bleibt beim Löschen des Symbols bestehen, eventuell musst du dich danach neu anmelden.</p>';
+    if (d === 'and') {
+      if (st) btn = '<p><a class="btn btn-primary" href="intent://' + location.host + path + '#Intent;scheme=https;package=com.android.chrome;end" target="_blank" rel="noopener">In Chrome öffnen</a></p>';
+      steps = (st ? '<li>Tippe auf „In Chrome öffnen“. Die Konto-Seite öffnet sich in einem neuen Chrome-Tab.</li><li>Lösche Rätslio vom Startbildschirm (lange drücken, dann „Deinstallieren“ oder „Entfernen“).</li><li>Tippe in Chrome oben rechts auf die drei Punkte und wähle „App installieren“ oder „Zum Startbildschirm hinzufügen“.</li>'
+        : '<li>Lösche Rätslio vom Startbildschirm, falls es dort liegt (lange drücken, dann „Deinstallieren“ oder „Entfernen“).</li><li>Tippe in Chrome oben rechts auf die drei Punkte und wähle „App installieren“ oder „Zum Startbildschirm hinzufügen“.</li>');
+    } else if (d === 'ios') {
+      if (st) btn = '<p><a class="btn btn-primary" href="x-safari-https://' + location.host + path + '">In Safari öffnen</a> <button type="button" class="btn btn-sm" onclick="rsHomeIcon.copy(\'' + n + '\',this)">Link kopieren</button></p>';
+      steps = (st ? '<li>Tippe auf „In Safari öffnen“. Die Konto-Seite öffnet sich in Safari. Klappt das nicht, tippe auf „Link kopieren“ und füge ihn in Safari ein.</li><li>Lösche Rätslio vom Startbildschirm (lange drücken, „App entfernen“).</li>' : '<li>Lösche Rätslio vom Startbildschirm, falls es dort liegt (lange drücken, „App entfernen“).</li>') + '<li>Tippe in Safari unten auf Teilen (Quadrat mit Pfeil), wähle „Zum Home-Bildschirm“ und tippe auf „Hinzufügen“.</li>';
+    } else {
+      steps = '<li>Entferne die alte Rätslio-App, falls vorhanden.</li><li>Klicke in Chrome oder Edge rechts in der Adresszeile auf das Installieren-Symbol und bestätige.</li>';
+    }
+    return '<p class="muted-note"><b>So siehst du das neue Icon:</b></p>' + btn + '<ol class="muted-note" style="padding-left:1.2em">' + steps + '</ol>' + warn;
+  }
+  window.rsHomeIcon = {
+    set: function (n) {
+      if (!HI[n]) return;
+      try { localStorage.setItem('rs_homeicon', n); } catch (e) {}
+      hiApply(n);
+      var box = document.getElementById('acct-homeicon'); if (!box) return;
+      Array.prototype.forEach.call(box.querySelectorAll('button[data-hi]'), function (b) { var on = b.getAttribute('data-hi') === n; b.setAttribute('aria-pressed', String(on)); b.style.cssText = hiSt(on); });
+      var h = document.getElementById('acct-homeicon-help'); if (h) { h.innerHTML = hiHelp(n); h.hidden = false; }
+    },
+    copy: function (n, b) {
+      var u = location.origin + '/beta/einstellungen/?hi=' + n;
+      try { navigator.clipboard.writeText(u).then(function () { b.textContent = 'Kopiert'; }); } catch (e) { b.textContent = u; }
+    }
+  };
+  hiApply(hiGet());
+  function iconBlock() {
+    var cur = hiGet();
+    var grp = HIG.map(function (g) {
+      return '<div style="margin:8px 0 2px"><div style="display:flex;flex-wrap:wrap;gap:10px">' + g[1].map(function (k) {
+        return '<button type="button" data-hi="' + k + '" aria-pressed="' + (cur === k) + '" style="' + hiSt(cur === k) + '" onclick="rsHomeIcon.set(\'' + k + '\')"><img src="/beta/startbildschirm/icons/' + k + '-192.png" alt="" width="64" height="64" style="border-radius:15px;display:block">' + HI[k] + '</button>';
+      }).join('') + '</div></div>';
+    }).join('');
+    return '<div class="panel-subblock" id="acct-homeicon"><span class="label">Startbildschirm-Icon</span>' + grp + '<div id="acct-homeicon-help"' + (cur ? '' : ' hidden') + '>' + (cur ? hiHelp(cur) : '') + '</div></div>';
+  }
   function viewBlock() {
     var P = window.rsViewPrefs; if (!P) return '';
     function row(k, label, hint) {
@@ -936,15 +820,10 @@
       row('calm', 'Bewegung reduzieren', 'Schaltet Animationen und Übergänge weitgehend ab. Hilft bei Schwindel oder wenn es ruhiger sein soll.') +
       '<p class="muted-note">Gilt nur auf diesem Gerät.</p></div>';
   }
-  function wakeBlock() { return window.rsAwake ? rsAwake.html() : ''; }
   function numBlock() {
     var v = window.rsNumInput ? rsNumInput() : 'device';
     function o(k, x) { return '<option value="' + k + '"' + (v === k ? ' selected' : '') + '>' + x + '</option>'; }
     return '<div class="panel-subblock"><span class="label">Zahlen eingeben (Handy und Tablet)</span><select class="select-control" aria-label="Zahlen eingeben" onchange="RSAUTH.setNum(this.value)">' + o('device', 'Tastatur meines Geräts (Standard)') + o('site', 'Zahlenfeld der Website') + '</select><p class="sub" style="margin:6px 0 0;font-size:.85rem">Bei Zahlenmauer, Magischem Quadrat und Hitori gilt die Änderung nach dem nächsten Öffnen des Rätsels.</p></div>';
-  }
-  function motionBlock() {
-    if (!window.rsMotion || !rsMotion.supported()) return '';
-    return '<div class="panel-subblock"><span class="label">Sudoku mit Bewegung</span><label style="display:flex;gap:8px;align-items:flex-start;margin:6px 0"><input type="checkbox" style="margin-top:3px"' + (rsMotion.get() ? ' checked' : '') + ' onchange="RSAUTH.setMotion(this)"><span>Felder durch Neigen wechseln<span class="muted-note" style="display:block">Das Handy neigen und kurz halten: nach rechts oder links für das Feld daneben, mit der Oberkante vom Körper weg für das Feld darüber, zur Brust hin für das Feld darunter. Nur im Hochformat. Gilt nur auf diesem Gerät.</span></span></label>' + (rsMotion.get() ? '<div style="margin:4px 0 8px"><span class="label" style="display:block">Empfindlichkeit</span><input type="range" min="0" max="100" step="1" value="' + rsMotion.sens() + '" aria-label="Empfindlichkeit der Neigung" style="width:100%" oninput="rsMotion.setSens(this.value);document.getElementById(\'rs-sens-txt\').textContent=rsMotion.sensText()"><span style="display:flex;justify-content:space-between;font-size:.8rem;opacity:.75"><span>Leicht</span><span>Standard</span><span>Schwer</span></span><span id="rs-sens-txt" class="muted-note" style="display:block;margin-top:4px">' + rsMotion.sensText() + '</span><span class="muted-note" style="display:block">Links wechselt das Feld schon bei kleiner Drehung und kurzem Halten, rechts braucht es eine größere Drehung und längeres Halten. In der Mitte gelten die Standardwerte (25° und 0,2 Sekunden).</span></div>' : '') + (rsMotion.denied && rsMotion.denied() ? '<span style="display:block;margin:6px 0;padding:10px 12px;border-radius:10px;background:#b3261e;color:#fff;font-size:.9rem;line-height:1.35" role="alert">Der Zugriff auf Bewegung und Ausrichtung wurde abgelehnt. iPhone: Safari bzw. die App ganz beenden (im App-Wechsler nach oben wegwischen), neu öffnen, den Schalter erneut einschalten und „Erlauben“ wählen. Nur Website-Daten löschen reicht oft nicht. Android: in den Website-Einstellungen des Browsers „Bewegungssensoren“ erlauben.</span>' : '') + '</div>';
   }
   function favBlock() {
     var F = window.rsFav; if (!F) return '';
@@ -953,7 +832,7 @@
     return '<div class="panel-subblock"><span class="label">Lieblingsrätsel</span><select class="select-control" aria-label="Lieblingsrätsel" onchange="RSAUTH.setFav(this.value)">' + o + '</select><p class="muted-note">Deine Lieblingsrätselart steht am Handy unten in der Leiste statt „Rätslio“ und ist im Menü und auf der Startseite die erste. Gilt nur auf diesem Gerät.</p></div>';
   }
   function barPickBlock() { try { return window.rsNav && rsNav.pickHtml ? rsNav.pickHtml() : ''; } catch (e) { return ''; } }
-  function designSection() { return details('des', IC_DS, 'Design', themeBlock() + favBlock() + barPickBlock() + accentBlock() + fontBlock() + wakeBlock() + numBlock() + motionBlock() + viewBlock()); }
+  function designSection() { return details('des', IC_DS, 'Design', themeBlock() + favBlock() + barPickBlock() + accentBlock() + fontBlock() + numBlock() + iconBlock() + viewBlock()); }
   function abBlock() {
     var p = (window.appState && appState.print) || {}, nm = p.nameMode === 'account' ? 'account' : 'line', dm = p.dateMode === 'line' ? 'line' : 'today', sl = p.showLink !== false;
     function row(key, label, cur, opts) {
@@ -967,37 +846,24 @@
     var inner = '<div class="panel-subblock">' +
       row('nameMode', 'Name vorausfüllen', nm, [['line', 'Schreiblinie'], ['account', 'Name des Kontos']]) +
       row('dateMode', 'Datum vorausfüllen', dm, [['today', 'Datum des Tages'], ['line', 'Schreiblinie']]) +
-      '<label style="display:flex;gap:8px;align-items:flex-start;margin:6px 0"><input type="checkbox" style="margin-top:3px"' + (sl ? ' checked' : '') + ' onchange="RSAUTH.setLink(this.checked)"><span>Link unten als Fußzeile anzeigen<span class="muted-note" style="display:block">Druckt „raetslio.github.io“ unten auf das Blatt. Ausgeschaltet bleibt die Fußzeile leer.</span></span></label>' +
+      '<label style="display:flex;gap:8px;align-items:flex-start;margin:6px 0"><input type="checkbox" style="margin-top:3px"' + (sl ? ' checked' : '') + ' onchange="RSAUTH.setLink(this.checked)"><span>Webseiten-Link unten auf dem Blatt anzeigen<span class="muted-note" style="display:block">„Arbeitsblatt · raetslio.github.io“ in der Fußzeile.</span></span></label>' +
       '<label style="display:flex;gap:8px;align-items:flex-start;margin:6px 0"><input type="checkbox" style="margin-top:3px"' + (p.showTitleField ? ' checked' : '') + ' onchange="RSAUTH.setAb(\'showTitleField\',this.checked)"><span>Titel-Feld im Druckfenster anzeigen<span class="muted-note" style="display:block">Damit kannst du das Arbeitsblatt vor dem Drucken umbenennen.</span></span></label>' +
       txt('titleDefault', 'Eigener Standardtitel', p.titleDefault, 'z. B. Rätselspaß (leer = Name des Rätsels)') +
       txt('subtitle', 'Untertitel / Kopfzeile', p.subtitle, 'z. B. Klasse 5b oder Hausaufgabe') +
       '<label style="display:flex;gap:8px;align-items:flex-start;margin:6px 0"><input type="checkbox" style="margin-top:3px"' + (p.showInstr !== false ? ' checked' : '') + ' onchange="RSAUTH.setAb(\'showInstr\',this.checked)"><span>Anleitung / Spielregeln auf dem Blatt anzeigen</span></label>' +
-      '<label style="display:flex;gap:8px;align-items:flex-start;margin:6px 0"><input type="checkbox" style="margin-top:3px"' + (p.showLoesen !== false ? ' checked' : '') + ' onchange="RSAUTH.setAb(\'showLoesen\',this.checked)"><span>QR-Code und Kurzcode für die Lösungen auf das Blatt drucken<span class="muted-note" style="display:block">Ausgeschaltet wird „Lösen“ auch im Menü, in der unteren Leiste und auf der Startseite ausgeblendet.</span></span></label>' +
+      txt('footerText', 'Eigene Fußzeile', p.footerText, 'z. B. Erstellt von Frau Müller (ersetzt den Webseiten-Link)') +
       '<p class="muted-note">Gilt für das Druckfenster. Name und Datum kannst du dort weiterhin von Hand ändern.</p></div>';
     return details('ab', IC_AB, 'Arbeitsblätter', inner);
-  }
-  /* Löschliste für Hefte: gelöschte Hefte werden mit ID und Zeitpunkt vermerkt (Zeile „heftdel“ in user_data) und auf allen Geräten
-     entfernt. Wert > 0 = gelöscht, Wert < 0 = wieder angelegt (z. B. Import). Der jüngere Eintrag je ID gilt. So kann ein zweites Gerät
-     gelöschte Hefte nie mehr hochladen, auch wenn sich dort der Vergleichswert (Hash) geändert hat. */
-  var inSyncRm = false, pendingSync = false;
-  function tombKey() { return 'rs_hdel_' + (user ? user.id : ''); }
-  function getTomb() { try { var t = JSON.parse(localStorage.getItem(tombKey()) || '{}'); return t && typeof t === 'object' ? t : {}; } catch (e) { return {}; } }
-  function setTomb(t) { try { localStorage.setItem(tombKey(), JSON.stringify(t)); } catch (e) {} }
-  function mergeTomb(a, b) {
-    var o = {}; [a, b].forEach(function (t) { Object.keys(t || {}).forEach(function (id) { var v = +t[id]; if (!v) return; if (!(id in o) || Math.abs(v) > Math.abs(o[id])) o[id] = v; }); });
-    var cut = Date.now() - 180 * 864e5; Object.keys(o).forEach(function (id) { if (Math.abs(o[id]) < cut) delete o[id]; });
-    return o;
   }
   async function waitSync() { for (var i = 0; i < 24 && syncing; i++) await new Promise(function (r) { setTimeout(r, 250); }); await sync(); }
 
   async function sync() {
-    if (!sb || !user || switching) return;
-    if (syncing) { pendingSync = true; return; } /* Änderung während laufender Synchronisierung: danach sofort nachholen */
+    if (!sb || !user || syncing || switching) return;
     syncing = true; setStatus('Synchronisiere …');
     var needReload = false;
     try {
       var res = await sb.from('user_data').select('k,v,updated_at'); if (res.error) throw res.error;
-      if ((!aliveChecked || Date.now() - aliveAt > 55000) && !(await checkAlive())) { syncing = false; return; }
+      if ((!aliveChecked || Date.now() - aliveAt > 60000) && !(await checkAlive())) { syncing = false; return; }
       var remote = {}; res.data.forEach(function (r) { remote[r.k] = r.v; });
       if ('profile' in remote) {
         var pa = remote.profile && remote.profile.avatar != null ? remote.profile.avatar : null, pn = remote.profile && remote.profile.name || ''; delete remote.profile;
@@ -1012,16 +878,6 @@
         if (lv && Array.isArray(lv.items)) local[sk] = lv;
       });
       var H = getH(), toPush = {}, toDel = [];
-      var remoteTomb = (remote.heftdel && remote.heftdel.ids) || {}; delete remote.heftdel;
-      var tomb = mergeTomb(remoteTomb, getTomb());
-      Object.keys(tomb).forEach(function (id) {
-        if (tomb[id] < 0) return; var hk = 'heft:' + id;
-        if (hk in local) { inSyncRm = true; try { localStorage.removeItem(BK_PRE + id); } catch (e) {} inSyncRm = false; delete local[hk]; needReload = true; }
-        if (hk in remote) { toDel.push(hk); delete remote[hk]; }
-        delete H[hk];
-      });
-      setTomb(tomb);
-      if (Object.keys(tomb).length && hash({ ids: tomb }) !== hash({ ids: remoteTomb })) toPush.heftdel = { ids: tomb };
       var remoteHeft = Object.keys(remote).some(function (k) { return k.indexOf('heft:') === 0; });
       var keys = {}; Object.keys(local).concat(Object.keys(remote)).forEach(function (k) { keys[k] = 1; });
       Object.keys(keys).forEach(function (k) {
@@ -1049,9 +905,9 @@
           if (k === 'nav') {
             if (h !== undefined && hl === h) { try { localStorage.removeItem('rs_nav'); } catch (e) {} delete H[k]; needReload = true; } else pushLocal();
           } else if (h !== undefined && k !== 'appstate' && !SP[k]) {
-            if (hl === h) { inSyncRm = true; localStorage.removeItem(BK_PRE + k.slice(5)); inSyncRm = false; delete H[k]; needReload = true; } else pushLocal();
+            if (hl === h) { localStorage.removeItem(BK_PRE + k.slice(5)); delete H[k]; needReload = true; } else pushLocal();
           } else if (k.indexOf('heft:') === 0 && h === undefined && isEmptyDefault(local[k]) && remoteHeft) {
-            inSyncRm = true; localStorage.removeItem(BK_PRE + k.slice(5)); inSyncRm = false; needReload = true;
+            localStorage.removeItem(BK_PRE + k.slice(5)); needReload = true;
           } else pushLocal();
         } else if (inR) {
           if (h !== undefined && hr === h && !SP[k]) { toDel.push(k); delete H[k]; } else applyRemote();
@@ -1063,7 +919,6 @@
       setH(H);
       var wasHeft = needReload; if (wasHeft) rebuildIdx();
       setStatus('Synchronisiert um ' + new Date().toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' }) + ' Uhr.');
-      if (needReload && /^\/beta\/(beta\/)?loesen(\/|$)/.test(location.pathname)) needReload = false; /* Lösungsseite: nie neu laden (die angezeigte Lösung ginge verloren), die Daten sind schon gespeichert */
       if (needReload) {
         var lastRl = 0; try { lastRl = +sessionStorage.getItem('rs_last_reload') || 0; } catch (e) {}
         if (freshSync || Date.now() - lastRl > 20000) {
@@ -1072,12 +927,11 @@
         }
       }
     } catch (e) {
-      freshSync = false; syncing = false; pendingSync = false; inSyncRm = false;
+      freshSync = false; syncing = false;
       if (await checkAlive()) setStatus('Synchronisierung fehlgeschlagen: ' + err(e));
       return;
     }
     freshSync = false; syncing = false;
-    if (pendingSync) { pendingSync = false; setTimeout(sync, 400); }
   }
   function schedulePush() {
     if (!user) return;
@@ -1090,9 +944,9 @@
     var sp = window.schedulePersist;
     if (typeof sp === 'function') window.schedulePersist = function () { sp.apply(this, arguments); schedulePush(); };
     var os = Storage.prototype.setItem;
-    Storage.prototype.setItem = function (k) { if (switching && this === window.localStorage && isAcctKey(k)) return; os.apply(this, arguments); try { if (this === window.localStorage && typeof k === 'string' && k.indexOf('raetsel_heft') === 0) { if (user && !inSyncRm && k.indexOf(BK_PRE) === 0) { var tid = k.slice(BK_PRE.length), tt = getTomb(); if (tt[tid] > 0) { tt[tid] = -Date.now(); setTomb(tt); } } schedulePush(); } } catch (e) {} };
+    Storage.prototype.setItem = function (k) { if (switching && this === window.localStorage && isAcctKey(k)) return; os.apply(this, arguments); try { if (this === window.localStorage && typeof k === 'string' && k.indexOf('raetsel_heft') === 0) schedulePush(); } catch (e) {} };
     var orm = Storage.prototype.removeItem;
-    Storage.prototype.removeItem = function (k) { if (switching && this === window.localStorage && isAcctKey(k)) return; orm.apply(this, arguments); try { if (this === window.localStorage && typeof k === 'string' && k.indexOf(BK_PRE) === 0) { if (user && !inSyncRm && !switching) { var rid = k.slice(BK_PRE.length), rt2 = getTomb(); rt2[rid] = Date.now(); setTomb(rt2); } schedulePush(); } } catch (e) {} };
+    Storage.prototype.removeItem = function (k) { if (switching && this === window.localStorage && isAcctKey(k)) return; orm.apply(this, arguments); try { if (this === window.localStorage && typeof k === 'string' && k.indexOf(BK_PRE) === 0) schedulePush(); } catch (e) {} };
     function pull() {
       if (!user || document.visibilityState !== 'visible') return;
       var pm = $('print-modal'); if (pm && pm.getAttribute('data-open') === 'true') return;
@@ -1123,23 +977,21 @@
     });
   }
   function loggedIn(session) {
-    dbg('loggedIn Sitzung=' + !!session + ' mfaDone=' + mfaDone + ' view=' + view);
     if (!session) mfaDone = false;
-    if (session && !mfaDone && sb && sb.auth && sb.auth.mfa) { mfaCheck(session).catch(function (e) { dbg('FEHLER mfaCheck ' + (e && e.message || e)); try { view = 'login'; render(); msg('Die Zwei-Faktor-Prüfung ist abgebrochen: ' + err(e) + ' Bitte versuche es noch einmal.', 'error'); } catch (x) {} }); return; } /* Zweitfaktor zuerst (05c-mfa.js) */
+    if (session && !mfaDone && sb && sb.auth && sb.auth.mfa) { mfaCheck(session); return; } /* Zweitfaktor zuerst (05c-mfa.js) */
     if (!session) { atoCode = ''; atoAct = ''; atoInfo = null; } /* Notfall-Code nie nach dem Abmelden im Speicher lassen */
     user = session ? session.user : null;
-    if (window.rsKonten) { if (!user) rsKonten.signedOut(); else if (rsKonten.signedIn(user, avatarUrl())) return; } /* mehrere Konten */
     if (ensureNamespace()) return;
     consumeFresh(); loadAvatarCache();
     /* Lokaler Spielstand bleibt auch ohne Anmeldung erhalten */
     try { if (user) localStorage.setItem('rs_cloud_on', '1'); else localStorage.removeItem('rs_cloud_on'); } catch (e) {}
     renderBtn(); render();
-    if (!user) { if (claudeErrText) { var ce = claudeErrText; claudeErrText = ''; setTimeout(function () { msg(ce, 'error'); }, 150); } toLogin(); return; }
-    anonSupport(false); try { document.documentElement.classList.remove('rs-anon-loesen'); } catch (e) {} try { sessionStorage.removeItem('rs_no_autopk'); } catch (e) {}
+    if (!user) { toLogin(); return; }
+    anonSupport(false); try { sessionStorage.removeItem('rs_no_autopk'); } catch (e) {}
     reveal();
-    if (ON_LOGIN) { dbg('Anmeldeseite: view=' + view + ' needWelcome=' + needWelcome() + ' inviteShown=' + inviteShown + ' -> ' + ((view !== 'recovery' && !(needWelcome() && !inviteShown)) ? 'weiter zur App' : 'bleibt hier')); if (view !== 'recovery' && !(needWelcome() && !inviteShown)) toApp(); return; }
+    if (ON_LOGIN) { if (view !== 'recovery' && !(needWelcome() && !inviteShown)) toApp(); return; }
     oauthNote();
-    setTimeout(checkProf, 300); setTimeout(checkImport, 1200); setTimeout(mailDonePopup, 500);
+    setTimeout(checkProf, 300); setTimeout(checkPk, 400); setTimeout(checkImport, 1200); setTimeout(mailDonePopup, 500); setTimeout(checkNews, 1800);
   }
   function checkNews() { /* bestehende Konten einmalig nach den Neuigkeiten-Mails fragen; bis zur Antwort bleiben sie aktiv */
     if (!user || switching || ON_LOGIN || view !== 'login') return;
@@ -1212,30 +1064,23 @@
         if (stage === 'pw') h += field('rs-ra-pw', 'Passwort', 'password', 'current-password');
         else if (stage === 'mfa') h += field('rs-ra-mfa', 'Code aus der Authenticator-App', 'text', 'one-time-code');
         else if (stage === 'send') h += '<p class="muted-note">Wir senden einen Code an ' + esc(user.email) + '.</p>';
-        else if (stage === 'tfsend') h += '<p class="muted-note">Wir senden einen Code an ' + esc(tfTo) + '.</p>';
-        else if (stage === 'tfcode') h += field('rs-ra-tf', 'Code aus der E-Mail', 'text', 'one-time-code');
         else h += field('rs-ra-code', 'Code aus der E-Mail', 'text', 'one-time-code');
-        if (capOn() && stage !== 'code' && stage !== 'mfa' && stage !== 'tfsend' && stage !== 'tfcode') h += '<div id="rs-ra-cap" style="display:flex;justify-content:center;min-height:65px;margin:4px 0"></div>';
-        h += '<div class="rs-confirm-actions"><button type="button" class="btn" id="rs-ra-no">Abbrechen</button><button type="button" class="btn btn-primary" id="rs-ra-ok">' + (stage === 'send' || stage === 'tfsend' ? 'Code senden' : 'Bestätigen') + '</button></div>';
+        if (capOn() && stage !== 'code' && stage !== 'mfa') h += '<div id="rs-ra-cap" style="display:flex;justify-content:center;min-height:65px;margin:4px 0"></div>';
+        h += '<div class="rs-confirm-actions"><button type="button" class="btn" id="rs-ra-no">Abbrechen</button><button type="button" class="btn btn-primary" id="rs-ra-ok">' + (stage === 'send' ? 'Code senden' : 'Bestätigen') + '</button></div>';
         card.innerHTML = h; capDraw(); $('rs-ra-no').onclick = function () { end(false); }; $('rs-ra-ok').onclick = go;
         var f = card.querySelector('input'); if (f) f.focus();
       }
-      var mfaFid = '', tfTo = '';
+      var mfaFid = '';
       /* Mit Zwei-Faktor: Die Bestätigung per Passwort/Code startet eine neue Sitzung auf Stufe 1 – Passwort ändern verlangt aber Stufe 2. */
       async function mfaStep() {
         var a; try { a = await sb.auth.mfa.getAuthenticatorAssuranceLevel(); } catch (x) { return false; }
         var d = a && a.data; if (!d || d.nextLevel !== 'aal2' || d.currentLevel === 'aal2') return false;
-        var f = await mfaFactors();
-        if (!f.ver) { /* kein eigener Authenticator: Code per E-Mail (Zweitfaktor "E-Mail") */
-          var ts = await tfCall('state'); if (ts.ok && ts.tokens) await tfApply(ts.tokens);
-          if (!ts.ok || !ts.email) return false;
-          stage = 'tfsend'; tfTo = ts.to || ''; draw(); note('Bitte bestätige noch mit einem Code per E-Mail.', 'info'); return true;
-        }
+        var f = await mfaFactors(); if (!f.ver) return false;
         mfaFid = f.ver.id; stage = 'mfa'; draw(); note('Bitte gib noch den Code aus deiner Authenticator-App ein.', 'info'); return true;
       }
       async function go() {
         if (busy) return;
-        if (stage !== 'code' && stage !== 'mfa' && stage !== 'tfsend' && stage !== 'tfcode' && capOn() && !capT) { note('Bitte bestätige zuerst das Captcha.', 'warning'); return; }
+        if (stage !== 'code' && stage !== 'mfa' && capOn() && !capT) { note('Bitte bestätige zuerst das Captcha.', 'warning'); return; }
         var o = capOn() ? { captchaToken: capT } : {}; busy = true;
         try {
           if (stage === 'pw') {
@@ -1250,15 +1095,6 @@
             var s = await sb.auth.signInWithOtp({ email: user.email, options: Object.assign({ shouldCreateUser: false }, o) });
             if (s.error) { note(err(s.error), 'error'); capReset2(); return; }
             stage = 'code'; draw(); note('Wir haben einen Code an ' + user.email + ' geschickt.', 'success');
-          } else if (stage === 'tfsend') {
-            note('Code wird gesendet …', 'info'); var tr = await tfCall('mailsend');
-            if (!tr.ok) { note(tr.error || 'Fehlgeschlagen.', 'error'); return; }
-            stage = 'tfcode'; draw(); note('Wir haben einen Code an ' + (tr.to || tfTo) + ' geschickt.', 'success');
-          } else if (stage === 'tfcode') {
-            var tc = ($('rs-ra-tf').value || '').replace(/\s/g, ''); if (!tc) { note('Bitte den Code aus der E-Mail eingeben.', 'warning'); return; }
-            var tv = await tfCall('mailverify', { code: tc }); if (!tv.ok || !tv.tokens) { note(tv.error || 'Der Code stimmt nicht.', 'error'); return; }
-            if (!(await tfApply(tv.tokens))) { note('Die Sitzung konnte nicht übernommen werden.', 'error'); return; }
-            end(true);
           } else if (stage === 'mfa') {
             var mc = ($('rs-ra-mfa').value || '').replace(/\s/g, ''); if (!mc) { note('Bitte den Code aus deiner Authenticator-App eingeben.', 'warning'); return; }
             var mv = await sb.auth.mfa.challengeAndVerify({ factorId: mfaFid, code: mc });
@@ -1278,18 +1114,7 @@
   }
 
   /* ---------- Öffentliche API ---------- */
-  /* Knopf „Beta-Version“ (Einstellungen → Version) */
-  window.rsBetaTap = async function (btn) {
-    if (location.pathname.indexOf('/beta/') === 0) return rsTopToast('Du nutzt gerade die Beta-Version');
-    if (btn) btn.disabled = true;
-    var d = null;
-    try { d = (await sb.functions.invoke('beta', { body: { action: 'tester_status' } })).data; } catch (e) {}
-    if (btn) btn.disabled = false;
-    if (d && d.ok && d.tester) return rsTopToast('Du kannst bereits die Beta-Version nutzen, tippe ', 'success', { href: '/beta/', text: 'hier', after: ', um zur Beta-Seite zu kommen' });
-    location.href = '/beta/getbeta/';
-  };
   window.RSAUTH = {
-    rpc: function (name, args) { return sb ? sb.rpc(name, args) : Promise.reject(new Error('offline')); },
     invoke: function (name, body) { return sb ? sb.functions.invoke(name, { body: body }) : Promise.reject(new Error('offline')); },
     open: function () {
       var m = $('acct-modal'); if (!m) return;
@@ -1310,8 +1135,12 @@
       try { r = await sb.auth.signInWithPassword({ email: e, password: p, options: capOpt() }); } finally { otpGate = false; }
       if (r.error) { capReset(); if (r.error.code === 'invalid_credentials' || /invalid login/i.test(r.error.message || '')) await lockFail(e); msg(err(r.error), 'error'); return; }
       lockClear(e);
-      try { localStorage.setItem('rs_pw_email', e.toLowerCase()); } catch (x) {}
-      /* Zweiter Faktor (Authenticator, E-Mail-Code, anderes Gerät) folgt in loggedIn -> mfaCheck (05c-mfa.js) und wird vom Server erzwungen */
+      var umd = (r.data && r.data.user && r.data.user.user_metadata) || {};
+      if (umd.otp_required) {
+        /* Passwort stimmt, aber der Code per E-Mail fehlt noch: Sitzung sofort wieder beenden */
+        try { await sb.auth.signOut({ scope: 'local' }); } catch (x) {}
+        otpEmail = e; otpStage = 'send'; capReset(); view = 'otp'; render(); msg('Passwort richtig. Jetzt noch den Code aus der E-Mail eingeben.', 'info'); return;
+      }
       markFresh(); loggedIn(r.data.session); msg('Angemeldet.', 'success'); sync();
     },
     register: async function () {
@@ -1319,11 +1148,12 @@
       if (capNeed()) return;
       if (await pwBad(p)) return;
       msg('Konto wird erstellt …', 'info');
-      var r = await sb.auth.signUp({ email: e, password: p, options: Object.assign({ emailRedirectTo: location.origin + location.pathname }, capOpt()) });
+      var nOff = !!($('acct-news-off') && $('acct-news-off').checked);
+      var r = await sb.auth.signUp({ email: e, password: p, options: Object.assign({ emailRedirectTo: location.origin + location.pathname, data: { news_optout: nOff, news_asked: true } }, capOpt()) });
       if (r.error) { capReset(); msg(err(r.error), 'error'); return; }
-      try { localStorage.setItem('rs_prof_new', e.toLowerCase()); } catch (x) {} /* danach Profil abfragen */
+      try { localStorage.setItem('rs_pk_new', e.toLowerCase()); localStorage.setItem('rs_prof_new', e.toLowerCase()); } catch (x) {} /* danach Profil und Passkey vorschlagen */
       if (r.data.session) { markFresh(); loggedIn(r.data.session); sync(); }
-      else { view = 'login'; render(); msg('Fast geschafft: Wir haben dir eine Bestätigungsmail geschickt. Klicke auf den Link darin.', 'success'); }
+      else { view = 'login'; render(); msg('Fast geschafft: Wir haben dir eine Bestätigungsmail geschickt. Klicke auf den Link darin. Danach schlagen wir dir vor, einen Passkey einzurichten.', 'success'); }
     },
     forgot: async function () {
       var e = val('acct-email').trim(); if (!e) { msg('Bitte deine E-Mail-Adresse eingeben.', 'warning'); return; }
@@ -1341,7 +1171,7 @@
       var r = await sb.auth.updateUser({ password: a, data: { pw_set: true } });
       if (r.error) { msg(err(r.error), 'error'); return; }
       var wasWelcome = welcome; welcome = false; clearWelcome();
-      view = 'login'; render(); msg(wasWelcome ? 'Passwort gespeichert. Willkommen bei Rätslio? – du bist angemeldet.' : 'Passwort geändert. Du bist angemeldet.', 'success'); sync(); if (ON_LOGIN) { try { if (wasWelcome && user && user.email) localStorage.setItem('rs_prof_new', user.email.toLowerCase()); } catch (x) {} setTimeout(toApp, 900); return; } try { if (wasWelcome && user && user.email) localStorage.setItem('rs_prof_new', user.email.toLowerCase()); } catch (x) {} setTimeout(checkProf, 1000); setTimeout(checkImport, 2000);
+      view = 'login'; render(); msg(wasWelcome ? 'Passwort gespeichert. Willkommen bei Rätslio? – du bist angemeldet.' : 'Passwort geändert. Du bist angemeldet.', 'success'); sync(); if (ON_LOGIN) { try { if (wasWelcome && user && user.email) localStorage.setItem('rs_prof_new', user.email.toLowerCase()); } catch (x) {} setTimeout(toApp, 900); return; } try { if (wasWelcome && user && user.email) localStorage.setItem('rs_prof_new', user.email.toLowerCase()); } catch (x) {} setTimeout(checkProf, 1000); setTimeout(checkPk, 1200); setTimeout(checkImport, 2000);
     },
     changePassword: async function () {
       var a = val('acct-pw1'); var pr = pwRule(a); if (pr) { msg(pr, 'warning'); return; }
@@ -1362,7 +1192,7 @@
       try { c = await sb.auth.signInWithPassword({ email: user.email, password: pw, options: capOpt() }); } catch (x) { c = { error: x }; } finally { otpGate = false; }
       capReset();
       if (c.error) { msg(err(c.error), 'error'); return; }
-      mailNew = e; mailStage = 'send'; secOpen.sec = true; if (!cardKey) acctTab = 'm_pw'; render(); msg('');
+      mailNew = e; mailStage = 'send'; secOpen.sec = true; acctTab = 'm_pw'; render(); msg('');
       if (!capOn()) RSAUTH.mailSendCode();
     },
     mailSendCode: async function () {
@@ -1389,8 +1219,8 @@
     mailRestart: function () { try { localStorage.removeItem('rs_mail_pending'); } catch (x) {} if (user) user.new_email = ''; mailStage = 'form'; msg(''); render(); },
     mailNoticeClose: function () { try { localStorage.removeItem('rs_mail_notice'); } catch (x) {} render(); },
     secToggle: function (k, o) { secOpen[k] = !!o; },
-    tab: function (k) { acctTab = k; try { window.scrollTo({ top: 0, left: 0, behavior: 'instant' }); } catch (e) { try { window.scrollTo(0, 0); } catch (e2) {} } render(); tabUrl(); if (k === 'support' && window.rsHilfeTab) window.rsHilfeTab('chat'); },
-    tabReset: function () { acctTab = ''; hashPending = hashTab(); },
+    tab: function (k) { var was = acctTab; acctTab = k; render(); try { window.scrollTo(0, 0); } catch (e) {} try { var el = document.querySelector(k ? '.acct-layout .acct-pane' : '.acct-layout .acct-nav'); if (el && was !== k && !(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) && !document.documentElement.classList.contains('rs-calm')) { el.classList.add(k ? 'rs-slide-in' : 'rs-slide-back'); setTimeout(function () { el.classList.remove('rs-slide-in', 'rs-slide-back'); }, 400); } } catch (e) {} },
+    tabReset: function () { acctTab = ''; },
     supportSend: async function () {
       var b = $('acct-sup-send'), tx = $('acct-sup-text'), tp = $('acct-sup-topic'), out = $('acct-sup-msg'); if (!b || !tx) return;
       var say = function (t, k) { if (out) { out.textContent = t || ''; out.className = 'feedback-banner ' + (k || 'info') + (t ? '' : ' hidden'); } };
@@ -1403,8 +1233,6 @@
     setFav: function (v) { if (window.rsFav) rsFav.set(v); },
     setFont: function (v) { if (window.rsViewPrefs && rsViewPrefs.setFont) rsViewPrefs.setFont(v); },
     setNum: function (v) { if (window.rsNumSet) rsNumSet(v); },
-    motionReady: function () { try { render(); } catch (e) {} },
-    setMotion: function (el) { if (!window.rsMotion) return; var want = !!el.checked; rsMotion.set(want, function (ok) { el.checked = want ? !!ok : false; try { window.RSAUTH.motionReady(); } catch (e) {} }); },
     setView: function (k, on) { if (window.rsViewPrefs) window.rsViewPrefs.set(k, !!on); },
     setAccentCustom: function (hex, done) {
       if (typeof applyAccent !== 'function' || !/^#[0-9a-fA-F]{6}$/.test(hex)) return;
@@ -1415,34 +1243,6 @@
     /* Support-Nachricht senden (für die Seite /support/). Gibt { ok, kind, text } zurück, zeigt selbst nichts an. */
     remCall: async function (action, body) {
       try { var r = await sb.functions.invoke('user-push', { body: Object.assign({ action: action }, body || {}) }); if (r.error) return { ok: false, error: 'Keine Verbindung zum Server.' }; return r.data || { ok: false }; } catch (e) { return { ok: false, error: 'Keine Verbindung zum Server.' }; }
-    },
-    isLoggedIn: function () { return !!user; },
-    cardRender: function (key, box) { cardKey = key; cardBox = box; msg(''); render(); },
-    /* Andere offene Karte wird benutzt: nur nachladen, was leer ist; Eingaben bleiben stehen */
-    cardFocus: function (key, box) {
-      cardKey = key; cardBox = box;
-      var cap = $('acct-captcha'); if (cap) { cap.innerHTML = ''; capInit(); }
-      if (Array.prototype.some.call(box.querySelectorAll('div[id]'), function (d) { return d !== cap && !d.firstChild; })) { loadPasskeys(); atoLoad(); mfaLoad(); qrLoad(); if (key === 'erinnerung' && window.RSREM) RSREM.mount(); }
-    },
-    cardEnd: function () { cardKey = ''; cardBox = null; },
-    reauthFor: function (t) { reauthAt = 0; return reauth(t); },
-    kaPick: function (i) { kaSel = i; msg(''); render(); },
-    kaBack: function () { kaSel = -1; msg(''); render(); },
-    kaOther: function () { kaSkip = true; kaSel = -1; kaEdit = false; msg(''); render(); },
-    kaShow: function () { kaSkip = false; kaSel = -1; view = 'login'; msg(''); render(); },
-    kaEditTog: function () { kaEdit = !kaEdit; render(); },
-    kaRow: function (i) { var el = $('rs-ka-r' + i), was = el && el.classList.contains('rs-ka-open'); Array.prototype.slice.call(document.querySelectorAll('.rs-ka-open')).forEach(function (x) { x.classList.remove('rs-ka-open'); }); if (el && !was) el.classList.add('rs-ka-open'); },
-    kaDel: function (i) {
-      var el = $('rs-ka-r' + i); if (el) { el.style.maxHeight = '0'; el.style.opacity = '0'; }
-      setTimeout(function () { var l = kaGet(); l.splice(i, 1); kaSet(l); if (!l.length) { kaEdit = false; kaSkip = false; } render(); }, 290);
-    },
-    kaForgot: function () { var a = kaGet()[kaSel], e = a ? a.e : ''; view = 'forgot'; msg(''); render(); var f = $('acct-email'); if (f) f.value = e; },
-    chatPost: async function (messages) {
-      try {
-        var r = await sb.functions.invoke('beta-support-chat', { body: { messages: messages } });
-        if (r.error) { var st = r.error.context && r.error.context.status; return { ok: false, error: st === 404 ? 'Der KI-Support ist noch nicht eingerichtet. Du kannst dem Support direkt schreiben.' : 'Der KI-Support ist gerade nicht erreichbar. Bitte versuche es später erneut.' }; }
-        return r.data || { ok: false, error: 'Keine Antwort erhalten.' };
-      } catch (e) { return { ok: false, error: 'Der KI-Support ist gerade nicht erreichbar. Bitte versuche es später erneut.' }; }
     },
     supportPost: async function (topic, message, page, extra) {
       var m = String(message || '').trim(), t = topic || 'question', em = '';
@@ -1471,26 +1271,14 @@
         msg('Einladung an ' + e + ' wurde gesendet.', 'success');
       } catch (x) { msg('Keine Verbindung zum Server.', 'error'); }
     },
-    logout: async function (quiet) { /* quiet: Aufruf über /logout, ohne jede Rückfrage */
-      if (quiet !== true && !(await rsConfirm('Möchtest du dich wirklich abmelden?', { title: 'Abmelden?', ok: 'Abmelden', danger: true }))) return;
-      try { if (location.pathname.indexOf('/beta/') === 0) localStorage.setItem('rs_beta_ok', String(Date.now())); } catch (e) {} /* Beta: Abmelden zum Testen der Anmeldeseite bleibt 12 Stunden erlaubt */
+    logout: async function () {
+      if (!(await rsConfirm('Möchtest du dich wirklich abmelden?', { title: 'Abmelden?', ok: 'Abmelden', danger: true }))) return;
       clearTimeout(pushTimer); if (user) await sync();
       try { if (user) localStorage.removeItem(HK + '_' + user.id); } catch (e) {}
-      try {
-        var pe = (localStorage.getItem('rs_pw_email') || ''), ue = user && user.email ? user.email.toLowerCase() : '';
-        if (user && ue && pe === ue) {
-          var md = user.user_metadata || {}, nm = md.display_name || md.full_name || md.name || ue.split('@')[0], kl = kaGet(), ix = -1;
-          kl.forEach(function (x, j) { if (x.e.toLowerCase() === ue) ix = j; });
-          var pic = avatarUrl(); if (ix >= 0) { kl[ix].n = nm; if (pic) kl[ix].p = pic; else delete kl[ix].p; kaSet(kl); }
-        }
-        localStorage.removeItem('rs_pw_email');
-      } catch (e) {}
-      kaSkip = false; kaSel = -1; kaEdit = false;
-      noAutoPk(); await sb.auth.signOut({ scope: 'local' }); loggedIn(null); view = 'login'; render(); msg('Abgemeldet.', 'info');
+      noAutoPk(); await sb.auth.signOut(); loggedIn(null); view = 'login'; render(); msg('Abgemeldet.', 'info');
     },
     logoutAll: async function () {
       if (!(await rsConfirm('Du wirst auf allen Geräten abgemeldet, auch auf diesem. Danach musst du dich überall neu anmelden.', { title: 'Auf allen Geräten abmelden', ok: 'Überall abmelden', danger: true }))) return;
-      try { if (location.pathname.indexOf('/beta/') === 0) localStorage.setItem('rs_beta_ok', String(Date.now())); } catch (e) {} /* Beta: Abmelden zum Testen der Anmeldeseite bleibt 12 Stunden erlaubt */
       clearTimeout(pushTimer); if (user) await sync();
       try { if (user) localStorage.removeItem(HK + '_' + user.id); } catch (e) {}
       noAutoPk(); var r = await sb.auth.signOut({ scope: 'global' });
@@ -1517,7 +1305,6 @@
       noAutoPk(); await sb.auth.signOut().catch(function () {}); loggedIn(null); view = 'login'; render(); msg('Dein Konto wurde gelöscht. Wir haben dir eine Mail geschickt.', 'success');
     },
     google: async function () {
-      try { localStorage.removeItem('rs_pw_email'); } catch (x) {}
       msg('Weiterleitung zu Google …', 'info'); markFresh(); try { sessionStorage.setItem('rs_oauth_prov', 'google'); } catch (e) {}
       var r = await sb.auth.signInWithOAuth({ provider: 'google', options: { redirectTo: location.origin + location.pathname } });
       if (r.error) { try { sessionStorage.removeItem('rs_fresh_login'); } catch (e) {} msg(err(r.error), 'error'); }
@@ -1549,7 +1336,6 @@
       render(); msg(provName(prov) + ' wurde getrennt.', 'success');
     },
     passkeyLogin: async function (auto) {
-      try { localStorage.removeItem('rs_pw_email'); } catch (x) {}
       /* auto === true: automatischer Versuch beim Öffnen der Anmeldeseite (erst wenn das Captcha gelöst ist, bei Abbruch ohne Fehlermeldung) */
       if (auto === true) { if (capOn() && !capToken) return; } else if (capNeed()) return;
       msg('Passkey wird abgefragt …', 'info');
@@ -1575,7 +1361,7 @@
       markFresh(); view = 'login'; loggedIn(r.data.session); msg('Angemeldet.', 'success'); sync();
     },
     otpAgain: function () { otpStage = 'send'; msg(''); render(); },
-    otpCancel: function () { try { localStorage.removeItem('rs_pw_email'); } catch (x) {} otpEmail = ''; view = 'login'; msg(''); render(); },
+    otpCancel: function () { otpEmail = ''; view = 'login'; msg(''); render(); },
     otpToggle: async function (on) {
       var r = await sb.auth.updateUser({ data: { otp_required: !!on } });
       if (r.error) { msg(err(r.error), 'error'); var cb = $('acct-otp-req'); if (cb) cb.checked = !on; return; }
@@ -1606,17 +1392,22 @@
     profSkip: function () {
       try { localStorage.removeItem('rs_prof_new'); } catch (e) {} profDraft = ''; view = 'login'; msg('');
       try { sb.auth.updateUser({ data: { prof_done: true } }).catch(function () {}); } catch (e) {}
-      if (!ON_KONTO) { RSAUTH.close(); render(); } else render();
+      var willPk = false; try { willPk = !!pkNewMail() && pkNewMail() === String((user && user.email) || '').toLowerCase() && pkOk(); } catch (e) {}
+      if (willPk) { render(); setTimeout(checkPk, 200); } else if (!ON_KONTO) { RSAUTH.close(); render(); } else render();
     },
+    passkeySkip: function () { try { localStorage.removeItem('rs_pk_new'); } catch (e) {} view = 'login'; render(); msg('Du kannst den Passkey jederzeit unter „Einstellungen“ einrichten.', 'info'); setTimeout(checkImport, 600); },
     passkeyAdd: async function () {
       msg('Passkey wird eingerichtet …', 'info');
       var r; try { r = await sb.auth.registerPasskey(); } catch (x) { r = { error: x }; }
       if (!r || r.error) { msg(pkErr(r && r.error), 'error'); return; }
+      try { localStorage.removeItem('rs_pk_new'); } catch (e) {}
       pkMark(true);
+      var wasSetup = view === 'pksetup'; if (wasSetup) { view = 'login'; render(); }
       msg('Eingerichtet. Du kannst dich auf diesem Gerät jetzt mit deinem Passkey anmelden.', 'success'); loadPasskeys();
+      if (wasSetup) setTimeout(checkImport, 1500);
     },
     passkeyRename: async function (id) {
-      var n = await rsPrompt('Neuer Name für diesen Zugang (z. B. „iPhone“):', { title: 'Zugang umbenennen', ok: 'Speichern' }); if (n === null) return;
+      var n = prompt('Neuer Name für diesen Zugang (z. B. „iPhone“):', ''); if (n === null) return;
       n = n.trim().slice(0, 120); if (!n) return;
       var r; try { r = await sb.auth.passkey.update({ passkeyId: id, friendlyName: n }); } catch (x) { r = { error: x }; }
       if (r && r.error) { msg(pkErr(r.error), 'error'); return; }
@@ -1630,17 +1421,9 @@
       msg('Zugang gelöscht.', 'success'); loadPasskeys();
     },
     github: async function () {
-      try { localStorage.removeItem('rs_pw_email'); } catch (x) {}
       msg('Weiterleitung zu GitHub …', 'info'); markFresh(); try { sessionStorage.setItem('rs_oauth_prov', 'github'); } catch (e) {}
       var r = await sb.auth.signInWithOAuth({ provider: 'github', options: { redirectTo: location.origin + location.pathname } });
       if (r.error) { try { sessionStorage.removeItem('rs_fresh_login'); } catch (e) {} msg(err(r.error), 'error'); }
-    },
-    claude: async function () {
-      if (!claudeOn()) return;
-      try { localStorage.removeItem('rs_pw_email'); } catch (x) {}
-      msg('Weiterleitung zu Claude …', 'info'); markFresh(); try { sessionStorage.setItem('rs_oauth_prov', 'custom:claude'); } catch (e) {}
-      var r = await sb.auth.signInWithOAuth({ provider: 'custom:claude', options: { redirectTo: location.origin + location.pathname } });
-      if (r.error) { try { sessionStorage.removeItem('rs_fresh_login'); sessionStorage.removeItem('rs_oauth_prov'); } catch (e) {} msg(err(r.error), 'error'); }
     },
     saveName: async function () {
       var n = val('acct-name').trim().replace(/\s+/g, ' ').slice(0, 40);
@@ -1688,7 +1471,7 @@
   function atoPaint() {
     var box = $('acct-atobox'); if (!box || !user) return;
     var h = '<span class="label">Notfall-Code (Konto-Übernahme)</span>';
-    if (!hasEmailLogin()) { box.innerHTML = h + '<p class="muted-note">Der Notfall-Code braucht ein Konto mit E-Mail und Passwort. Er ist für Konten, die nur über Google<span class="rs-gh"> oder GitHub</span> angemeldet werden, nicht verfügbar.</p>'; return; }
+    if (!hasEmailLogin()) { box.innerHTML = h + '<p class="muted-note">Der Notfall-Code braucht ein Konto mit E-Mail und Passwort. Er ist für Konten, die nur über Google oder GitHub angemeldet werden, nicht verfügbar.</p>'; return; }
     var i = atoInfo && atoInfo.uid === user.id ? atoInfo : null;
     h += '<p class="muted-note">Falls jemand dein Konto übernimmt und du E-Mail und Passwort nicht mehr hast: Mit einem 30-stelligen Code (mehr brauchst du nicht) kannst du dich auf <b>raetslio.github.io/ato/</b> auf allen Geräten abmelden, das Konto löschen oder ein neues Konto mit den gleichen Daten erstellen. Zum Erstellen, Erneuern und Deaktivieren brauchst du dein Passwort.</p>';
     if (atoCode) {
@@ -1746,62 +1529,32 @@
     },
     atoDone: function () { atoCode = ''; msg(''); atoPaint(); }
   });
-  /* ---------- Zwei-Faktor-Anmeldung: Authenticator-App (TOTP) mit Wiederherstellungscodes, Code per E-Mail ---------- */
-  /* Den E-Mail-Code prüft die Edge Function "twofa" (supabase/twofa.sql). Der Server hebt die Sitzung erst danach auf aal2,
-     deshalb gelten dieselben Sperren wie bei der Authenticator-App (Datenbank, Supabase, Funktionen). */
+  /* ---------- Zwei-Faktor-Anmeldung (TOTP) mit Wiederherstellungscodes ---------- */
   /* Supabase-MFA (Authentication > MFA > TOTP muss aktiv sein). Wiederherstellungscodes: Edge Function "mfa-recovery" + supabase/mfa.sql.
      Wer einen Zweitfaktor hat, muss ihn nach JEDER Anmeldeart (Passwort, Code per E-Mail, Google, GitHub, Passkey) bestätigen (Sitzungsstufe aal2). */
   var mfaDone = false, mfaSess = null, mfaEnr = null, mfaCodes = null, mfaAskFor = '', mfaPw = '', mfaMail = false, mfaHasPw = null, mfaCapT = '';
-  var FNP = location.pathname.indexOf('/beta/') === 0 ? 'beta-' : '', TF_NAME = 'rs-server-2fa'; /* in der Beta laufen die geteilten Funktionen als Kopie */
-  var mfaM = null, mfaCur = '', mfaPrev = '', mfaSent = false;
   function mfaErr(e) {
     var c = e && e.code, m = (e && e.message) || '';
     if (c === 'mfa_verification_failed' || /invalid.*(totp|code)/i.test(m)) return 'Der Code stimmt nicht. Prüfe die Uhrzeit deines Geräts und gib den aktuellen Code ein.';
     if (/mfa.*(not enabled|disabled)|enroll.*not.*enabled/i.test(c + ' ' + m)) return 'Die Zwei-Faktor-Anmeldung ist in Supabase noch nicht aktiviert (Authentication → Sign In / Providers → Multi-Factor).';
     return err(e);
   }
-  async function tfCall(action, extra) {
-    try { var r = await sb.functions.invoke('twofa', { body: Object.assign({ action: action }, extra || {}) }); return r.data || { ok: false, error: 'Keine Antwort vom Server.' }; }
-    catch (x) { return { ok: false, error: 'Der Dienst ist nicht erreichbar. Ist die Funktion „twofa“ bereitgestellt?' }; }
-    finally { try { if (extra && extra.captchaToken && window.turnstile) window.turnstile.reset(); } catch (e) {} }
-  }
-  /* Neue Tokens vom Server (Sitzung ist jetzt aal2) übernehmen */
-  async function tfApply(t) {
-    if (!t || !t.access_token || !t.refresh_token) return null;
-    var r; try { r = await sb.auth.setSession({ access_token: t.access_token, refresh_token: t.refresh_token }); } catch (x) { return null; }
-    var s = r && r.data && r.data.session; if (s && user) user = s.user; return s || null;
-  }
   async function mfaCheck(session) {
     if (mfaSess && (view === 'mfa' || view === 'mfarec')) { mfaSess = session; return; } /* Fenster ist schon offen */
     var a; try { a = await sb.auth.mfa.getAuthenticatorAssuranceLevel(); } catch (x) { a = {}; }
-    var d = a && a.data, md = (session && session.user && session.user.user_metadata) || {};
-    dbg('Stufe ' + (d && d.currentLevel) + ' -> ' + (d && d.nextLevel) + (a && a.error ? ' Fehler=' + a.error.message : ''));
-    var lvl2 = !!d && d.currentLevel === 'aal2', need = !!d && d.nextLevel === 'aal2' && !lvl2;
-    var legacy = !lvl2 && !need && md.otp_required === true; /* Altbestand: früherer E-Mail-Code wird beim ersten Aufruf übernommen */
-    if (need || legacy) {
-      var st = await tfCall('state'), own = null;
-      dbg('twofa state ok=' + st.ok + ' needs=' + st.needs + ' passed=' + st.passed + ' totp=' + st.totp + ' email=' + st.email + (st.error ? ' Fehler=' + st.error : ''));
-      if (!st.ok) { var f0 = await mfaFactors(); if (f0.ver) st = { ok: true, needs: true, totp: true, email: false, to: '' }; } /* Rückfall: nur Authenticator */
-      if (!st.ok) { await mfaFailClosed(st.error || 'Die Zwei-Faktor-Prüfung ist gerade nicht erreichbar.'); return; }
-      if (st.tokens) { var s2 = await tfApply(st.tokens); if (s2) session = s2; }
-      if (st.needs && !st.passed) {
-        mfaM = { totp: !!st.totp, email: !!st.email, to: st.to || '' }; mfaSent = false; mfaPrev = '';
-        dbg('2FA-Abfrage wird gezeigt'); user = null; mfaSess = session; mfaDone = false; view = 'mfa';
-        if (!ON_LOGIN) { toLogin(); return; }
-        var m = $('acct-modal'); if (m) m.setAttribute('data-open', 'true');
-        RSAUTH.mfaGo(mfaM.totp ? 'totp' : 'email'); return;
-      }
+    var d = a && a.data;
+    if (d && d.nextLevel === 'aal2' && d.currentLevel !== 'aal2') {
+      user = null; mfaSess = session; mfaDone = false; view = 'mfa';
+      if (!ON_LOGIN) { toLogin(); return; }
+      var m = $('acct-modal'); if (m) m.setAttribute('data-open', 'true');
+      render(); msg('Jetzt noch den 6-stelligen Code aus deiner Authenticator-App eingeben.', 'info'); return;
     }
-    dbg('weiter ohne 2FA-Abfrage'); mfaDone = true; loggedIn(session);
-  }
-  async function mfaFailClosed(text) {
-    try { await sb.auth.signOut({ scope: 'local' }); } catch (x) {}
-    mfaDone = false; mfaSess = null; view = 'login'; loggedIn(null); msg(text, 'error');
+    mfaDone = true; loggedIn(session);
   }
   async function mfaFactors() {
     var r; try { r = await sb.auth.mfa.listFactors(); } catch (x) { return { ver: null, all: [] }; }
     var all = (r.data && r.data.all) || [];
-    return { ver: all.filter(function (f) { return f.factor_type === 'totp' && f.status === 'verified' && f.friendly_name !== TF_NAME; })[0] || null, all: all };
+    return { ver: all.filter(function (f) { return f.factor_type === 'totp' && f.status === 'verified'; })[0] || null, all: all };
   }
   function mfaCapDraw() {
     mfaCapT = ''; if (!capOn() || mfaMail || !$('acct-mfa-cap')) return;
@@ -1810,7 +1563,7 @@
     if (window.turnstile) draw(); else { var n = 0, iv = setInterval(function () { if (window.turnstile || ++n > 40) { clearInterval(iv); draw(); } }, 250); }
   }
   async function mfaCall(action, extra) {
-    try { var r = await sb.functions.invoke(FNP + 'mfa-recovery', { body: Object.assign({ action: action }, extra || {}) }); return r.data || { ok: false, error: 'Keine Antwort vom Server.' }; }
+    try { var r = await sb.functions.invoke('mfa-recovery', { body: Object.assign({ action: action }, extra || {}) }); return r.data || { ok: false, error: 'Keine Antwort vom Server.' }; }
     catch (x) { return { ok: false, error: 'Der Dienst ist nicht erreichbar. Ist die Funktion „mfa-recovery“ bereitgestellt?' }; }
     finally { try { if (extra && extra.captchaToken && window.turnstile) window.turnstile.reset(); } catch (e) {} }
   }
@@ -1828,10 +1581,10 @@
   }
   async function mfaLoad() {
     var box = $('acct-mfabox'); if (!box || !user || !sb) return;
-    var head = '<div class="panel-subblock"><span style="font-weight:600">Zwei-Faktor-Anmeldung</span>';
+    var head = '<div class="panel-subblock"><span style="font-weight:600">Zwei-Faktor-Anmeldung (Authenticator-App)</span>';
     if (mfaCodes) { box.innerHTML = head + mfaCodesHtml() + '</div>'; return; }
     if (mfaAskFor) {
-      var tx = { start: 'Zum Aktivieren der Authenticator-App', codes: 'Zum Erneuern der Wiederherstellungscodes', off: 'Zum Ausschalten der Authenticator-App', email_on: 'Zum Aktivieren des Codes per E-Mail', email_off: 'Zum Ausschalten des Codes per E-Mail' }[mfaAskFor];
+      var tx = { start: 'Zum Aktivieren der Zwei-Faktor-Anmeldung', codes: 'Zum Erneuern der Wiederherstellungscodes', off: 'Zum Deaktivieren der Zwei-Faktor-Anmeldung' }[mfaAskFor];
       var nopw = mfaHasPw === false && !mfaMail;
       box.innerHTML = head + '<p class="muted-note">' + tx + ' ' + (mfaMail ? 'bitte den Code aus der E-Mail eingeben.</p>' + field('acct-mfa-pw', 'Code aus der E-Mail', 'text', 'one-time-code') : nopw ? 'senden wir dir einen Code per E-Mail. Bitte bestätige kurz das Captcha.</p>' + (capOn() ? '<div id="acct-mfa-cap" style="display:flex;justify-content:center;min-height:65px;margin:4px 0"></div>' : '') : 'bitte dein Passwort eingeben.</p>' + field('acct-mfa-pw', 'Passwort', 'password', 'current-password') + (capOn() ? '<div id="acct-mfa-cap" style="display:flex;justify-content:center;min-height:65px;margin:4px 0"></div>' : '')) +
         (nopw ? '' : '<button type="button" class="btn btn-primary btn-sm" onclick="RSAUTH.mfaPwGo()">Weiter</button> ') + '<button type="button" class="btn btn-sm" onclick="RSAUTH.mfaPwCancel()">Abbrechen</button></div>';
@@ -1839,40 +1592,21 @@
       return;
     }
     if (mfaEnr) { box.innerHTML = head + mfaEnrollHtml() + '</div>'; var i = $('acct-mfa-new'); if (i) i.setAttribute('inputmode', 'numeric'); return; }
-    var f = await mfaFactors(), tf = await tfCall('state'); box = $('acct-mfabox'); if (!box || mfaEnr || mfaCodes) return;
-    if (tf.ok && tf.tokens) await tfApply(tf.tokens);
-    var tok = !!tf.ok, em = tok && !!tf.email, left = null;
-    if (f.ver) { var st = await mfaCall('status'); left = st && st.ok ? st.remaining : null; box = $('acct-mfabox'); if (!box || mfaEnr || mfaCodes) return; }
-    function row(title, text, btns) { return '<div style="margin:12px 0 0;padding-top:10px;border-top:1px solid rgba(128,128,128,.25)"><b>' + title + '</b><p class="muted-note" style="margin:4px 0 8px">' + text + '</p>' + btns + '</div>'; }
-    function bt(t, a) { return '<button type="button" class="btn btn-sm" onclick="RSAUTH.mfaAsk(\'' + a + '\')">' + t + '</button> '; }
-    var h = head + '<p class="muted-note">Schützt dein Konto auch dann, wenn jemand dein Passwort kennt. Du brauchst nur eine der aktiven Möglichkeiten. Empfohlen.</p>';
-    h += row('Authenticator-App', f.ver ? 'Aktiv.' + (left === null ? '' : ' Noch <b>' + left + '</b> Wiederherstellungscode' + (left === 1 ? '' : 's') + (left < 3 ? ' – erzeuge bald neue.' : '.')) : 'Nicht eingerichtet. Ein 6-stelliger Code aus einer App (z. B. Google Authenticator).', f.ver ? bt('Neue Wiederherstellungscodes', 'codes') + bt('Ausschalten', 'off') : bt('Einrichten', 'start'));
-    h += row('Code per E-Mail', !tok ? 'Gerade nicht verfügbar.' : em ? 'Aktiv. Du bekommst bei der Anmeldung einen Code an deine E-Mail-Adresse.' : 'Nicht aktiv. Bei der Anmeldung schicken wir dir einen Code per E-Mail.', !tok ? '' : em ? bt('Ausschalten', 'email_off') : bt('Aktivieren', 'email_on'));
-    box.innerHTML = h + '</div>';
-  }
-  function mfaOpts() {
-    var all = [['totp', 'Code aus der Authenticator-App eingeben'], ['email', 'Code per E-Mail erhalten']];
-    return all.filter(function (o) { return mfaM && mfaM[o[0]] && o[0] !== mfaPrev; });
+    var f = await mfaFactors(); box = $('acct-mfabox'); if (!box || mfaEnr || mfaCodes) return;
+    if (f.ver) {
+      var st = await mfaCall('status'), left = st && st.ok ? st.remaining : null;
+      box = $('acct-mfabox'); if (!box || mfaEnr || mfaCodes) return;
+      box.innerHTML = head + '<p class="muted-note">Aktiv. Bei jeder Anmeldung brauchst du zusätzlich einen Code aus deiner App.' + (left === null ? '' : ' Noch <b>' + left + '</b> Wiederherstellungscode' + (left === 1 ? '' : 's') + (left < 3 ? ' – erzeuge bald neue.' : '.')) + '</p>' +
+        '<button type="button" class="btn btn-sm" onclick="RSAUTH.mfaAsk(\'codes\')">Neue Wiederherstellungscodes</button> <button type="button" class="btn btn-sm" onclick="RSAUTH.mfaAsk(\'off\')">Ausschalten</button></div>';
+    } else {
+      box.innerHTML = head + '<p class="muted-note">Schützt dein Konto auch dann, wenn jemand dein Passwort kennt. Empfohlen.</p><button type="button" class="btn btn-sm" onclick="RSAUTH.mfaAsk(\'start\')">Einrichten</button></div>';
+    }
   }
   function mfaView(body, t) {
     if (view === 'mfa') {
-      var more = '<button type="button" class="btn btn-sm" onclick="RSAUTH.mfaMore()">Weitere Optionen</button>', ab = '<button type="button" class="btn btn-sm" onclick="RSAUTH.mfaAbort()">Abbrechen</button>';
       t.textContent = 'Zweiter Faktor';
-      if (mfaCur === 'more') {
-        var os = mfaOpts();
-        body.innerHTML = '<p class="muted-note">Wie möchtest du dich bestätigen?</p>' + (os.length ? os.map(function (o) { return '<button type="button" class="btn" onclick="RSAUTH.mfaGo(\'' + o[0] + '\')">' + o[1] + '</button>'; }).join('') : '<p class="muted-note"><b>Es gibt keine andere Option.</b></p>') +
-          '<button type="button" class="btn btn-sm" onclick="RSAUTH.mfaBackOpt()">Zurück</button>' + ab;
-        return true;
-      }
-      if (mfaCur === 'email') {
-        body.innerHTML = (mfaSent ? '<p class="muted-note">Wir haben einen 6-stelligen Code an <b>' + esc(mfaM.to) + '</b> geschickt. Er gilt 10 Minuten.</p>' + field('acct-mfa-mail', 'Code aus der E-Mail', 'text', 'one-time-code') +
-            '<button type="button" class="btn btn-primary" onclick="RSAUTH.mfaMailLogin()">Anmelden</button><button type="button" class="btn btn-sm" onclick="RSAUTH.mfaMailGo()">Neuen Code senden</button>'
-          : '<p class="muted-note">Wir senden einen 6-stelligen Code an <b>' + esc(mfaM.to) + '</b>.</p><button type="button" class="btn btn-primary" onclick="RSAUTH.mfaMailGo()">Code senden</button>') + more + ab;
-        var ei = $('acct-mfa-mail'); if (ei) { ei.setAttribute('inputmode', 'numeric'); ei.focus(); ei.addEventListener('keydown', function (e) { if (e.key === 'Enter') RSAUTH.mfaMailLogin(); }); }
-        return true;
-      }
       body.innerHTML = '<p class="muted-note">Öffne deine Authenticator-App und gib den 6-stelligen Code für Rätslio ein.</p>' + field('acct-mfa', 'Code aus der App', 'text', 'one-time-code') +
-        '<button type="button" class="btn btn-primary" onclick="RSAUTH.mfaLogin()">Anmelden</button>' + more + '<button type="button" class="btn btn-sm" onclick="RSAUTH.mfaRecView()">Handy verloren? Wiederherstellungscode</button>' + ab;
+        '<button type="button" class="btn btn-primary" onclick="RSAUTH.mfaLogin()">Anmelden</button><button type="button" class="btn btn-sm" onclick="RSAUTH.mfaRecView()">Handy verloren? Wiederherstellungscode</button><button type="button" class="btn btn-sm" onclick="RSAUTH.mfaAbort()">Abbrechen</button>';
       var oi = $('acct-mfa'); if (oi) { oi.setAttribute('inputmode', 'numeric'); oi.focus(); oi.addEventListener('keydown', function (e) { if (e.key === 'Enter') RSAUTH.mfaLogin(); }); }
       return true;
     }
@@ -1884,31 +1618,7 @@
     }
     return false;
   }
-  /* Zweiten Faktor erfolgreich abgeschlossen: neue Tokens übernehmen und anmelden */
-  async function mfaFinish(tokens) {
-    var s = await tfApply(tokens);
-    if (!s) { msg('Die Sitzung konnte nicht übernommen werden. Bitte melde dich neu an.', 'error'); return; }
-    mfaDone = true; mfaSess = null; view = 'login'; loggedIn(s); msg('Angemeldet.', 'success'); sync();
-  }
   Object.assign(RSAUTH, {
-    mfaGo: function (m) {
-      mfaCur = m; mfaSent = false; msg(''); render();
-      if (m === 'totp') msg('Jetzt noch den 6-stelligen Code aus deiner Authenticator-App eingeben.', 'info');
-      else msg('');
-    },
-    mfaMore: function () { mfaPrev = mfaCur; mfaCur = 'more'; msg(''); render(); },
-    mfaBackOpt: function () { mfaCur = mfaPrev || 'totp'; mfaPrev = ''; msg(''); render(); },
-    mfaMailGo: async function () {
-      msg('Code wird gesendet …', 'info');
-      var r = await tfCall('mailsend'); if (!r.ok) { msg(r.error || 'Fehlgeschlagen.', 'error'); return; }
-      mfaSent = true; if (r.to) mfaM.to = r.to; render(); msg('Wir haben dir einen Code per E-Mail geschickt.', 'success');
-    },
-    mfaMailLogin: async function () {
-      var c = val('acct-mfa-mail').replace(/\s/g, ''); if (!/^\d{6}$/.test(c)) { msg('Bitte den 6-stelligen Code eingeben.', 'warning'); return; }
-      msg('Wird geprüft …', 'info');
-      var r = await tfCall('mailverify', { code: c }); if (!r.ok || !r.tokens) { msg(r.error || 'Der Code stimmt nicht.', 'error'); return; }
-      await mfaFinish(r.tokens);
-    },
     mfaLogin: async function () {
       var c = val('acct-mfa').replace(/\s/g, ''); if (!/^\d{6}$/.test(c)) { msg('Bitte den 6-stelligen Code eingeben.', 'warning'); return; }
       msg('Wird geprüft …', 'info');
@@ -1925,10 +1635,9 @@
       msg('Wird geprüft …', 'info');
       var r = await mfaCall('use', { code: c }); if (!r.ok) { msg(r.error || 'Der Code ist ungültig.', 'error'); return; }
       try { await sb.auth.refreshSession(); } catch (x) {}
-      var s = (await sb.auth.getSession()).data.session; mfaSess = null; view = 'login'; mfaDone = false;
-      if (!s) { loggedIn(null); return; }
-      loggedIn(s); /* prüft, ob E-Mail-Code oder Gerät noch als Zweitfaktor nötig sind */ sync();
-      setTimeout(function () { if (mfaDone) msg('Angemeldet. Die Authenticator-App wurde entfernt. Richte sie unter „Einstellungen“ neu ein.', 'success'); }, 1500);
+      var s = (await sb.auth.getSession()).data.session; mfaSess = null; view = 'login';
+      if (!s) { mfaDone = false; loggedIn(null); return; }
+      mfaDone = true; loggedIn(s); sync(); msg('Angemeldet. Der Zweitfaktor wurde entfernt. Richte ihn unter „Einstellungen“ neu ein.', 'success');
     },
     mfaMailSend: async function () {
       if (capOn() && !mfaCapT) { msg('Bitte bestätige zuerst das Captcha.', 'warning'); return; }
@@ -1947,25 +1656,19 @@
       if (!mfaMail && capOn() && !mfaCapT) { msg('Bitte bestätige zuerst das Captcha.', 'warning'); return; }
       var cred = mfaMail ? { emailcode: pw } : { password: pw, captchaToken: mfaCapT || undefined }; mfaCapT = '';
       msg('Wird geprüft …', 'info');
-      if (what === 'email_on' || what === 'email_off') {
-        var r = await tfCall('set', Object.assign({ method: 'email', on: what === 'email_on' }, cred));
-        if (!r.ok) { msg(r.error || 'Fehlgeschlagen.', 'error'); return; }
-        if (r.tokens) await tfApply(r.tokens);
-        mfaAskFor = ''; mfaMail = false; msg('Code per E-Mail ' + (what === 'email_on' ? 'ist aktiv.' : 'ist ausgeschaltet.'), 'success'); mfaLoad(); return;
-      }
       if (what === 'start') {
         var v = await mfaCall('verify', cred); if (!v.ok) { msg(v.error || 'Prüfung fehlgeschlagen.', 'error'); return; }
         mfaPw = v.proof; mfaAskFor = ''; RSAUTH.mfaStart(); return;
       }
       if (what === 'codes') {
-        if (!(await rsConfirm('Die alten Codes werden ungültig.', { title: 'Neue Codes erzeugen?', ok: 'Erzeugen' }))) return;
+        if (!confirm('Neue Codes erzeugen? Die alten Codes werden ungültig.')) return;
         var k = await mfaCall('create', cred); if (!k.ok) { msg(k.error || 'Fehlgeschlagen.', 'error'); return; }
         mfaAskFor = ''; mfaCodes = k.codes; msg(''); mfaLoad(); return;
       }
       if (what === 'off') {
-        if (!(await rsConfirm('Danach brauchst du die App nicht mehr zum Anmelden.', { title: 'Authenticator-App ausschalten?', ok: 'Ausschalten', danger: true }))) return;
+        if (!confirm('Zwei-Faktor-Anmeldung wirklich ausschalten? Dein Konto ist dann nur noch durch die normale Anmeldung geschützt.')) return;
         var d = await mfaCall('disable', cred); if (!d.ok) { msg(d.error || 'Fehlgeschlagen.', 'error'); return; }
-        mfaAskFor = ''; msg('Authenticator-App ist ausgeschaltet.', 'success'); mfaLoad();
+        mfaAskFor = ''; msg('Zwei-Faktor-Anmeldung ist ausgeschaltet.', 'success'); mfaLoad();
       }
     },
     mfaStart: async function () {
@@ -1990,145 +1693,6 @@
     mfaCopy: async function () { try { await navigator.clipboard.writeText(mfaCodes.join('\n')); msg('Kopiert.', 'success'); } catch (x) { msg('Kopieren nicht möglich. Markiere die Codes und kopiere sie von Hand.', 'warning'); } },
     mfaSave: function () {
       try { var a = document.createElement('a'); a.href = URL.createObjectURL(new Blob(['Rätslio Wiederherstellungscodes (jeder nur einmal gültig)\n\n' + mfaCodes.join('\n') + '\n'], { type: 'text/plain' })); a.download = 'raetslio-wiederherstellungscodes.txt'; document.body.appendChild(a); a.click(); a.remove(); setTimeout(function () { URL.revokeObjectURL(a.href); }, 2000); } catch (x) { msg('Speichern nicht möglich.', 'warning'); }
-    }
-  });
-
-  /* ---------- Anmeldung mit QR-Code (Funktion "twofa", supabase/qr_login.sql) ---------- */
-  var qrSt = null, qrCur = null, qrTimer = 0, qrBusy = false, qrCam = null;
-  var QR_ICON = '<svg class="icon-svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h2v2h-2zM18 18h2v2h-2zM18 14h2M14 18v2"/></svg>';
-  function qrScript(src, name) {
-    if (window[name]) return Promise.resolve();
-    return new Promise(function (ok, no) { var s = document.createElement('script'); s.src = src; s.onload = ok; s.onerror = function () { s.remove(); no(new Error(name)); }; document.head.appendChild(s); });
-  }
-  async function qrLoad() {
-    if (!user) return;
-    if (acctTab !== '') qrDrop();
-    if (!qrSt || qrSt.uid !== user.id) {
-      var id = user.id, r = await tfCall('qrstate'); if (!user || user.id !== id) return;
-      if (r.ok) qrSt = { uid: id, on: !!r.on, has2fa: !!r.has2fa }; else qrSt = null;
-    }
-    qrDraw();
-  }
-  function qrDraw() {
-    var m = $('acct-qrm');
-    if (m) m.innerHTML = '<span style="display:inline-flex;align-items:center;gap:8px;font-weight:600">' + QR_ICON + 'QR-Code</span><p class="muted-note">' +
-      (!qrSt ? 'Gerade nicht verfügbar.' : qrSt.on ? 'Aktiv. Oben in den Einstellungen kannst du einen QR-Code erzeugen und mit einem anderen Gerät scannen.' : 'Melde ein anderes Gerät an, indem du dort einen QR-Code von diesem Gerät scannst.') + '</p>' +
-      (qrSt ? '<button type="button" class="btn btn-sm" onclick="RSAUTH.qrToggle(' + !qrSt.on + ')">' + (qrSt.on ? 'Deaktivieren' : 'Aktivieren') + '</button>' : '');
-    var box = $('acct-qr'); if (!box) return;
-    var show = !!(user && qrSt && qrSt.on && acctTab === '');
-    box.hidden = !show;
-    if (!show) { box.innerHTML = ''; return; }
-    if (qrCur && box.querySelector('img')) return; /* laufenden Code nicht neu zeichnen */
-    box.innerHTML = '<div class="panel-subblock" style="text-align:center"><span class="label">Anderes Gerät anmelden</span>' +
-      '<button type="button" class="btn btn-primary" onclick="RSAUTH.qrNew()">QR-Code erzeugen</button></div>';
-  }
-  function qrDrop() {
-    clearInterval(qrTimer); qrTimer = 0;
-    var c = qrCur; qrCur = null; if (!c) return;
-    qrDraw(); /* „Erzeugen“-Knopf wiederherstellen */
-    tfCall('qrcancel', { id: c.id });
-  }
-  function qrEnd(text, kind) { clearInterval(qrTimer); qrTimer = 0; qrCur = null; qrDraw(); msg(text, kind); }
-  function qrLeft() { var s = Math.max(0, Math.ceil((qrCur.until - Date.now()) / 1000)); return Math.floor(s / 60) + ':' + ('0' + (s % 60)).slice(-2); }
-  function qrTick() {
-    var box = $('acct-qr'), c = qrCur; if (!c) return;
-    if (!box || !box.offsetParent || acctTab !== '') { qrDrop(); return; } /* Einstellungen verlassen: Code verfällt */
-    var t = $('acct-qr-time'); if (t) t.textContent = qrLeft();
-    if (Date.now() >= c.until) { qrEnd('Der QR-Code ist abgelaufen. Erzeuge einen neuen.', 'info'); return; }
-    if (++c.n % 2 || c.asking) return;
-    c.asking = true;
-    tfCall('qrstatus', { id: c.id }).then(function (r) {
-      c.asking = false; if (qrCur !== c || !r.ok) return;
-      if (r.status === 'used') qrEnd('Der QR-Code wurde gescannt. Das andere Gerät wird angemeldet.', 'success');
-      else if (r.status !== 'pending') qrEnd('Dieser QR-Code ist nicht mehr gültig.', 'info');
-    });
-  }
-  function qrStopCam() {
-    var c = qrCam; qrCam = null; if (!c) return;
-    cancelAnimationFrame(c.raf); if (c.stream) c.stream.getTracks().forEach(function (t) { t.stop(); }); c.el.remove();
-  }
-  async function qrRedeem(code) {
-    msg('Anmeldung läuft …', 'info');
-    var r = await tfCall('qrlogin', { code: code });
-    if (!r.ok || !r.tokens) { msg(r.error || 'Die Anmeldung ist fehlgeschlagen.', 'error'); return; }
-    try { localStorage.removeItem('rs_pw_email'); sessionStorage.removeItem('rs_no_autopk'); } catch (e) {}
-    markFresh();
-    var s = await tfApply(r.tokens);
-    if (!s) { msg('Die Anmeldung ist fehlgeschlagen. Bitte versuche es mit einem neuen QR-Code.', 'error'); return; }
-    loggedIn(s); msg('Angemeldet.', 'success'); sync();
-  }
-  window.addEventListener('pagehide', function () { qrDrop(); qrStopCam(); });
-  Object.assign(window.RSAUTH, {
-    qrToggle: async function (on) {
-      if (qrBusy) return; qrBusy = true;
-      try {
-        if (on && qrSt && qrSt.has2fa && !(await rsConfirm('Das bringt Sicherheitsrisiken mit sich: Bei der Anmeldung per QR-Code wird deine Zwei-Faktor-Anmeldung nicht abgefragt. Wer deinen QR-Code scannt, ist sofort in deinem Konto. Zeige ihn niemandem.', { title: 'Sicherheitshinweis', ok: 'Trotzdem aktivieren', danger: true }))) return;
-        if (on && !(await reauth('Zum Aktivieren der Anmeldung mit QR-Code brauchen wir noch einmal deine Bestätigung.'))) return;
-        var r = await tfCall('qrset', { on: on });
-        if (!r.ok) { if (on) reauthAt = 0; msg(r.error || 'Fehlgeschlagen.', 'error'); return; }
-        if (r.tokens) await tfApply(r.tokens);
-        if (!on) qrDrop();
-        if (qrSt) qrSt.on = !!r.on;
-        qrDraw(); msg(on ? 'Anmeldung mit QR-Code ist aktiviert.' : 'Anmeldung mit QR-Code ist ausgeschaltet.', 'success');
-      } finally { qrBusy = false; }
-    },
-    qrNew: async function () {
-      if (qrBusy) return; qrBusy = true;
-      try {
-        qrDrop(); msg('QR-Code wird erzeugt …', 'info');
-        try { await qrScript('/beta/js/vendor/qrcode.js', 'qrcode'); } catch (e) { msg('Der QR-Code konnte nicht geladen werden. Prüfe deine Verbindung.', 'error'); return; }
-        var r = await tfCall('qrcreate'); if (!r.ok) { msg(r.error || 'Fehlgeschlagen.', 'error'); return; }
-        if (r.tokens) await tfApply(r.tokens);
-        var box = $('acct-qr'); if (!box || !box.offsetParent || acctTab !== '') { tfCall('qrcancel', { id: r.id }); return; }
-        var q = window.qrcode(0, 'M'); q.addData('RSQR1:' + r.code); q.make();
-        qrCur = { id: r.id, until: Date.now() + r.ttl * 1000, n: 0 };
-        box.innerHTML = '<div class="panel-subblock" style="text-align:center"><span class="label">Anderes Gerät anmelden</span>' +
-          '<img src="' + q.createDataURL(6, 16) + '" alt="Einmaliger Anmelde-QR-Code" style="display:block;width:100%;max-width:240px;height:auto;margin:8px auto;border-radius:8px;image-rendering:pixelated">' +
-          '<p class="muted-note">Tippe auf dem anderen Gerät auf der Anmeldeseite auf „Mit QR-Code anmelden“ und scanne diesen Code. Gültig noch <b id="acct-qr-time">' + qrLeft() + '</b></p>' +
-          '<button type="button" class="btn btn-sm" onclick="RSAUTH.qrNew()">Neu erzeugen</button></div>';
-        msg(''); clearInterval(qrTimer); qrTimer = setInterval(qrTick, 1000);
-      } finally { qrBusy = false; }
-    },
-    qrScan: function () {
-      if (qrCam) return;
-      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) { msg('Dieses Gerät oder dieser Browser erlaubt keinen Kamerazugriff.', 'warning'); return; }
-      autoPkDone = true; /* keine Passkey-Abfrage während des Scannens */
-      var el = document.createElement('div'); el.id = 'rs-qrcam'; el.className = 'modal-backdrop rs-confirm'; el.setAttribute('data-open', 'true'); el.setAttribute('data-rs-confirm', '1'); el.setAttribute('role', 'dialog'); el.setAttribute('aria-modal', 'true'); el.style.zIndex = '1100';
-      el.innerHTML = '<div class="modal-card"><h2 class="section-title">Mit QR-Code anmelden</h2><p>Öffne auf deinem angemeldeten Gerät die Einstellungen und tippe oben auf „QR-Code erzeugen“. Aktiviere dann hier die Kamera und halte den Code ins Bild.</p>' +
-        '<div class="ls-cam" style="aspect-ratio:1;max-width:min(100%,45vh);flex:none" hidden><video muted playsinline></video></div>' +
-        '<div class="rs-confirm-actions"><button type="button" class="btn" data-a="no">Abbrechen</button><button type="button" class="btn btn-primary" data-a="go">Kamera aktivieren</button></div></div>';
-      document.body.appendChild(el);
-      var cam = qrCam = { el: el, raf: 0, stream: null }, v = el.querySelector('video'), box = el.querySelector('.ls-cam'), go = el.querySelector('[data-a="go"]'), cv = document.createElement('canvas'), last = 0;
-      el.querySelector('[data-a="no"]').onclick = qrStopCam;
-      go.onclick = function () {
-        go.disabled = true; go.textContent = 'Kamera wird gestartet …';
-        Promise.all([qrScript('/beta/js/vendor/jsQR.js', 'jsQR'), navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: 'environment' }, width: { ideal: 1280 } }, audio: false }).then(function (s) {
-          if (qrCam !== cam) s.getTracks().forEach(function (t) { t.stop(); }); else cam.stream = s;
-        })]).then(function () {
-          if (qrCam !== cam) return; box.hidden = false; go.style.display = 'none'; v.muted = true; v.srcObject = cam.stream;
-          return v.play().then(function () { cam.raf = requestAnimationFrame(loop); });
-        }).catch(function (e) {
-          if (qrCam !== cam) return;
-          if (cam.stream) { cam.stream.getTracks().forEach(function (t) { t.stop(); }); cam.stream = null; }
-          box.hidden = true; go.style.display = ''; go.disabled = false; go.textContent = 'Kamera aktivieren';
-          msg(e && e.name === 'NotAllowedError' ? 'Der Kamerazugriff wurde nicht erlaubt. Erlaube ihn in den Browser-Einstellungen.' : 'Die Kamera konnte nicht gestartet werden.', 'warning');
-        });
-      };
-      function loop(now) {
-        if (qrCam !== cam) return;
-        if (now - last > 120 && v.readyState >= 2 && v.videoWidth) {
-          last = now;
-          var sc = Math.min(1, 720 / v.videoWidth), w = Math.round(v.videoWidth * sc), h = Math.round(v.videoHeight * sc);
-          cv.width = w; cv.height = h; var cx = cv.getContext('2d', { willReadFrequently: true }); cx.drawImage(v, 0, 0, w, h);
-          var q = window.jsQR(cx.getImageData(0, 0, w, h).data, w, h, { inversionAttempts: 'dontInvert' });
-          if (q && q.data) {
-            var m = /^RSQR1:([0-9a-f]{64})$/.exec(q.data);
-            if (m) { qrStopCam(); qrRedeem(m[1]); return; }
-            msg('Das ist kein Rätslio-Anmeldecode.', 'warning');
-          }
-        }
-        cam.raf = requestAnimationFrame(loop);
-      }
     }
   });
   /* ---------- Start ---------- */
@@ -2158,33 +1722,20 @@
   if (configured && window.supabase) {
     try {
       sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY, { auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true, experimental: { passkey: true } } });
-      /* eigenes Abmelden merken, damit dafür kein „Du wurdest abgemeldet“ erscheint */
-      var selfOut = false, libSignOut = sb.auth.signOut.bind(sb.auth);
-      sb.auth.signOut = function (o) { selfOut = true; return libSignOut(o).finally(function () { setTimeout(function () { selfOut = false; }, 0); }); };
       sb.auth.onAuthStateChange(function (ev, session) {
-        dbg('Ereignis ' + ev + ' Sitzung=' + !!session);
         if (ev === 'SIGNED_IN' && otpGate) return; /* Passwort-Anmeldung läuft: erst nach Code-Prüfung entscheiden */
         if (ev === 'PASSWORD_RECOVERY') { try { if (!pwKind()) sessionStorage.setItem('rs_welcome', 'recovery'); } catch (e) {} if (!inviteShown) showPw(session); }
-        else if (ev === 'SIGNED_OUT') { if (user && !selfOut) signedOut(); else loggedIn(null); }
+        else if (ev === 'SIGNED_OUT') { loggedIn(null); }
         else if (ev === 'USER_UPDATED' && session && user) { user = session.user; setTimeout(mailDonePopup, 300); }
         else if (ev === 'SIGNED_IN' && needWelcome() && !inviteShown && session) { showPw(session); }
         else if (ev === 'SIGNED_IN' && enforcePw(session)) { }
         else if (ev === 'SIGNED_IN' && !user) { loggedIn(session); setTimeout(sync, 0); }
       });
       sb.auth.getSession().then(function (r) {
-        dbg('getSession Sitzung=' + !!(r.data && r.data.session) + (r.error ? ' Fehler=' + r.error.message : ''));
-        var out = false; try { out = sessionStorage.getItem('rs_logout') === '1'; if (!(r.data && r.data.session)) sessionStorage.removeItem('rs_logout'); } catch (e) {}
-        if (out && r.data && r.data.session) { /* /logout: nur dieses Gerät abmelden */
-          loggedIn(r.data.session);
-          setTimeout(function () {
-            try { sessionStorage.removeItem('rs_logout'); } catch (e) {}
-            RSAUTH.logout(true).finally(function () { location.replace('/beta/login/'); });
-          }, 400);
-        }
-        else if (r.data && r.data.session && enforcePw(r.data.session)) { }
+        if (r.data && r.data.session && enforcePw(r.data.session)) { }
         else if (r.data && r.data.session && needWelcome() && !inviteShown) { showPw(r.data.session); }
         else if (r.data && r.data.session) { loggedIn(r.data.session); setTimeout(sync, 400); }
-        else { loggedIn(null); showNoPw(); showGone(); showOut(); if (LINKERR && ON_LOGIN) { view = 'login'; render(); msg('Dieser Link ist abgelaufen oder wurde schon benutzt (manche E-Mail-Programme öffnen Links vorab). Bitte lass dir eine neue Einladung senden oder wähle „Passwort vergessen?“.', 'warning'); } else autoPasskey(); }
+        else { loggedIn(null); showNoPw(); showGone(); if (LINKERR && ON_LOGIN) { view = 'login'; render(); msg('Dieser Link ist abgelaufen oder wurde schon benutzt (manche E-Mail-Programme öffnen Links vorab). Bitte lass dir eine neue Einladung senden oder wähle „Passwort vergessen?“.', 'warning'); } else autoPasskey(); }
       });
     } catch (e) { sb = null; }
   }
@@ -2193,13 +1744,8 @@
     var hasTok = false; try { hasTok = !!localStorage.getItem('sb-dnhjzlnbuqmyqgjxxygx-auth-token'); } catch (e) {}
     if (hasTok && !ON_LOGIN) reveal(); else if (!ON_LOGIN) toLogin(); else { lockModal(); render(); }
   }
-  /* Von Hand geänderter #Bereich in den Einstellungen */
-  window.addEventListener('hashchange', function () {
-    if (!user || view !== 'login' || !onSettingsPath()) return;
-    var k = hashTab(); if (k !== acctTab) RSAUTH.tab(k);
-  });
   /* Kontobereich: Layout beim Wechsel zwischen Handy- und PC-Breite neu aufbauen */
-  (function () { try { var mq = window.matchMedia('(min-width: 99999px)'), f = function () { if (user && document.body.classList.contains('rs-konto') && view === 'login') render(); }; if (mq.addEventListener) mq.addEventListener('change', f); else if (mq.addListener) mq.addListener(f); } catch (e) {} })();
+  (function () { try { var mq = window.matchMedia('(min-width: 760px)'), f = function () { if (user && document.body.classList.contains('rs-konto') && view === 'login') render(); }; if (mq.addEventListener) mq.addEventListener('change', f); else if (mq.addListener) mq.addListener(f); } catch (e) {} })();
 })();
 /* Maskottchen antippen: Login-Maskottchen hüpft 1x, die oberen Maskottchen hüpfen 1x (pro Tippen) */
 (function () {
@@ -2244,10 +1790,6 @@
     });
     setTimeout(function () { undo.forEach(function (u) { u(); }); busy = false; }, 4800);
   }
-  /* Für common.js: Lösungs-Meldungen nicht als Hinweis oben zeigen, sondern unter dem Maskottchen lassen */
-  window.rsIsSolvedMsg = function (el) { return el.classList.contains('success') && RE.test(el.textContent || '') && Date.now() - lastIn < 4000 && !!vis() && shown(el); };
-  /* Nur Meldungen der gerade sichtbaren Rätselseite zählen (nicht die ausgeblendeter Rätselarten) */
-  function shown(el) { return !!(el && el.offsetParent !== null && !el.classList.contains('rs-toast')); }
   function vis() { var a = document.querySelectorAll('.rs-mascot-top'); for (var i = 0; i < a.length; i++) if (a[i].offsetParent) return a[i]; return null; }
   function moveMsg(b) {
     var top = vis(); if (!top || b._rsMark) return;
@@ -2260,13 +1802,10 @@
     var b = el && el.closest && el.closest('.feedback-banner'); if (!b) return;
     var ok = b.classList.contains('success') && !b.classList.contains('hidden') && RE.test(b.textContent || '');
     if (!ok) { b._rsSolved = false; unmoveMsg(b); return; }
-    if (!shown(b)) { /* alte Meldung einer ausgeblendeten Rätselart: nicht feiern, nicht verschieben, still ausblenden */
-      if (!b.classList.contains('rs-toast') && !b._rsMark) b.classList.add('hidden'); return; }
     var now = Date.now(), fresh = now - lastIn < 4000;
     if (b._rsSolved && !(fresh && now - (b._rsAt || 0) > 1500)) return; /* gleiche Meldung erneut nach neuer Eingabe: nochmal feiern */
     b._rsSolved = true; b._rsAt = now;
-    if (fresh) { celebrate(); /* Ausnahme: Lösungs-Meldung sitzt unter dem feiernden Maskottchen (Seite scrollt hoch) und verschwindet nach 10 s */
-      moveMsg(b); clearTimeout(b._rsH); b._rsH = setTimeout(function () { b.classList.add('hidden'); unmoveMsg(b); }, 10000); }
+    if (fresh) { celebrate(); if (b._rsMark) { var tp = vis(); try { window.scrollTo({ top: 0, behavior: 'smooth' }); if (tp) tp.scrollIntoView({ behavior: 'smooth', block: 'center' }); } catch (e) {} } else moveMsg(b); }
   }
   new MutationObserver(function (ms) { ms.forEach(function (m) { scan(m.target.nodeType === 3 ? m.target.parentNode : m.target); }); })
     .observe(document.documentElement, { subtree: true, childList: true, characterData: true, attributes: true, attributeFilter: ['class'] });

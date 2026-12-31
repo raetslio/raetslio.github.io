@@ -3,8 +3,7 @@
    Eine einzige Textquelle für die Anzeige im Spiel und für den Druck.
    ====================================================================== */
 
-/* forPrint: auf dem Arbeitsblatt ohne die Bedienung am Bildschirm */
-function getSudokuRules(size, subR, subC, forPrint) {
+function getSudokuRules(size, subR, subC) {
   var hasBoxes = subR > 1 && subC > 1;
   var rules = [
     `Ziel: Fülle jedes leere Feld mit einer Zahl von 1 bis ${size}. Die vorgegebenen Zahlen bleiben stehen.`,
@@ -15,11 +14,11 @@ function getSudokuRules(size, subR, subC, forPrint) {
   } else {
     rules.push(`Hier gibt es keine Blöcke, nur Zeilen und Spalten zählen (${size} lässt sich nicht in gleich große Blöcke teilen).`);
   }
-  if (!forPrint) rules.push('Bedienung: Tippe ein Feld an und wähle dann die Zahl im Zahlenfeld. Am Computer kannst du die Zahl auch tippen und mit den Pfeiltasten das Feld wechseln.');
+  rules.push('Bedienung: Tippe ein Feld an und wähle dann die Zahl im Zahlenfeld. Am Computer kannst du die Zahl auch tippen und mit den Pfeiltasten das Feld wechseln.');
   return rules;
 }
 
-function getWsRules(size, umlautDirect, dirs, forPrint) {
+function getWsRules(size, umlautDirect, dirs) {
   var dirNames = [];
   if (dirs.h) dirNames.push('waagerecht');
   if (dirs.v) dirNames.push('senkrecht');
@@ -32,6 +31,6 @@ function getWsRules(size, umlautDirect, dirs, forPrint) {
   return [
     `Ziel: Finde alle Wörter aus der Liste im ${size}×${size}-Buchstabengitter.`,
     `Die Wörter laufen ${dirText}${dirs.r ? ' und können auch rückwärts geschrieben sein' : ' und sind immer von vorn nach hinten lesbar'}.`,
-    forPrint ? `Markiere jedes gefundene Wort im Gitter und streiche es in der Liste durch. ${umlautText}` : `Bedienung: Tippe den ersten Buchstaben eines Wortes an und danach den letzten Buchstaben. Das Wort wird dann markiert und in der Liste durchgestrichen. ${umlautText}`
+    `Bedienung: Tippe den ersten Buchstaben eines Wortes an und danach den letzten Buchstaben. Das Wort wird dann markiert und in der Liste durchgestrichen. ${umlautText}`
   ];
 }

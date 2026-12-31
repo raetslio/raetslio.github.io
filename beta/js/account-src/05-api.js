@@ -62,30 +62,23 @@
         if (stage === 'pw') h += field('rs-ra-pw', 'Passwort', 'password', 'current-password');
         else if (stage === 'mfa') h += field('rs-ra-mfa', 'Code aus der Authenticator-App', 'text', 'one-time-code');
         else if (stage === 'send') h += '<p class="muted-note">Wir senden einen Code an ' + esc(user.email) + '.</p>';
-        else if (stage === 'tfsend') h += '<p class="muted-note">Wir senden einen Code an ' + esc(tfTo) + '.</p>';
-        else if (stage === 'tfcode') h += field('rs-ra-tf', 'Code aus der E-Mail', 'text', 'one-time-code');
         else h += field('rs-ra-code', 'Code aus der E-Mail', 'text', 'one-time-code');
-        if (capOn() && stage !== 'code' && stage !== 'mfa' && stage !== 'tfsend' && stage !== 'tfcode') h += '<div id="rs-ra-cap" style="display:flex;justify-content:center;min-height:65px;margin:4px 0"></div>';
-        h += '<div class="rs-confirm-actions"><button type="button" class="btn" id="rs-ra-no">Abbrechen</button><button type="button" class="btn btn-primary" id="rs-ra-ok">' + (stage === 'send' || stage === 'tfsend' ? 'Code senden' : 'Bestätigen') + '</button></div>';
+        if (capOn() && stage !== 'code' && stage !== 'mfa') h += '<div id="rs-ra-cap" style="display:flex;justify-content:center;min-height:65px;margin:4px 0"></div>';
+        h += '<div class="rs-confirm-actions"><button type="button" class="btn" id="rs-ra-no">Abbrechen</button><button type="button" class="btn btn-primary" id="rs-ra-ok">' + (stage === 'send' ? 'Code senden' : 'Bestätigen') + '</button></div>';
         card.innerHTML = h; capDraw(); $('rs-ra-no').onclick = function () { end(false); }; $('rs-ra-ok').onclick = go;
         var f = card.querySelector('input'); if (f) f.focus();
       }
-      var mfaFid = '', tfTo = '';
+      var mfaFid = '';
       /* Mit Zwei-Faktor: Die Bestätigung per Passwort/Code startet eine neue Sitzung auf Stufe 1 – Passwort ändern verlangt aber Stufe 2. */
       async function mfaStep() {
         var a; try { a = await sb.auth.mfa.getAuthenticatorAssuranceLevel(); } catch (x) { return false; }
         var d = a && a.data; if (!d || d.nextLevel !== 'aal2' || d.currentLevel === 'aal2') return false;
-        var f = await mfaFactors();
-        if (!f.ver) { /* kein eigener Authenticator: Code per E-Mail (Zweitfaktor "E-Mail") */
-          var ts = await tfCall('state'); if (ts.ok && ts.tokens) await tfApply(ts.tokens);
-          if (!ts.ok || !ts.email) return false;
-          stage = 'tfsend'; tfTo = ts.to || ''; draw(); note('Bitte bestätige noch mit einem Code per E-Mail.', 'info'); return true;
-        }
+        var f = await mfaFactors(); if (!f.ver) return false;
         mfaFid = f.ver.id; stage = 'mfa'; draw(); note('Bitte gib noch den Code aus deiner Authenticator-App ein.', 'info'); return true;
       }
       async function go() {
         if (busy) return;
-        if (stage !== 'code' && stage !== 'mfa' && stage !== 'tfsend' && stage !== 'tfcode' && capOn() && !capT) { note('Bitte bestätige zuerst das Captcha.', 'warning'); return; }
+        if (stage !== 'code' && stage !== 'mfa' && capOn() && !capT) { note('Bitte bestätige zuerst das Captcha.', 'warning'); return; }
         var o = capOn() ? { captchaToken: capT } : {}; busy = true;
         try {
           if (stage === 'pw') {
@@ -100,15 +93,6 @@
             var s = await sb.auth.signInWithOtp({ email: user.email, options: Object.assign({ shouldCreateUser: false }, o) });
             if (s.error) { note(err(s.error), 'error'); capReset2(); return; }
             stage = 'code'; draw(); note('Wir haben einen Code an ' + user.email + ' geschickt.', 'success');
-          } else if (stage === 'tfsend') {
-            note('Code wird gesendet …', 'info'); var tr = await tfCall('mailsend');
-            if (!tr.ok) { note(tr.error || 'Fehlgeschlagen.', 'error'); return; }
-            stage = 'tfcode'; draw(); note('Wir haben einen Code an ' + (tr.to || tfTo) + ' geschickt.', 'success');
-          } else if (stage === 'tfcode') {
-            var tc = ($('rs-ra-tf').value || '').replace(/\s/g, ''); if (!tc) { note('Bitte den Code aus der E-Mail eingeben.', 'warning'); return; }
-            var tv = await tfCall('mailverify', { code: tc }); if (!tv.ok || !tv.tokens) { note(tv.error || 'Der Code stimmt nicht.', 'error'); return; }
-            if (!(await tfApply(tv.tokens))) { note('Die Sitzung konnte nicht übernommen werden.', 'error'); return; }
-            end(true);
           } else if (stage === 'mfa') {
             var mc = ($('rs-ra-mfa').value || '').replace(/\s/g, ''); if (!mc) { note('Bitte den Code aus deiner Authenticator-App eingeben.', 'warning'); return; }
             var mv = await sb.auth.mfa.challengeAndVerify({ factorId: mfaFid, code: mc });
@@ -128,18 +112,7 @@
   }
 
   /* ---------- Öffentliche API ---------- */
-  /* Knopf „Beta-Version“ (Einstellungen → Version) */
-  window.rsBetaTap = async function (btn) {
-    if (location.pathname.indexOf('/beta/') === 0) return rsTopToast('Du nutzt gerade die Beta-Version');
-    if (btn) btn.disabled = true;
-    var d = null;
-    try { d = (await sb.functions.invoke('beta', { body: { action: 'tester_status' } })).data; } catch (e) {}
-    if (btn) btn.disabled = false;
-    if (d && d.ok && d.tester) return rsTopToast('Du kannst bereits die Beta-Version nutzen, tippe ', 'success', { href: '/beta/', text: 'hier', after: ', um zur Beta-Seite zu kommen' });
-    location.href = '/beta/getbeta/';
-  };
   window.RSAUTH = {
-    rpc: function (name, args) { return sb ? sb.rpc(name, args) : Promise.reject(new Error('offline')); },
     invoke: function (name, body) { return sb ? sb.functions.invoke(name, { body: body }) : Promise.reject(new Error('offline')); },
     open: function () {
       var m = $('acct-modal'); if (!m) return;
@@ -160,8 +133,12 @@
       try { r = await sb.auth.signInWithPassword({ email: e, password: p, options: capOpt() }); } finally { otpGate = false; }
       if (r.error) { capReset(); if (r.error.code === 'invalid_credentials' || /invalid login/i.test(r.error.message || '')) await lockFail(e); msg(err(r.error), 'error'); return; }
       lockClear(e);
-      try { localStorage.setItem('rs_pw_email', e.toLowerCase()); } catch (x) {}
-      /* Zweiter Faktor (Authenticator, E-Mail-Code, anderes Gerät) folgt in loggedIn -> mfaCheck (05c-mfa.js) und wird vom Server erzwungen */
+      var umd = (r.data && r.data.user && r.data.user.user_metadata) || {};
+      if (umd.otp_required) {
+        /* Passwort stimmt, aber der Code per E-Mail fehlt noch: Sitzung sofort wieder beenden */
+        try { await sb.auth.signOut({ scope: 'local' }); } catch (x) {}
+        otpEmail = e; otpStage = 'send'; capReset(); view = 'otp'; render(); msg('Passwort richtig. Jetzt noch den Code aus der E-Mail eingeben.', 'info'); return;
+      }
       markFresh(); loggedIn(r.data.session); msg('Angemeldet.', 'success'); sync();
     },
     register: async function () {
@@ -169,11 +146,12 @@
       if (capNeed()) return;
       if (await pwBad(p)) return;
       msg('Konto wird erstellt …', 'info');
-      var r = await sb.auth.signUp({ email: e, password: p, options: Object.assign({ emailRedirectTo: location.origin + location.pathname }, capOpt()) });
+      var nOff = !!($('acct-news-off') && $('acct-news-off').checked);
+      var r = await sb.auth.signUp({ email: e, password: p, options: Object.assign({ emailRedirectTo: location.origin + location.pathname, data: { news_optout: nOff, news_asked: true } }, capOpt()) });
       if (r.error) { capReset(); msg(err(r.error), 'error'); return; }
-      try { localStorage.setItem('rs_prof_new', e.toLowerCase()); } catch (x) {} /* danach Profil abfragen */
+      try { localStorage.setItem('rs_pk_new', e.toLowerCase()); localStorage.setItem('rs_prof_new', e.toLowerCase()); } catch (x) {} /* danach Profil und Passkey vorschlagen */
       if (r.data.session) { markFresh(); loggedIn(r.data.session); sync(); }
-      else { view = 'login'; render(); msg('Fast geschafft: Wir haben dir eine Bestätigungsmail geschickt. Klicke auf den Link darin.', 'success'); }
+      else { view = 'login'; render(); msg('Fast geschafft: Wir haben dir eine Bestätigungsmail geschickt. Klicke auf den Link darin. Danach schlagen wir dir vor, einen Passkey einzurichten.', 'success'); }
     },
     forgot: async function () {
       var e = val('acct-email').trim(); if (!e) { msg('Bitte deine E-Mail-Adresse eingeben.', 'warning'); return; }
@@ -191,7 +169,7 @@
       var r = await sb.auth.updateUser({ password: a, data: { pw_set: true } });
       if (r.error) { msg(err(r.error), 'error'); return; }
       var wasWelcome = welcome; welcome = false; clearWelcome();
-      view = 'login'; render(); msg(wasWelcome ? 'Passwort gespeichert. Willkommen bei Rätslio? – du bist angemeldet.' : 'Passwort geändert. Du bist angemeldet.', 'success'); sync(); if (ON_LOGIN) { try { if (wasWelcome && user && user.email) localStorage.setItem('rs_prof_new', user.email.toLowerCase()); } catch (x) {} setTimeout(toApp, 900); return; } try { if (wasWelcome && user && user.email) localStorage.setItem('rs_prof_new', user.email.toLowerCase()); } catch (x) {} setTimeout(checkProf, 1000); setTimeout(checkImport, 2000);
+      view = 'login'; render(); msg(wasWelcome ? 'Passwort gespeichert. Willkommen bei Rätslio? – du bist angemeldet.' : 'Passwort geändert. Du bist angemeldet.', 'success'); sync(); if (ON_LOGIN) { try { if (wasWelcome && user && user.email) localStorage.setItem('rs_prof_new', user.email.toLowerCase()); } catch (x) {} setTimeout(toApp, 900); return; } try { if (wasWelcome && user && user.email) localStorage.setItem('rs_prof_new', user.email.toLowerCase()); } catch (x) {} setTimeout(checkProf, 1000); setTimeout(checkPk, 1200); setTimeout(checkImport, 2000);
     },
     changePassword: async function () {
       var a = val('acct-pw1'); var pr = pwRule(a); if (pr) { msg(pr, 'warning'); return; }
@@ -212,7 +190,7 @@
       try { c = await sb.auth.signInWithPassword({ email: user.email, password: pw, options: capOpt() }); } catch (x) { c = { error: x }; } finally { otpGate = false; }
       capReset();
       if (c.error) { msg(err(c.error), 'error'); return; }
-      mailNew = e; mailStage = 'send'; secOpen.sec = true; if (!cardKey) acctTab = 'm_pw'; render(); msg('');
+      mailNew = e; mailStage = 'send'; secOpen.sec = true; acctTab = 'm_pw'; render(); msg('');
       if (!capOn()) RSAUTH.mailSendCode();
     },
     mailSendCode: async function () {
@@ -239,8 +217,8 @@
     mailRestart: function () { try { localStorage.removeItem('rs_mail_pending'); } catch (x) {} if (user) user.new_email = ''; mailStage = 'form'; msg(''); render(); },
     mailNoticeClose: function () { try { localStorage.removeItem('rs_mail_notice'); } catch (x) {} render(); },
     secToggle: function (k, o) { secOpen[k] = !!o; },
-    tab: function (k) { acctTab = k; try { window.scrollTo({ top: 0, left: 0, behavior: 'instant' }); } catch (e) { try { window.scrollTo(0, 0); } catch (e2) {} } render(); tabUrl(); if (k === 'support' && window.rsHilfeTab) window.rsHilfeTab('chat'); },
-    tabReset: function () { acctTab = ''; hashPending = hashTab(); },
+    tab: function (k) { var was = acctTab; acctTab = k; render(); try { window.scrollTo(0, 0); } catch (e) {} try { var el = document.querySelector(k ? '.acct-layout .acct-pane' : '.acct-layout .acct-nav'); if (el && was !== k && !(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) && !document.documentElement.classList.contains('rs-calm')) { el.classList.add(k ? 'rs-slide-in' : 'rs-slide-back'); setTimeout(function () { el.classList.remove('rs-slide-in', 'rs-slide-back'); }, 400); } } catch (e) {} },
+    tabReset: function () { acctTab = ''; },
     supportSend: async function () {
       var b = $('acct-sup-send'), tx = $('acct-sup-text'), tp = $('acct-sup-topic'), out = $('acct-sup-msg'); if (!b || !tx) return;
       var say = function (t, k) { if (out) { out.textContent = t || ''; out.className = 'feedback-banner ' + (k || 'info') + (t ? '' : ' hidden'); } };
@@ -253,8 +231,6 @@
     setFav: function (v) { if (window.rsFav) rsFav.set(v); },
     setFont: function (v) { if (window.rsViewPrefs && rsViewPrefs.setFont) rsViewPrefs.setFont(v); },
     setNum: function (v) { if (window.rsNumSet) rsNumSet(v); },
-    motionReady: function () { try { render(); } catch (e) {} },
-    setMotion: function (el) { if (!window.rsMotion) return; var want = !!el.checked; rsMotion.set(want, function (ok) { el.checked = want ? !!ok : false; try { window.RSAUTH.motionReady(); } catch (e) {} }); },
     setView: function (k, on) { if (window.rsViewPrefs) window.rsViewPrefs.set(k, !!on); },
     setAccentCustom: function (hex, done) {
       if (typeof applyAccent !== 'function' || !/^#[0-9a-fA-F]{6}$/.test(hex)) return;
@@ -265,34 +241,6 @@
     /* Support-Nachricht senden (für die Seite /support/). Gibt { ok, kind, text } zurück, zeigt selbst nichts an. */
     remCall: async function (action, body) {
       try { var r = await sb.functions.invoke('user-push', { body: Object.assign({ action: action }, body || {}) }); if (r.error) return { ok: false, error: 'Keine Verbindung zum Server.' }; return r.data || { ok: false }; } catch (e) { return { ok: false, error: 'Keine Verbindung zum Server.' }; }
-    },
-    isLoggedIn: function () { return !!user; },
-    cardRender: function (key, box) { cardKey = key; cardBox = box; msg(''); render(); },
-    /* Andere offene Karte wird benutzt: nur nachladen, was leer ist; Eingaben bleiben stehen */
-    cardFocus: function (key, box) {
-      cardKey = key; cardBox = box;
-      var cap = $('acct-captcha'); if (cap) { cap.innerHTML = ''; capInit(); }
-      if (Array.prototype.some.call(box.querySelectorAll('div[id]'), function (d) { return d !== cap && !d.firstChild; })) { loadPasskeys(); atoLoad(); mfaLoad(); qrLoad(); if (key === 'erinnerung' && window.RSREM) RSREM.mount(); }
-    },
-    cardEnd: function () { cardKey = ''; cardBox = null; },
-    reauthFor: function (t) { reauthAt = 0; return reauth(t); },
-    kaPick: function (i) { kaSel = i; msg(''); render(); },
-    kaBack: function () { kaSel = -1; msg(''); render(); },
-    kaOther: function () { kaSkip = true; kaSel = -1; kaEdit = false; msg(''); render(); },
-    kaShow: function () { kaSkip = false; kaSel = -1; view = 'login'; msg(''); render(); },
-    kaEditTog: function () { kaEdit = !kaEdit; render(); },
-    kaRow: function (i) { var el = $('rs-ka-r' + i), was = el && el.classList.contains('rs-ka-open'); Array.prototype.slice.call(document.querySelectorAll('.rs-ka-open')).forEach(function (x) { x.classList.remove('rs-ka-open'); }); if (el && !was) el.classList.add('rs-ka-open'); },
-    kaDel: function (i) {
-      var el = $('rs-ka-r' + i); if (el) { el.style.maxHeight = '0'; el.style.opacity = '0'; }
-      setTimeout(function () { var l = kaGet(); l.splice(i, 1); kaSet(l); if (!l.length) { kaEdit = false; kaSkip = false; } render(); }, 290);
-    },
-    kaForgot: function () { var a = kaGet()[kaSel], e = a ? a.e : ''; view = 'forgot'; msg(''); render(); var f = $('acct-email'); if (f) f.value = e; },
-    chatPost: async function (messages) {
-      try {
-        var r = await sb.functions.invoke('beta-support-chat', { body: { messages: messages } });
-        if (r.error) { var st = r.error.context && r.error.context.status; return { ok: false, error: st === 404 ? 'Der KI-Support ist noch nicht eingerichtet. Du kannst dem Support direkt schreiben.' : 'Der KI-Support ist gerade nicht erreichbar. Bitte versuche es später erneut.' }; }
-        return r.data || { ok: false, error: 'Keine Antwort erhalten.' };
-      } catch (e) { return { ok: false, error: 'Der KI-Support ist gerade nicht erreichbar. Bitte versuche es später erneut.' }; }
     },
     supportPost: async function (topic, message, page, extra) {
       var m = String(message || '').trim(), t = topic || 'question', em = '';
@@ -321,26 +269,14 @@
         msg('Einladung an ' + e + ' wurde gesendet.', 'success');
       } catch (x) { msg('Keine Verbindung zum Server.', 'error'); }
     },
-    logout: async function (quiet) { /* quiet: Aufruf über /logout, ohne jede Rückfrage */
-      if (quiet !== true && !(await rsConfirm('Möchtest du dich wirklich abmelden?', { title: 'Abmelden?', ok: 'Abmelden', danger: true }))) return;
-      try { if (location.pathname.indexOf('/beta/') === 0) localStorage.setItem('rs_beta_ok', String(Date.now())); } catch (e) {} /* Beta: Abmelden zum Testen der Anmeldeseite bleibt 12 Stunden erlaubt */
+    logout: async function () {
+      if (!(await rsConfirm('Möchtest du dich wirklich abmelden?', { title: 'Abmelden?', ok: 'Abmelden', danger: true }))) return;
       clearTimeout(pushTimer); if (user) await sync();
       try { if (user) localStorage.removeItem(HK + '_' + user.id); } catch (e) {}
-      try {
-        var pe = (localStorage.getItem('rs_pw_email') || ''), ue = user && user.email ? user.email.toLowerCase() : '';
-        if (user && ue && pe === ue) {
-          var md = user.user_metadata || {}, nm = md.display_name || md.full_name || md.name || ue.split('@')[0], kl = kaGet(), ix = -1;
-          kl.forEach(function (x, j) { if (x.e.toLowerCase() === ue) ix = j; });
-          var pic = avatarUrl(); if (ix >= 0) { kl[ix].n = nm; if (pic) kl[ix].p = pic; else delete kl[ix].p; kaSet(kl); }
-        }
-        localStorage.removeItem('rs_pw_email');
-      } catch (e) {}
-      kaSkip = false; kaSel = -1; kaEdit = false;
-      noAutoPk(); await sb.auth.signOut({ scope: 'local' }); loggedIn(null); view = 'login'; render(); msg('Abgemeldet.', 'info');
+      noAutoPk(); await sb.auth.signOut(); loggedIn(null); view = 'login'; render(); msg('Abgemeldet.', 'info');
     },
     logoutAll: async function () {
       if (!(await rsConfirm('Du wirst auf allen Geräten abgemeldet, auch auf diesem. Danach musst du dich überall neu anmelden.', { title: 'Auf allen Geräten abmelden', ok: 'Überall abmelden', danger: true }))) return;
-      try { if (location.pathname.indexOf('/beta/') === 0) localStorage.setItem('rs_beta_ok', String(Date.now())); } catch (e) {} /* Beta: Abmelden zum Testen der Anmeldeseite bleibt 12 Stunden erlaubt */
       clearTimeout(pushTimer); if (user) await sync();
       try { if (user) localStorage.removeItem(HK + '_' + user.id); } catch (e) {}
       noAutoPk(); var r = await sb.auth.signOut({ scope: 'global' });
@@ -367,7 +303,6 @@
       noAutoPk(); await sb.auth.signOut().catch(function () {}); loggedIn(null); view = 'login'; render(); msg('Dein Konto wurde gelöscht. Wir haben dir eine Mail geschickt.', 'success');
     },
     google: async function () {
-      try { localStorage.removeItem('rs_pw_email'); } catch (x) {}
       msg('Weiterleitung zu Google …', 'info'); markFresh(); try { sessionStorage.setItem('rs_oauth_prov', 'google'); } catch (e) {}
       var r = await sb.auth.signInWithOAuth({ provider: 'google', options: { redirectTo: location.origin + location.pathname } });
       if (r.error) { try { sessionStorage.removeItem('rs_fresh_login'); } catch (e) {} msg(err(r.error), 'error'); }
@@ -399,7 +334,6 @@
       render(); msg(provName(prov) + ' wurde getrennt.', 'success');
     },
     passkeyLogin: async function (auto) {
-      try { localStorage.removeItem('rs_pw_email'); } catch (x) {}
       /* auto === true: automatischer Versuch beim Öffnen der Anmeldeseite (erst wenn das Captcha gelöst ist, bei Abbruch ohne Fehlermeldung) */
       if (auto === true) { if (capOn() && !capToken) return; } else if (capNeed()) return;
       msg('Passkey wird abgefragt …', 'info');
@@ -425,7 +359,7 @@
       markFresh(); view = 'login'; loggedIn(r.data.session); msg('Angemeldet.', 'success'); sync();
     },
     otpAgain: function () { otpStage = 'send'; msg(''); render(); },
-    otpCancel: function () { try { localStorage.removeItem('rs_pw_email'); } catch (x) {} otpEmail = ''; view = 'login'; msg(''); render(); },
+    otpCancel: function () { otpEmail = ''; view = 'login'; msg(''); render(); },
     otpToggle: async function (on) {
       var r = await sb.auth.updateUser({ data: { otp_required: !!on } });
       if (r.error) { msg(err(r.error), 'error'); var cb = $('acct-otp-req'); if (cb) cb.checked = !on; return; }
@@ -456,17 +390,22 @@
     profSkip: function () {
       try { localStorage.removeItem('rs_prof_new'); } catch (e) {} profDraft = ''; view = 'login'; msg('');
       try { sb.auth.updateUser({ data: { prof_done: true } }).catch(function () {}); } catch (e) {}
-      if (!ON_KONTO) { RSAUTH.close(); render(); } else render();
+      var willPk = false; try { willPk = !!pkNewMail() && pkNewMail() === String((user && user.email) || '').toLowerCase() && pkOk(); } catch (e) {}
+      if (willPk) { render(); setTimeout(checkPk, 200); } else if (!ON_KONTO) { RSAUTH.close(); render(); } else render();
     },
+    passkeySkip: function () { try { localStorage.removeItem('rs_pk_new'); } catch (e) {} view = 'login'; render(); msg('Du kannst den Passkey jederzeit unter „Einstellungen“ einrichten.', 'info'); setTimeout(checkImport, 600); },
     passkeyAdd: async function () {
       msg('Passkey wird eingerichtet …', 'info');
       var r; try { r = await sb.auth.registerPasskey(); } catch (x) { r = { error: x }; }
       if (!r || r.error) { msg(pkErr(r && r.error), 'error'); return; }
+      try { localStorage.removeItem('rs_pk_new'); } catch (e) {}
       pkMark(true);
+      var wasSetup = view === 'pksetup'; if (wasSetup) { view = 'login'; render(); }
       msg('Eingerichtet. Du kannst dich auf diesem Gerät jetzt mit deinem Passkey anmelden.', 'success'); loadPasskeys();
+      if (wasSetup) setTimeout(checkImport, 1500);
     },
     passkeyRename: async function (id) {
-      var n = await rsPrompt('Neuer Name für diesen Zugang (z. B. „iPhone“):', { title: 'Zugang umbenennen', ok: 'Speichern' }); if (n === null) return;
+      var n = prompt('Neuer Name für diesen Zugang (z. B. „iPhone“):', ''); if (n === null) return;
       n = n.trim().slice(0, 120); if (!n) return;
       var r; try { r = await sb.auth.passkey.update({ passkeyId: id, friendlyName: n }); } catch (x) { r = { error: x }; }
       if (r && r.error) { msg(pkErr(r.error), 'error'); return; }
@@ -480,17 +419,9 @@
       msg('Zugang gelöscht.', 'success'); loadPasskeys();
     },
     github: async function () {
-      try { localStorage.removeItem('rs_pw_email'); } catch (x) {}
       msg('Weiterleitung zu GitHub …', 'info'); markFresh(); try { sessionStorage.setItem('rs_oauth_prov', 'github'); } catch (e) {}
       var r = await sb.auth.signInWithOAuth({ provider: 'github', options: { redirectTo: location.origin + location.pathname } });
       if (r.error) { try { sessionStorage.removeItem('rs_fresh_login'); } catch (e) {} msg(err(r.error), 'error'); }
-    },
-    claude: async function () {
-      if (!claudeOn()) return;
-      try { localStorage.removeItem('rs_pw_email'); } catch (x) {}
-      msg('Weiterleitung zu Claude …', 'info'); markFresh(); try { sessionStorage.setItem('rs_oauth_prov', 'custom:claude'); } catch (e) {}
-      var r = await sb.auth.signInWithOAuth({ provider: 'custom:claude', options: { redirectTo: location.origin + location.pathname } });
-      if (r.error) { try { sessionStorage.removeItem('rs_fresh_login'); sessionStorage.removeItem('rs_oauth_prov'); } catch (e) {} msg(err(r.error), 'error'); }
     },
     saveName: async function () {
       var n = val('acct-name').trim().replace(/\s+/g, ' ').slice(0, 40);

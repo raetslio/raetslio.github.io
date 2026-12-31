@@ -53,6 +53,8 @@
   function guestSnap() { return parseJ(localStorage.getItem(NS_PRE + 'guest')); }
   function guestSummary() { var g = guestSnap(); if (!g) return null; var sm = summarize(g); return (sm.nH || sm.nV || sm.nS) ? { snap: g, sm: sm } : null; }
   function checkImport() { /* Konto ist Pflicht: keine Nachfrage mehr zur Übernahme von Gerätedaten */ }
+  /* Konto nur mit Passkey: nach der E-Mail-Bestätigung gleich den Passkey einrichten lassen */
+  function pkNewMail() { try { return localStorage.getItem('rs_pk_new') || ''; } catch (e) { return ''; } }
   /* Nach dem Erstellen eines Kontos: Name und Profilbild abfragen (optional) */
   function profNewMail() { try { return localStorage.getItem('rs_prof_new') || ''; } catch (e) { return ''; } }
   function checkProf() {
@@ -67,6 +69,13 @@
     if (profNewMail() !== String(user.email || '').toLowerCase()) return;
     if (view === 'recovery' || view === 'import' || needWelcome()) return;
     view = 'profsetup'; RSAUTH.open();
+  }
+  function checkPk() {
+    if (!user || switching || !pkNewMail()) return;
+    if (pkNewMail() !== String(user.email || '').toLowerCase()) return;
+    if (view === 'recovery' || view === 'import' || view === 'profsetup' || needWelcome()) return; /* nie ein anderes Fenster verdrängen */
+    if (!pkOk()) { try { localStorage.removeItem('rs_pk_new'); } catch (e) {} return; }
+    view = 'pksetup'; RSAUTH.open();
   }
   function themeBlock() {
     var cur = (window.appState && appState.theme) || 'system';
@@ -126,17 +135,69 @@
     function o(v, t) { return '<option value="' + v + '"' + (f === v ? ' selected' : '') + '>' + t + '</option>'; }
     return '<div class="panel-subblock"><span class="label">Schrift</span><select class="select-control" aria-label="Schrift" onchange="RSAUTH.setFont(this.value)">' + o('sans', 'Rätslio Sans (Standard)') + o('classic', 'Outfit und Hanken Grotesk') + '</select><p class="muted-note">Nur die gewählte Schrift wird geladen. Gilt nur auf diesem Gerät.</p></div>';
   }
-  /* Startbildschirm-Icon: immer dasselbe (kein Auswahl-Menü mehr). Rätslio-Blau mit dezentem Raster, weißem Zeichen und orangem Pünktchen: iOS dunkelt es im Dunkelmodus selbst ab. Gilt für neu hinzugefügte Web-Apps. */
-  function hiApply() {
+  var HI = { 'punktchen-blau': 'Pünktchen', 'logo-dunkel': 'Logo' };
+  var HIG = [['', ['punktchen-blau', 'logo-dunkel']]];
+  var HILEG = { punktchen: 'punktchen-blau', 'punktchen-hell': 'punktchen-blau', 'punktchen-dunkel': 'punktchen-blau', 'punktchen-dark': 'punktchen-blau', logo: 'logo-dunkel', 'logo-hell': 'logo-dunkel' };
+  function hiApply(n) {
     try {
+      if (!HI[n]) return;
       Array.prototype.slice.call(document.querySelectorAll('link[rel="apple-touch-icon"],link[rel="apple-touch-icon-precomposed"]')).forEach(function (l) { l.parentNode.removeChild(l); });
-      var a = document.createElement('link'); a.rel = 'apple-touch-icon'; a.setAttribute('sizes', '180x180'); a.href = '/beta/startbildschirm/icons/heim-180.png?v=beta1'; document.head.appendChild(a);
+      var a = document.createElement('link'); a.rel = 'apple-touch-icon'; a.setAttribute('sizes', '180x180'); a.href = '/beta/startbildschirm/icons/' + n + '-180.png?v=2'; document.head.appendChild(a);
       var m = document.querySelector('link[rel="manifest"]');
       if (!m) { m = document.createElement('link'); m.rel = 'manifest'; document.head.appendChild(m); }
-      m.href = '/beta/manifest.webmanifest';
+      m.href = '/beta/startbildschirm/' + n + '/beta/manifest.webmanifest';
     } catch (e) {}
   }
-  hiApply();
+  function hiSt(on) { return 'display:flex;flex-direction:column;align-items:center;gap:6px;background:none;border:0;padding:5px;border-radius:20px;cursor:pointer;color:inherit;font:inherit;box-shadow:' + (on ? '0 0 0 3px var(--accent,#3c5a6e)' : 'none'); }
+  function hiGet() {
+    try {
+      var q = /[?&]hi=([a-z-]+)/.exec(location.search);
+      if (q) { var w = HI[q[1]] ? q[1] : HILEG[q[1]]; if (w) localStorage.setItem('rs_homeicon', w); }
+      var v = localStorage.getItem('rs_homeicon'); if (HILEG[v]) v = HILEG[v];
+      return HI[v] ? v : '';
+    } catch (e) { return ''; }
+  }
+  function hiStandalone() { try { return (window.matchMedia && matchMedia('(display-mode: standalone)').matches) || navigator.standalone === true; } catch (e) { return false; } }
+  function hiDev() { var u = navigator.userAgent || ''; return (/iPhone|iPad|iPod/.test(u) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1)) ? 'ios' : /Android/.test(u) ? 'and' : 'pc'; }
+  function hiHelp(n) {
+    var d = hiDev(), st = hiStandalone(), path = '/beta/einstellungen/?hi=' + n, btn = '', steps;
+    var warn = '<p class="muted-note">Ein Icon, das schon auf dem Startbildschirm liegt, ändert sich nicht von selbst. Dein Konto bleibt beim Löschen des Symbols bestehen, eventuell musst du dich danach neu anmelden.</p>';
+    if (d === 'and') {
+      if (st) btn = '<p><a class="btn btn-primary" href="intent://' + location.host + path + '#Intent;scheme=https;package=com.android.chrome;end" target="_blank" rel="noopener">In Chrome öffnen</a></p>';
+      steps = (st ? '<li>Tippe auf „In Chrome öffnen“. Die Konto-Seite öffnet sich in einem neuen Chrome-Tab.</li><li>Lösche Rätslio vom Startbildschirm (lange drücken, dann „Deinstallieren“ oder „Entfernen“).</li><li>Tippe in Chrome oben rechts auf die drei Punkte und wähle „App installieren“ oder „Zum Startbildschirm hinzufügen“.</li>'
+        : '<li>Lösche Rätslio vom Startbildschirm, falls es dort liegt (lange drücken, dann „Deinstallieren“ oder „Entfernen“).</li><li>Tippe in Chrome oben rechts auf die drei Punkte und wähle „App installieren“ oder „Zum Startbildschirm hinzufügen“.</li>');
+    } else if (d === 'ios') {
+      if (st) btn = '<p><a class="btn btn-primary" href="x-safari-https://' + location.host + path + '">In Safari öffnen</a> <button type="button" class="btn btn-sm" onclick="rsHomeIcon.copy(\'' + n + '\',this)">Link kopieren</button></p>';
+      steps = (st ? '<li>Tippe auf „In Safari öffnen“. Die Konto-Seite öffnet sich in Safari. Klappt das nicht, tippe auf „Link kopieren“ und füge ihn in Safari ein.</li><li>Lösche Rätslio vom Startbildschirm (lange drücken, „App entfernen“).</li>' : '<li>Lösche Rätslio vom Startbildschirm, falls es dort liegt (lange drücken, „App entfernen“).</li>') + '<li>Tippe in Safari unten auf Teilen (Quadrat mit Pfeil), wähle „Zum Home-Bildschirm“ und tippe auf „Hinzufügen“.</li>';
+    } else {
+      steps = '<li>Entferne die alte Rätslio-App, falls vorhanden.</li><li>Klicke in Chrome oder Edge rechts in der Adresszeile auf das Installieren-Symbol und bestätige.</li>';
+    }
+    return '<p class="muted-note"><b>So siehst du das neue Icon:</b></p>' + btn + '<ol class="muted-note" style="padding-left:1.2em">' + steps + '</ol>' + warn;
+  }
+  window.rsHomeIcon = {
+    set: function (n) {
+      if (!HI[n]) return;
+      try { localStorage.setItem('rs_homeicon', n); } catch (e) {}
+      hiApply(n);
+      var box = document.getElementById('acct-homeicon'); if (!box) return;
+      Array.prototype.forEach.call(box.querySelectorAll('button[data-hi]'), function (b) { var on = b.getAttribute('data-hi') === n; b.setAttribute('aria-pressed', String(on)); b.style.cssText = hiSt(on); });
+      var h = document.getElementById('acct-homeicon-help'); if (h) { h.innerHTML = hiHelp(n); h.hidden = false; }
+    },
+    copy: function (n, b) {
+      var u = location.origin + '/beta/einstellungen/?hi=' + n;
+      try { navigator.clipboard.writeText(u).then(function () { b.textContent = 'Kopiert'; }); } catch (e) { b.textContent = u; }
+    }
+  };
+  hiApply(hiGet());
+  function iconBlock() {
+    var cur = hiGet();
+    var grp = HIG.map(function (g) {
+      return '<div style="margin:8px 0 2px"><div style="display:flex;flex-wrap:wrap;gap:10px">' + g[1].map(function (k) {
+        return '<button type="button" data-hi="' + k + '" aria-pressed="' + (cur === k) + '" style="' + hiSt(cur === k) + '" onclick="rsHomeIcon.set(\'' + k + '\')"><img src="/beta/startbildschirm/icons/' + k + '-192.png" alt="" width="64" height="64" style="border-radius:15px;display:block">' + HI[k] + '</button>';
+      }).join('') + '</div></div>';
+    }).join('');
+    return '<div class="panel-subblock" id="acct-homeicon"><span class="label">Startbildschirm-Icon</span>' + grp + '<div id="acct-homeicon-help"' + (cur ? '' : ' hidden') + '>' + (cur ? hiHelp(cur) : '') + '</div></div>';
+  }
   function viewBlock() {
     var P = window.rsViewPrefs; if (!P) return '';
     function row(k, label, hint) {
@@ -148,15 +209,10 @@
       row('calm', 'Bewegung reduzieren', 'Schaltet Animationen und Übergänge weitgehend ab. Hilft bei Schwindel oder wenn es ruhiger sein soll.') +
       '<p class="muted-note">Gilt nur auf diesem Gerät.</p></div>';
   }
-  function wakeBlock() { return window.rsAwake ? rsAwake.html() : ''; }
   function numBlock() {
     var v = window.rsNumInput ? rsNumInput() : 'device';
     function o(k, x) { return '<option value="' + k + '"' + (v === k ? ' selected' : '') + '>' + x + '</option>'; }
     return '<div class="panel-subblock"><span class="label">Zahlen eingeben (Handy und Tablet)</span><select class="select-control" aria-label="Zahlen eingeben" onchange="RSAUTH.setNum(this.value)">' + o('device', 'Tastatur meines Geräts (Standard)') + o('site', 'Zahlenfeld der Website') + '</select><p class="sub" style="margin:6px 0 0;font-size:.85rem">Bei Zahlenmauer, Magischem Quadrat und Hitori gilt die Änderung nach dem nächsten Öffnen des Rätsels.</p></div>';
-  }
-  function motionBlock() {
-    if (!window.rsMotion || !rsMotion.supported()) return '';
-    return '<div class="panel-subblock"><span class="label">Sudoku mit Bewegung</span><label style="display:flex;gap:8px;align-items:flex-start;margin:6px 0"><input type="checkbox" style="margin-top:3px"' + (rsMotion.get() ? ' checked' : '') + ' onchange="RSAUTH.setMotion(this)"><span>Felder durch Neigen wechseln<span class="muted-note" style="display:block">Das Handy neigen und kurz halten: nach rechts oder links für das Feld daneben, mit der Oberkante vom Körper weg für das Feld darüber, zur Brust hin für das Feld darunter. Nur im Hochformat. Gilt nur auf diesem Gerät.</span></span></label>' + (rsMotion.get() ? '<div style="margin:4px 0 8px"><span class="label" style="display:block">Empfindlichkeit</span><input type="range" min="0" max="100" step="1" value="' + rsMotion.sens() + '" aria-label="Empfindlichkeit der Neigung" style="width:100%" oninput="rsMotion.setSens(this.value);document.getElementById(\'rs-sens-txt\').textContent=rsMotion.sensText()"><span style="display:flex;justify-content:space-between;font-size:.8rem;opacity:.75"><span>Leicht</span><span>Standard</span><span>Schwer</span></span><span id="rs-sens-txt" class="muted-note" style="display:block;margin-top:4px">' + rsMotion.sensText() + '</span><span class="muted-note" style="display:block">Links wechselt das Feld schon bei kleiner Drehung und kurzem Halten, rechts braucht es eine größere Drehung und längeres Halten. In der Mitte gelten die Standardwerte (25° und 0,2 Sekunden).</span></div>' : '') + (rsMotion.denied && rsMotion.denied() ? '<span style="display:block;margin:6px 0;padding:10px 12px;border-radius:10px;background:#b3261e;color:#fff;font-size:.9rem;line-height:1.35" role="alert">Der Zugriff auf Bewegung und Ausrichtung wurde abgelehnt. iPhone: Safari bzw. die App ganz beenden (im App-Wechsler nach oben wegwischen), neu öffnen, den Schalter erneut einschalten und „Erlauben“ wählen. Nur Website-Daten löschen reicht oft nicht. Android: in den Website-Einstellungen des Browsers „Bewegungssensoren“ erlauben.</span>' : '') + '</div>';
   }
   function favBlock() {
     var F = window.rsFav; if (!F) return '';
@@ -165,7 +221,7 @@
     return '<div class="panel-subblock"><span class="label">Lieblingsrätsel</span><select class="select-control" aria-label="Lieblingsrätsel" onchange="RSAUTH.setFav(this.value)">' + o + '</select><p class="muted-note">Deine Lieblingsrätselart steht am Handy unten in der Leiste statt „Rätslio“ und ist im Menü und auf der Startseite die erste. Gilt nur auf diesem Gerät.</p></div>';
   }
   function barPickBlock() { try { return window.rsNav && rsNav.pickHtml ? rsNav.pickHtml() : ''; } catch (e) { return ''; } }
-  function designSection() { return details('des', IC_DS, 'Design', themeBlock() + favBlock() + barPickBlock() + accentBlock() + fontBlock() + wakeBlock() + numBlock() + motionBlock() + viewBlock()); }
+  function designSection() { return details('des', IC_DS, 'Design', themeBlock() + favBlock() + barPickBlock() + accentBlock() + fontBlock() + numBlock() + iconBlock() + viewBlock()); }
   function abBlock() {
     var p = (window.appState && appState.print) || {}, nm = p.nameMode === 'account' ? 'account' : 'line', dm = p.dateMode === 'line' ? 'line' : 'today', sl = p.showLink !== false;
     function row(key, label, cur, opts) {
@@ -179,37 +235,24 @@
     var inner = '<div class="panel-subblock">' +
       row('nameMode', 'Name vorausfüllen', nm, [['line', 'Schreiblinie'], ['account', 'Name des Kontos']]) +
       row('dateMode', 'Datum vorausfüllen', dm, [['today', 'Datum des Tages'], ['line', 'Schreiblinie']]) +
-      '<label style="display:flex;gap:8px;align-items:flex-start;margin:6px 0"><input type="checkbox" style="margin-top:3px"' + (sl ? ' checked' : '') + ' onchange="RSAUTH.setLink(this.checked)"><span>Link unten als Fußzeile anzeigen<span class="muted-note" style="display:block">Druckt „raetslio.github.io“ unten auf das Blatt. Ausgeschaltet bleibt die Fußzeile leer.</span></span></label>' +
+      '<label style="display:flex;gap:8px;align-items:flex-start;margin:6px 0"><input type="checkbox" style="margin-top:3px"' + (sl ? ' checked' : '') + ' onchange="RSAUTH.setLink(this.checked)"><span>Webseiten-Link unten auf dem Blatt anzeigen<span class="muted-note" style="display:block">„Arbeitsblatt · raetslio.github.io“ in der Fußzeile.</span></span></label>' +
       '<label style="display:flex;gap:8px;align-items:flex-start;margin:6px 0"><input type="checkbox" style="margin-top:3px"' + (p.showTitleField ? ' checked' : '') + ' onchange="RSAUTH.setAb(\'showTitleField\',this.checked)"><span>Titel-Feld im Druckfenster anzeigen<span class="muted-note" style="display:block">Damit kannst du das Arbeitsblatt vor dem Drucken umbenennen.</span></span></label>' +
       txt('titleDefault', 'Eigener Standardtitel', p.titleDefault, 'z. B. Rätselspaß (leer = Name des Rätsels)') +
       txt('subtitle', 'Untertitel / Kopfzeile', p.subtitle, 'z. B. Klasse 5b oder Hausaufgabe') +
       '<label style="display:flex;gap:8px;align-items:flex-start;margin:6px 0"><input type="checkbox" style="margin-top:3px"' + (p.showInstr !== false ? ' checked' : '') + ' onchange="RSAUTH.setAb(\'showInstr\',this.checked)"><span>Anleitung / Spielregeln auf dem Blatt anzeigen</span></label>' +
-      '<label style="display:flex;gap:8px;align-items:flex-start;margin:6px 0"><input type="checkbox" style="margin-top:3px"' + (p.showLoesen !== false ? ' checked' : '') + ' onchange="RSAUTH.setAb(\'showLoesen\',this.checked)"><span>QR-Code und Kurzcode für die Lösungen auf das Blatt drucken<span class="muted-note" style="display:block">Ausgeschaltet wird „Lösen“ auch im Menü, in der unteren Leiste und auf der Startseite ausgeblendet.</span></span></label>' +
+      txt('footerText', 'Eigene Fußzeile', p.footerText, 'z. B. Erstellt von Frau Müller (ersetzt den Webseiten-Link)') +
       '<p class="muted-note">Gilt für das Druckfenster. Name und Datum kannst du dort weiterhin von Hand ändern.</p></div>';
     return details('ab', IC_AB, 'Arbeitsblätter', inner);
-  }
-  /* Löschliste für Hefte: gelöschte Hefte werden mit ID und Zeitpunkt vermerkt (Zeile „heftdel“ in user_data) und auf allen Geräten
-     entfernt. Wert > 0 = gelöscht, Wert < 0 = wieder angelegt (z. B. Import). Der jüngere Eintrag je ID gilt. So kann ein zweites Gerät
-     gelöschte Hefte nie mehr hochladen, auch wenn sich dort der Vergleichswert (Hash) geändert hat. */
-  var inSyncRm = false, pendingSync = false;
-  function tombKey() { return 'rs_hdel_' + (user ? user.id : ''); }
-  function getTomb() { try { var t = JSON.parse(localStorage.getItem(tombKey()) || '{}'); return t && typeof t === 'object' ? t : {}; } catch (e) { return {}; } }
-  function setTomb(t) { try { localStorage.setItem(tombKey(), JSON.stringify(t)); } catch (e) {} }
-  function mergeTomb(a, b) {
-    var o = {}; [a, b].forEach(function (t) { Object.keys(t || {}).forEach(function (id) { var v = +t[id]; if (!v) return; if (!(id in o) || Math.abs(v) > Math.abs(o[id])) o[id] = v; }); });
-    var cut = Date.now() - 180 * 864e5; Object.keys(o).forEach(function (id) { if (Math.abs(o[id]) < cut) delete o[id]; });
-    return o;
   }
   async function waitSync() { for (var i = 0; i < 24 && syncing; i++) await new Promise(function (r) { setTimeout(r, 250); }); await sync(); }
 
   async function sync() {
-    if (!sb || !user || switching) return;
-    if (syncing) { pendingSync = true; return; } /* Änderung während laufender Synchronisierung: danach sofort nachholen */
+    if (!sb || !user || syncing || switching) return;
     syncing = true; setStatus('Synchronisiere …');
     var needReload = false;
     try {
       var res = await sb.from('user_data').select('k,v,updated_at'); if (res.error) throw res.error;
-      if ((!aliveChecked || Date.now() - aliveAt > 55000) && !(await checkAlive())) { syncing = false; return; }
+      if ((!aliveChecked || Date.now() - aliveAt > 60000) && !(await checkAlive())) { syncing = false; return; }
       var remote = {}; res.data.forEach(function (r) { remote[r.k] = r.v; });
       if ('profile' in remote) {
         var pa = remote.profile && remote.profile.avatar != null ? remote.profile.avatar : null, pn = remote.profile && remote.profile.name || ''; delete remote.profile;
@@ -224,16 +267,6 @@
         if (lv && Array.isArray(lv.items)) local[sk] = lv;
       });
       var H = getH(), toPush = {}, toDel = [];
-      var remoteTomb = (remote.heftdel && remote.heftdel.ids) || {}; delete remote.heftdel;
-      var tomb = mergeTomb(remoteTomb, getTomb());
-      Object.keys(tomb).forEach(function (id) {
-        if (tomb[id] < 0) return; var hk = 'heft:' + id;
-        if (hk in local) { inSyncRm = true; try { localStorage.removeItem(BK_PRE + id); } catch (e) {} inSyncRm = false; delete local[hk]; needReload = true; }
-        if (hk in remote) { toDel.push(hk); delete remote[hk]; }
-        delete H[hk];
-      });
-      setTomb(tomb);
-      if (Object.keys(tomb).length && hash({ ids: tomb }) !== hash({ ids: remoteTomb })) toPush.heftdel = { ids: tomb };
       var remoteHeft = Object.keys(remote).some(function (k) { return k.indexOf('heft:') === 0; });
       var keys = {}; Object.keys(local).concat(Object.keys(remote)).forEach(function (k) { keys[k] = 1; });
       Object.keys(keys).forEach(function (k) {
@@ -261,9 +294,9 @@
           if (k === 'nav') {
             if (h !== undefined && hl === h) { try { localStorage.removeItem('rs_nav'); } catch (e) {} delete H[k]; needReload = true; } else pushLocal();
           } else if (h !== undefined && k !== 'appstate' && !SP[k]) {
-            if (hl === h) { inSyncRm = true; localStorage.removeItem(BK_PRE + k.slice(5)); inSyncRm = false; delete H[k]; needReload = true; } else pushLocal();
+            if (hl === h) { localStorage.removeItem(BK_PRE + k.slice(5)); delete H[k]; needReload = true; } else pushLocal();
           } else if (k.indexOf('heft:') === 0 && h === undefined && isEmptyDefault(local[k]) && remoteHeft) {
-            inSyncRm = true; localStorage.removeItem(BK_PRE + k.slice(5)); inSyncRm = false; needReload = true;
+            localStorage.removeItem(BK_PRE + k.slice(5)); needReload = true;
           } else pushLocal();
         } else if (inR) {
           if (h !== undefined && hr === h && !SP[k]) { toDel.push(k); delete H[k]; } else applyRemote();
@@ -275,7 +308,6 @@
       setH(H);
       var wasHeft = needReload; if (wasHeft) rebuildIdx();
       setStatus('Synchronisiert um ' + new Date().toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' }) + ' Uhr.');
-      if (needReload && /^\/beta\/(beta\/)?loesen(\/|$)/.test(location.pathname)) needReload = false; /* Lösungsseite: nie neu laden (die angezeigte Lösung ginge verloren), die Daten sind schon gespeichert */
       if (needReload) {
         var lastRl = 0; try { lastRl = +sessionStorage.getItem('rs_last_reload') || 0; } catch (e) {}
         if (freshSync || Date.now() - lastRl > 20000) {
@@ -284,12 +316,11 @@
         }
       }
     } catch (e) {
-      freshSync = false; syncing = false; pendingSync = false; inSyncRm = false;
+      freshSync = false; syncing = false;
       if (await checkAlive()) setStatus('Synchronisierung fehlgeschlagen: ' + err(e));
       return;
     }
     freshSync = false; syncing = false;
-    if (pendingSync) { pendingSync = false; setTimeout(sync, 400); }
   }
   function schedulePush() {
     if (!user) return;
@@ -302,9 +333,9 @@
     var sp = window.schedulePersist;
     if (typeof sp === 'function') window.schedulePersist = function () { sp.apply(this, arguments); schedulePush(); };
     var os = Storage.prototype.setItem;
-    Storage.prototype.setItem = function (k) { if (switching && this === window.localStorage && isAcctKey(k)) return; os.apply(this, arguments); try { if (this === window.localStorage && typeof k === 'string' && k.indexOf('raetsel_heft') === 0) { if (user && !inSyncRm && k.indexOf(BK_PRE) === 0) { var tid = k.slice(BK_PRE.length), tt = getTomb(); if (tt[tid] > 0) { tt[tid] = -Date.now(); setTomb(tt); } } schedulePush(); } } catch (e) {} };
+    Storage.prototype.setItem = function (k) { if (switching && this === window.localStorage && isAcctKey(k)) return; os.apply(this, arguments); try { if (this === window.localStorage && typeof k === 'string' && k.indexOf('raetsel_heft') === 0) schedulePush(); } catch (e) {} };
     var orm = Storage.prototype.removeItem;
-    Storage.prototype.removeItem = function (k) { if (switching && this === window.localStorage && isAcctKey(k)) return; orm.apply(this, arguments); try { if (this === window.localStorage && typeof k === 'string' && k.indexOf(BK_PRE) === 0) { if (user && !inSyncRm && !switching) { var rid = k.slice(BK_PRE.length), rt2 = getTomb(); rt2[rid] = Date.now(); setTomb(rt2); } schedulePush(); } } catch (e) {} };
+    Storage.prototype.removeItem = function (k) { if (switching && this === window.localStorage && isAcctKey(k)) return; orm.apply(this, arguments); try { if (this === window.localStorage && typeof k === 'string' && k.indexOf(BK_PRE) === 0) schedulePush(); } catch (e) {} };
     function pull() {
       if (!user || document.visibilityState !== 'visible') return;
       var pm = $('print-modal'); if (pm && pm.getAttribute('data-open') === 'true') return;
@@ -335,23 +366,21 @@
     });
   }
   function loggedIn(session) {
-    dbg('loggedIn Sitzung=' + !!session + ' mfaDone=' + mfaDone + ' view=' + view);
     if (!session) mfaDone = false;
-    if (session && !mfaDone && sb && sb.auth && sb.auth.mfa) { mfaCheck(session).catch(function (e) { dbg('FEHLER mfaCheck ' + (e && e.message || e)); try { view = 'login'; render(); msg('Die Zwei-Faktor-Prüfung ist abgebrochen: ' + err(e) + ' Bitte versuche es noch einmal.', 'error'); } catch (x) {} }); return; } /* Zweitfaktor zuerst (05c-mfa.js) */
+    if (session && !mfaDone && sb && sb.auth && sb.auth.mfa) { mfaCheck(session); return; } /* Zweitfaktor zuerst (05c-mfa.js) */
     if (!session) { atoCode = ''; atoAct = ''; atoInfo = null; } /* Notfall-Code nie nach dem Abmelden im Speicher lassen */
     user = session ? session.user : null;
-    if (window.rsKonten) { if (!user) rsKonten.signedOut(); else if (rsKonten.signedIn(user, avatarUrl())) return; } /* mehrere Konten */
     if (ensureNamespace()) return;
     consumeFresh(); loadAvatarCache();
     /* Lokaler Spielstand bleibt auch ohne Anmeldung erhalten */
     try { if (user) localStorage.setItem('rs_cloud_on', '1'); else localStorage.removeItem('rs_cloud_on'); } catch (e) {}
     renderBtn(); render();
-    if (!user) { if (claudeErrText) { var ce = claudeErrText; claudeErrText = ''; setTimeout(function () { msg(ce, 'error'); }, 150); } toLogin(); return; }
-    anonSupport(false); try { document.documentElement.classList.remove('rs-anon-loesen'); } catch (e) {} try { sessionStorage.removeItem('rs_no_autopk'); } catch (e) {}
+    if (!user) { toLogin(); return; }
+    anonSupport(false); try { sessionStorage.removeItem('rs_no_autopk'); } catch (e) {}
     reveal();
-    if (ON_LOGIN) { dbg('Anmeldeseite: view=' + view + ' needWelcome=' + needWelcome() + ' inviteShown=' + inviteShown + ' -> ' + ((view !== 'recovery' && !(needWelcome() && !inviteShown)) ? 'weiter zur App' : 'bleibt hier')); if (view !== 'recovery' && !(needWelcome() && !inviteShown)) toApp(); return; }
+    if (ON_LOGIN) { if (view !== 'recovery' && !(needWelcome() && !inviteShown)) toApp(); return; }
     oauthNote();
-    setTimeout(checkProf, 300); setTimeout(checkImport, 1200); setTimeout(mailDonePopup, 500);
+    setTimeout(checkProf, 300); setTimeout(checkPk, 400); setTimeout(checkImport, 1200); setTimeout(mailDonePopup, 500); setTimeout(checkNews, 1800);
   }
   function checkNews() { /* bestehende Konten einmalig nach den Neuigkeiten-Mails fragen; bis zur Antwort bleiben sie aktiv */
     if (!user || switching || ON_LOGIN || view !== 'login') return;

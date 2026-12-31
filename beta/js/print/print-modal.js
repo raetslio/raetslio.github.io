@@ -1,32 +1,7 @@
 /* ======================================================================
    Druckfenster und A4-Vektorlayout
-   Arbeitsblatt, Lösungsblatt und PNG-Export für Sudoku und Suchsel.
+   Arbeitsblatt, Lösungsblatt, Überdruck und PNG-Export für Sudoku und Suchsel.
    ====================================================================== */
-
-/* Druckvorschau in der Adresse: z. B. /sudoku/#druck (nicht bei Rätslio und Escape) */
-function printHashAllowed() {
-  return /\/(sudoku|suchsel|binoxxo|labyrinth|hitori|zahlenmauer|magisches-quadrat)\/(index\.html)?$/.test(location.pathname);
-}
-function setPrintHash(on) {
-  if (!printHashAllowed() || on === (location.hash === '#druck')) return;
-  try { history.replaceState(history.state, '', location.pathname + location.search + (on ? '#druck' : '')); } catch (e) {}
-}
-function syncPrintHash() {
-  var modal = document.getElementById('print-modal');
-  if (!modal) return;
-  var open = modal.getAttribute('data-open') === 'true';
-  if (location.hash === '#druck' && printHashAllowed()) { if (!open) openPrintModal(); }
-  else if (open && printHashAllowed()) closePrintModal();
-}
-window.addEventListener('hashchange', syncPrintHash);
-window.addEventListener('load', function () {
-  if (location.hash !== '#druck' || !printHashAllowed()) return;
-  var tries = 0;
-  (function wait() { /* erst öffnen, wenn die Anmeldung geprüft und die Seite sichtbar ist */
-    if (document.documentElement.classList.contains('rs-gating') && ++tries < 60) return setTimeout(wait, 100);
-    syncPrintHash();
-  })();
-});
 
 function openPrintModal() {
   var modal = document.getElementById('print-modal');
@@ -34,11 +9,8 @@ function openPrintModal() {
   printModalOpener = document.activeElement || null;
   modal.setAttribute('data-open', 'true');
   if (typeof rsApplyAbDefaults === 'function') rsApplyAbDefaults();
-  appState.print.withSolution = false;
-  var wsc = document.getElementById('print-with-solution'); if (wsc) wsc.checked = false;
   updatePrintModalModeUI();
   renderPrintPreview();
-  setPrintHash(true);
   var closeBtn = modal.querySelector('.modal-header .btn');
   if (closeBtn) closeBtn.focus();
 }
@@ -49,7 +21,6 @@ function closePrintModal() {
   var modal = document.getElementById('print-modal');
   if (!modal) return;
   modal.setAttribute('data-open', 'false');
-  setPrintHash(false);
   if (printModalOpener && typeof printModalOpener.focus === 'function' && document.body.contains(printModalOpener)) {
     printModalOpener.focus();
   }
@@ -83,10 +54,19 @@ function onPrintSettingChange() {
   var nameIn = document.getElementById('print-name');
   var dateIn = document.getElementById('print-date');
   var titleIn = document.getElementById('print-title');
+  var marginIn = document.getElementById('print-margin');
+  var instrIn = document.getElementById('print-instr-size');
 
   if (nameIn) { if (nameIn.value !== appState.print.name) rsAbTouched.name = true; appState.print.name = nameIn.value; }
   if (dateIn) { if (dateIn.value !== appState.print.date) rsAbTouched.date = true; appState.print.date = dateIn.value; }
   if (titleIn) appState.print.title = titleIn.value;
+  if (marginIn) appState.print.marginMm = parseFloat(marginIn.value);
+  if (instrIn) appState.print.instrPt = parseFloat(instrIn.value);
+
+  var mVal = document.getElementById('print-margin-val');
+  if (mVal) mVal.textContent = `${appState.print.marginMm} mm`;
+  var iVal = document.getElementById('print-instr-val');
+  if (iVal) iVal.textContent = `${appState.print.instrPt} pt`;
 
   renderPrintPreview();
   schedulePersist();
@@ -104,18 +84,70 @@ function setMultiPrint(count) {
   schedulePersist();
 }
 
+function setSolutionMode(mode) {
+  appState.print.solutionMode = mode === 'overprint' ? 'overprint' : 'standard';
+  var cStd = document.getElementById('opt-card-standard');
+  var cOvp = document.getElementById('opt-card-overprint');
+  if (cStd) cStd.setAttribute('data-selected', appState.print.solutionMode === 'standard' ? 'true' : 'false');
+  if (cOvp) cOvp.setAttribute('data-selected', appState.print.solutionMode === 'overprint' ? 'true' : 'false');
+
+  var radios = document.querySelectorAll('input[name="solutionMode"]');
+  radios.forEach(function (r) {
+    r.checked = r.value === appState.print.solutionMode;
+  });
+
+  if (appState.print.solutionMode === 'overprint' && appState.print.previewSheet === 'sheet2') {
+    appState.print.previewSheet = 'overprint';
+  } else if (appState.print.solutionMode === 'standard' && appState.print.previewSheet === 'overprint') {
+    appState.print.previewSheet = 'sheet2';
+  }
+
+  updatePreviewToolbarUI();
+  renderPrintPreview();
+  schedulePersist();
+}
+
 function setPreviewSheet(sheet) {
   appState.print.previewSheet = sheet;
   updatePreviewToolbarUI();
   renderPrintPreview();
 }
 
+/* Labyrinth: keine Überdruck-Lösung (bei allen anderen Rätseln bleibt sie) */
+function noOvpMode() { return ['labyrinth', 'hitori'].indexOf(appState.mode) >= 0; }
+function applyOverprintAvailability() {
+  var noOvp = noOvpMode();
+  if (noOvp) {
+    if (appState.print.solutionMode === 'overprint') appState.print.solutionMode = 'standard';
+    if (appState.print.previewSheet === 'overprint') appState.print.previewSheet = 'sheet2';
+    var cS = document.getElementById('opt-card-standard'), cO = document.getElementById('opt-card-overprint');
+    if (cS) cS.setAttribute('data-selected', 'true');
+    if (cO) cO.setAttribute('data-selected', 'false');
+    document.querySelectorAll('input[name="solutionMode"]').forEach(function (r) { r.checked = r.value === 'standard'; });
+  }
+  var sel = ['#solution-option-group', '#opt-card-overprint', '#overprint-guide-box', '#prev-btn-overprint', '.overprint-action-row'];
+  sel.forEach(function (q) { document.querySelectorAll(q).forEach(function (el) { el.style.display = noOvp ? 'none' : ''; }); });
+}
+
 function updatePreviewToolbarUI() {
+  applyOverprintAvailability();
   var cur = appState.print.previewSheet;
   var b1 = document.getElementById('prev-btn-sheet1');
   var b2 = document.getElementById('prev-btn-sheet2');
+  var b3 = document.getElementById('prev-btn-overprint');
   if (b1) b1.setAttribute('aria-pressed', cur === 'sheet1' ? 'true' : 'false');
   if (b2) b2.setAttribute('aria-pressed', cur === 'sheet2' ? 'true' : 'false');
+  if (b3) b3.setAttribute('aria-pressed', cur === 'overprint' ? 'true' : 'false');
+
+  var ghostWrap = document.getElementById('preview-ghost-wrap');
+  if (ghostWrap) {
+    ghostWrap.classList.toggle('hidden', cur !== 'overprint');
+  }
+
+  var sheetBox = document.getElementById('a4-sheet-box');
+  if (sheetBox) {
+    sheetBox.classList.toggle('transparent-sheet', cur === 'overprint');
+  }
 }
 
 /* Word wrapping helper for SVG text */
@@ -154,10 +186,10 @@ function buildA4SvgString(sheetType, includeGhostGuides) {
   var contentW = pageW - 2 * margin;
   var contentH = pageH - 2 * margin;
 
-  var isOverprint = false;
-  var isSolution = sheetType === 'sheet2';
-  var drawBaseElements = true;
-  var drawGhost = false;
+  var isOverprint = sheetType === 'overprint';
+  var isSolution = sheetType === 'sheet2' || isOverprint;
+  var drawBaseElements = !isOverprint;
+  var drawGhost = isOverprint && includeGhostGuides;
 
   var svgParts = [];
   svgParts.push(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${pageW} ${pageH}" width="100%" height="100%">`);
@@ -233,10 +265,10 @@ function buildA4SvgString(sheetType, includeGhostGuides) {
 
   curY += 5.0;
 
-  /* Instructions (Regeln wie im Spiel, Bedienung für Papier) */
+  /* Instructions (Requirement 8: exact same text as online game mode!) */
   var instrList = appState.mode === 'sudoku'
-    ? getSudokuRules(appState.sudoku.size, appState.sudoku.subR, appState.sudoku.subC, true)
-    : getWsRules(appState.ws.size, appState.ws.umlautDirect, appState.ws.dirs, true);
+    ? getSudokuRules(appState.sudoku.size, appState.sudoku.subR, appState.sudoku.subC)
+    : getWsRules(appState.ws.size, appState.ws.umlautDirect, appState.ws.dirs);
 
   var instrPt = p.instrPt;
   var instrMm = instrPt * 0.3528;
@@ -265,7 +297,7 @@ function buildA4SvgString(sheetType, includeGhostGuides) {
   if (instrLinesAll.length) curY += instrLinesAll.length * lineStep + 4.5;
 
   /* Available Puzzle Area */
-  var footerReserve = 7 + (window.rsQrReserve ? window.rsQrReserve() : 26); /* 26 mm (inkl. 7 mm Abstand) für QR-Code und Kurzcode (js/print/solution-link.js) */
+  var footerReserve = 7;
   var availH = pageH - margin - footerReserve - curY;
 
   if (appState.mode === 'sudoku') {
@@ -503,13 +535,18 @@ function showPrintExportStatus(msg, kind) {
 }
 
 function executePdfPrint(mode) {
+  if (mode === 'overprint' && noOvpMode()) return;
   var container = document.getElementById('print-output-container');
   if (!container) return;
   container.innerHTML = '';
 
-  /* Das Lösungsblatt wird nur auf Wunsch mitgedruckt (die Lösungen gibt es per QR-Code); ohne QR-Code wie bisher immer */
-  var sheetsToPrint = ['sheet1'];
-  if (appState.print.showLoesen === false || appState.print.withSolution) sheetsToPrint.push('sheet2');
+  var sheetsToPrint = [];
+  if (mode === 'overprint') {
+    sheetsToPrint.push('overprint');
+  } else {
+    sheetsToPrint.push('sheet1');
+    sheetsToPrint.push(appState.print.solutionMode === 'overprint' ? 'overprint' : 'sheet2');
+  }
 
   sheetsToPrint.forEach(function (st) {
     var pageDiv = document.createElement('div');
@@ -521,13 +558,14 @@ function executePdfPrint(mode) {
 
   try {
     window.print();
-    showPrintExportStatus('Druckdialog wurde geöffnet. Der QR-Code auf Blatt 1 führt zu den Lösungen.', 'info');
+    showPrintExportStatus('Druckdialog wurde geöffnet. Für den Überdruck bitte „Tatsächliche Größe“ (100 %) wählen.', 'info');
   } catch (e) {
     showPrintExportStatus('Direktdruck wird in dieser Vorschauumgebung blockiert — nutzen Sie stattdessen den PNG-Export.', 'warning');
   }
 }
 
 function downloadSheetPng(sheetType) {
+  if (sheetType === 'overprint' && noOvpMode()) return;
   /* Render crisp 300-DPI-proportion A4 PNG (1654 x 2339 px) */
   var w = 1654;
   var h = 2339;
@@ -540,13 +578,17 @@ function downloadSheetPng(sheetType) {
     canvas.width = w;
     canvas.height = h;
     var ctx = canvas.getContext('2d');
-    ctx.fillStyle = '#ffffff';
-    ctx.fillRect(0, 0, w, h);
+    if (sheetType !== 'overprint') {
+      ctx.fillStyle = '#ffffff';
+      ctx.fillRect(0, 0, w, h);
+    } else {
+      ctx.clearRect(0, 0, w, h);
+    }
     ctx.drawImage(img, 0, 0, w, h);
     var pngUrl = canvas.toDataURL('image/png');
     var base64Data = pngUrl.split(',')[1];
     var prefix = (window.extPrintPrefix && window.extPrintPrefix()) || (appState.mode === 'sudoku' ? `sudoku_${appState.sudoku.size}x${appState.sudoku.size}` : `suchsel_${appState.ws.size}x${appState.ws.size}`);
-    var suffix = sheetType === 'sheet1' ? 'arbeitsblatt' : 'loesung';
+    var suffix = sheetType === 'sheet1' ? 'arbeitsblatt' : (sheetType === 'sheet2' ? 'loesung' : 'ueberdruck');
     var filename = `${prefix}_${suffix}.png`;
 
     if (window.notebookAppApi && typeof window.notebookAppApi.triggerFileDownload === 'function') {

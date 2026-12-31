@@ -192,8 +192,6 @@ function generateWordSearch() {
   var vectors = buildAllowedVectors(ws.dirs);
   var placements = [];
   var unplaced = [];
-  /* Eindeutigkeit immer in allen 8 Richtungen prüfen, auch in abgewählten: Jedes Wort darf nur auf einer einzigen Linie lesbar sein. */
-  var allVectors = buildAllowedVectors({ h: true, v: true, d: true, r: true });
 
   var alpha = ws.umlautDirect ? 'ABCDEFGHIJKLMNOPQRSTUVWXYZÄÖÜ' : 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
   var weights = ws.umlautDirect ? 'AAAAAAAAABCCCDDEEEEEEEEEEEFFGGGHHIIIIIIJJKKLLLMMMNNNNNNOOOOOOPPQRRRRRRSSSSSSTTTTTTUUUUVWWXYZZÄÖÜ' : alpha;
@@ -271,20 +269,20 @@ function generateWordSearch() {
     }
   }
 
-  uniqueOk = wsMakeUnique(grid, n, placements, allVectors, weights);
+  uniqueOk = wsMakeUnique(grid, n, placements, vectors, weights);
   }
 
   /* Garantie: Jedes Wort der Liste steht genau einmal im Gitter. Lässt sich ein Doppelfund nicht durch andere
      Füllbuchstaben beseitigen (Wort steckt in einem anderen, zu viele kurze Wörter), fliegt das kürzeste betroffene
      Wort aus dem Rätsel und wird als nicht platziert gemeldet. */
   for (var guard = 0; guard < 300 && !uniqueOk; guard++) {
-    var dups = wsDuplicateWords(grid, n, placements, allVectors);
+    var dups = wsDuplicateWords(grid, n, placements, vectors);
     if (!dups.length) { uniqueOk = true; break; }
     dups.sort(function (a, b) { return a.word.length - b.word.length; });
     var gone = dups[0];
     placements = placements.filter(function (pl) { return pl !== gone; });
     unplaced.push(gone.word);
-    uniqueOk = wsMakeUnique(grid, n, placements, allVectors, weights) && !wsDuplicateWords(grid, n, placements, allVectors).length;
+    uniqueOk = wsMakeUnique(grid, n, placements, vectors, weights) && !wsDuplicateWords(grid, n, placements, vectors).length;
   }
 
   ws.grid = grid;
@@ -295,7 +293,7 @@ function generateWordSearch() {
   ws.startCell = null;
 
   ws.ambiguous = !uniqueOk;
-  ws.contained = wsContainedWords(placements.map(function (pl) { return pl.word; }), true);
+  ws.contained = wsContainedWords(placements.map(function (pl) { return pl.word; }), !!ws.dirs.r);
   if (unplaced.length > 0) {
     showWsFeedback(`Hinweis: ${unplaced.length} Wort/Wörter konnten nicht eindeutig ins ${n}×${n}-Gitter gesetzt werden (${unplaced.slice(0, 4).join(', ')}${unplaced.length > 4 ? '…' : ''}).`, 'warning');
   } else if (ws.contained.length > 0) {
@@ -574,20 +572,9 @@ function updateWsMeta() {
   if (placed) placed.textContent = `${ws.placements.length} Wörter im Gitter`;
   var revBtn = document.getElementById('btn-ws-reveal');
   if (revBtn) {
-    rsEye('#btn-ws-reveal', ws.revealed);
+    var svgHtml = '<svg class="icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7z"/><circle cx="12" cy="12" r="3"/></svg>';
+    revBtn.innerHTML = svgHtml + (ws.revealed ? 'Lösung ausblenden' : 'Lösung anzeigen');
   }
-}
-
-/* Tipp: markiert den ersten Buchstaben eines noch nicht gefundenen Wortes */
-function hintWs() {
-  var ws = appState.ws;
-  if (ws.revealed || !ws.placements) return;
-  var open = ws.placements.filter(function (p) { return ws.foundIds.indexOf(p.id) === -1; });
-  if (!open.length) return;
-  var p = open[Math.floor(Math.random() * open.length)];
-  ws.startCell = { r: p.sr, c: p.sc };
-  renderWsGrid();
-  showWsFeedback('Tipp: „' + p.word + '“ beginnt in Zeile ' + (p.sr + 1) + ', Spalte ' + (p.sc + 1) + ' (markiert). Tippe jetzt den letzten Buchstaben an.', 'info');
 }
 
 function toggleWsSolution() {

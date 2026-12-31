@@ -53,7 +53,7 @@ window.HT = {
     var g = $('ht-grid');
     g.addEventListener('click', function (e) {
       var c = e.target.closest('.nx-cell'); if (!c) return;
-      if (ht.revealed) { banner($('ht-feedback'), 'Die Lösung wird angezeigt – klicke auf „Lösung ausblenden“, um weiterzuspielen.', 'info'); return; }
+      if (ht.revealed) { banner($('ht-feedback'), 'Die Lösung wird angezeigt – klicke auf „Lösung anzeigen“, um weiterzuspielen.', 'info'); return; }
       var r = +c.dataset.r, cc = +c.dataset.c; HT.set(r, cc, ht.st[r][cc] === 1 ? 0 : 1);
     });
     g.addEventListener('contextmenu', function (e) { var c = e.target.closest('.nx-cell'); if (!c) return; e.preventDefault(); if (!ht.revealed) HT.set(+c.dataset.r, +c.dataset.c, ht.st[+c.dataset.r][+c.dataset.c] === 1 ? 0 : 1); });
@@ -69,28 +69,27 @@ window.HT = {
   setSize: function (s) { ht.n = s; HT.newPuzzle(); },
   setDiff: function (d) { ht.diff = d; HT.newPuzzle(); },
   newPuzzle: function () {
-    ht.data = htCreate(ht.n, ht.diff); ht.extras = []; ht.st = nRange(ht.n).map(function () { return new Array(ht.n).fill(0); }); ht.revealed = false; ht.conf = null;
+    ht.data = htCreate(ht.n, ht.diff); ht.extras = []; ht.st = nRange(ht.n).map(function () { return new Array(ht.n).fill(0); }); ht.revealed = false;
     banner($('ht-feedback'), ''); HT.render();
   },
   render: function () {
-    rsEye('[onclick="HT.reveal()"]', !!ht.revealed);
     var n = ht.n, g = $('ht-grid'), an = ht.revealed ? null : htAnalyze(ht.data.grid, ht.st, n, false), h = '';
     g.style.setProperty('--nxn', n);
     for (var r = 0; r < n; r++) for (var c = 0; c < n; c++) {
       var sv = ht.revealed ? (ht.data.solution[r][c] ? 1 : 0) : (ht.st[r][c] === 1 ? 1 : 0), v = ht.data.grid[r][c];
-      h += '<button type="button" class="nx-cell' + (sv === 1 ? ' sh' : '') + (!ht.revealed && ht.conf && ht.conf[r + ',' + c] ? ' conflict' : '') + '" data-r="' + r + '" data-c="' + c + '" aria-label="Zeile ' + (r + 1) + ' Spalte ' + (c + 1) + ': Zahl ' + v + (sv === 1 ? ', geschwärzt' : '') + '">' + v + '</button>';
+      h += '<button type="button" class="nx-cell' + (sv === 1 ? ' sh' : '') + '" data-r="' + r + '" data-c="' + c + '" aria-label="Zeile ' + (r + 1) + ' Spalte ' + (c + 1) + ': Zahl ' + v + (sv === 1 ? ', geschwärzt' : '') + '">' + v + '</button>';
     }
     g.innerHTML = h; $('ht-badge').textContent = n + '×' + n + ' · ' + DIFFS[ht.diff];
     nxChips('ht-sizes', 'data-v', n); nxChips('ht-diffs', 'data-v', ht.diff); nxPersist();
   },
   set: function (r, c, v) {
-    if (ht.revealed) return; ht.st[r][c] = v; ht.conf = null; HT.render();
+    if (ht.revealed) return; ht.st[r][c] = v; HT.render();
     var cell = $('ht-grid').querySelector('[data-r="' + r + '"][data-c="' + c + '"]'); if (cell) cell.focus();
     var a = htAnalyze(ht.data.grid, ht.st, ht.n);
     banner($('ht-feedback'), a.solved ? 'Alle Einträge sind korrekt. Das Rätsel ist gelöst!' : '', 'success');
   },
   check: function () {
-    if (ht.revealed) return; var a = htAnalyze(ht.data.grid, ht.st, ht.n); ht.conf = a.nConf ? a.conf : null; HT.render();
+    if (ht.revealed) return; var a = htAnalyze(ht.data.grid, ht.st, ht.n);
     rsCheck('ht-feedback', a.nConf, 0, a.solved, 'Bisher kein Fehler – die sichtbaren Felder hängen aber noch nicht alle zusammen.', a.nConf ? 'Doppelte sichtbare Zahlen oder sich berührende schwarze Felder.' : '');
   },
   hint: function () {
@@ -100,8 +99,8 @@ window.HT = {
     var p = opts[rnd(opts.length)], sh = !!ht.data.solution[p[0]][p[1]]; HT.set(p[0], p[1], sh ? 1 : 0);
     banner($('ht-feedback'), 'Tipp: Zeile ' + (p[0] + 1) + ', Spalte ' + (p[1] + 1) + (sh ? ' wird geschwärzt.' : ' bleibt sichtbar.'), 'info');
   },
-  reveal: function () { ht.revealed = !ht.revealed; ht.conf = null; HT.render(); banner($('ht-feedback'), ht.revealed ? 'Lösung wird angezeigt.' : '', 'info'); },
-  clear: function () { ht.st = nRange(ht.n).map(function () { return new Array(ht.n).fill(0); }); ht.revealed = false; ht.conf = null; banner($('ht-feedback'), ''); HT.render(); }
+  reveal: function () { ht.revealed = !ht.revealed; HT.render(); banner($('ht-feedback'), ht.revealed ? 'Lösung wird angezeigt (eine mögliche Lösung).' : '', 'info'); },
+  clear: function () { ht.st = nRange(ht.n).map(function () { return new Array(ht.n).fill(0); }); ht.revealed = false; banner($('ht-feedback'), ''); HT.render(); }
 };
 
 /* --- Magisches Quadrat --- */
@@ -114,7 +113,6 @@ window.NXMG = {
     mg.data = mgCreate(mg.n, mg.diff); mg.extras = []; mg.entries = copyM(mg.data.givens); mg.revealed = false; banner($('mg-feedback'), ''); NXMG.build();
   },
   build: function () {
-    rsEye('[onclick="NXMG.reveal()"]', !!mg.revealed);
     var n = mg.n, g = $('mg-grid'), vals = mgVals(); g.style.setProperty('--nxn', n + 1); g.innerHTML = ''; mg.els = [];
     function sumEl(k) { var d = document.createElement('div'); d.className = 'nx-sum'; d.dataset.k = k; return d; }
     for (var r = 0; r < n; r++) {
@@ -160,7 +158,7 @@ window.NXMG = {
     var inp = mg.els[p[0]][p[1]].querySelector('input'); if (inp) inp.value = mg.entries[p[0]][p[1]];
     NXMG.refresh(true); nxPersist(); banner($('mg-feedback'), 'Tipp: Zeile ' + (p[0] + 1) + ', Spalte ' + (p[1] + 1) + ' wurde ausgefüllt.', 'info');
   },
-  reveal: function () { mg.revealed = !mg.revealed; NXMG.build(); banner($('mg-feedback'), mg.revealed ? 'Lösung wird angezeigt.' : '', 'info'); },
+  reveal: function () { mg.revealed = !mg.revealed; NXMG.build(); banner($('mg-feedback'), mg.revealed ? 'Lösung wird angezeigt (eine mögliche Lösung).' : '', 'info'); },
   clear: function () { mg.entries = copyM(mg.data.givens); mg.revealed = false; banner($('mg-feedback'), ''); NXMG.build(); }
 };
 
@@ -182,7 +180,6 @@ window.MW = {
     banner($('mw-feedback'), ''); MW.build();
   },
   build: function () {
-    rsEye('[onclick="MW.reveal()"]', !!mw.revealed);
     var n = mw.n, box = $('mw-wrap'), vals = mwVals(); mw.els = [];
     box.innerHTML = '<div class="nw-pyr" style="--nwn:' + n + '"></div>'; var pyr = box.firstChild;
     for (var i = 0; i < n; i++) {
@@ -208,7 +205,7 @@ window.MW = {
       pyr.appendChild(row);
     }
     $('mw-badge').textContent = n + ' Zeilen · ' + OP_LABEL[mw.op] + ' · ' + DIFFS[mw.diff];
-    $('mw-oprule').innerHTML = 'Rechenart <b>' + OP_LABEL[mw.op] + ' (' + OP_SIGN[mw.op] + ')</b>: Jeder Stein ist gleich ' + OP_DESC[mw.op] + ' der beiden Steine direkt darunter. ' + (mw.op === 'minus' ? 'Es kommen nur ganze Zahlen ab 0 vor.' : 'Es kommen nur positive ganze Zahlen vor.');
+    $('mw-oprule').innerHTML = 'Rechenart <b>' + OP_LABEL[mw.op] + ' (' + OP_SIGN[mw.op] + ')</b>: Jeder Stein ist gleich ' + OP_DESC[mw.op] + ' der beiden Steine direkt darunter. Es kommen nur positive ganze Zahlen vor.';
     nxChips('mw-ops', 'data-v', mw.op); nxChips('mw-sizes', 'data-v', n); nxChips('mw-diffs', 'data-v', mw.diff); MW.refresh(false); nxPersist();
   },
   refresh: function (announce) {
@@ -228,6 +225,6 @@ window.MW = {
     var inp = mw.els[p[0]][p[1]].querySelector('input'); if (inp) { inp.value = mw.entries[p[0]][p[1]]; mwFit(mw.els[p[0]][p[1]], String(inp.value).length); }
     MW.refresh(true); nxPersist(); banner($('mw-feedback'), 'Tipp: Ein Stein in Zeile ' + (p[0] + 1) + ' (von oben) wurde ausgefüllt.', 'info');
   },
-  reveal: function () { mw.revealed = !mw.revealed; MW.build(); banner($('mw-feedback'), mw.revealed ? 'Lösung wird angezeigt.' : '', 'info'); },
+  reveal: function () { mw.revealed = !mw.revealed; MW.build(); banner($('mw-feedback'), mw.revealed ? 'Lösung wird angezeigt (eine mögliche Lösung).' : '', 'info'); },
   clear: function () { mw.entries = mw.data.cells.map(function (r, i) { return r.map(function (v, j) { return mw.data.given[i][j] ? v : null; }); }); mw.revealed = false; banner($('mw-feedback'), ''); MW.build(); }
 };

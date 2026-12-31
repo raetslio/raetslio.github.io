@@ -5,21 +5,26 @@
 'use strict';
 
 function paras(s) { return String(s).split('\n').map(function (x) { return x.trim(); }).filter(Boolean); }
+HEFT_INTRO = function (types, count) {
+  var o = bk.opts, order = [];
+  if (o.toc) order.push('Inhaltsverzeichnis'); if (o.rules) order.push('Spielregeln');
+  var l = ['Willkommen in deinem Rätselheft! Auf den folgenden Seiten warten ' + count + (count === 1 ? ' Rätsel' : ' Rätsel') + ' der Arten ' + types.join(', ') + '.'];
+  l.push('So ist das Heft aufgebaut: ' + (order.length ? 'Zuerst ' + order.join(' und ') + ', danach' : 'Zuerst') + ' die Rätsel' + (o.solutions ? ', am Ende die Lösungen. Unter der gleichen Nummer wie das Rätsel findest du hinten die Lösung.' : '.') + ' Jedes Rätsel hat eine Nummer und einen Namen.');
+  l.push('Jedes Rätsel ist mit einer Schwierigkeit gekennzeichnet: Leicht, Mittel, Schwer oder Experte. Starte am besten leicht und steigere dich.');
+  l.push('Je nach Größe stehen ein, zwei oder vier Rätsel auf einer Seite.');
+  l.push('Tipp: Arbeite mit Bleistift und Radiergummi und freu dich über jedes gelöste Rätsel!');
+  return l;
+};
+function introFor(types, count) { var c = bk.opts.introText; return c && c.trim() ? paras(c) : HEFT_INTRO(types, count); }
 function rulesFor(t) { var c = (bk.opts.rulesText || {})[t]; return c && c.trim() ? paras(c) : RULES[t]; }
-function recPer() { return (bk.opts.solutions && bk.opts.solMode !== 'print') ? 18 : 22; } /* 18 Zeilen, damit unten Platz für QR-Code und Kurzcode bleibt */
 function buildPages(single) {
   var o = bk.opts, items = single || displayItems();
   items.forEach(function (it, i) { it.no = i + 1; });
   var pages = [], types = [];
-  if (o.solOnly) { /* nur die Lösungsseiten (Seite /loesen, aus den gespeicherten Heftdaten) */
-    var so = (bk.cover ? [coverItem()] : []).concat(items), sp = +o.solPer || 4;
-    for (var z = 0; z < so.length; z += sp) pages.push({ kind: 'sol', per: sp, items: so.slice(z, z + sp), running: 'Lösungen' });
-    pages.forEach(function (p, i) { p.n = i + 1; }); pages.items = items; pages.types = []; pages.typeNames = [];
-    return pages;
-  }
   TYPE_ORDER.forEach(function (t) { if (items.some(function (i) { return i.type === t; })) types.push(t); });
   if (single) { single[0].no = ''; return [{ kind: 'ab', item: single[0], noHeader: true, noNumber: true }, { kind: 'sol', per: 1, items: [single[0]], noHeader: true, noNumber: true }]; }
   if (o.cover) pages.push({ kind: 'cover' });
+  if (o.intro) pages.push({ kind: 'intro', running: 'Anleitung zum Heft' });
   if (o.toc) { var tp = Math.max(1, Math.ceil(items.length / 34)); for (var i = 0; i < tp; i++) pages.push({ kind: 'toc', part: i, running: 'Inhalt' }); }
   if (o.rules) {
     var cur = null, usedY = 0;
@@ -30,7 +35,7 @@ function buildPages(single) {
       cur.types.push(t); usedY += need;
     });
   }
-  var addEx = function (pos) { o.extras = null; bk.extras.filter(function (e) { return e.pos === pos; }).forEach(function (e) { var cnt = e.kind === 'record' ? Math.max(1, Math.ceil(items.length / recPer())) : 1; for (var q = 0; q < cnt; q++) pages.push({ kind: 'x', ex: e, part: q, running: e.title || 'Extra' }); }); };
+  var addEx = function (pos) { o.extras = null; bk.extras.filter(function (e) { return e.pos === pos; }).forEach(function (e) { var cnt = e.kind === 'record' ? Math.max(1, Math.ceil(items.length / 22)) : 1; for (var q = 0; q < cnt; q++) pages.push({ kind: 'x', ex: e, part: q, running: e.title || 'Extra' }); }); };
   addEx('front');
   /* Seite = zwei Hälften; 1/Seite füllt beide, 2/Seite eine Hälfte, 4/Seite ein Viertel (zwei pro Hälfte). So lassen sich 2er und 4er mischen. */
   var pp = null, halfIdx = 0, qCount = 0;
@@ -48,14 +53,9 @@ function buildPages(single) {
   addEx('end');
   for (var k = 0; k < Math.max(0, Math.min(10, +o.notes || 0)); k++) pages.push({ kind: 'notes', running: 'Notizen' });
   var solItems = (o.solutions && coverSudokuOn() && bk.cover) ? [coverItem()].concat(items) : items;
-  var solPer = +o.solPer || 4, solQr = !!o.solutions && o.solMode !== 'print', solCount = o.solutions && !solQr ? Math.ceil(solItems.length / solPer) : 0;
+  var solPer = +o.solPer || 4, solCount = o.solutions ? Math.ceil(solItems.length / solPer) : 0;
   if (o.pad) { var pad = (4 - ((pages.length + solCount) % 4)) % 4; for (var q = 0; q < pad; q++) pages.push({ kind: 'notes', running: 'Notizen' }); }
-  if (o.solutions && !solQr) for (var s = 0; s < solItems.length; s += solPer) pages.push({ kind: 'sol', per: solPer, items: solItems.slice(s, s + solPer), running: 'Lösungen' });
-  if (solQr) { /* QR-Code und Kurzcode unten auf der letzten Seite (kein eigenes Blatt); bei Rätselseiten wird der untere Platz freigehalten */
-    var lp = null; for (var li = pages.length - 1; li >= 0 && !lp; li--) if (pages[li].kind !== 'blank') lp = pages[li];
-    if (lp) { lp.qr = { count: solItems.length };
-      if (lp.kind === 'puz') lp.rects = lp.rects.map(function (r) { return r.y + r.h > 250 ? { x: r.x, y: r.y, w: r.w, h: 250 - r.y - 3 } : r; }); }
-  }
+  if (o.solutions) for (var s = 0; s < solItems.length; s += solPer) pages.push({ kind: 'sol', per: solPer, items: solItems.slice(s, s + solPer), running: 'Lösungen' });
   if (o.format === 'a5') while (pages.length % 4) pages.push({ kind: 'blank', noHeader: true, noNumber: true });
   pages.forEach(function (p, i) { p.n = i + 1; });
   pages.items = items; pages.types = types; pages.typeNames = types.map(function (t) { return TYPE_LABEL[t]; });
@@ -74,9 +74,8 @@ function E(name, label, svg, op) {
   var st = elState(name); if (st.hide) return '';
   return '<g data-el="' + name + '"' + ((st.dx || st.dy) ? ' transform="translate(' + (st.dx || 0) + ' ' + (st.dy || 0) + ')"' : '') + '>' + svg + '</g>';
 }
-function coverArtOn() { var o = bk.opts; return !!(o.coverSudoku || (o.coverUseImage && bk.coverImage)); }
-function coverImageOn() { var o = bk.opts; return !!(o.cover && coverArtOn() && o.coverUseImage && bk.coverImage && !elState('art').hide); }
-function coverSudokuOn() { var o = bk.opts; return !!(o.cover && coverArtOn() && o.coverSudoku && !coverImageOn() && !elState('art').hide); }
+function coverImageOn() { var o = bk.opts; return !!(o.cover && o.coverArt && o.coverUseImage && bk.coverImage && !elState('art').hide); }
+function coverSudokuOn() { var o = bk.opts; return !!(o.cover && o.coverArt && o.coverSudoku && !coverImageOn() && !elState('art').hide); }
 var clipN = 0;
 function coverImageSvg(x, y, w, h, r, border) {
   var id = 'cvc' + (clipN++);
@@ -90,10 +89,10 @@ function ensureCover() {
 }
 function coverItem() { return { id: 'cover', type: 'sudoku', name: 'Cover-Sudoku', no: 'Cover', diff: bk.cover.diff, data: bk.cover }; }
 function coverSudokuSvg(x, y, size, pages, dark) {
-  var s = '', gs = size - 16, solPg = pages.filter(function (p) { return p.kind === 'sol' || !!p.qr; })[0];
+  var s = '', gs = size - 16, solPg = pages.filter(function (p) { return p.kind === 'sol'; })[0];
   s += '<rect x="' + (x + 1.5) + '" y="' + (y + 2) + '" width="' + size + '" height="' + size + '" rx="5" fill="#000" fill-opacity="0.28"/><rect x="' + x + '" y="' + y + '" width="' + size + '" height="' + size + '" rx="5" fill="#fff"/>';
   s += window.renderSudokuPrintGrid(x + 8, y + 7, gs, 9, 3, 3, { solution: bk.cover.solution, givens: bk.cover.givens }, false, true, false);
-  s += T(x + size / 2, y + size - 3, 'Cover-Rätsel · ' + DIFFS[bk.cover.diff] + (solPg ? (solPg.qr ? ' · Lösung per QR: Seite ' : ' · Lösung auf Seite ') + solPg.n : ''), 3, { fill: MUTED, a: 'middle', w: 600 });
+  s += T(x + size / 2, y + size - 3, 'Cover-Rätsel · ' + DIFFS[bk.cover.diff] + (solPg ? ' · Lösung auf Seite ' + solPg.n : ''), 3, { fill: MUTED, a: 'middle', w: 600 });
   return s;
 }
 function miniCard(tp, cx, cy, rot, s) {
@@ -133,25 +132,12 @@ function burst(cx, cy, r, rot) {
 function pencil(cx, cy, rot) {
   return '<g transform="rotate(' + rot + ' ' + cx + ' ' + cy + ')"><rect x="' + (cx - 49) + '" y="' + (cy - 4.5) + '" width="16" height="9" rx="2" fill="#ff8fa3"/><rect x="' + (cx - 35) + '" y="' + (cy - 4.5) + '" width="3" height="9" fill="#bfc5c9"/><rect x="' + (cx - 32) + '" y="' + (cy - 4.5) + '" width="62" height="9" fill="#ffd43b"/><rect x="' + (cx - 32) + '" y="' + (cy - 1.6) + '" width="62" height="1.2" fill="#f08c00"/><polygon points="' + (cx + 30) + ',' + (cy - 4.5) + ' ' + (cx + 49) + ',' + cy + ' ' + (cx + 30) + ',' + (cy + 4.5) + '" fill="#f1d3a8"/><polygon points="' + (cx + 43) + ',' + (cy - 1.4) + ' ' + (cx + 49) + ',' + cy + ' ' + (cx + 43) + ',' + (cy + 1.4) + '" fill="#2b2f33"/></g>';
 }
-// Strahlen enden rechnerisch am Blattrand (210 x 297), damit sie auf keinem Gerät aus dem Cover ragen.
-function coverRays() {
-  var cx = 105, cy = 125, T2 = Math.PI * 2, out = '';
-  function edge(a) { var c = Math.cos(a), s = Math.sin(a), t = Math.min(Math.abs(c) > 1e-9 ? 105 / Math.abs(c) : 1e9, s > 1e-9 ? (297 - cy) / s : s < -1e-9 ? cy / -s : 1e9); return [cx + t * c, cy + t * s]; }
-  var corners = [[210, 297], [0, 297], [0, 0], [210, 0]].map(function (p) { return { p: p, a: (Math.atan2(p[1] - cy, p[0] - cx) + T2) % T2 }; });
-  for (var i = 0; i < 28; i += 2) {
-    var a1 = T2 * i / 28, a2 = T2 * (i + 1) / 28, pts = [[cx, cy], edge(a1)];
-    corners.forEach(function (c) { if (c.a > a1 && c.a < a2) pts.push(c.p); });
-    pts.push(edge(a2));
-    out += '<polygon points="' + pts.map(function (p) { return p[0].toFixed(1) + ',' + p[1].toFixed(1); }).join(' ') + '" fill="#fff" fill-opacity="0.09"/>';
-  }
-  return out;
-}
 function magazineCover(pages) {
-  var items = pages.items, art = coverArtOn(), o = '', FH = 'Outfit, Arial, sans-serif';
+  var items = pages.items, art = bk.opts.coverArt, o = '', FH = 'Outfit, Arial, sans-serif';
   coverReg = [];
   var cimg = coverImageOn(), cfull = cimg && bk.opts.coverImgMode === 'full';
   o += '<rect width="210" height="297" fill="' + ACC + '"/>';
-  var rays = ''; if (cfull) o += E('art', 'Bild (Hintergrund)', coverFull(), { nomove: true }); else rays = coverRays(); if (!cfull) o += E('rays', 'Strahlen-Hintergrund', rays, { nomove: true });
+  var rays = ''; if (cfull) o += E('art', 'Bild (Hintergrund)', coverFull(), { nomove: true }); else for (var i = 0; i < 28; i += 2) { var a1 = Math.PI * 2 * i / 28, a2 = Math.PI * 2 * (i + 1) / 28; rays += '<polygon points="105,125 ' + (105 + 400 * Math.cos(a1)).toFixed(1) + ',' + (125 + 400 * Math.sin(a1)).toFixed(1) + ' ' + (105 + 400 * Math.cos(a2)).toFixed(1) + ',' + (125 + 400 * Math.sin(a2)).toFixed(1) + '" fill="#fff" fill-opacity="0.09"/>'; } if (!cfull) o += E('rays', 'Strahlen-Hintergrund', rays, { nomove: true });
   o += E('banner', 'Kopfzeile (Rätselarten)', '<rect y="0" width="210" height="32" fill="#000" fill-opacity="0.18"/>' + T(105, 20, (pages.typeNames.join('  ·  ') || 'RÄTSEL').toUpperCase(), 4.4, { w: 700, fill: '#fff', a: 'middle' }));
   var fs = 25, tl = wrap(bk.opts.title, 186, fs * 1.25), y0 = art ? 66 : 118;
   if (tl.length > 3) { fs = 19; tl = wrap(bk.opts.title, 186, fs * 1.25); y0 = art ? 62 : 112; }
@@ -188,10 +174,10 @@ function magazineCover(pages) {
 }
 function renderPage(pg, pages) {
   var o = '', n = pg.n, H = { w: 800, fill: ACC, ff: 'Outfit, Arial, sans-serif' };
-  if (pg.kind === 'cover' && true) return magazineCover(pages);
+  if (pg.kind === 'cover' && bk.opts.coverStyle === 'magazin') return magazineCover(pages);
   if (pg.kind === 'cover') {
     coverReg = [];
-    var items = pages.items, bold = true, art = coverArtOn();
+    var items = pages.items, bold = bk.opts.coverStyle !== 'light', art = bk.opts.coverArt;
     var BG = bold ? ACC : '#fff', FG = bold ? '#fff' : INK, TILE = bold ? '#fff' : ACC, SUB = bold ? '#fff' : MUTED, FH = 'Outfit, Arial, sans-serif';
     var cimg2 = coverImageOn(), cfull2 = cimg2 && bk.opts.coverImgMode === 'full';
     o += '<rect width="210" height="297" fill="' + BG + '"/>';
@@ -226,12 +212,14 @@ function renderPage(pg, pages) {
     return pageWrap(o);
   }
   o += chrome(pg, n);
-  if (pg.kind === 'toc') {
+  if (pg.kind === 'intro') {
+    o += T(15, 30, 'Anleitung zum Heft', 8, H) + textBlock(introFor(pages.typeNames, pages.items.length), 15, 44, 180, 3.8, 3.5).svg;
+  } else if (pg.kind === 'toc') {
     o += T(15, 30, 'Inhalt', 8, H);
     var y = 44;
     pages.items.slice(pg.part * 34, pg.part * 34 + 34).forEach(function (it) {
       o += T(15, y, 'Nr. ' + it.no, 3.8, { w: 700, fill: ACC }) + T(32, y, it.name, 3.8, { w: 600 });
-      if (bk.opts.showMeta) o += T(100, y, TYPE_LABEL[it.type] + ' · ' + sizeLabel(it) + (hasDiff(it.type) ? ' · ' + DIFFS[it.diff] : ''), 3.2, { fill: MUTED });
+      if (bk.opts.showMeta) o += T(100, y, TYPE_LABEL[it.type] + ' · ' + sizeLabel(it) + ' · ' + DIFFS[it.diff], 3.2, { fill: MUTED });
       o += T(195, y, bk.opts.pageNumbers ? 'Seite ' + pageNoOf(pages, it) : '', 3.6, { a: 'end' }) + '<line x1="15" y1="' + (y + 1.8) + '" x2="195" y2="' + (y + 1.8) + '" stroke="#dde2df" stroke-width="0.2"/>';
       y += 7.2;
     });
@@ -254,18 +242,18 @@ function renderPage(pg, pages) {
       var yy2 = 46;
       String(ex.text || '').split('\n').forEach(function (par) {
         if (!par.trim()) { yy2 += 4; return; }
-        wrap(par, 180, 4).forEach(function (l) { if (!(pg.qr && yy2 > 246)) o += T(15, yy2, l, 4); yy2 += 6; }); yy2 += 2;
+        wrap(par, 180, 4).forEach(function (l) { o += T(15, yy2, l, 4); yy2 += 6; }); yy2 += 2;
       });
     } else if (ex.kind === 'image') {
-      if (ex.image) o += '<image href="' + ex.image + '" x="15" y="42" width="180" height="' + (pg.qr ? 204 : 235) + '" preserveAspectRatio="xMidYMid meet"/>';
+      if (ex.image) o += '<image href="' + ex.image + '" x="15" y="42" width="180" height="235" preserveAspectRatio="xMidYMid meet"/>';
       else o += T(105, 150, 'Hier erscheint dein Bild', 4, { a: 'middle', fill: MUTED });
     } else if (ex.kind === 'notes') {
       var st = ex.style;
-      if (st === 'lines') for (var l2 = 44; l2 < (pg.qr ? 248 : 280); l2 += 9) o += '<line x1="15" y1="' + l2 + '" x2="195" y2="' + l2 + '" stroke="#dde2df" stroke-width="0.25"/>';
-      else if (st === 'grid') { for (var gx2 = 15; gx2 <= 195; gx2 += 5) o += '<line x1="' + gx2 + '" y1="40" x2="' + gx2 + '" y2="' + (pg.qr ? 248 : 280) + '" stroke="#e3e7e5" stroke-width="0.2"/>'; for (var gy2 = 40; gy2 <= (pg.qr ? 248 : 280); gy2 += 5) o += '<line x1="15" y1="' + gy2 + '" x2="195" y2="' + gy2 + '" stroke="#e3e7e5" stroke-width="0.2"/>'; }
-      else if (st === 'dots') for (var dx2 = 15; dx2 <= 195; dx2 += 5) for (var dy2 = 40; dy2 <= (pg.qr ? 248 : 280); dy2 += 5) o += '<circle cx="' + dx2 + '" cy="' + dy2 + '" r="0.35" fill="#a9b2ae"/>';
+      if (st === 'lines') for (var l2 = 44; l2 < 280; l2 += 9) o += '<line x1="15" y1="' + l2 + '" x2="195" y2="' + l2 + '" stroke="#dde2df" stroke-width="0.25"/>';
+      else if (st === 'grid') { for (var gx2 = 15; gx2 <= 195; gx2 += 5) o += '<line x1="' + gx2 + '" y1="40" x2="' + gx2 + '" y2="280" stroke="#e3e7e5" stroke-width="0.2"/>'; for (var gy2 = 40; gy2 <= 280; gy2 += 5) o += '<line x1="15" y1="' + gy2 + '" x2="195" y2="' + gy2 + '" stroke="#e3e7e5" stroke-width="0.2"/>'; }
+      else if (st === 'dots') for (var dx2 = 15; dx2 <= 195; dx2 += 5) for (var dy2 = 40; dy2 <= 280; dy2 += 5) o += '<circle cx="' + dx2 + '" cy="' + dy2 + '" r="0.35" fill="#a9b2ae"/>';
     } else if (ex.kind === 'record') {
-      var rows = pages.items.slice(pg.part * recPer(), pg.part * recPer() + recPer()), ty = 42;
+      var rows = pages.items.slice(pg.part * 22, pg.part * 22 + 22), ty = 42;
       o += '<rect x="15" y="' + ty + '" width="180" height="9" fill="' + ACC + '"/>' + T(18, ty + 6, 'Nr.', 3.6, { w: 700, fill: '#fff' }) + T(32, ty + 6, 'Rätsel', 3.6, { w: 700, fill: '#fff' }) + T(100, ty + 6, 'Datum', 3.6, { w: 700, fill: '#fff' }) + T(150, ty + 6, 'Zeit', 3.6, { w: 700, fill: '#fff' });
       rows.forEach(function (it, i) {
         var ry = ty + 9 + i * 10.5;
@@ -275,24 +263,18 @@ function renderPage(pg, pages) {
     }
   } else if (pg.kind === 'notes') {
     o += T(15, 30, 'Notizen', 8, H);
-    for (var ly = 44; ly < (pg.qr ? 248 : 280); ly += 9) o += '<line x1="15" y1="' + ly + '" x2="195" y2="' + ly + '" stroke="#dde2df" stroke-width="0.25"/>';
+    for (var ly = 44; ly < 280; ly += 9) o += '<line x1="15" y1="' + ly + '" x2="195" y2="' + ly + '" stroke="#dde2df" stroke-width="0.25"/>';
   } else if (pg.kind === 'ab') {
     var it2 = pg.item;
-    o += T(15, 24, it2.name, 9, H);
-    if (bk.opts.showMeta) o += T(15, 31, infoLine(it2), 3.8, { fill: MUTED });
+    o += T(15, 24, it2.name, 9, H) + T(15, 31, TYPE_LABEL[it2.type] + ' · ' + sizeLabel(it2) + ' · ' + DIFFS[it2.diff], 3.6, { fill: MUTED });
     o += T(105, 24, 'Name:', 3.8) + '<line x1="118" y1="24.5" x2="195" y2="24.5" stroke="' + INK + '" stroke-width="0.25"/>';
     o += T(105, 32, 'Datum:', 3.8) + '<line x1="118" y1="32.5" x2="195" y2="32.5" stroke="' + INK + '" stroke-width="0.25"/>';
     it2.big = true;
     o += drawPuzzle(it2, 15, 42, 180, 190, false, true) + T(15, 242, 'So geht’s', 4.6, { w: 700 }) + textBlock(RULES[it2.type], 15, 249, 180, 3.2, 1).svg;
   }
-  if (pg.qr && window.rsHeftQrBlock) o += window.rsHeftQrBlock(pg.qr, bkReal);
   return pageWrap(o);
 }
-var bkReal = false; /* true nur beim Drucken/Speichern: dann steht der echte QR-Code auf der Lösungsseite (js/heft/heft-loesung.js) */
-function renderAll(single, real) {
-  bkReal = !!real; try { return renderAll0(single); } finally { bkReal = false; }
-}
-function renderAll0(single) {
+function renderAll(single) {
   ACC = bk.opts.accent || '#2f6fed';
   PW = (bk.opts.format === 'a5' && !single) ? 'width="148.5mm" height="210mm"' : 'width="210mm" height="296mm"';
   if (!single) ensureCover();

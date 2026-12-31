@@ -14,13 +14,21 @@ async function initApp() {
     if (saved.accent) appState.accent = saved.accent;
     if (saved.theme) applyTheme(saved.theme); else applyAccent(appState.accent);
     if (saved.print) {
-      /* Seitenränder und Schriftgröße der Anweisungen sind fest; früher gespeicherte Werte zählen nicht mehr */
-      Object.assign(appState.print, saved.print, { marginMm: appState.print.marginMm, instrPt: appState.print.instrPt });
+      Object.assign(appState.print, saved.print);
       var pn = document.getElementById('print-name');
       var pd = document.getElementById('print-date');
+      var pm = document.getElementById('print-margin');
+      var pi = document.getElementById('print-instr-size');
       if (pn) pn.value = appState.print.name || '';
       if (pd) pd.value = appState.print.date || '';
+      if (pm) pm.value = String(appState.print.marginMm || 15);
+      if (pi) pi.value = String(appState.print.instrPt || 9.5);
+      var mv = document.getElementById('print-margin-val');
+      if (mv) mv.textContent = `${appState.print.marginMm || 15} mm`;
+      var iv = document.getElementById('print-instr-val');
+      if (iv) iv.textContent = `${appState.print.instrPt || 9.5} pt`;
       setMultiPrint(appState.print.multiPrint || 1);
+      setSolutionMode(appState.print.solutionMode || 'standard');
     }
 
     if (saved.sudoku && Array.isArray(saved.sudoku.solution) && saved.sudoku.solution.length >= 4 &&
@@ -122,9 +130,9 @@ function rsSheetTitle(defTitle, isSol) {
   var p = (window.appState && appState.print) || {}, c = String((p.showTitleField && p.title) || '').trim() || String(p.titleDefault || '').trim();
   return c ? c + (isSol ? ' — Lösungsblatt' : '') : defTitle;
 }
-function rsSheetFooter() {
-  var p = (window.appState && appState.print) || {};
-  return p.showLink === false ? '' : 'raetslio.github.io';
+function rsSheetFooter(label) {
+  var p = (window.appState && appState.print) || {}, f = String(p.footerText || '').trim();
+  return f || (label + (p.showLink === false ? '' : ' · raetslio.github.io'));
 }
 function rsApplyAbDefaults(force) {
   if (typeof appState === 'undefined' || !appState.print) return;
@@ -132,11 +140,9 @@ function rsApplyAbDefaults(force) {
   if (force) { rsAbTouched.name = false; rsAbTouched.date = false; }
   if (p.nameMode !== 'account') p.nameMode = 'line';
   if (p.dateMode !== 'line') p.dateMode = 'today';
-  ['title', 'titleDefault', 'subtitle'].forEach(function (k) { if (typeof p[k] !== 'string') p[k] = ''; });
+  ['title', 'titleDefault', 'subtitle', 'footerText'].forEach(function (k) { if (typeof p[k] !== 'string') p[k] = ''; });
   p.showTitleField = p.showTitleField === true;
   p.showInstr = p.showInstr !== false;
-  p.showLoesen = p.showLoesen !== false;
-  document.documentElement.classList.toggle('rs-no-loesen', !p.showLoesen);
   var tg = document.getElementById('print-title-group'), ti = document.getElementById('print-title');
   if (tg) tg.classList.toggle('hidden', !p.showTitleField);
   if (ti && ti.value !== p.title) ti.value = p.title;

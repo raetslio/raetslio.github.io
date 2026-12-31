@@ -16,7 +16,7 @@
   function atoPaint() {
     var box = $('acct-atobox'); if (!box || !user) return;
     var h = '<span class="label">Notfall-Code (Konto-Übernahme)</span>';
-    if (!hasEmailLogin()) { box.innerHTML = h + '<p class="muted-note">Der Notfall-Code braucht ein Konto mit E-Mail und Passwort. Er ist für Konten, die nur über Google<span class="rs-gh"> oder GitHub</span> angemeldet werden, nicht verfügbar.</p>'; return; }
+    if (!hasEmailLogin()) { box.innerHTML = h + '<p class="muted-note">Der Notfall-Code braucht ein Konto mit E-Mail und Passwort. Er ist für Konten, die nur über Google oder GitHub angemeldet werden, nicht verfügbar.</p>'; return; }
     var i = atoInfo && atoInfo.uid === user.id ? atoInfo : null;
     h += '<p class="muted-note">Falls jemand dein Konto übernimmt und du E-Mail und Passwort nicht mehr hast: Mit einem 30-stelligen Code (mehr brauchst du nicht) kannst du dich auf <b>raetslio.github.io/ato/</b> auf allen Geräten abmelden, das Konto löschen oder ein neues Konto mit den gleichen Daten erstellen. Zum Erstellen, Erneuern und Deaktivieren brauchst du dein Passwort.</p>';
     if (atoCode) {
