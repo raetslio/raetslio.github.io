@@ -148,6 +148,10 @@
     function relogin() { update(x.s, function (y) { delete y.lock; y.out = true; y.pinreset = true; }); k.end(); select(x.s); }
     var k = keypad('PIN für ' + (x.n || x.e), async function (pin) {
       var r = await api({ action: 'unlock', id: x.lock.id, pin: pin });
+      if (!r.secret && r.gone && /Fehlversuche/.test(r.error)) { /* 5x falsch: abmelden, neu laden, danach Hinweiskarte */
+        update(x.s, function (y) { delete y.lock; y.out = true; });
+        ss.setItem('rs_pinfail', x.n || x.e); location.reload(); return;
+      }
       if (!r.secret) { k.say(r.error || 'Fehlgeschlagen.'); if (r.gone) { k.hideGrid(); lost.textContent = 'Neu anmelden'; } return false; }
       try {
         var val = new TextDecoder().decode(await crypto.subtle.decrypt({ name: 'AES-GCM', iv: bytes(x.lock.iv) }, await aes(r.secret), bytes(x.lock.data)));
@@ -391,10 +395,20 @@
       b.style.cssText += ';position:fixed;right:10px;top:calc(env(safe-area-inset-top,0px) + ' + (document.documentElement.classList.contains('rs-beta') ? 44 : 10) + 'px);z-index:2147483001'; modal.appendChild(b); }
     else head.appendChild(b);
   }
+  /* nach der automatischen Abmeldung wegen falscher PIN */
+  function pinFailCard() {
+    var name = ss.getItem('rs_pinfail');
+    if (!name || window.parent !== window) return;
+    ss.removeItem('rs_pinfail');
+    var c = card('Abgemeldet');
+    c.body.appendChild(el('p', '', 'Die PIN für ' + name + ' wurde 5-mal falsch eingegeben. Deshalb wurde das Konto abgemeldet. Bitte melde dich neu an.'));
+    var no = c.body.parentNode.querySelector('.rs-card-bar button'); no.textContent = 'OK'; no.focus();
+  }
   function ready() {
     var box = document.getElementById('rs-select');
-    if (box) { if (!list().length) location.replace('/beta/login/'); else render(box, false); return; }
+    if (box) { if (!list().length) location.replace('/beta/login/'); else { render(box, false); pinFailCard(); } return; }
     avatar();
+    pinFailCard();
     /* Anmeldeseite: oben rechts zu einem anderen Konto wechseln */
     if (onPage('login') && !ss.getItem('rs_relogin') && !ss.getItem('rs_adding') && window.parent === window && list().length) {
       var sw = el('button'); sw.type = 'button'; sw.id = 'rs-switch'; sw.title = 'Konto wechseln'; sw.setAttribute('aria-label', sw.title);
