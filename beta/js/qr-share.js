@@ -56,6 +56,56 @@
     box.insertBefore(cv, act);
   };
 
+  /* ---------- Gescannte Codes einordnen und Karten dazu (auch für „Lösen“) ---------- */
+  function ownLink(t) { try { var u = new URL(t); return /^https?:$/.test(u.protocol) && (u.host === 'raetslio.github.io' || u.host === location.host) ? u : null; } catch (e) { return null; } }
+  function classify(text) {
+    var t = String(text || '').trim(), u = ownLink(t), m;
+    if (t.indexOf('RS1-') === 0 || (u && u.hash.indexOf('#rs=') === 0)) return { kind: 'raetsel' };
+    m = u ? /\/loesen\/(?:\?id=)?(?:ID-)?([A-Za-z0-9]{4})-?([A-Za-z0-9]{4})\/?$/.exec(u.pathname + u.search) : /^(?:ID-)?([A-Za-z0-9]{4})-([A-Za-z0-9]{4})$/.exec(t);
+    if (m) return { kind: 'loesung', id: m[1] + m[2] };
+    if (/^RSQR1:[0-9a-f]{64}$/.test(t)) return { kind: 'anmeldung' };
+    return { kind: u ? 'raetslio' : 'fremd' };
+  }
+  function para(body, text) { var p = el('p', '', text); body.appendChild(p); return p; }
+  function actions(body, node) { var a = el('div', 'rs-confirm-actions'); a.appendChild(node); body.appendChild(a); }
+  function button(text, fn) { var b = el('button', 'btn btn-primary', text); b.type = 'button'; b.onclick = fn; return b; }
+  function linkCard(title, note, text) {
+    var k = card(title); para(k.body, note);
+    var url = /^www\.[^\s]+$/i.test(text) ? 'https://' + text : text, p = para(k.body, text);
+    p.style.cssText = 'overflow-wrap:anywhere;word-break:break-word;user-select:text';
+    if (!/^https?:\/\/[^\s]+$/i.test(url)) return; /* nur Web-Adressen sind zum Öffnen erlaubt */
+    var a = el('a', 'btn btn-primary', 'Link öffnen'); a.href = url; a.target = '_blank'; a.rel = 'noopener noreferrer'; a.style.textDecoration = 'none';
+    actions(k.body, a);
+  }
+  function raetselCard(text) {
+    shDecode(text).then(function (o) {
+      var k = card('Rätslio-Rätsel erkannt');
+      para(k.body, 'Ein QR-Code eines Rätslio-Rätsels wurde gescannt.');
+      para(k.body, 'Rätselart: ' + (TYPE_LABEL[o.type] || o.type));
+      actions(k.body, button('Rätsel öffnen', function () { k.end(); shOpenCode(text).then(function (ok) { if (window.rsTopToast) rsTopToast(ok ? 'Das geteilte Rätsel wurde geöffnet.' : 'Das Rätsel konnte nicht geöffnet werden.', 'info'); }); }));
+    }).catch(function (e) { para(card('Rätslio-Rätsel erkannt').body, 'Das Rätsel konnte nicht gelesen werden: ' + e.message); });
+  }
+  function show(c, text) {
+    if (c.kind === 'raetsel') return raetselCard(text);
+    if (c.kind === 'anmeldung') return void para(card('Anmelde-Code erkannt').body, 'Das ist ein Anmelde-QR-Code von Rätslio. Er funktioniert nur auf der Anmeldeseite unter „Mit QR-Code anmelden“.');
+    if (c.kind === 'raetslio') return linkCard('Rätslio-Link erkannt', 'Ein QR-Code mit einem Link zu Rätslio wurde gescannt.', String(text).trim());
+    linkCard('Fremder QR-Code', 'Ein QR-Code, der nicht zu Rätslio gehört, wurde erkannt.', String(text).trim());
+  }
+  window.rsQrCards = { classify: classify, show: show };
+
+  /* „Empfangen“ hat einen Lösungs-Code erkannt: erst nachsehen, ob er zu einem Blatt oder Heft gehört */
+  function loesungCard(id) {
+    var k = card('Lösungen erkannt'), p = para(k.body, 'Der QR-Code wird geprüft …');
+    function offer(what) {
+      p.textContent = 'Ein QR-Code der Lösungen ' + what + ' wurde gescannt. Möchtest du die Lösungen öffnen?';
+      actions(k.body, button('Lösungen öffnen', function () { k.end(); window.rsLoesenOpen(id); }));
+    }
+    window.rsLoesenInfo(id).then(function (rows) {
+      if (!rows || !rows.length || !rows[0].daten) p.textContent = 'Dieser Code/QR-Code ist abgelaufen oder existiert nicht.';
+      else offer(rows[0].daten.heft ? 'eines Rätslio-Heftes' : 'eines Rätslio-Blattes');
+    }).catch(function () { offer('von Rätslio'); }); /* ohne Internet ist die Art unbekannt */
+  }
+
   /* ---------- Empfangen ---------- */
   function scan() {
     var stream = null, raf = 0, done = false, run = 0, wanted = false, torch = false, t = 0, busy = false;
@@ -120,7 +170,8 @@
         if (mine !== run || done) return;
         busy = false;
         if (!text) return;
-        if (text.indexOf('#rs=') < 0 && text.indexOf('RS1-') !== 0) { note.textContent = 'Das ist kein Rätsel-QR-Code.'; return; }
+        var c = classify(text);
+        if (c.kind !== 'raetsel') { k.end(); if (c.kind === 'loesung') loesungCard(c.id); else show(c, text); return; }
         k.end(); shOpenCode(text).then(function (ok) { if (window.rsTopToast) rsTopToast(ok ? 'Das geteilte Rätsel wurde geöffnet.' : 'Das Rätsel konnte nicht geöffnet werden.', 'info'); });
       });
     }

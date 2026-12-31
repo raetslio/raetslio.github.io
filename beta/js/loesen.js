@@ -120,9 +120,10 @@
         window.rsQrDecode.read(cx.getImageData(0, 0, w, h)).then(function (text) {
           if (mine !== run || !stream) return; /* Kamera inzwischen gestoppt */
           if (text) {
-            var id = parse(text, true);
-            if (id) { stopCam(); show(id); return; }
-            msg('Das ist kein Rätslio-QR-Code.', 'warning');
+            var c = window.rsQrCards.classify(text), id = c.kind === 'loesung' && parse(c.id, false);
+            stopCam(); msg('');
+            if (id) show(id); else window.rsQrCards.show(c, text);
+            return;
           }
           loop(now);
         });
@@ -131,6 +132,10 @@
       loop(last);
     });
   }
+
+  /* für die Karte im Fenster „Rätsel empfangen“ */
+  window.rsLoesenInfo = fetchSheets;
+  window.rsLoesenOpen = function (id) { window.switchMode('loesen'); show(id); };
 
   function init() {
     if (!$('view-loesen')) return;
