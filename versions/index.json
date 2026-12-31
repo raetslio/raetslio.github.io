@@ -4,8 +4,8 @@
  "versions": [
   {
    "v": "27.0.0",
-   "note": "PIN-Karte bis unten, Eingabe mittig",
-   "added": "2026-12-31T15:00:47Z"
+   "note": "PIN-Karte oben normal, Tastatur öffnet wieder",
+   "added": "2026-12-31T15:05:56Z"
   },
   {
    "v": "4.21.0",

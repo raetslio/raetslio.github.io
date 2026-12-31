@@ -334,7 +334,7 @@
   function button(label, cls) { var b = el('button', 'btn ' + cls, label); b.type = 'button'; b.style.cssText = 'width:100%;margin-top:8px'; return b; }
   function keypad(title, done, closed) {
     var busy = false, open = true, vv = window.visualViewport;
-    var c = card(title, function () { open = false; if (vv) { vv.removeEventListener('resize', place); vv.removeEventListener('scroll', place); } if (closed) closed(); });
+    var c = card(title, function () { open = false; if (vv) { vv.removeEventListener('resize', resized); vv.removeEventListener('scroll', place); } if (closed) closed(); });
     var m = c.body.closest('.modal-backdrop'), msg = el('p', 'muted-note'), box = el('div'), dots = el('div'), input = el('input');
     msg.setAttribute('role', 'status'); msg.style.textAlign = 'center';
     box.style.cssText = 'position:relative;padding:10px 0';
@@ -343,16 +343,22 @@
     input.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;opacity:0;font-size:16px;border:0;caret-color:transparent';
     function draw() { dots.textContent = ''; for (var i = 0; i < 6; i++) { var d = el('span'); d.style.cssText = 'width:15px;height:15px;border-radius:50%;box-sizing:border-box;border:2px solid currentColor' + (i < input.value.length ? ';background:currentColor' : ''); dots.appendChild(d); } }
     function focus() { if (open && m.isConnected) input.focus({ preventScroll: true }); }
-    /* Karte reicht immer bis ganz unten, die Eingabe sitzt mittig im sichtbaren Teil (mit und ohne Tastatur) */
-    var cardEl = c.body.parentNode;
+    /* oben endet die Karte normal, nach unten reicht sie immer bis zum Rand; der Inhalt sitzt mittig im sichtbaren Teil */
+    var cardEl = c.body.parentNode, seen = vv ? vv.height : 0;
     function css(n, o) { Object.keys(o).forEach(function (k) { n.style.setProperty(k, o[k], 'important'); }); }
-    css(m, { 'align-items': 'stretch', 'justify-content': 'center', padding: '8px 8px 0' });
-    css(cardEl, { display: 'flex', 'flex-direction': 'column', width: '100%', height: '100%', 'max-height': 'none', margin: '0', 'border-radius': '20px 20px 0 0', 'box-shadow': '0 100vh 0 0 var(--surface-container-low)', 'text-align': 'center' });
-    css(c.title, { 'margin-top': 'auto' }); css(c.actions, { position: 'static', 'justify-content': 'center' }); css(c.body, { 'margin-bottom': 'auto' });
-    /* verdeckte Höhe (Tastatur) unten freihalten */
-    function place() { var hidden = vv ? Math.max(0, window.innerHeight - vv.height - vv.offsetTop) : 0; m.style.top = (vv ? vv.offsetTop : 0) + 'px'; cardEl.style.setProperty('padding-bottom', 'calc(' + hidden + 'px + 16px + env(safe-area-inset-bottom, 0px))', 'important'); }
-    if (vv) { vv.addEventListener('resize', place); vv.addEventListener('scroll', place); }
-    place();
+    css(m, { 'align-items': 'flex-start', 'justify-content': 'center', padding: '0 8px' });
+    css(cardEl, { display: 'flex', 'flex-direction': 'column', width: '100%', 'max-height': 'none', margin: '0', 'border-radius': '20px 20px 0 0', 'box-shadow': '0 -8px 32px rgba(0,0,0,.18)', 'text-align': 'center' });
+    css(c.actions, { position: 'static', 'justify-content': 'center' });
+    function place() {
+      if (!m.isConnected) return;
+      m.style.top = (vv ? vv.offsetTop : 0) + 'px';
+      var view = vv ? vv.height : window.innerHeight, used = c.body.offsetTop + c.body.offsetHeight - cardEl.offsetTop + 16;
+      var top = Math.max(8, Math.round((view - used) / 2));
+      css(cardEl, { 'margin-top': top + 'px', height: 'calc(100% - ' + top + 'px)' });
+    }
+    /* Tastatur geschlossen (sichtbarer Bereich wird deutlich größer): sofort wieder öffnen */
+    function resized() { var closed = vv.height - seen > 120; seen = vv.height; place(); if (closed && open && document.activeElement === input) { input.blur(); focus(); } }
+    if (vv) { vv.addEventListener('resize', resized); vv.addEventListener('scroll', place); }
     input.oninput = async function () {
       if (busy) { input.value = input.value.slice(0, 6); return; }
       input.value = input.value.replace(/\D/g, '').slice(0, 6); draw();
@@ -367,11 +373,12 @@
       }
       input.value = ''; draw(); busy = false; focus();
     };
-    input.onblur = function () { setTimeout(focus, 50); };
-    m.addEventListener('click', function (e) { if (!e.target.closest('button')) focus(); });
+    input.onblur = function () { focus(); setTimeout(focus, 0); };
+    m.addEventListener('click', function (e) { if (!e.target.closest('button')) { input.blur(); focus(); } });
     m.onclick = null; /* nur „Abbrechen“ schließt */
     box.appendChild(dots); box.appendChild(input); c.body.appendChild(msg); c.body.appendChild(box); c.body.style.order = '2';
-    draw(); focus();
+    draw(); focus(); place();
+    if (window.ResizeObserver) { var ro = new ResizeObserver(place); ro.observe(c.body); ro.observe(c.actions); }
     var api2 = { actions: c.actions, say: function (t) { msg.textContent = t; }, title: function (t) { c.title.textContent = t; }, end: c.end, body: c.body, hideGrid: function () { open = false; input.blur(); box.style.display = 'none'; } };
     return api2;
   }
