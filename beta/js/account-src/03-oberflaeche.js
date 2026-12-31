@@ -143,13 +143,16 @@
   function kaAv(a, sz) { if (a.p && /^(data:image\/|https:\/\/)/.test(a.p)) return '<img class="rs-ka-av" src="' + esc(a.p) + '" alt="" referrerpolicy="no-referrer" style="width:' + sz + 'px;height:' + sz + 'px;object-fit:cover;background:' + kaColor(a.e) + '">'; var n = (a.n || a.e).charAt(0).toUpperCase(); return '<span class="rs-ka-av" style="width:' + sz + 'px;height:' + sz + 'px;background:' + kaColor(a.e) + ';font-size:' + Math.round(sz * .42) + 'px">' + esc(n) + '</span>'; }
   function renderPicker(body, t) {
     var list = kaGet(); if (kaSel >= list.length) kaSel = -1;
+    var again = window.rsKonten && rsKonten.relogin();
+    if (again && kaSel < 0) list.forEach(function (a, i) { if (a.e === again) kaSel = i; });
     if (kaSel >= 0) {
       var a = list[kaSel]; t.textContent = 'Anmelden';
       body.innerHTML = '<button type="button" class="rs-ka-back" onclick="RSAUTH.kaBack()"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg>Konten</button>' +
         '<div class="rs-ka-who">' + kaAv(a, 72) + '<b>' + esc(a.n || a.e) + '</b><span>' + esc(a.e) + '</span></div>' +
         '<input type="hidden" id="acct-email" value="' + esc(a.e) + '">' + field('acct-pw', 'Passwort', 'password', 'current-password') + capHtml() +
         '<button type="button" class="btn btn-primary" onclick="RSAUTH.login()">Weiter</button>' +
-        '<div style="text-align:center"><button type="button" class="btn btn-sm" onclick="RSAUTH.kaForgot()">Passwort vergessen?</button></div>';
+        '<div style="text-align:center"><button type="button" class="btn btn-sm" onclick="RSAUTH.kaForgot()">Passwort vergessen?</button></div>' +
+        (again ? '<button type="button" class="btn" onclick="RSAUTH.google()">Mit Google fortfahren</button>' : '');
       var pw = $('acct-pw'); if (pw) { pw.addEventListener('keydown', function (e) { if (e.key === 'Enter') RSAUTH.login(); }); try { pw.focus(); } catch (e) {} }
       return;
     }
@@ -278,7 +281,7 @@
         ab: abBlock(),
         m_methods: mailNotice + methodsBlock(),
         m_pw: mailNotice + mailBlock + pwBlock,
-        m_extra: '<div id="acct-mfabox"></div><div class="panel-subblock" id="acct-atobox"></div>',
+        m_extra: '<div id="acct-mfabox"></div><div class="panel-subblock" id="acct-atobox"></div>' + (window.rsKonten ? rsKonten.settingsHtml() : ''),
         m_dev: sessBlock,
         m_del: delBlock,
         d_look: '<div class="acct-flat">' + themeBlock() + accentBlock() + fontBlock() + '</div>',

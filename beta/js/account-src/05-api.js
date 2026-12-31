@@ -275,6 +275,7 @@
       if (Array.prototype.some.call(box.querySelectorAll('div[id]'), function (d) { return d !== cap && !d.firstChild; })) { loadPasskeys(); atoLoad(); mfaLoad(); qrLoad(); if (key === 'erinnerung' && window.RSREM) RSREM.mount(); }
     },
     cardEnd: function () { cardKey = ''; cardBox = null; },
+    reauthFor: function (t) { reauthAt = 0; return reauth(t); },
     kaPick: function (i) { kaSel = i; msg(''); render(); },
     kaBack: function () { kaSel = -1; msg(''); render(); },
     kaOther: function () { kaSkip = true; kaSel = -1; kaEdit = false; msg(''); render(); },

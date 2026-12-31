@@ -349,6 +349,7 @@
     if (session && !mfaDone && sb && sb.auth && sb.auth.mfa) { mfaCheck(session).catch(function (e) { dbg('FEHLER mfaCheck ' + (e && e.message || e)); try { view = 'login'; render(); msg('Die Zwei-Faktor-Prüfung ist abgebrochen: ' + err(e) + ' Bitte versuche es noch einmal.', 'error'); } catch (x) {} }); return; } /* Zweitfaktor zuerst (05c-mfa.js) */
     if (!session) { atoCode = ''; atoAct = ''; atoInfo = null; } /* Notfall-Code nie nach dem Abmelden im Speicher lassen */
     user = session ? session.user : null;
+    if (window.rsKonten) { if (!user) rsKonten.signedOut(); else if (rsKonten.signedIn(user, avatarUrl())) return; } /* mehrere Konten */
     if (ensureNamespace()) return;
     consumeFresh(); loadAvatarCache();
     /* Lokaler Spielstand bleibt auch ohne Anmeldung erhalten */
