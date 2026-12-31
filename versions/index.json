@@ -4,8 +4,8 @@
  "versions": [
   {
    "v": "27.0.0",
-   "note": "Mails an Nutzer: mehrere, eigene HTML-Datei, geplant",
-   "added": "2026-12-31T12:44:34Z"
+   "note": "Statuspage: Anmeldefehler nur Bereich BETA",
+   "added": "2026-12-31T13:03:04Z"
   },
   {
    "v": "4.21.0",

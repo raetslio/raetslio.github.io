@@ -35,11 +35,6 @@
       "status": "resolved",
       "auswirkung": "major",
       "bereiche": [
-        "Login mit Email & Passwort",
-        "Login mit Passkey",
-        "Login mit QR-Code",
-        "Login mit Google",
-        "Login mit GitHub",
         "BETA"
       ],
       "bereichStatus": "partial_outage",
