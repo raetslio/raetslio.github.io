@@ -221,12 +221,76 @@ async function processUnlocks(admin: any, gmail: string) {
 }
 
 /** Alle Konten laden (Supabase liefert sie seitenweise). */
+// ---- Mails an Nutzer (nur Oberadmin): sofort oder geplant, Text mit Standard-Layout oder eigene HTML-Datei (Tabelle mail_jobs, supabase/mail_jobs.sql) ----
+const MAIL_HTML_MAX = 300_000;
+const plain = (h: string) => h.replace(/<(style|script|head)[\s\S]*?<\/\1>/gi, '').replace(/<a [^>]*href="(https?:[^"]+)"[^>]*>([\s\S]*?)<\/a>/gi, '$2 ($1)')
+  .replace(/<br\s*\/?>|<\/(p|div|tr|h\d|li)>/gi, '\n').replace(/<[^>]+>/g, '').replace(/&nbsp;/g, ' ').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&amp;/g, '&').replace(/[ \t]+/g, ' ').replace(/\n\s*\n+/g, '\n\n').trim() || 'Nachricht von Raetslio';
+
+async function everyRecipient(admin: any) {
+  const out: any[] = [];
+  for (let page = 1; page <= 20; page++) {
+    const { data, error } = await admin.auth.admin.listUsers({ page, perPage: 200 });
+    if (error) throw error;
+    const us = data?.users ?? [];
+    for (const x of us) if (x.email && !(x.banned_until && new Date(x.banned_until).getTime() > Date.now())) out.push({ id: x.id, email: x.email, name: userName(x) });
+    if (us.length < 200) break;
+  }
+  return out;
+}
+
+/** Verschickt fällige Aufträge. Jeder Empfänger wird nach seiner Mail sofort aus der Liste gestrichen (keine Doppelten). Reicht die Zeit nicht, macht der nächste Minuten-Aufruf weiter. */
+async function processMails(admin: any, gmail: string) {
+  const end = Date.now() + 50_000;
+  let done = 0;
+  const now = () => new Date().toISOString();
+  // hängengebliebene Aufträge (Abbruch mitten im Versand) wieder freigeben
+  await admin.from('mail_jobs').update({ status: 'pending' }).eq('status', 'sending').lt('locked_at', new Date(Date.now() - 300_000).toISOString());
+  const { data: due } = await admin.from('mail_jobs').select('id').eq('status', 'pending').lte('send_at', now()).order('send_at').limit(10);
+  for (const d of due ?? []) {
+    if (Date.now() > end) break;
+    const { data: got } = await admin.from('mail_jobs').update({ status: 'sending', locked_at: now() }).eq('id', d.id).eq('status', 'pending').select('*'); // nur ein Aufruf bekommt den Auftrag
+    const j = got?.[0];
+    if (!j) continue;
+    let client: any = null;
+    try {
+      let todo: any[] = j.pending ?? (await everyRecipient(admin));
+      const total = j.pending ? j.total : todo.length;
+      let sent = j.sent ?? 0;
+      const failed: string[] = j.failed ?? [];
+      await admin.from('mail_jobs').update({ pending: todo, total }).eq('id', j.id);
+      while (todo.length && Date.now() < end) {
+        const r = todo[0];
+        try {
+          client ??= new SMTPClient({ connection: { hostname: 'smtp.gmail.com', port: 465, tls: true, auth: { username: gmail, password: (Deno.env.get('GMAIL_APP_PASSWORD') ?? '').replace(/\s+/g, '') } } });
+          await client.send({ from: `Raetslio <${gmail}>`, to: r.email, subject: subj(j.subject) || 'Nachricht von Raetslio',
+            content: j.html ? plain(j.html) : noteText(r.name, j.body, j.aid ?? ''), html: j.html ? j.html : noteHtml(r.name, j.subject || 'Nachricht von Rätslio?', j.body, undefined, j.aid ?? '') });
+          sent++; done++;
+        } catch (e) {
+          console.error('mail_job', (e as Error)?.message);
+          failed.push(r.email);
+          try { await client?.close(); } catch (_e) { /* egal */ }
+          client = null;
+        }
+        todo = todo.slice(1);
+        await admin.from('mail_jobs').update({ pending: todo, sent, failed, locked_at: now() }).eq('id', j.id);
+      }
+      await admin.from('mail_jobs').update({ status: todo.length ? 'pending' : 'done' }).eq('id', j.id);
+    } catch (e) {
+      console.error('mail_job', (e as Error)?.message);
+      await admin.from('mail_jobs').update({ status: 'pending' }).eq('id', j.id);
+    } finally { try { await client?.close(); } catch (_e) { /* egal */ } }
+  }
+  return done;
+}
+
 async function allUsers(admin: any, admins: string[]) {
   const out: any[] = [];
   const unl: Record<string, string> = {};
   try { const { data: ur } = await admin.from('account_unlocks').select('user_id,unlock_at'); for (const r of ur ?? []) unl[r.user_id] = r.unlock_at; } catch (_e) { /* Tabelle fehlt noch */ }
   const rec = new Set<string>();
   try { const { data: rr } = await admin.from('mfa_recovery').select('user_id'); for (const r of rr ?? []) rec.add(r.user_id); } catch (_e) { /* Tabelle fehlt */ }
+  const tfOn = new Set<string>(), tfMail = new Set<string>(); // Zweitfaktor "E-Mail-Code" (Funktion twofa)
+  try { const { data: tr } = await admin.from('rs_2fa').select('user_id,email_on'); for (const r of tr ?? []) { if (r.email_on) { tfOn.add(r.user_id); tfMail.add(r.user_id); } } } catch (_e) { /* Tabelle fehlt */ }
   for (let page = 1; page <= 20; page++) {
     const { data, error } = await admin.auth.admin.listUsers({ page, perPage: 200 });
     if (error) throw error;
@@ -238,8 +302,8 @@ async function allUsers(admin: any, admins: string[]) {
         created_at: x.created_at, last_sign_in_at: x.last_sign_in_at ?? null,
         blocked: !!x.banned_until && new Date(x.banned_until).getTime() > Date.now(),
         admin: admins.includes((x.email ?? '').toLowerCase()),
-        mfa: ((x as any).factors ?? []).some((f: any) => f.status === 'verified') || rec.has(x.id),
-        otp: md.otp_required === true,
+        mfa: ((x as any).factors ?? []).some((f: any) => f.status === 'verified') || rec.has(x.id) || tfOn.has(x.id),
+        otp: md.otp_required === true || tfMail.has(x.id),
         unlock_at: unl[x.id] ?? null,
       });
     }
@@ -267,6 +331,19 @@ async function ensureAid(admin: any, email: string, by: string | null, role = 'a
   return '';
 }
 
+
+/** Standardtext der Mail an neue Beta-Tester (im Admin-Bereich vor dem Senden bearbeitbar). */
+const TESTER_SUBJECT = 'Du bist jetzt Beta-Tester bei Rätslio?';
+const TESTER_TEXT = `du bist jetzt Beta-Tester bei Rätslio?. Damit kannst du neue Versionen ansehen und ausprobieren, bevor sie für alle erscheinen.
+
+So geht's:
+1. Öffne die Beta-Seite: ${SITE}/beta/
+2. Melde dich mit genau dieser E-Mail-Adresse bei Rätslio? an. Hast du noch kein Konto, lege zuerst eines an.
+3. Oben siehst du eine orange Leiste mit „BETA“. Sie zeigt dir, dass du in der Testversion bist.
+4. Probiere die neuen Funktionen in Ruhe aus. Fällt dir ein Fehler auf, schreib uns bitte über die Hilfe-Seite.
+
+Gut zu wissen: Du kannst in der Beta nichts veröffentlichen oder löschen, das macht nur das Rätslio?-Team. Die Beta nutzt dieselben Konten und Daten wie die normale Seite. Zur normalen Seite kommst du jederzeit über ${SITE}/.`;
+
 const ATO_TOPIC = 'Konto-Notfall (Code geprueft)'; // gleiches Thema wie in der Funktion ato
 
 Deno.serve(async (req) => {
@@ -276,7 +353,8 @@ Deno.serve(async (req) => {
     const cron = Deno.env.get('CRON_SECRET') ?? '';
     if (cron && req.headers.get('x-cron-secret') === cron) {
       const adm = createClient(url, Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!);
-      return reply({ ok: true, unlocked: await processUnlocks(adm, Deno.env.get('GMAIL_USER')!) });
+      const unlocked = await processUnlocks(adm, Deno.env.get('GMAIL_USER')!);
+      return reply({ ok: true, unlocked, mails: await processMails(adm, Deno.env.get('GMAIL_USER')!) });
     }
     const asUser = createClient(url, Deno.env.get('SUPABASE_ANON_KEY')!, { global: { headers: { Authorization: req.headers.get('Authorization') ?? '' } } });
     const { data: u, error: ue } = await asUser.auth.getUser();
@@ -329,22 +407,13 @@ Deno.serve(async (req) => {
     const myAid = await ensureAid(admin, myEmail, null);
 
     const b = await req.json().catch(() => ({}));
-    // Rolle „Support“: nur Support-Nachrichten auflisten, lesen und beantworten. Alles andere (Löschen, Nutzer, Sicherungen, Status, Statistik, Push, Protokoll, Admins, Konto-Notfall) ist gesperrt.
+    // Rolle „Support“: nur Support-Nachrichten auflisten, lesen und beantworten. Alles andere (Löschen, Nutzer, Sicherungen, Statistik, Push, Protokoll, Admins, Konto-Notfall) ist gesperrt.
     if (isSupport && !['whoami', 'list', 'get', 'send'].includes(String(b.action))) return reply(DENIED);
     /** Protokolleintrag schreiben; ein Fehler hier darf die eigentliche Aktion nie stören. */
     const log = async (action: string, tid: string | null, temail: string | null, details = '', content = '') => {
       try { await admin.from('admin_log').insert({ admin_email: u.user!.email, admin_aid: myAid || null, action, target_id: tid, target_email: temail, details: details.slice(0, 1000) || null, content: content.slice(0, 20000) || null }); } catch (_e) { /* egal */ }
     };
 
-    // Status-Verwaltung (Abschnitt „Status“ auf /answer/): wird an die Funktion "status" weitergereicht (Admin ist hier bereits geprüft)
-    if (String(b.action).startsWith('status_')) {
-      const sr = await fetch(`${url}/functions/v1/status`, { method: 'POST', headers: { 'Content-Type': 'application/json', 'x-advent-secret': Deno.env.get('ADVENT_SECRET') ?? '', 'Authorization': `Bearer ${Deno.env.get('SUPABASE_SERVICE_ROLE_KEY') ?? ''}` }, body: JSON.stringify({ ...b, action: 'admin_' + String(b.action).slice(7), by: myEmail }) });
-      const sres: any = await sr.json().catch(() => ({ ok: false, error: 'Statusdienst nicht erreichbar.' }));
-      const L = sres?.ok ? sres.log : null; // jede Status-Änderung ins Protokoll (/hist/)
-      if (L?.action) await log(String(L.action), /^[0-9a-f-]{36}$/.test(String(L.id ?? '')) ? L.id : null, null, String(L.detail ?? ''), String(L.content ?? ''));
-      if (sres && typeof sres === 'object') delete sres.log;
-      return reply(sres);
-    }
     // Statistik (Tab „Statistik“ auf /answer/): an die Funktion "stats" weiterreichen (Admin ist hier bereits geprüft)
     if (String(b.action).startsWith('stats_')) {
       const tr = await fetch(`${url}/functions/v1/stats`, { method: 'POST', headers: { 'Content-Type': 'application/json', 'x-advent-secret': Deno.env.get('ADVENT_SECRET') ?? '', Authorization: `Bearer ${Deno.env.get('SUPABASE_SERVICE_ROLE_KEY') ?? ''}` }, body: JSON.stringify({ action: 'stats_rows', days: b.days }) });
@@ -365,6 +434,16 @@ Deno.serve(async (req) => {
 
     // ---- Admins verwalten (nur Oberadmin) ----
     if (b.action === 'whoami') return reply({ ok: true, super: isSuper, role: isSupport ? 'support' : 'admin', aid: myAid });
+    if (b.action === 'github_get' || b.action === 'github_set') {  // GitHub-Anmeldung ein-/ausblenden (nur Oberadmin)
+      if (!isSuper) return reply(DENIED);
+      if (b.action === 'github_set') {
+        const { error } = await admin.from('login_flags').upsert({ name: 'github', aktiv: b.on === true });
+        if (error) return reply({ ok: false, error: 'Speichern fehlgeschlagen (supabase/anmelde_schalter.sql ausgeführt?).' });
+      }
+      const { data, error } = await admin.from('login_flags').select('aktiv').eq('name', 'github').maybeSingle();
+      if (error) return reply({ ok: false, error: 'Bitte zuerst supabase/anmelde_schalter.sql ausführen.' });
+      return reply({ ok: true, on: !!data?.aktiv });
+    }
     if (['admins_list', 'admin_add', 'admin_remove'].includes(b.action)) {
       if (!isSuper) return reply(DENIED);
       if (b.action === 'admin_add') {
@@ -391,6 +470,43 @@ Deno.serve(async (req) => {
       const { data: ar, error: ae } = await admin.from('admins').select('*').order('created_at', { ascending: true });
       if (ae) return reply({ ok: false, error: 'Die Admins konnten nicht geladen werden. Wurde supabase/admin_log.sql ausgeführt?' });
       return reply({ ok: true, admins: (ar ?? []).map((x: any) => ({ email: x.email, aid: x.aid, added_by: x.added_by, created_at: x.created_at, role: x.role === 'support' ? 'support' : 'admin', super: supers.includes(x.email), fixed: envAdmins.includes(x.email) || supers.includes(x.email) })) });
+    }
+
+    // ---- Beta-Tester verwalten (nur Oberadmin): sehen die Beta, sind aber keine Admins ----
+    if (['testers_list', 'tester_defaults', 'tester_add', 'tester_remove'].includes(b.action)) {
+      if (!isSuper) return reply(DENIED);
+      if (b.action === 'tester_defaults') return reply({ ok: true, subject: TESTER_SUBJECT, text: TESTER_TEXT });
+      if (b.action === 'tester_add') {
+        const em = String(b.email ?? '').trim().toLowerCase();
+        if (!/^[^\s@]{1,64}@[^\s@]{1,190}\.[^\s@]{2,}$/.test(em)) return reply({ ok: false, error: 'Bitte eine gültige E-Mail-Adresse eingeben.' });
+        if (admins.includes(em)) return reply({ ok: false, error: 'Diese Adresse gehört einem Admin. Admins sehen die Beta ohnehin nur als Oberadmin; für Tester bitte eine andere Adresse verwenden.' });
+        const { data: ex, error: xe } = await admin.from('beta_tester').select('email').eq('email', em).maybeSingle();
+        if (xe) return reply({ ok: false, error: 'Der Tester konnte nicht gespeichert werden. Wurde supabase/beta_tester.sql ausgeführt?' });
+        if (!ex) {
+          const { error: ie } = await admin.from('beta_tester').insert({ email: em, added_by: myEmail });
+          if (ie) return reply({ ok: false, error: 'Der Tester konnte nicht gespeichert werden. Wurde supabase/beta_tester.sql ausgeführt?' });
+        }
+        await log('Beta-Tester hinzugefügt', null, em);
+        let mailed: boolean | null = null; // null = keine Mail gewünscht
+        if (b.send_mail !== false) {
+          const sub = String(b.subject ?? '').replace(/[\r\n\t]+/g, ' ').trim().slice(0, 150) || TESTER_SUBJECT;
+          const txt = String(b.text ?? '').trim().slice(0, 5000);
+          if (!txt) return reply({ ok: true, mailed: false, note: 'Der Tester wurde gespeichert, aber der Mailtext war leer. Es wurde keine Mail gesendet.' });
+          mailed = await sendNote(gmail, em, '', sub, txt, { label: 'Beta öffnen', url: SITE + '/beta/' }, myAid);
+          await log(mailed ? 'Beta-Tester-Mail gesendet' : 'Beta-Tester-Mail fehlgeschlagen', null, em, sub);
+        }
+        return reply({ ok: true, mailed });
+      }
+      if (b.action === 'tester_remove') {
+        const em = String(b.email ?? '').trim().toLowerCase();
+        const { error: re } = await admin.from('beta_tester').delete().eq('email', em);
+        if (re) return reply({ ok: false, error: 'Der Tester konnte nicht entfernt werden.' });
+        await log('Beta-Tester entfernt', null, em);
+        return reply({ ok: true });
+      }
+      const { data: tr, error: te } = await admin.from('beta_tester').select('email,added_by,created_at').order('created_at', { ascending: true });
+      if (te) return reply({ ok: false, error: 'Die Tester konnten nicht geladen werden. Wurde supabase/beta_tester.sql ausgeführt?' });
+      return reply({ ok: true, testers: tr ?? [] });
     }
 
     // ---- Protokoll (Seite /hist/) ----
@@ -461,6 +577,47 @@ Deno.serve(async (req) => {
       for (const a of to) if (!(await sendNote(gmail, a, bk.name ?? '', 'Dein Konto wurde wiederhergestellt', `Wir haben ein neues Rätslio?-Konto mit deinen alten Daten erstellt.\n\nAnmelden kannst du dich mit der Adresse ${email} und dem Passwort, das du dafür gewählt hast.`, { label: 'Zur Anmeldung', url: `${SITE}/login/` }, myAid))) mailed = false;
       await log('Konto aus Sicherung erstellt', nu.user.id, email, `${bid} · altes Konto ${bk.email ?? '?'} · ${Number(copied ?? 0)} Einträge · ${bk.request ? 'auf Wunsch des Nutzers' : 'durch Admin'}`);
       return reply({ ok: true, mailed, email, copied: Number(copied ?? 0) });
+    }
+
+    // ---- Mails an einen, ausgewählte oder alle Nutzer, sofort oder geplant (nur Oberadmin) ----
+    if (['mail_create', 'mail_list', 'mail_cancel'].includes(b.action)) {
+      if (!isSuper) return reply(DENIED);
+      const missing = { ok: false, error: 'Die Tabelle fehlt noch: bitte supabase/mail_jobs.sql im SQL-Editor ausführen.' };
+      if (b.action === 'mail_list') {
+        const { data, error } = await admin.from('mail_jobs').select('id,send_at,subject,status,total,sent,failed,mode,html,pending').order('send_at', { ascending: false }).limit(30);
+        if (error) return reply(missing);
+        return reply({ ok: true, jobs: (data ?? []).map((j: any) => ({ id: j.id, send_at: j.send_at, subject: j.subject, status: j.status, total: j.total, sent: j.sent, failed: (j.failed ?? []).length, mode: j.mode, file: !!j.html, open: j.pending ? j.pending.length : null })) });
+      }
+      if (b.action === 'mail_cancel') {
+        const { data, error } = await admin.from('mail_jobs').update({ status: 'cancelled' }).eq('id', String(b.job ?? '')).eq('status', 'pending').select('id,subject');
+        if (error || !data?.length) return reply({ ok: false, error: 'Der Auftrag kann nicht mehr abgebrochen werden (wird gerade gesendet oder ist fertig).' });
+        await log('Mail-Auftrag abgebrochen', null, null, data[0].subject);
+        return reply({ ok: true });
+      }
+      const html = String(b.html ?? '');
+      const text = String(b.text ?? '').trim();
+      let subject = String(b.subject ?? '').replace(/[\r\n\t]+/g, ' ').trim();
+      if (html) {
+        if (html.length > MAIL_HTML_MAX) return reply({ ok: false, error: 'Die Datei ist zu groß (höchstens 300 KB).' });
+        if (/(src|background)\s*=\s*["']?data:|url\(\s*["']?data:/i.test(html)) return reply({ ok: false, error: 'Eingebettete Bilder (data:) zeigt Gmail nicht an. Bitte Bilder als https-Links einbinden.' });
+        if (!subject) subject = (/<title[^>]*>([\s\S]*?)<\/title>/i.exec(html)?.[1] ?? '').replace(/\s+/g, ' ').trim();
+        if (!subject) return reply({ ok: false, error: 'Bitte gib einen Betreff ein (oder setze <title> in der Datei).' });
+      } else if (text.length < 2 || text.length > MAX_LEN) return reply({ ok: false, error: `Bitte schreibe eine Nachricht (höchstens ${MAX_LEN} Zeichen).` });
+      subject = subject.slice(0, 150);
+      const at = b.at ? new Date(String(b.at)) : new Date();
+      if (isNaN(at.getTime()) || (b.at && at.getTime() < Date.now() - 60_000) || at.getTime() > Date.now() + 366 * 864e5) return reply({ ok: false, error: 'Der Zeitpunkt muss in der Zukunft liegen (höchstens ein Jahr).' });
+      const mode = b.mode === 'all' ? 'all' : 'ids';
+      let pending: any[] | null = null;
+      if (mode === 'ids') {
+        const ids = new Set((Array.isArray(b.ids) ? b.ids : []).map(String));
+        pending = (await everyRecipient(admin)).filter((x) => ids.has(x.id));
+        if (!pending.length) return reply({ ok: false, error: 'Keine Empfänger ausgewählt (gesperrte Konten sind ausgenommen).' });
+      }
+      const { error } = await admin.from('mail_jobs').insert({ send_at: at.toISOString(), subject, body: html ? '' : text, html: html || null, mode, pending, total: pending?.length ?? 0, aid: myAid || null });
+      if (error) return reply(missing);
+      await log(b.at ? 'Mail geplant' : 'Mail an Nutzer gestartet', null, pending?.length === 1 ? pending[0].email : null, `${mode === 'all' ? 'alle Nutzer' : pending!.length + ' Empfänger'} · ${subject || 'ohne Betreff'} · ${at.toISOString()}`, html ? 'HTML-Datei' : text);
+      if (!b.at) await processMails(admin, gmail);
+      return reply({ ok: true });
     }
 
     // ---- Nutzerverwaltung ----
@@ -554,13 +711,25 @@ Deno.serve(async (req) => {
           n++;
         }
         try { await admin.from('mfa_recovery').delete().eq('user_id', uid); } catch (_e) { /* egal */ }
+        try { await admin.from('rs_2fa').delete().eq('user_id', uid); } catch (_e) { /* egal */ } // auch der E-Mail-Code aus
         const mailed = n && target.email ? (await mailMfaOffByAdmin(target.email, myAid), true) : true; // Mail im selben Look wie bei der Deaktivierung per Wiederherstellungscode
         await log('2FA deaktiviert', uid, target.email ?? null, `${n} Faktor(en) entfernt`);
         return reply({ ok: true, removed: n, mailed });
       }
       if (b.action === 'disable_otp') {
         // E-Mail-Code-Anmeldung (otp_required) ist etwas anderes als die Authenticator-2FA und wird getrennt abgeschaltet.
-        if (!(target.user_metadata ?? {}).otp_required) return reply({ ok: true, removed: 0 });
+        let tfRow: any = null; try { tfRow = (await admin.from('rs_2fa').select('*').eq('user_id', uid).maybeSingle()).data; } catch (_e) { /* Tabelle fehlt */ }
+        if (!(target.user_metadata ?? {}).otp_required && !tfRow?.email_on) return reply({ ok: true, removed: 0 });
+        if (tfRow?.email_on) {
+          // Ohne eigene Authenticator-App fällt der interne Faktor mit weg.
+          const own = ((target as any).factors ?? []).some((f: any) => f.status === 'verified' && f.factor_type === 'totp' && f.friendly_name !== 'rs-server-2fa' && f.id !== tfRow.srv_factor);
+          if (own) await admin.from('rs_2fa').update({ email_on: false }).eq('user_id', uid);
+          else {
+            await admin.from('rs_2fa').delete().eq('user_id', uid);
+            const key = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!;
+            for (const f of ((target as any).factors ?? [])) if (f.friendly_name === 'rs-server-2fa' || f.id === tfRow.srv_factor) await fetch(`${url}/auth/v1/admin/users/${uid}/factors/${f.id}`, { method: 'DELETE', headers: { apikey: key, Authorization: `Bearer ${key}` } });
+          }
+        }
         const { error: oe } = await admin.auth.admin.updateUserById(uid, { user_metadata: { ...(target.user_metadata ?? {}), otp_required: false } });
         if (oe) return reply({ ok: false, error: 'Der E-Mail-Code konnte nicht deaktiviert werden.' });
         if (target.email) await sendNote(gmail, target.email, userName(target), 'E-Mail-Code deaktiviert', 'Wir haben den Code per E-Mail bei der Anmeldung für dein Konto deaktiviert. Du kannst ihn in deinem Konto jederzeit wieder aktivieren.', undefined, myAid);
@@ -619,6 +788,18 @@ Deno.serve(async (req) => {
 
     if (b.action === 'get') {
       return reply({ ok: true, ticket: { id: t.id, email: t.email, name: t.name, topic: t.topic, message: t.message, version: t.app_version ?? null, created_at: t.created_at, replies: t.replies ?? [], ato: t.ato ?? null } });
+    }
+
+    if (b.action === 'beta_allow') {  // getBeta Anfrage erlauben (nur Oberadmin)
+      if (!isSuper || t.topic !== 'getBeta Anfrage') return reply(DENIED);
+      const em = String(t.email).toLowerCase();
+      const { error: ie } = await admin.from('beta_tester').upsert({ email: em, added_by: myEmail });
+      if (ie) return reply({ ok: false, error: 'Der Tester konnte nicht gespeichert werden.' });
+      const sub = String(b.subject ?? '').replace(/[\r\n\t]+/g, ' ').trim().slice(0, 150) || TESTER_SUBJECT;
+      const txt = String(b.text ?? '').trim().slice(0, 5000) || TESTER_TEXT;
+      const mailed = await sendNote(gmail, em, '', sub, txt, { label: 'Beta öffnen', url: SITE + '/beta/' }, myAid);
+      await log('Beta-Tester hinzugefügt', t.id, em, 'getBeta Anfrage');
+      return reply({ ok: true, mailed });
     }
 
     if (b.action === 'send') {

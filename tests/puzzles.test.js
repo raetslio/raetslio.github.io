@@ -69,34 +69,37 @@ test('Zahlenmauer: jedes erzeugte Raetsel hat genau eine Loesung (alle Rechenart
 });
 
 /* ---------- Raetslio (Zwillingsweg) ---------- */
-/* Unabhaengiger Zaehler: gleiche Regeln, aber Koordinaten statt Feldnummern und ohne Abkuerzungen/Pruning */
-function countRaetslio(d, limit) {
-  const { h, w, wall } = d, dr = d.s2[0] - d.s1[0];
-  const twin = ([r, c]) => [r + dr, d.s2[1] - (c - d.s1[1])];
-  const key = ([r, c]) => r * w + c, ok = ([r, c]) => r >= 0 && r < h && c >= 0 && c < w && !wall[r][c];
-  const used = new Set([key(d.s1), key(d.s2)]);
-  let count = 0;
-  (function go(cur) {
-    if (count >= limit) return;
-    for (const [a, b] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
-      const p = [cur[0] + a, cur[1] + b], q = twin(p);
-      if (!ok(p) || !ok(q) || used.has(key(p)) || used.has(key(q)) || key(p) === key(q)) continue;
-      if (p[0] === d.g1[0] && p[1] === d.g1[1]) { count++; continue; }
-      used.add(key(p)); used.add(key(q)); go(p); used.delete(key(p)); used.delete(key(q));
-    }
-  })(d.s1);
-  return count;
-}
-test('Raetslio: jedes erzeugte Raetsel hat genau eine Loesung (Groessen bis 12, alle Stufen)', () => {
-  for (const n of [5, 8, 12]) for (let df = 0; df < 4; df++) {
-    const d = ctx.rlCreate(n, df);
-    assert.ok(d, `Raetslio ${n} (Stufe ${df}) konnte nicht erzeugt werden`);
-    assert.equal(countRaetslio(d, 2), 1, `Raetslio ${n}x${n} (Stufe ${df}) ist nicht eindeutig`);
+/* Mehrere Loesungen sind erlaubt: jede gueltige Loesung zaehlt, die Pruefung nutzt die Regeln, nicht die gespeicherte Loesung */
+test('Raetslio: erzeugte Raetsel sind loesbar (alle Stufen, mit und ohne Zusatzregeln)', () => {
+  const combos = [{}, { vflip: true }, { must: true }, { vflip: true, must: true }];
+  for (const o of combos) for (const n of [5, 8]) for (let df = 0; df < 4; df++) {
+    const d = ctx.rlCreate(n, df, o);
+    assert.ok(d, `Raetslio ${n} (Stufe ${df}, ${JSON.stringify(o)}) konnte nicht erzeugt werden`);
+    assert.equal(d.k, 2);
     assert.ok(ctx.rlAnalyze(d, d.solution).solved, 'gespeicherte Loesung wird von der Pruefung nicht akzeptiert');
-    /* beide Haelften haben verschiedene Hindernisse */
+    const sv = ctx.rlSolve(d, 50, 400000);
+    assert.ok(sv.count >= 1 && !sv.aborted, 'Loeser findet keine Loesung');
+    assert.ok(ctx.rlAnalyze(d, sv.path).solved, 'vom Loeser gefundener Weg wird nicht akzeptiert');
+    if (o.must) {
+      assert.ok(d.must.length >= 1, 'keine Pflichtfelder');
+      d.must.forEach((m) => assert.ok(d.solution.includes(m) && m !== d.solution[0] && m !== d.solution[d.solution.length - 1]));
+      const missing = d.solution.filter((x) => !d.must.includes(x) && x !== d.solution[0] && x !== d.solution[d.solution.length - 1]);
+      if (missing.length) assert.ok(!ctx.rlAnalyze({ ...d, must: [] }, d.solution).mustMiss);
+    } else assert.equal(d.must.length, 0);
+    /* Hindernisse unterscheiden sich zwischen den Haelften */
     let diff = 0; for (let r = 0; r < d.h; r++) for (let c = 0; c < d.n; c++) if (d.wall[r][c] !== d.wall[r][d.w - 1 - c]) diff++;
     assert.ok(diff > 0, 'Hindernisse links und rechts sind gleich');
   }
+});
+test('Raetslio: Pflichtfeld fehlt -> nicht geloest; Tipp-Fortsetzung und altes Format', () => {
+  const d = ctx.rlCreate(6, 1, { must: true });
+  const skipped = d.solution.slice(1, -1).find((x) => !d.must.includes(x));
+  if (skipped !== undefined) { const alt = { ...d, must: d.must.concat([-1]) }; assert.ok(ctx.rlAnalyze(alt, d.solution).missing.includes(-1), 'fehlendes Pflichtfeld wird nicht gemeldet'); }
+  assert.ok(ctx.rlAnalyze(d, d.solution).solved);
+  const part = ctx.rlSolve(d, 1, 200000, d.solution.slice(0, 3));
+  assert.ok(part.count === 1 && ctx.rlAnalyze(d, part.path).solved, 'Fortsetzung eines Weganfangs klappt nicht');
+  const old = ctx.rlCreate(5, 1); const legacy = { n: old.n, w: old.w, h: old.h, wall: old.wall, s1: old.s1, g1: old.g1, s2: old.s2, g2: old.g2, solution: old.solution };
+  assert.ok(ctx.rlAnalyze(legacy, legacy.solution).solved, 'Rätsel im alten Format werden nicht mehr erkannt');
 });
 test('Raetslio: Pruefung erkennt Hindernis, Kreuzung und fehlendes Ziel', () => {
   const d = ctx.rlCreate(5, 1), W = d.w, sol = d.solution;
@@ -106,4 +109,26 @@ test('Raetslio: Pruefung erkennt Hindernis, Kreuzung und fehlendes Ziel', () => 
   assert.ok(ctx.rlAnalyze(mid, sol.concat([wallCell])).nConf > 0, 'Hindernis wird nicht erkannt');
   const r0 = Math.floor(sol[0] / W), cross = [sol[0], r0 * W + d.n - 1, r0 * W + d.n];
   assert.ok(ctx.rlAnalyze(d, cross).nConf > 0, 'Ueberschreiten der Mittellinie (Kreuzung) wird nicht erkannt');
+});
+
+/* ---------- Suchsel ---------- */
+test('Suchsel: jedes Wort ist in allen 8 Richtungen nur auf einer Linie lesbar', () => {
+  Object.assign(ctx, { appState: { ws: {} }, showWsFeedback() {}, hideWsFeedback() {} });
+  require('node:vm').runInContext('renderWsAll = function () {}; showWsFeedback = hideWsFeedback = function () {};', ctx);
+  const words = 'ROSE,ROSEN,LAGER,REGAL,OTTO,EI,AB,TOR,ROT,ANNA,NEST,EIS';
+  for (let i = 0; i < 200; i++) {
+    const ws = ctx.appState.ws = { size: 8 + (i % 5), wordsRaw: words, umlautDirect: false, dirs: { h: true, v: i % 2 === 0, d: i % 3 === 0, r: i % 4 === 0 } };
+    ctx.generateWordSearch();
+    const n = ws.size;
+    for (const p of ws.placements) {
+      const lines = new Set();
+      for (let r = 0; r < n; r++) for (let c = 0; c < n; c++) for (const dr of [-1, 0, 1]) for (const dc of [-1, 0, 1]) {
+        if (!dr && !dc) continue;
+        const cells = [];
+        for (let k = 0; k < p.word.length && (ws.grid[r + dr * k] || [])[c + dc * k] === p.word[k]; k++) cells.push((r + dr * k) * n + c + dc * k);
+        if (cells.length === p.word.length) lines.add(cells.sort((a, b) => a - b).join());
+      }
+      assert.equal(lines.size, 1, `${p.word} steht ${lines.size}-mal im Gitter`);
+    }
+  }
 });

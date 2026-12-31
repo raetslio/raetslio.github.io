@@ -18,8 +18,6 @@ verify_jwt = false
 verify_jwt = false
 [functions.recovery]
 verify_jwt = false
-[functions.status]
-verify_jwt = false
 [functions.suchsel-woerter]
 verify_jwt = true
 [functions.support]
@@ -27,6 +25,9 @@ verify_jwt = true
 [functions.support-chat]
 verify_jwt = true
 [functions.support-admin]
+verify_jwt = false
+[functions.twofa]
+# false: "qrlogin" kommt ohne Anmeldung; alle anderen Aktionen prüft die Funktion selbst
 verify_jwt = false
 [functions.user-push]
 verify_jwt = true
@@ -37,4 +38,7 @@ verify_jwt = false
 [functions.stats]
 verify_jwt = false
 [functions.beta]
+verify_jwt = false
+
+[functions.konto-pin]
 verify_jwt = false

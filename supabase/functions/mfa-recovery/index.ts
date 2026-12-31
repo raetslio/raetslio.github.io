@@ -6,7 +6,7 @@
 //   verify  -> prüft Passwort/E-Mail-Code, liefert 15 Min. gültigen "proof" (vor dem Aktivieren)
 //   create  -> 10 neue Einmalcodes erzeugen (alte werden ungültig); nur mit aal2 UND Passwort ("password") oder E-Mail-Code ("emailcode") oder "proof"
 //   clear   -> alle Codes löschen; nur mit aal2 und Passwort
-//   disable -> Codes löschen und Zweitfaktor entfernen (Ausschalten); nur mit aal2 und Passwort
+//   disable -> Codes löschen und die Authenticator-App entfernen (Ausschalten); nur mit aal2 und Passwort. Der interne Faktor für den E-Mail-Code bleibt
 //   use     -> Code einlösen: gültig -> Zweitfaktor des Kontos wird entfernt, alle Codes verfallen (Sitzung kann aal1 sein)
 // Gespeichert werden nur gesalzene SHA-256-Hashes (Tabelle mfa_recovery, supabase/mfa.sql). 10 Zeichen aus 32 = 50 Bit;
 // nach 5 Fehlversuchen 15 Minuten Sperre.
@@ -93,6 +93,9 @@ Deno.serve(async (req) => {
       const r = await fetch(`${url}/auth/v1/token?grant_type=password`, { method: 'POST', headers: { apikey: anon, 'Content-Type': 'application/json' }, body: JSON.stringify({ email, password: pw, gotrue_meta_security: { captcha_token: String(b.captchaToken ?? '') } }) });
       return r.ok;
     };
+    // Interner Server-Faktor der Methode "E-Mail-Code" (Funktion twofa) darf hier nicht mit entfernt werden.
+    const tfRow = async () => (await admin.from('rs_2fa').select('*').eq('user_id', uid).maybeSingle()).data as any;
+    const isSrv = (f: any, t: any) => f.friendly_name === 'rs-server-2fa' || (t?.srv_factor && f.id === t.srv_factor);
     const row = async () => (await admin.from('mfa_recovery').select('*').eq('user_id', uid).maybeSingle()).data;
 
     if (action === 'status') return reply({ ok: true, remaining: ((await row())?.hashes ?? []).length });
@@ -119,9 +122,11 @@ Deno.serve(async (req) => {
       if (jwtAal(jwt) !== 'aal2') return reply({ ok: false, error: 'Bitte bestätige zuerst den Zweitfaktor (neu anmelden).' });
       if (!(await authOk())) return reply({ ok: false, error: b.emailcode ? 'Der E-Mail-Code ist falsch oder abgelaufen.' : 'Das Passwort ist falsch.' });
       if (action === 'disable') {
+        const tf = await tfRow();
         await admin.from('mfa_recovery').delete().eq('user_id', uid);
         const ur = await (await fetch(`${url}/auth/v1/admin/users/${uid}`, { headers: H })).json();
         for (const f of (ur.factors ?? [])) {
+          if (isSrv(f, tf)) continue;
           // Mit der Sitzung des Nutzers (aal2) entfernen: nur so verschickt Supabase die Sicherheits-Mail "MFA-Methode entfernt".
           const rr = await fetch(`${url}/auth/v1/factors/${f.id}`, { method: 'DELETE', headers: { apikey: anon, Authorization: `Bearer ${jwt}` } });
           if (!rr.ok) await fetch(`${url}/auth/v1/admin/users/${uid}/factors/${f.id}`, { method: 'DELETE', headers: H });
@@ -149,8 +154,10 @@ Deno.serve(async (req) => {
       }
       // Gültig: erst Code verbrauchen (alle Codes verfallen), dann Zweitfaktor entfernen
       await admin.from('mfa_recovery').delete().eq('user_id', uid);
+      const tf = await tfRow();
+      const keepSrv = !!tf && !!tf.email_on;
       const ur = await (await fetch(`${url}/auth/v1/admin/users/${uid}`, { headers: H })).json();
-      for (const f of (ur.factors ?? [])) await fetch(`${url}/auth/v1/admin/users/${uid}/factors/${f.id}`, { method: 'DELETE', headers: H });
+      for (const f of (ur.factors ?? [])) { if (keepSrv && isSrv(f, tf)) continue; await fetch(`${url}/auth/v1/admin/users/${uid}/factors/${f.id}`, { method: 'DELETE', headers: H }); }
       await mailRecoveryUsed(u.user.email ?? '');
       return reply({ ok: true });
     }

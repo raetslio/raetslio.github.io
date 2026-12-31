@@ -1,3 +1,9 @@
+/* Lösungs-Knopf: Auge durchgestrichen und „ausblenden“, solange die Lösung sichtbar ist */
+function rsEye(sel, on) {
+  var b = document.querySelector(sel); if (!b) return;
+  b.setAttribute('aria-pressed', on ? 'true' : 'false');
+  var l = b.querySelector('span'); if (l) l.textContent = on ? 'Lösung ausblenden' : 'Lösung anzeigen';
+}
 /* ======================================================================
    Sudoku
    Generator, Lösbarkeitsprüfung, Spielfeld, Tastenfeld, Eingabe und Zeitmessung.
@@ -673,7 +679,7 @@ function updateSudokuMeta() {
 
   var revealBtn = document.getElementById('btn-sudoku-reveal');
   if (revealBtn) {
-    revealBtn.textContent = s.revealed ? 'Lösung ausblenden' : 'Lösung anzeigen';
+    rsEye('#btn-sudoku-reveal', s.revealed);
   }
 }
 
@@ -741,6 +747,26 @@ function clearWrongSudokuCells() {
   schedulePersist();
 }
 
+/* Tipp: füllt das gewählte offene oder falsche Feld, sonst ein zufälliges */
+function hintSudoku() {
+  var s = appState.sudoku, n = s.size;
+  if (s.revealed || !s.solution || s.solution.length !== n) return;
+  var opts = [], sel = null;
+  for (var r = 0; r < n; r++) for (var c = 0; c < n; c++) {
+    if (s.givens[r][c] > 0 || s.entries[r][c] === s.solution[r][c]) continue;
+    opts.push([r, c]);
+    if (s.selected && s.selected.r === r && s.selected.c === c) sel = [r, c];
+  }
+  if (!opts.length) { checkSudoku(); return; }
+  var p = sel || opts[Math.floor(Math.random() * opts.length)];
+  s.entries[p[0]][p[1]] = s.solution[p[0]][p[1]];
+  if (s.checkedStatus) s.checkedStatus[p[0]][p[1]] = null;
+  renderSudokuGrid();
+  updateSudokuMeta();
+  schedulePersist();
+  showSudokuFeedback('Tipp: Zeile ' + (p[0] + 1) + ', Spalte ' + (p[1] + 1) + ' wurde ausgefüllt.', 'info');
+}
+
 function toggleSudokuReveal() {
   appState.sudoku.revealed = !appState.sudoku.revealed;
   renderSudokuGrid();
@@ -753,22 +779,22 @@ function toggleSudokuReveal() {
   schedulePersist();
 }
 
-function resetSudokuEntries(btn) {
-  if (btn && btn.dataset.armed !== 'true') {
+/* „Eingaben leeren“: erst beim zweiten Klick (innerhalb von 3 Sekunden) */
+function rsLeeren(btn, run) {
+  var label = btn.querySelector('span') || btn;
+  clearTimeout(btn.rsArm);
+  if (btn.dataset.armed !== 'true') {
     btn.dataset.armed = 'true';
-    btn.textContent = 'Nochmal klicken zum Leeren';
-    setTimeout(function () {
-      if (btn.dataset.armed === 'true') {
-        btn.dataset.armed = 'false';
-        btn.textContent = 'Eingaben leeren';
-      }
-    }, 3000);
+    label.textContent = 'Nochmal klicken zum Leeren';
+    btn.rsArm = setTimeout(function () { btn.dataset.armed = 'false'; label.textContent = 'Eingaben leeren'; }, 3000);
     return;
   }
-  if (btn) {
-    btn.dataset.armed = 'false';
-    btn.textContent = 'Eingaben leeren';
-  }
+  btn.dataset.armed = 'false';
+  label.textContent = 'Eingaben leeren';
+  run();
+}
+
+function resetSudokuEntries() {
   var s = appState.sudoku;
   var n = s.size;
   for (var r = 0; r < n; r++) {

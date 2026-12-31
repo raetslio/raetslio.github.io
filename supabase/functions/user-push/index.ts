@@ -13,6 +13,9 @@ Deno.serve(async (req) => {
     const asUser = createClient(url, Deno.env.get('SUPABASE_ANON_KEY')!, { global: { headers: { Authorization: req.headers.get('Authorization') ?? '' } } });
     const { data: u, error: ue } = await asUser.auth.getUser();
     if (ue || !u?.user) return reply({ ok: false, error: 'Bitte melde dich an.' }, 401);
+    // Zweiter Faktor (Authenticator, E-Mail-Code): Sitzung ohne aal2 reicht nicht (aktive Methoden haben immer einen verifizierten Faktor)
+    { let aal = ''; try { aal = JSON.parse(atob((req.headers.get('Authorization') ?? '').replace(/^Bearer\s+/i, '').split('.')[1].replace(/-/g, '+').replace(/_/g, '/'))).aal ?? ''; } catch (_e) { /* unlesbar */ }
+      if (aal !== 'aal2' && ((u.user as any).factors ?? []).some((f: any) => f.status === 'verified')) return reply({ ok: false, error: 'Bitte schließe zuerst die Zwei-Faktor-Anmeldung ab.' }, 401); }
     const db = createClient(url, Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!, { auth: { persistSession: false, autoRefreshToken: false } });
     const b = await req.json().catch(() => ({})); const a = String(b.action ?? '');
     if (a === 'key') {

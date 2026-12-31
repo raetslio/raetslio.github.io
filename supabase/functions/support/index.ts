@@ -60,7 +60,8 @@ Deno.serve(async (req) => {
     }
     const message = String(body.message ?? '').trim();
     if (message.length < 5) return reply({ ok: false, error: 'Bitte schreibe eine Nachricht (mindestens 5 Zeichen).' });
-    if (message.length > MAX_LEN) return reply({ ok: false, error: `Die Nachricht ist zu lang (höchstens ${MAX_LEN} Zeichen).` });
+    const maxLen = message.startsWith('Schlechte KI-Antwort') ? 30000 : MAX_LEN; // Daumen runter im KI-Support: ganzer Chatverlauf
+    if (message.length > maxLen) return reply({ ok: false, error: `Die Nachricht ist zu lang (höchstens ${maxLen} Zeichen).` });
     const topic = TOPICS[String(body.topic)] ?? TOPICS.question;
 
     // Tageslimit gegen Missbrauch

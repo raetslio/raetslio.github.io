@@ -10,6 +10,20 @@ const CORS = { 'Access-Control-Allow-Origin': '*', 'Access-Control-Allow-Headers
 const reply = (b: unknown) => new Response(JSON.stringify(b), { headers: { ...CORS, 'Content-Type': 'application/json' } });
 const LIM_USER = 60, LIM_ANON = 25, LIM_ALL = 900;
 
+// Einstellungen erklärt Pünktchen nur als Text mit dem Weg dorthin, der Chat zeigt selbst keine Einstellungen.
+const ORT_REGEL = (authed: boolean) => '\n\nEINSTELLUNGEN:\nDer Chat kann keine Einstellungen anzeigen oder ändern. Will der Nutzer etwas einstellen oder ändern, beschreibe in "antwort" als Text genau, wo er das findet (zum Beispiel: Einstellungen > Darstellung > Design & Farbe), und was er dort antippt. Nutze dafür nur Wege aus dem WISSEN.' +
+  (authed ? '' : ' Der Nutzer ist NICHT angemeldet: Sage, wenn nötig, dass er sich für Konto-Einstellungen zuerst anmelden muss.') +
+  '\nFrage niemals nach Passwörtern, Codes oder persönlichen Daten. Schreibt der Nutzer so etwas in den Chat, sage ihm, dass er das hier nicht tun soll.';
+/* Falls die KI es trotzdem ankündigt: solche Sätze entfernen. */
+const ohneAnkuendigung = (t: string) => t.replace(/[^.!?\n]*(direkt hier|hier im chat|karte (unten|hier))[^.!?:\n]*[.!?:]?/gi, '').trim() || 'Das kannst du in den Einstellungen ändern.';
+
+// Vor der Abfrage der App darf Pünktchen nie behaupten oder ankündigen, etwas weiterzuleiten.
+const ohneWeiterleitung = (t: string, weiter: boolean) => t.split(/(?<=[.!?\n])/).filter((s) =>
+  !(/\b(ich|wir)\b/i.test(s) && /weiter(ge|zu)?leit|\bleite\b.*\bweiter\b|(dem|den|unseren|unserem) support/i.test(s))
+  && !/\b(wurde|wird|ist)\b.*weitergeleitet/i.test(s)
+  && !(weiter && /support (meldet|antwortet|schreibt|kümmert)|(meldet|antwortet) sich .*support/i.test(s))
+).join('').trim() || (weiter ? 'Da bin ich nicht sicher.' : 'Wie kann ich dir dabei helfen?');
+
 async function sha(t: string) {
   const d = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(t));
   return Array.from(new Uint8Array(d), (x) => x.toString(16).padStart(2, '0')).join('').slice(0, 24);
@@ -24,7 +38,7 @@ Deno.serve(async (req) => {
     const authed = !ue && !!u?.user?.id;
 
     const body = await req.json().catch(() => ({}));
-    const raw = Array.isArray(body.messages) ? body.messages.slice(-12) : [];
+    const raw = Array.isArray(body.messages) ? body.messages.slice(-11) /* letzte 5 Nachrichten des Nutzers + 5 Antworten + die neue Nachricht */ : [];
     const msgs = raw.map((m: any) => ({ role: m?.role === 'assistant' ? 'model' : 'user', text: String(m?.content ?? '').trim().slice(0, 1000) })).filter((m: any) => m.text);
     if (!msgs.length || msgs[msgs.length - 1].role !== 'user') return reply({ ok: false, error: 'Bitte schreibe eine Nachricht.' });
 
@@ -45,7 +59,10 @@ Deno.serve(async (req) => {
 
     const models = (Deno.env.get('SUPPORT_MODEL') || Deno.env.get('GEMINI_MODEL') || 'gemini-3.5-flash-lite,gemma-4-26b-a4b-it').split(',').map((m) => m.trim()).filter(Boolean);
     // Regeln und Wissen stehen im ersten Beitrag (funktioniert bei Gemini und Gemma gleich).
-    const contents = [{ role: 'user', parts: [{ text: REGELN + '\n\nWISSEN:\n' + WISSEN + '\n\nAb jetzt beginnt das Gespräch mit dem Nutzer.' }] }, { role: 'model', parts: [{ text: '{"antwort":"Verstanden.","weiterleiten":false,"zusammenfassung":""}' }] },
+    let ghAn = false; // Schalter auf /answer
+    try { const { data } = await admin.from('login_flags').select('aktiv').eq('name', 'github').maybeSingle(); ghAn = !!data?.aktiv; } catch (_e) { /* Tabelle fehlt */ }
+    const ghText = ghAn ? '' : '\n\nAKTUELL: Die Anmeldung mit GitHub ist ausgeblendet. Nenne GitHub nicht als Anmeldemethode. Wer sich bisher mit GitHub angemeldet hat, nutzt „Code per E-Mail“.';
+    const contents = [{ role: 'user', parts: [{ text: REGELN + ORT_REGEL(authed) + '\n\nWISSEN:\n' + WISSEN + ghText + '\n\nAb jetzt beginnt das Gespräch mit dem Nutzer.' }] }, { role: 'model', parts: [{ text: '{"antwort":"Verstanden.","weiterleiten":false,"zusammenfassung":""}' }] },
       ...msgs.map((m: any) => ({ role: m.role, parts: [{ text: m.text }] }))];
     let text = '', lastStatus = 0;
     for (const model of models) {
@@ -74,8 +91,13 @@ Deno.serve(async (req) => {
       antwort = (m ? m[1].replace(/\\n/g, '\n').replace(/\\"/g, '"') : text.replace(/```(?:json)?/g, '').replace(/[{}]/g, '').trim());
       weiter = /"weiterleiten"\s*:\s*true/.test(text);
     }
-    if (!antwort) { antwort = 'Da bin ich nicht sicher. Ich schreibe dem Support, damit er dir weiterhilft.'; weiter = true; }
-    return reply({ ok: true, antwort: antwort.slice(0, 1500), weiterleiten: weiter, zusammenfassung: zus.slice(0, 400) });
+    if (!antwort) {
+      // Leere KI-Antwort: erst nachfragen, beim zweiten Mal in Folge weiterleiten.
+      const RUECKFRAGE = 'Das habe ich nicht verstanden. Was genau meinst du?';
+      weiter = msgs[msgs.length - 2]?.text === RUECKFRAGE;
+      antwort = weiter ? 'Da bin ich nicht sicher.' : RUECKFRAGE;
+    }
+    return reply({ ok: true, antwort: ohneAnkuendigung(ohneWeiterleitung(antwort, weiter)).slice(0, 1500), weiterleiten: weiter, zusammenfassung: zus.slice(0, 400) });
   } catch (e) {
     console.error(e);
     return reply({ ok: false, error: 'Das hat nicht geklappt. Bitte versuche es erneut.' });

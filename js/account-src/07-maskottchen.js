@@ -41,6 +41,10 @@
     });
     setTimeout(function () { undo.forEach(function (u) { u(); }); busy = false; }, 4800);
   }
+  /* Für common.js: Lösungs-Meldungen nicht als Hinweis oben zeigen, sondern unter dem Maskottchen lassen */
+  window.rsIsSolvedMsg = function (el) { return el.classList.contains('success') && RE.test(el.textContent || '') && Date.now() - lastIn < 4000 && !!vis() && shown(el); };
+  /* Nur Meldungen der gerade sichtbaren Rätselseite zählen (nicht die ausgeblendeter Rätselarten) */
+  function shown(el) { return !!(el && el.offsetParent !== null && !el.classList.contains('rs-toast')); }
   function vis() { var a = document.querySelectorAll('.rs-mascot-top'); for (var i = 0; i < a.length; i++) if (a[i].offsetParent) return a[i]; return null; }
   function moveMsg(b) {
     var top = vis(); if (!top || b._rsMark) return;
@@ -53,10 +57,13 @@
     var b = el && el.closest && el.closest('.feedback-banner'); if (!b) return;
     var ok = b.classList.contains('success') && !b.classList.contains('hidden') && RE.test(b.textContent || '');
     if (!ok) { b._rsSolved = false; unmoveMsg(b); return; }
+    if (!shown(b)) { /* alte Meldung einer ausgeblendeten Rätselart: nicht feiern, nicht verschieben, still ausblenden */
+      if (!b.classList.contains('rs-toast') && !b._rsMark) b.classList.add('hidden'); return; }
     var now = Date.now(), fresh = now - lastIn < 4000;
     if (b._rsSolved && !(fresh && now - (b._rsAt || 0) > 1500)) return; /* gleiche Meldung erneut nach neuer Eingabe: nochmal feiern */
     b._rsSolved = true; b._rsAt = now;
-    if (fresh) { celebrate(); if (b._rsMark) { var tp = vis(); try { window.scrollTo({ top: 0, behavior: 'smooth' }); if (tp) tp.scrollIntoView({ behavior: 'smooth', block: 'center' }); } catch (e) {} } else moveMsg(b); }
+    if (fresh) { celebrate(); /* Ausnahme: Lösungs-Meldung sitzt unter dem feiernden Maskottchen (Seite scrollt hoch) und verschwindet nach 10 s */
+      moveMsg(b); clearTimeout(b._rsH); b._rsH = setTimeout(function () { b.classList.add('hidden'); unmoveMsg(b); }, 10000); }
   }
   new MutationObserver(function (ms) { ms.forEach(function (m) { scan(m.target.nodeType === 3 ? m.target.parentNode : m.target); }); })
     .observe(document.documentElement, { subtree: true, childList: true, characterData: true, attributes: true, attributeFilter: ['class'] });

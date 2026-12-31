@@ -73,3 +73,10 @@ test('hefteOf, histOf und summarize', () => {
   assert.equal(s.sig, U.summarize(JSON.parse(JSON.stringify(data))).sig);
   assert.equal(U.summarize(null).nH, 0);
 });
+
+test('sha256 stimmt mit crypto überein (auch mit Sonderzeichen)', () => {
+  const c = require('node:crypto');
+  ['', 'abc', 'C1l&ud3R&j', 'Rätslio ä€ 123', 'x'.repeat(200)].forEach((t) => {
+    assert.equal(U.sha256(t), c.createHash('sha256').update(t).digest('hex'));
+  });
+});
