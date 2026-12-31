@@ -19,28 +19,18 @@
         "dl92jjfhp924": "operational"
       }
     },
-    "2026-12-31-anmeldung-zurueck": {
-      "atlassianId": "v839tc16nchs",
-      "pruefsumme": "ac8c449cde011df46faf343694f88772eadf092b9b1db4363a97b6a88cfccb5d",
+    "2026-12-31-anmeldung-nur-beta": {
+      "atlassianId": "890bsbghctg5",
+      "pruefsumme": "20082f39ae84ad874ab0f69839544983df92b36236362055877683853f56775e",
       "status": "resolved",
       "titel": "Nach der Anmeldung erschien wieder die Anmeldeseite",
       "bereiche": [
-        "Login mit Email & Passwort",
-        "Login mit Passkey",
-        "Login mit QR-Code",
-        "Login mit Google",
-        "Login mit GitHub",
         "BETA"
       ],
       "betroffen": "27.0.0 (BETA)",
       "nurBeta": true,
       "oeffentlichBeiBehebung": "4.20.1",
       "komponenten": {
-        "pn9yg5cv1f8g": "operational",
-        "2z9byj4cs1wc": "operational",
-        "kwjnkg0fw4l1": "operational",
-        "w2z9sr0490fw": "operational",
-        "ncnfxnl3m77q": "operational",
         "dl92jjfhp924": "operational"
       }
     }
@@ -72,16 +62,11 @@
   ],
   "alle": [
     {
-      "atlassianId": "v839tc16nchs",
+      "atlassianId": "890bsbghctg5",
       "titel": "Nach der Anmeldung erschien wieder die Anmeldeseite",
       "status": "resolved",
-      "erstellt": "2026-12-31T12:39:24.789Z",
+      "erstellt": "2026-12-31T13:12:35.428Z",
       "bereiche": [
-        "Login mit Email & Passwort",
-        "Login mit Passkey",
-        "Login mit QR-Code",
-        "Login mit Google",
-        "Login mit GitHub",
         "BETA"
       ]
     },
@@ -101,6 +86,7 @@
     "2026-12-24-test",
     "2026-12-25-test-beta",
     "2026-12-25-test-2fa",
-    "2026-12-25-hilfe-ohne-anmeldung"
+    "2026-12-25-hilfe-ohne-anmeldung",
+    "2026-12-31-anmeldung-zurueck"
   ]
 }
