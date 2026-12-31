@@ -4,8 +4,8 @@
  "versions": [
   {
    "v": "27.0.0",
-   "note": "Konten: Karten überarbeitet, PIN vergessen",
-   "added": "2026-12-31T07:25:18Z"
+   "note": "Frage „Konto merken?“ entfernt",
+   "added": "2026-12-31T11:44:58Z"
   },
   {
    "v": "4.21.0",

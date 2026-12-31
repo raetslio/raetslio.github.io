@@ -369,6 +369,15 @@
     var box = document.getElementById('rs-select');
     if (box) { if (!list().length) location.replace('/beta/login/'); else render(box, false); return; }
     avatar();
+    /* Anmeldeseite: oben rechts zu einem anderen Konto wechseln */
+    if (onPage('login') && !ss.getItem('rs_relogin') && window.parent === window && list().length) {
+      var sw = el('button'); sw.type = 'button'; sw.id = 'rs-switch'; sw.title = 'Konto wechseln'; sw.setAttribute('aria-label', sw.title);
+      sw.innerHTML = '<svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="10" r="3.2"/><path d="M6 19c1.5-2.6 3.6-3.8 6-3.8s4.5 1.2 6 3.8"/></svg>';
+      sw.style.cssText = 'position:fixed;right:10px;top:calc(env(safe-area-inset-top,0px) + ' + (document.documentElement.classList.contains('rs-beta') ? 44 : 10) + 'px);z-index:2147483001;width:40px;height:40px;padding:6px;border:0;background:none;color:inherit;cursor:pointer';
+      sw.onclick = menu;
+      var moved = el('style'); moved.textContent = 'html.rs-av-fix #rs-snowbtn.rs-snow-fix{right:60px!important}'; document.head.appendChild(moved);
+      document.documentElement.classList.add('rs-av-fix'); (document.getElementById('acct-modal') || document.body).appendChild(sw);
+    }
     var go2 = ss.getItem('rs_oauth_go');
     if (go2 && onPage('login') && window.parent === window) { ss.removeItem('rs_oauth_go'); var t = setInterval(function () { if (window.RSAUTH && window.supabase) { clearInterval(t); setTimeout(function () { window.RSAUTH[go2](); }, 800); } }, 200); }
     var was = document.body.classList.contains('rs-konto');
