@@ -4,8 +4,8 @@
  "versions": [
   {
    "v": "27.0.0",
-   "note": "Benachrichtigungen ganz oben",
-   "added": "2026-12-31T14:32:11Z"
+   "note": "Benachrichtigungen wieder wegwischbar",
+   "added": "2026-12-31T14:39:51Z"
   },
   {
    "v": "4.21.0",

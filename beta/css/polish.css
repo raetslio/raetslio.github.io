@@ -215,3 +215,6 @@ header.site-header #rs-avatar > * { width: 40px !important; height: 40px !import
 /* Anmeldeseite: die Kontenliste (Symbol oben rechts) liegt in einer echten Karte */
 body.rs-login #acct-modal .rs-confirm .modal-card { background: var(--surface-container-low); border: 1px solid var(--outline-variant, #dde2df); border-radius: 20px !important; box-shadow: 0 18px 48px rgba(0,0,0,.3); max-width: 420px !important; max-height: 90dvh !important; overflow: auto !important; padding: 0 1.25rem var(--space-md) !important; }
 body.rs-login #acct-modal .rs-confirm { background: rgba(0,0,0,.5); }
+/* Hinweise folgen beim Wischen dem Finger: keine Einblend-Animation, die die Position danach festhält */
+.feedback-banner.rs-toast:not(.hidden), .feedback-banner.rs-float:not(.hidden) { animation: rsToastIn .25s ease-out !important; }
+@media (prefers-reduced-motion: reduce) { .feedback-banner.rs-toast:not(.hidden), .feedback-banner.rs-float:not(.hidden) { animation: none !important; } }
