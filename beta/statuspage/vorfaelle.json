@@ -30,6 +30,10 @@
     },
     {
       "id": "2026-12-31-anmeldung-zurueck",
+      "loeschen": true
+    },
+    {
+      "id": "2026-12-31-anmeldung-nur-beta",
       "art": "fehler",
       "titel": "Nach der Anmeldung erschien wieder die Anmeldeseite",
       "status": "resolved",
