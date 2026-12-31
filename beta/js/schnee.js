@@ -87,6 +87,8 @@
       cg.closePath(); cg.fill();
     }
     /* je 6 unregelmäßige Flocken (kleine Kristallklumpen) einmal vorzeichnen */
+    /* Anmeldeseite (auch als Karte): nie Schnee, kein Schneeflocken-Knopf */
+    var loginOnly = /\/login\/?(index\.html)?$/.test(location.pathname);
     var rgb = '255,255,255', soft = [0, 1, 2, 3, 4, 5].map(function () {
         var k = document.createElement('canvas'); k.width = k.height = 48;
         var x = k.getContext('2d');
@@ -163,9 +165,9 @@
     function sync() { if (state() !== shown) apply(); }
     function apply() {
       cancelAnimationFrame(raf); last = 0;
-      var dark = isDark(), calm = still(), active = on && dark && !calm;
+      var dark = isDark(), calm = still(), active = !loginOnly && on && dark && !calm;
       shown = state();
-      b.style.display = !calm && (dark || canSwitch) ? '' : 'none';
+      b.style.display = !loginOnly && !calm && (dark || canSwitch) ? '' : 'none';
       c.style.display = active ? '' : 'none';
       if (!active) { cc.remove(); var nv = document.getElementById('rs-appnav'); if (nv) nv.classList.remove('rs-snowy'); }
       if (active) raf = requestAnimationFrame(tick);

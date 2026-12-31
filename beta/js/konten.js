@@ -148,7 +148,7 @@
     function relogin() { update(x.s, function (y) { delete y.lock; y.out = true; y.pinreset = true; }); k.end(); select(x.s); }
     var k = keypad('PIN für ' + (x.n || x.e), async function (pin) {
       var r = await api({ action: 'unlock', id: x.lock.id, pin: pin });
-      if (!r.secret) { k.say(r.error || 'Fehlgeschlagen.'); if (r.gone) { k.hideGrid(); lost.textContent = 'Neu anmelden'; } return; }
+      if (!r.secret) { k.say(r.error || 'Fehlgeschlagen.'); if (r.gone) { k.hideGrid(); lost.textContent = 'Neu anmelden'; } return false; }
       try {
         var val = new TextDecoder().decode(await crypto.subtle.decrypt({ name: 'AES-GCM', iv: bytes(x.lock.iv) }, await aes(r.secret), bytes(x.lock.data)));
         rawSet.call(real, raw(x.s, TOKEN), val);
@@ -163,10 +163,10 @@
     var k = keypad(titles[step], async function (v) {
       if (step === 0) { old = v; step = 1; }
       else if (step === 1) { first = v; step = 2; }
-      else if (v !== first) { step = 1; k.title(titles[1]); k.say('Die PINs waren verschieden. Bitte noch einmal.'); return; }
+      else if (v !== first) { step = 1; k.title(titles[1]); k.say('Die PINs waren verschieden. Bitte noch einmal.'); return false; }
       else {
         var r = await api({ action: 'set', pin: v, old: old });
-        if (!r.ok) { step = needOld ? 0 : 1; k.title(titles[step]); k.say(r.error || 'Fehlgeschlagen.'); return; }
+        if (!r.ok) { step = needOld ? 0 : 1; k.title(titles[step]); k.say(r.error || 'Fehlgeschlagen.'); return false; }
         k.end(); if (done) done(); return;
       }
       k.title(titles[step]); k.say('');
@@ -180,29 +180,42 @@
     }
   }
   var frame = null, poll = 0;
-  function reloginCard(x) {
-    clearTab(); ss.setItem('rs_slot', x.s); ss.setItem('rs_relogin', x.e); ss.setItem('rs_prev', cur);
-    try { var ka = JSON.parse(rawGet.call(real, 'rs_known_accts') || '[]'); if (!ka.some(function (y) { return y.e === x.e; })) { ka.unshift({ e: x.e, n: x.n || '', p: x.p || '' }); rawSet.call(real, 'rs_known_accts', JSON.stringify(ka)); } } catch (e) {}
+  function loginCard(x) {
+    if (window.parent !== window) return;
+    clearTab(); ss.setItem('rs_prev', cur);
+    ss.setItem('rs_slot', x ? x.s : 'a' + Date.now().toString(36));
+    var flag = x ? 'rs_relogin' : 'rs_adding'; ss.setItem(flag, x ? x.e : '1');
+    if (x) try { var ka = JSON.parse(rawGet.call(real, 'rs_known_accts') || '[]'); if (!ka.some(function (y) { return y.e === x.e; })) { ka.unshift({ e: x.e, n: x.n || '', p: x.p || '' }); rawSet.call(real, 'rs_known_accts', JSON.stringify(ka)); } } catch (e) {}
     Array.prototype.forEach.call(document.querySelectorAll('.rs-confirm[aria-label="Konten"]'), function (n) { n.remove(); });
-    frame = el('iframe'); frame.title = 'Erneut anmelden'; frame.setAttribute('allow', 'publickey-credentials-get *'); frame.setAttribute('allowtransparency', 'true');
+    frame = el('iframe'); frame.title = x ? 'Erneut anmelden' : 'Anderes Konto'; frame.setAttribute('allow', 'publickey-credentials-get *'); frame.setAttribute('allowtransparency', 'true');
     frame.style.cssText = 'position:fixed;inset:0;width:100%;height:100%;border:0;z-index:2147483002;background:rgba(0,0,0,.5);color-scheme:normal';
+    function signed() { return !ss.getItem(flag) && !!rawGet.call(real, raw(ss.getItem('rs_slot'), TOKEN)); }
+    async function finish() {
+      clearInterval(poll); frame.style.display = 'none';
+      var target = ss.getItem('rs_slot');
+      if (target !== cur) await leave(); /* erst nach erfolgreicher Anmeldung schützen */
+      location.href = '/beta/sudoku/?k=' + Math.max(0, idx(target));
+    }
+    poll = setInterval(function () { if (frame && signed()) finish(); }, 150);
+    frame.onload = function () { try { var l = frame.contentWindow.location; if (l.protocol !== 'about:' && !/\/login\/?(index\.html)?$/.test(l.pathname) && !signed()) location.href = l.pathname + l.search; } catch (e) {} };
     frame.src = '/beta/login/';
-    var target = x.s;
-    poll = setInterval(function () { if (frame && !ss.getItem('rs_relogin')) { clearInterval(poll); frame.style.display = 'none'; location.href = '/beta/sudoku/?k=' + Math.max(0, idx(ss.getItem('rs_slot') || target)); } }, 150);
+    /* auf Seiten mit Schnee schneit es auch über der Karte weiter */
+    if (!document.getElementById('rs-card-snow')) { var sn = el('style'); sn.id = 'rs-card-snow'; sn.textContent = 'html.rs-cardopen #rs-snow{z-index:2147483003!important}'; document.head.appendChild(sn); }
+    document.documentElement.classList.add('rs-cardopen');
     (document.body.classList.contains('rs-login') || document.body.classList.contains('rs-konto') ? document.getElementById('acct-modal') : document.body).appendChild(frame);
   }
-  function closeRelogin() { if (!frame) return; clearInterval(poll); frame.remove(); frame = null; clearTab(); ss.setItem('rs_slot', cur); stamp(); }
+  function closeRelogin() { if (!frame) return; clearInterval(poll); document.documentElement.classList.remove('rs-cardopen'); frame.remove(); frame = null; clearTab(); ss.setItem('rs_slot', cur); stamp(); }
   async function select(s) {
     var x = find(load(), s); if (!x) return;
     if (x.lock && s !== cur) { askPin(x); return; }
-    if (x.out) { reloginCard(x); return; }
+    if (x.out) { loginCard(x); return; }
     if (s !== cur) await leave();
     clearTab(); ss.setItem('rs_slot', s);
     update(s, function (y) { y.last = Date.now(); });
     var here = onPage('login') || onPage('select') || onPage('logout') ? '/beta/sudoku/' : location.pathname;
     go(here + '?k=' + idx(s) + (here === location.pathname ? location.hash : ''));
   }
-  async function add() { await leave(); var back = cur; clearTab(); ss.setItem('rs_prev', back); ss.setItem('rs_slot', 'a' + Date.now().toString(36)); ss.setItem('rs_adding', '1'); go('/beta/login/'); }
+  function add() { loginCard(null); }
   function forget(s) {
     var a = load(), x = find(a, s); if (!x) return;
     x.gone = true; x.out = true; delete x.lock; rawDel.call(real, raw(s, TOKEN)); save(a); /* Rätsel und Einstellungen bleiben für eine neue Anmeldung erhalten */
@@ -309,31 +322,40 @@
   }
   function button(label, cls) { var b = el('button', 'btn ' + cls, label); b.type = 'button'; b.style.cssText = 'width:100%;margin-top:8px'; return b; }
   function keypad(title, done, closed) {
-    var v = '', busy = false;
-    var c = card(title, function () { document.removeEventListener('keydown', type, true); if (closed) closed(); });
-    var dots = el('div'), msg = el('p', 'muted-note'), grid = el('div');
-    dots.style.cssText = 'display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:12px;min-height:28px;margin:8px 0'; dots.setAttribute('aria-live', 'polite');
+    var busy = false, open = true, vv = window.visualViewport;
+    var c = card(title, function () { open = false; if (vv) { vv.removeEventListener('resize', place); vv.removeEventListener('scroll', place); } if (closed) closed(); });
+    var m = c.body.closest('.modal-backdrop'), msg = el('p', 'muted-note'), box = el('div'), dots = el('div'), input = el('input');
     msg.setAttribute('role', 'status'); msg.style.textAlign = 'center';
-    grid.style.cssText = 'display:grid;grid-template-columns:repeat(3,72px);gap:14px;justify-content:center;margin:8px 0';
-    function draw() { dots.textContent = ''; dots.setAttribute('aria-label', v.length + ' Ziffern'); for (var i = 0; i < v.length; i++) { var d = el('span'); d.style.cssText = 'width:13px;height:13px;border-radius:50%;background:currentColor'; dots.appendChild(d); } }
-    async function press(k) {
-      if (busy) return;
-      if (k === 'del') v = v.slice(0, -1);
-      else if (k === 'ok') { if (!v) return; busy = true; var keep = await done(v, api2); busy = false; if (keep !== false) { v = ''; draw(); } return; }
-      else if (v.length < 64) v += k;
-      draw();
-    }
-    ['1', '2', '3', '4', '5', '6', '7', '8', '9', 'del', '0', 'ok'].forEach(function (k) {
-      var b = el('button', 'btn' + (k === 'ok' ? ' btn-primary' : ''), k.length === 1 ? k : ''); b.type = 'button';
-      b.style.cssText = 'width:72px;height:72px;min-width:0;padding:0;border-radius:50%;font-size:1.7rem;display:flex;align-items:center;justify-content:center';
-      if (k === 'ok') { b.appendChild(sym('check')); b.setAttribute('aria-label', 'Bestätigen'); }
-      if (k === 'del') { b.appendChild(sym('del')); b.setAttribute('aria-label', 'Löschen'); }
-      b.onclick = function () { press(k); }; grid.appendChild(b);
-    });
-    function type(e) { if (/^\d$/.test(e.key)) press(e.key); else if (e.key === 'Backspace') press('del'); else if (e.key === 'Enter') press('ok'); else return; e.preventDefault(); }
-    document.addEventListener('keydown', type, true);
-    c.body.appendChild(dots); c.body.appendChild(msg); c.body.appendChild(grid);
-    var api2 = { actions: c.actions, say: function (t) { msg.textContent = t; }, title: function (t) { c.title.textContent = t; }, end: c.end, body: c.body, hideGrid: function () { grid.style.display = 'none'; } };
+    box.style.cssText = 'position:relative;padding:10px 0';
+    dots.style.cssText = 'display:flex;justify-content:center;gap:16px';
+    input.type = 'tel'; input.inputMode = 'numeric'; input.maxLength = 6; input.autocomplete = 'off'; input.setAttribute('aria-label', 'PIN, 6 Ziffern');
+    input.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;opacity:0;font-size:16px;border:0;caret-color:transparent';
+    function draw() { dots.textContent = ''; for (var i = 0; i < 6; i++) { var d = el('span'); d.style.cssText = 'width:15px;height:15px;border-radius:50%;box-sizing:border-box;border:2px solid currentColor' + (i < input.value.length ? ';background:currentColor' : ''); dots.appendChild(d); } }
+    function focus() { if (open && m.isConnected) input.focus({ preventScroll: true }); }
+    /* Karte direkt über der Tastatur */
+    function place() { m.style.top = vv.offsetTop + 'px'; m.style.height = vv.height + 'px'; m.style.bottom = 'auto'; }
+    m.style.alignItems = 'flex-end'; m.style.setProperty('align-items', 'flex-end', 'important'); m.style.padding = '8px';
+    if (vv) { vv.addEventListener('resize', place); vv.addEventListener('scroll', place); place(); }
+    input.oninput = async function () {
+      if (busy) { input.value = input.value.slice(0, 6); return; }
+      input.value = input.value.replace(/\D/g, '').slice(0, 6); draw();
+      if (input.value.length < 6) return;
+      busy = true;
+      var ok = await done(input.value, api2);
+      if (ok === false) { /* 0,8 Sekunden rot wackeln */
+        dots.style.color = '#e5383b';
+        if (dots.animate && !matchMedia('(prefers-reduced-motion: reduce)').matches) dots.animate([0, -12, 12, -10, 10, -6, 6, 0].map(function (p) { return { transform: 'translateX(' + p + 'px)' }; }), { duration: 800 });
+        await new Promise(function (r) { setTimeout(r, 800); });
+        dots.style.color = '';
+      }
+      input.value = ''; draw(); busy = false; focus();
+    };
+    input.onblur = function () { setTimeout(focus, 50); };
+    m.addEventListener('click', function (e) { if (!e.target.closest('button')) focus(); });
+    m.onclick = null; /* nur „Abbrechen“ schließt */
+    box.appendChild(dots); box.appendChild(input); c.body.appendChild(msg); c.body.appendChild(box); c.body.style.order = '2';
+    draw(); focus();
+    var api2 = { actions: c.actions, say: function (t) { msg.textContent = t; }, title: function (t) { c.title.textContent = t; }, end: c.end, body: c.body, hideGrid: function () { open = false; input.blur(); box.style.display = 'none'; } };
     return api2;
   }
   function card(title, onEnd) {
@@ -358,8 +380,8 @@
     var modal = document.getElementById('acct-modal'), konto = document.body && document.body.classList.contains('rs-konto') && modal;
     if ((!head && !konto) || !me || me.out || me.gone) return;
     b = el('button'); b.type = 'button'; b.id = 'rs-avatar'; b.title = 'Konten'; b.setAttribute('aria-label', 'Konten, angemeldet als ' + me.e);
-    b.style.cssText = 'border:0;background:none;padding:4px;cursor:pointer;display:inline-flex;flex:none;order:99';
-    b.appendChild(pic(me, 34)); b.onclick = menu;
+    b.style.cssText = 'border:0;background:none;padding:0;width:40px;height:40px;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;flex:none;order:99';
+    b.appendChild(pic(me, 26)); b.onclick = menu;
     if (konto) { document.documentElement.classList.add('rs-av-fix');
       if (!document.getElementById('rs-av-css')) { var av = el('style'); av.id = 'rs-av-css'; av.textContent = 'html.rs-av-fix #rs-snowbtn.rs-snow-fix{right:60px!important}'; document.head.appendChild(av); }
       b.style.cssText += ';position:fixed;right:10px;top:calc(env(safe-area-inset-top,0px) + ' + (document.documentElement.classList.contains('rs-beta') ? 44 : 10) + 'px);z-index:2147483001'; modal.appendChild(b); }
@@ -370,14 +392,14 @@
     if (box) { if (!list().length) location.replace('/beta/login/'); else render(box, false); return; }
     avatar();
     /* Anmeldeseite: oben rechts zu einem anderen Konto wechseln */
-    if (onPage('login') && !ss.getItem('rs_relogin') && window.parent === window && list().length) {
+    if (onPage('login') && !ss.getItem('rs_relogin') && !ss.getItem('rs_adding') && window.parent === window && list().length) {
       var sw = el('button'); sw.type = 'button'; sw.id = 'rs-switch'; sw.title = 'Konto wechseln'; sw.setAttribute('aria-label', sw.title);
       sw.innerHTML = '<svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="10" r="3.2"/><path d="M6 19c1.5-2.6 3.6-3.8 6-3.8s4.5 1.2 6 3.8"/></svg>';
-      sw.style.cssText = 'position:fixed;right:10px;top:calc(env(safe-area-inset-top,0px) + ' + (document.documentElement.classList.contains('rs-beta') ? 44 : 10) + 'px);z-index:2147483001;width:40px;height:40px;padding:6px;border:0;background:none;color:inherit;cursor:pointer';
+      sw.style.cssText = 'position:fixed;right:10px;top:calc(env(safe-area-inset-top,0px) + 10px);z-index:2147483001;width:40px;height:40px;padding:6px;border:0;background:none;color:inherit;cursor:pointer';
       sw.onclick = menu;
-      var moved = el('style'); moved.textContent = 'html.rs-av-fix #rs-snowbtn.rs-snow-fix{right:60px!important}'; document.head.appendChild(moved);
-      document.documentElement.classList.add('rs-av-fix'); (document.getElementById('acct-modal') || document.body).appendChild(sw);
+      (document.getElementById('acct-modal') || document.body).appendChild(sw);
     }
+    if (onPage('login')) { var gap = el('style'); gap.textContent = 'html:has(body.rs-login){padding-top:0!important}'; document.head.appendChild(gap); }
     var go2 = ss.getItem('rs_oauth_go');
     if (go2 && onPage('login') && window.parent === window) { ss.removeItem('rs_oauth_go'); var t = setInterval(function () { if (window.RSAUTH && window.supabase) { clearInterval(t); setTimeout(function () { window.RSAUTH[go2](); }, 800); } }, 200); }
     var was = document.body.classList.contains('rs-konto');
@@ -388,16 +410,19 @@
       var wait = setInterval(function () { if (window.RSAUTH) { clearInterval(wait); setTimeout(function () { setPin(false, forget2, forget2); }, 2500); } }, 200);
     }
     if (onPage('login') && (ss.getItem('rs_adding') || ss.getItem('rs_relogin'))) {
-      if (ss.getItem('rs_relogin')) document.documentElement.classList.add('rs-relogin');
+      document.documentElement.classList.add('rs-relogin');
+      if (window.parent !== window) { var oa = setInterval(function () { if (!window.RSAUTH) return; clearInterval(oa); ['google', 'github'].forEach(function (n) { window.RSAUTH[n] = function () { window.rsKonten.oauth(n); }; }); }, 100); }
       var c = button('Abbrechen', 'btn-primary');
-      c.style.cssText = 'position:fixed;top:calc(env(safe-area-inset-top, 0px) + 8px);left:8px;z-index:5000;width:auto;margin:0;opacity:1';
+      var under = false; try { under = window.parent !== window && window.parent.document.documentElement.classList.contains('rs-beta'); } catch (e) {}
+      c.style.cssText = 'position:fixed;top:calc(env(safe-area-inset-top, 0px) + ' + (under ? 48 : 8) + 'px);left:8px;z-index:5000;width:auto;margin:0;opacity:1';
       c.onclick = function () { if (window.parent !== window && window.parent.rsKonten) { window.parent.rsKonten.closeRelogin(); return; } var p = ss.getItem('rs_prev') || ''; clearTab(); ss.setItem('rs_slot', find(load(), p) ? p : latest()); go('/beta/sudoku/'); };
       document.documentElement.appendChild(c);
       var st = el('style'), R = 'html.rs-relogin body.rs-login #acct-modal';
-      st.textContent = '#rs-snowbtn{display:none!important}' + (ss.getItem('rs_relogin') ? 'html.rs-relogin,html.rs-relogin body{background:transparent!important}' +
+      st.textContent = '#rs-snowbtn{display:none!important}html.rs-relogin,html.rs-relogin body{background:transparent!important}' +
         R + '{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:' + (window.parent === window ? 'var(--background)' : 'transparent') + '!important;padding:64px 16px 16px!important}' +
         R + ' .modal-card{max-width:420px!important;width:100%;height:auto!important;min-height:0!important;max-height:100%!important;overflow:auto!important;margin:0;background:var(--background);border-radius:20px!important;padding:20px!important;gap:10px}' +
-        R + ' .rs-login-logo,' + R + ' .rs-mascot-card,' + R + ' .modal-header,' + R + ' #acct-title,' + R + ' .rs-ka-back,' + R + ' #rs-copy{display:none!important}' : '');
+        R + ' .rs-login-logo,' + R + ' .rs-mascot-card,' + R + ' .modal-header,' + R + ' .rs-ka-back,' + R + ' #rs-copy{display:none!important}' +
+        (ss.getItem('rs_relogin') ? R + ' #acct-title{display:none!important}' : '');
       document.head.appendChild(st);
     }
   }

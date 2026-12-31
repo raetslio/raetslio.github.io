@@ -87,7 +87,7 @@
   /* Knopf oben neben der Schneeflocke */
   var head = document.querySelector('header.site-header .header-controls');
   if (head) {
-    var st = el('style'); st.textContent = '#rs-qrbtn{width:40px;height:40px;flex:none;padding:8px;border:0;background:none;color:inherit;cursor:pointer}body.rs-login #rs-qrbtn{display:none}@media print{#rs-qrbtn{display:none!important}}';
+    var st = el('style'); st.textContent = 'header.site-header .header-controls #btn-open-print{width:40px!important;height:40px!important;min-width:0;min-height:0;padding:0}#rs-qrbtn{width:40px;height:40px;flex:none;padding:8px;border:0;background:none;color:inherit;cursor:pointer}body.rs-login #rs-qrbtn{display:none}@media print{#rs-qrbtn{display:none!important}}';
     document.head.appendChild(st);
     var btn = el('button'); btn.type = 'button'; btn.id = 'rs-qrbtn'; btn.title = 'Rätsel per QR-Code empfangen'; btn.setAttribute('aria-label', btn.title); btn.innerHTML = ICON; btn.onclick = scan;
     var snow = document.getElementById('rs-snowbtn');
