@@ -431,7 +431,6 @@
         var em = document.getElementById('acct-email'), pw = document.getElementById('acct-pw');
         if ((em && em.value) || (pw && pw.value)) return; /* nichts überschreiben, was gerade getippt wird */
         if (typeof render === 'function' && document.getElementById('acct-body')) render();
-        if (typeof checkPk === 'function') checkPk();
       }).catch(function () { pkDev = false; });
     } catch (e) { pkDev = false; }
   }
@@ -619,15 +618,6 @@
         '<input id="acct-avatar-file" type="file" accept="image/*" style="display:none" onchange="RSAUTH.setAvatar(this)"></div>' +
         '<div class="field-group"><label class="field-label" for="acct-name">Anzeigename (optional)</label><input id="acct-name" class="input-control" type="text" maxlength="40" autocomplete="nickname" placeholder="' + esc(user.email.split('@')[0]) + '" value="' + esc(profDraft || nameCustom) + '" oninput="RSAUTH.nameDraft(this.value)"></div>' +
         '<button type="button" class="btn btn-primary" onclick="RSAUTH.profDone()">Fertig</button><button type="button" class="btn btn-sm" onclick="RSAUTH.profSkip()">Überspringen</button>';
-      return;
-    }
-    if (user && view === 'pksetup') {
-      t.textContent = 'Passkey einrichten';
-      body.innerHTML = '<div style="display:flex;justify-content:center;color:var(--sage,#7a9a7e)">' + provIcon('key').replace(/width="18" height="18"/, 'width="56" height="56"') + '</div>' +
-        '<p style="margin:0;text-align:center">Dein Konto ist erstellt. Möchtest du jetzt einen <b>Passkey</b> einrichten? Dann meldest du dich auf diesem Gerät mit Face ID, Fingerabdruck oder Geräte-PIN an – ohne Passwort.</p>' +
-        '<button type="button" class="btn btn-primary" onclick="RSAUTH.passkeyAdd()" style="display:flex;align-items:center;justify-content:center;gap:8px">' + provIcon('key') + 'Passkey jetzt einrichten</button>' +
-        '<button type="button" class="btn btn-sm" onclick="RSAUTH.passkeySkip()">Später</button>' +
-        '<p class="muted-note">Du kannst das auch später unter „Einstellungen“ tun. Dein Passwort funktioniert weiterhin.</p>';
       return;
     }
     if (user) {
@@ -851,8 +841,6 @@
   function guestSnap() { return parseJ(localStorage.getItem(NS_PRE + 'guest')); }
   function guestSummary() { var g = guestSnap(); if (!g) return null; var sm = summarize(g); return (sm.nH || sm.nV || sm.nS) ? { snap: g, sm: sm } : null; }
   function checkImport() { /* Konto ist Pflicht: keine Nachfrage mehr zur Übernahme von Gerätedaten */ }
-  /* Konto nur mit Passkey: nach der E-Mail-Bestätigung gleich den Passkey einrichten lassen */
-  function pkNewMail() { try { return localStorage.getItem('rs_pk_new') || ''; } catch (e) { return ''; } }
   /* Nach dem Erstellen eines Kontos: Name und Profilbild abfragen (optional) */
   function profNewMail() { try { return localStorage.getItem('rs_prof_new') || ''; } catch (e) { return ''; } }
   function checkProf() {
@@ -867,13 +855,6 @@
     if (profNewMail() !== String(user.email || '').toLowerCase()) return;
     if (view === 'recovery' || view === 'import' || needWelcome()) return;
     view = 'profsetup'; RSAUTH.open();
-  }
-  function checkPk() {
-    if (!user || switching || !pkNewMail()) return;
-    if (pkNewMail() !== String(user.email || '').toLowerCase()) return;
-    if (view === 'recovery' || view === 'import' || view === 'profsetup' || needWelcome()) return; /* nie ein anderes Fenster verdrängen */
-    if (!pkOk()) { try { localStorage.removeItem('rs_pk_new'); } catch (e) {} return; }
-    view = 'pksetup'; RSAUTH.open();
   }
   function themeBlock() {
     var cur = (window.appState && appState.theme) || 'system';
@@ -1158,7 +1139,7 @@
     reveal();
     if (ON_LOGIN) { dbg('Anmeldeseite: view=' + view + ' needWelcome=' + needWelcome() + ' inviteShown=' + inviteShown + ' -> ' + ((view !== 'recovery' && !(needWelcome() && !inviteShown)) ? 'weiter zur App' : 'bleibt hier')); if (view !== 'recovery' && !(needWelcome() && !inviteShown)) toApp(); return; }
     oauthNote();
-    setTimeout(checkProf, 300); setTimeout(checkPk, 400); setTimeout(checkImport, 1200); setTimeout(mailDonePopup, 500);
+    setTimeout(checkProf, 300); setTimeout(checkImport, 1200); setTimeout(mailDonePopup, 500);
   }
   function checkNews() { /* bestehende Konten einmalig nach den Neuigkeiten-Mails fragen; bis zur Antwort bleiben sie aktiv */
     if (!user || switching || ON_LOGIN || view !== 'login') return;
@@ -1340,9 +1321,9 @@
       msg('Konto wird erstellt …', 'info');
       var r = await sb.auth.signUp({ email: e, password: p, options: Object.assign({ emailRedirectTo: location.origin + location.pathname }, capOpt()) });
       if (r.error) { capReset(); msg(err(r.error), 'error'); return; }
-      try { localStorage.setItem('rs_pk_new', e.toLowerCase()); localStorage.setItem('rs_prof_new', e.toLowerCase()); } catch (x) {} /* danach Profil und Passkey vorschlagen */
+      try { localStorage.setItem('rs_prof_new', e.toLowerCase()); } catch (x) {} /* danach Profil abfragen */
       if (r.data.session) { markFresh(); loggedIn(r.data.session); sync(); }
-      else { view = 'login'; render(); msg('Fast geschafft: Wir haben dir eine Bestätigungsmail geschickt. Klicke auf den Link darin. Danach schlagen wir dir vor, einen Passkey einzurichten.', 'success'); }
+      else { view = 'login'; render(); msg('Fast geschafft: Wir haben dir eine Bestätigungsmail geschickt. Klicke auf den Link darin.', 'success'); }
     },
     forgot: async function () {
       var e = val('acct-email').trim(); if (!e) { msg('Bitte deine E-Mail-Adresse eingeben.', 'warning'); return; }
@@ -1360,7 +1341,7 @@
       var r = await sb.auth.updateUser({ password: a, data: { pw_set: true } });
       if (r.error) { msg(err(r.error), 'error'); return; }
       var wasWelcome = welcome; welcome = false; clearWelcome();
-      view = 'login'; render(); msg(wasWelcome ? 'Passwort gespeichert. Willkommen bei Rätslio? – du bist angemeldet.' : 'Passwort geändert. Du bist angemeldet.', 'success'); sync(); if (ON_LOGIN) { try { if (wasWelcome && user && user.email) localStorage.setItem('rs_prof_new', user.email.toLowerCase()); } catch (x) {} setTimeout(toApp, 900); return; } try { if (wasWelcome && user && user.email) localStorage.setItem('rs_prof_new', user.email.toLowerCase()); } catch (x) {} setTimeout(checkProf, 1000); setTimeout(checkPk, 1200); setTimeout(checkImport, 2000);
+      view = 'login'; render(); msg(wasWelcome ? 'Passwort gespeichert. Willkommen bei Rätslio? – du bist angemeldet.' : 'Passwort geändert. Du bist angemeldet.', 'success'); sync(); if (ON_LOGIN) { try { if (wasWelcome && user && user.email) localStorage.setItem('rs_prof_new', user.email.toLowerCase()); } catch (x) {} setTimeout(toApp, 900); return; } try { if (wasWelcome && user && user.email) localStorage.setItem('rs_prof_new', user.email.toLowerCase()); } catch (x) {} setTimeout(checkProf, 1000); setTimeout(checkImport, 2000);
     },
     changePassword: async function () {
       var a = val('acct-pw1'); var pr = pwRule(a); if (pr) { msg(pr, 'warning'); return; }
@@ -1625,19 +1606,14 @@
     profSkip: function () {
       try { localStorage.removeItem('rs_prof_new'); } catch (e) {} profDraft = ''; view = 'login'; msg('');
       try { sb.auth.updateUser({ data: { prof_done: true } }).catch(function () {}); } catch (e) {}
-      var willPk = false; try { willPk = !!pkNewMail() && pkNewMail() === String((user && user.email) || '').toLowerCase() && pkOk(); } catch (e) {}
-      if (willPk) { render(); setTimeout(checkPk, 200); } else if (!ON_KONTO) { RSAUTH.close(); render(); } else render();
+      if (!ON_KONTO) { RSAUTH.close(); render(); } else render();
     },
-    passkeySkip: function () { try { localStorage.removeItem('rs_pk_new'); } catch (e) {} view = 'login'; render(); msg('Du kannst den Passkey jederzeit unter „Einstellungen“ einrichten.', 'info'); setTimeout(checkImport, 600); },
     passkeyAdd: async function () {
       msg('Passkey wird eingerichtet …', 'info');
       var r; try { r = await sb.auth.registerPasskey(); } catch (x) { r = { error: x }; }
       if (!r || r.error) { msg(pkErr(r && r.error), 'error'); return; }
-      try { localStorage.removeItem('rs_pk_new'); } catch (e) {}
       pkMark(true);
-      var wasSetup = view === 'pksetup'; if (wasSetup) { view = 'login'; render(); }
       msg('Eingerichtet. Du kannst dich auf diesem Gerät jetzt mit deinem Passkey anmelden.', 'success'); loadPasskeys();
-      if (wasSetup) setTimeout(checkImport, 1500);
     },
     passkeyRename: async function (id) {
       var n = await rsPrompt('Neuer Name für diesen Zugang (z. B. „iPhone“):', { title: 'Zugang umbenennen', ok: 'Speichern' }); if (n === null) return;

@@ -53,8 +53,6 @@
   function guestSnap() { return parseJ(localStorage.getItem(NS_PRE + 'guest')); }
   function guestSummary() { var g = guestSnap(); if (!g) return null; var sm = summarize(g); return (sm.nH || sm.nV || sm.nS) ? { snap: g, sm: sm } : null; }
   function checkImport() { /* Konto ist Pflicht: keine Nachfrage mehr zur Übernahme von Gerätedaten */ }
-  /* Konto nur mit Passkey: nach der E-Mail-Bestätigung gleich den Passkey einrichten lassen */
-  function pkNewMail() { try { return localStorage.getItem('rs_pk_new') || ''; } catch (e) { return ''; } }
   /* Nach dem Erstellen eines Kontos: Name und Profilbild abfragen (optional) */
   function profNewMail() { try { return localStorage.getItem('rs_prof_new') || ''; } catch (e) { return ''; } }
   function checkProf() {
@@ -69,13 +67,6 @@
     if (profNewMail() !== String(user.email || '').toLowerCase()) return;
     if (view === 'recovery' || view === 'import' || needWelcome()) return;
     view = 'profsetup'; RSAUTH.open();
-  }
-  function checkPk() {
-    if (!user || switching || !pkNewMail()) return;
-    if (pkNewMail() !== String(user.email || '').toLowerCase()) return;
-    if (view === 'recovery' || view === 'import' || view === 'profsetup' || needWelcome()) return; /* nie ein anderes Fenster verdrängen */
-    if (!pkOk()) { try { localStorage.removeItem('rs_pk_new'); } catch (e) {} return; }
-    view = 'pksetup'; RSAUTH.open();
   }
   function themeBlock() {
     var cur = (window.appState && appState.theme) || 'system';
@@ -360,7 +351,7 @@
     reveal();
     if (ON_LOGIN) { dbg('Anmeldeseite: view=' + view + ' needWelcome=' + needWelcome() + ' inviteShown=' + inviteShown + ' -> ' + ((view !== 'recovery' && !(needWelcome() && !inviteShown)) ? 'weiter zur App' : 'bleibt hier')); if (view !== 'recovery' && !(needWelcome() && !inviteShown)) toApp(); return; }
     oauthNote();
-    setTimeout(checkProf, 300); setTimeout(checkPk, 400); setTimeout(checkImport, 1200); setTimeout(mailDonePopup, 500);
+    setTimeout(checkProf, 300); setTimeout(checkImport, 1200); setTimeout(mailDonePopup, 500);
   }
   function checkNews() { /* bestehende Konten einmalig nach den Neuigkeiten-Mails fragen; bis zur Antwort bleiben sie aktiv */
     if (!user || switching || ON_LOGIN || view !== 'login') return;
