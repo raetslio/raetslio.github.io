@@ -64,13 +64,14 @@ window.MZ = {
       '<text x="' + (W - CS / 2) + '" y="' + (W + 5) + '" text-anchor="middle" font-size="3.4" fill="var(--on-surface-variant)">Ziel</text>' +
       '<circle id="mz-pl" r="3" fill="var(--primary)" stroke="var(--on-primary)" stroke-width=".6"/></svg>';
     $('mz-wrap').innerHTML = svg;
-    $('mz-badge').textContent = n + '×' + n + ' · ' + DIFFS[mazeDiff(n, mz.data.h)];
-    $('mz-diff-hint').textContent = 'Schwierigkeit: ' + DIFFS[mazeDiff(n, mz.data.h)] + ' (Größe und Labyrinth-Typ)';
+    $('mz-badge').textContent = n + '×' + n;
+    $('mz-diff-hint').textContent = '';
     document.querySelectorAll('#mz-sizes .chip-btn').forEach(function (b) { b.setAttribute('aria-pressed', +b.dataset.v === n ? 'true' : 'false'); });
     document.querySelectorAll('#mz-hard .chip-btn').forEach(function (b) { b.setAttribute('aria-pressed', +b.dataset.h === (mz.data.h || 0) ? 'true' : 'false'); });
     MZ.draw();
   },
   draw: function () {
+    rsEye('[onclick="MZ.reveal()"]', !!mz.sol);
     var n = mz.n, pl = $('mz-pl'); if (!pl) return;
     var cx = (mz.pos % n + 0.5) * CS, cy = (Math.floor(mz.pos / n) + 0.5) * CS;
     pl.setAttribute('cx', cx); pl.setAttribute('cy', cy);
@@ -139,5 +140,14 @@ window.MZ = {
   },
   dpad: function (d) { if (MZ.auto) MZ.run(d); else { MZ.stopWalk(); MZ.move(d); } },
   reveal: function () { mz.sol = !mz.sol; MZ.draw(); },
+  /* Tipp: geht ein paar Schritte auf dem richtigen Weg (auch aus Sackgassen zurück) */
+  hint: function () {
+    if (!mz.data || mz.won) return;
+    MZ.stopWalk();
+    var path = MZ.pathTo(mz.n * mz.n - 1); if (!path) return;
+    var k = Math.min(path.length, Math.max(3, Math.round(mz.n / 5)));
+    path.slice(0, k).forEach(function (x) { MZ.stepTo(x); });
+    if (!mz.won) banner($('mz-feedback'), 'Tipp: Du bist ' + k + ' Schritte in Richtung Ziel gegangen.', 'info');
+  },
   current: function () { return mz.data ? { n: mz.n, open: mz.data.open, path: mz.data.path, h: mz.data.h } : null; }
 };

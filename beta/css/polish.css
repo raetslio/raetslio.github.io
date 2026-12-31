@@ -69,7 +69,7 @@ input:focus, select:focus, textarea:focus {
 }
 
 /* Druckvorschau auf dem Handy: Fenster unten bündig, ohne abgerundete untere Ecken */
-@media (max-width: 700px) { #print-modal .modal-card { border-bottom-left-radius: 0 !important; border-bottom-right-radius: 0 !important; } }
+@media all { #print-modal .modal-card { border-bottom-left-radius: 0 !important; border-bottom-right-radius: 0 !important; } }
 
 /* Untere Leiste: kein Schatten (Safari-Leiste darunter schneidet ihn hart ab) */
 .rs-appnav, html[data-theme="dark"] .rs-appnav { box-shadow: none !important; border-color: transparent !important; }
@@ -94,12 +94,11 @@ html body :focus:not(:focus-visible) { outline: 0; }
 html.rs-vivid .rs-version { color: #000; opacity: 1; }
 html.rs-vivid[data-theme="dark"] .rs-version { color: #fff; }
 
-/* Einstellungen: Unterseite gleitet von rechts herein, beim Zurück von links (nur Handy-Ansicht) */
-@keyframes rs-slide-in { from { transform: translateX(32%); opacity: 0; } to { transform: none; opacity: 1; } }
-@keyframes rs-slide-back { from { transform: translateX(-24%); opacity: 0; } to { transform: none; opacity: 1; } }
-@media (max-width: 759px) {
-  .acct-pane.rs-slide-in { animation: rs-slide-in .32s cubic-bezier(.2,.8,.2,1) both; }
-  .acct-nav.rs-slide-back { animation: rs-slide-back .3s cubic-bezier(.2,.8,.2,1) both; }
+/* Einstellungen am Handy: Beim Wechsel der Unterseite wird alles neu gezeichnet. Ohne Einblend-Animationen, sonst blinkt und ruckelt es. */
+@media all {
+  html .acct-layout,
+  html .acct-layout :is(.acct-pane, .acct-nav, .card, .panel, .band, .msg, .st-tile, .rs-settings-body, .grp, .feedback-banner:not(.success), .rules-list li, .acct-swatch, input[type="checkbox"], input[type="radio"], .chip-btn),
+  html .acct-layout details[open] > * { animation: none !important; }
 }
 
 /* Update-Hinweis: schlafendes Pünktchen deckt die Seite ab (js/update-check.js) */
@@ -133,3 +132,89 @@ html[data-theme="dark"].rs-rot > #rs-turn#rs-turn#rs-turn, html[data-theme="dark
 @media (prefers-reduced-motion: reduce) { #rs-turn *, #rs-sleep * { animation: none !important; transition: none !important; } #rs-sleep .z { opacity: .8; } }
 html.rs-rot > body { display: none !important; }
 html.rs-rot > #rs-turn#rs-turn#rs-turn { position: fixed; display: flex !important; flex-direction: column; align-items: center; justify-content: center; text-align: center; z-index: 2147483647; visibility: visible !important; }
+
+/* Einstellungen: ruhiger Seitenwechsel (kein weiches Hochscrollen mehr, kein seitliches Überlaufen beim Hereingleiten) */
+@media all {
+  body.rs-konto .acct-layout { overflow-x: clip; }
+}
+
+/* Hilfe als Unterpunkt der Einstellungen: Titel steht schon oben */
+#acct-help #hilfe-sup .section-title { display: none; }
+
+/* ======================================================================
+   Handy-Darstellung auf allen Geräten (Tablet, Computer): feste Spaltenbreite 480 px, leerer Platz an den Seiten.
+   Alle Breiten-Abfragen (@media min-/max-width) in den CSS- und HTML-Dateien sind auf die Handy-Breite festgelegt
+   (Handy-Layout, untere Leiste, kein Seitenmenü am Rand); js/sidebar.js und das Konto prüfen keine Breite mehr.
+   Feste Elemente (Kopfzeile, untere Leiste, Menü, Hinweise) werden hier in die Spalte gesetzt.
+   ====================================================================== */
+@media screen and (min-width: 481px) {
+  body { max-width: 480px; margin-left: auto; margin-right: auto; }
+  header.site-header, .acct-topbar { left: calc(50% - 240px + var(--space-sm)); right: calc(50% - 240px + var(--space-sm)); }
+  body.rs-konto::before { left: calc(50% - 240px + var(--space-sm)); right: calc(50% - 240px + var(--space-sm)); }
+  .rs-appnav, #rs-toasts { left: calc(50% - 240px); right: calc(50% - 240px); }
+  .rs-drawer { left: calc(50% - 240px); }
+  .rs-appmore { right: calc(50% - 240px + 8px); }
+  .feedback-banner.rs-toast { left: calc(50% - 240px + 12px); right: calc(50% - 240px + 12px); }
+  .modal-card { max-width: 480px; }
+}
+
+/* Alle Wähler (.segmented) wie die Leiste unten:
+   1. gewählt: normal groß, in Primärfarbe  2. unter dem Finger: etwas größer, in Primärfarbe  3. alle anderen: normal groß, schwarz (dunkel: weiß)
+   4. neu gewählter Eintrag hüpft  5. immer nur EINE Markierung (die getönte Fläche); beim Ziehen verliert der vorher gewählte Eintrag seine Farbe */
+html .segmented.rs-lq { background: #e4e6e8; padding: 4px; gap: 2px; grid-auto-columns: minmax(0, 1fr); overflow: hidden; box-shadow: none; border: 0; }
+html[data-theme="dark"] .segmented.rs-lq { background: #2b3035; }
+html .segmented.rs-lq .seg-btn, html .segmented.rs-lq .seg-btn[aria-pressed="true"], html .segmented.rs-lq .seg-btn.rs-am-hover { background: none; box-shadow: none; outline: 0; border: 0; font-weight: inherit; min-height: 36px; transform: none; color: var(--on-surface); transition: transform .28s cubic-bezier(.34, 1.56, .64, 1), color .2s; }
+html[data-theme="dark"] .segmented.rs-lq .seg-btn, html[data-theme="dark"] .segmented.rs-lq .seg-btn[aria-pressed="true"] { color: #fff; }
+html .segmented.rs-lq .seg-btn { min-width: 0; padding-inline: 4px; overflow: hidden; text-overflow: ellipsis; }
+html .segmented.rs-lq .seg-btn[aria-pressed="true"], html[data-theme="dark"] .segmented.rs-lq .seg-btn[aria-pressed="true"] { color: var(--primary); font-weight: 600; }
+html .segmented.rs-lq .seg-btn.rs-am-hover, html[data-theme="dark"] .segmented.rs-lq .seg-btn.rs-am-hover { color: var(--primary); font-weight: 600; transform: scale(1.14); }
+html .segmented.rs-lq:has(.seg-btn.rs-am-hover) .seg-btn[aria-pressed="true"]:not(.rs-am-hover) { color: var(--on-surface); font-weight: inherit; }
+html[data-theme="dark"] .segmented.rs-lq:has(.seg-btn.rs-am-hover) .seg-btn[aria-pressed="true"]:not(.rs-am-hover) { color: #fff; }
+html .segmented.rs-lq .seg-btn.rs-am-pop { animation: rs-am-bounce .5s cubic-bezier(.34, 1.56, .64, 1); }
+@media (prefers-reduced-motion: reduce) { html .segmented.rs-lq .seg-btn.rs-am-pop { animation: none; } }
+html .segmented.rs-lq .rs-am-pill { pointer-events: none; }
+html .segmented.rs-lq.rs-icons { grid-auto-columns: auto; }
+html .segmented.rs-lq.rs-icons .seg-btn { padding: 0; }
+
+/* Beta-Leiste (34 px, oben fest): feste Elemente der Seite beginnen darunter, nichts wird abgeschnitten (Klasse rs-beta setzt js/sidebar.js) */
+html.rs-beta { --rs-bar: 34px; }
+html.rs-beta header.site-header { top: 34px !important; }
+html.rs-beta .acct-topbar { top: calc(var(--rs-hdr, 64px) + 34px); }
+html.rs-beta body.rs-konto::before { top: 34px; }
+html.rs-beta .rs-drawer { top: 34px; }
+html.rs-beta .rs-backdrop { top: 34px; }
+html.rs-beta .rs-offline-bar { top: calc(var(--rs-hdr, 64px) + 34px); }
+html.rs-beta .bk-sheetwrap { top: 34px; }
+
+/* Untere Leiste auf eigener Ebene (iOS Safari: feste Leiste mit Unschärfe verrutschte beim Scrollen) */
+.rs-appnav, .rs-appmore { -webkit-transform: translate3d(0, 0, 0); transform: translate3d(0, 0, 0); will-change: transform; -webkit-backface-visibility: hidden; backface-visibility: hidden; }
+.rs-appmore:not(.rs-open) { transform: translate3d(0, 8px, 0); }
+.rs-appmore.rs-open { transform: translate3d(0, 0, 0); }
+
+/* Tastatur offen (Eingabefeld hat Fokus): untere Leiste ausblenden, sonst rutscht sie auf dem iPhone über die Tastatur hoch */
+html.rs-kb .rs-appnav, html.rs-kb .rs-appmore { visibility: hidden; pointer-events: none; }
+
+
+/* Kopfzeile: alle Elemente als gleich große Kreise (Menü, Schnee, QR, Drucken, Profilbild) */
+header.site-header #rs-menu-btn,
+header.site-header .header-controls > button,
+header.site-header .header-controls #btn-open-print { width: 40px !important; height: 40px !important; min-width: 40px !important; min-height: 40px !important; flex: none; box-sizing: border-box; padding: 0 !important; border-radius: 50% !important; display: inline-flex; align-items: center; justify-content: center; }
+header.site-header #btn-open-print.hidden { display: none !important; }
+header.site-header .header-controls > #rs-snowbtn, header.site-header .header-controls > #rs-qrbtn { background: var(--rd-soft) !important; }
+header.site-header #rs-menu-btn .icon-svg, header.site-header .header-controls > button svg { width: 22px; height: 22px; margin: 0; }
+header.site-header #rs-avatar > * { width: 40px !important; height: 40px !important; }
+
+/* Konten- und PIN-Karte: „Abbrechen“ oben, beim Scrollen eine Leiste */
+.rs-confirm .modal-card.rs-has-bar { padding: 0 1.25rem var(--space-md) !important; }
+.rs-card-bar { position: sticky; top: 0; z-index: 3; order: -1; flex: none; display: flex; align-items: center; justify-content: space-between; gap: 10px; margin: 0 -1.25rem; padding: 12px 1.25rem 8px; border-bottom: 1px solid transparent; }
+.rs-card-bar.stuck { background: var(--surface-container-low); border-bottom-color: var(--outline-variant, #dde2df); }
+.rs-card-name { min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; font-family: var(--font-headline); font-weight: 600; font-size: 1.1rem; opacity: 0; }
+.rs-card-bar.stuck .rs-card-name { opacity: 1; }
+.rs-card-bar .btn { flex: none; width: auto; }
+.rs-confirm-actions:empty { display: none; }
+/* Anmeldeseite: die Kontenliste (Symbol oben rechts) liegt in einer echten Karte */
+body.rs-login #acct-modal .rs-confirm .modal-card { background: var(--surface-container-low); border: 1px solid var(--outline-variant, #dde2df); border-radius: 20px !important; box-shadow: 0 18px 48px rgba(0,0,0,.3); max-width: 420px !important; max-height: 90dvh !important; overflow: auto !important; padding: 0 1.25rem var(--space-md) !important; }
+body.rs-login #acct-modal .rs-confirm { background: rgba(0,0,0,.5); }
+/* Hinweise folgen beim Wischen dem Finger: keine Einblend-Animation, die die Position danach festhält */
+.feedback-banner.rs-toast:not(.hidden), .feedback-banner.rs-float:not(.hidden) { animation: rsToastIn .25s ease-out !important; }
+@media (prefers-reduced-motion: reduce) { .feedback-banner.rs-toast:not(.hidden), .feedback-banner.rs-float:not(.hidden) { animation: none !important; } }

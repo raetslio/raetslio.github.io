@@ -4,6 +4,10 @@
    Zustandsobjekt appState, auf das alle anderen Dateien zugreifen.
    ====================================================================== */
 
+/* Druck- und Spielverlauf bleiben 12 Monate gespeichert (Zeitpunkt t der letzten Nutzung) */
+var HIST_MAX_AGE = 365 * 24 * 3600 * 1000;
+function histFresh(x) { return !!x && typeof x.t === 'number' && Date.now() - x.t < HIST_MAX_AGE; }
+
 var WS_HIGHLIGHT_HEX = [
   '#3c5a6e',
   '#5f7c63',
@@ -86,14 +90,15 @@ var appState = {
     name: '',
     date: '',
     nameMode: 'line',   /* 'line' = Schreiblinie, 'account' = Name aus dem Konto */
-    showLink: true,     /* Webseiten-Link unten auf dem Blatt */
+    showLink: true,     /* Link unten auf dem Blatt (Fußzeile) */
     dateMode: 'today',  /* 'today' = Datum des Tages, 'line' = Schreiblinie */
     showTitleField: false, /* Titel-Feld im Druckfenster anzeigen */
     title: '',          /* Titel für dieses Blatt (aus dem Druckfenster); leer = Standard */
     titleDefault: '',   /* eigener Standardtitel (Konto); leer = Name des Rätsels */
     subtitle: '',       /* Untertitel / Kopfzeile unter dem Titel */
+    withSolution: false, /* Lösungsblatt mitdrucken: nur auf Wunsch, wird bei jedem Öffnen des Druckfensters zurückgesetzt */
+    showLoesen: true,   /* QR-Code und Kurzcode (Lösen) auf dem Blatt; aus = Lösen überall ausgeblendet */
     showInstr: true,    /* Anleitung auf dem Blatt anzeigen */
-    footerText: '',     /* eigene Fußzeile statt „Arbeitsblatt · raetslio.github.io“ */
     marginMm: 15,
     instrPt: 9.5,
     multiPrint: 1,

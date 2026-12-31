@@ -5,7 +5,7 @@
   var openBtn = document.getElementById('rs-menu-btn'), closeBtn = document.getElementById('rs-menu-close');
   if (!drawer || !openBtn) return;
   /* Breite Fenster: Menü steht dauerhaft links (siehe css/redesign.css) und muss dann für Screenreader sichtbar sein */
-  var wideMq = window.matchMedia ? window.matchMedia('(min-width: 1100px)') : null;
+  var wideMq = window.matchMedia ? window.matchMedia('(min-width: 99999px)') : null;
   function wide() { return !!(wideMq && wideMq.matches && !document.body.classList.contains('rs-login') && !document.documentElement.classList.contains('rs-anon-support')); }
   function isOpen() { return body.classList.contains('rs-menu-open'); }
   function setOpen(o) {
@@ -44,8 +44,7 @@
     var EDGE = 28, x0 = t.clientX, vw = window.innerWidth || document.documentElement.clientWidth;
     if (isOpen()) cur = (x0 > vw - EDGE) ? null : { x: t.clientX, y: t.clientY, mode: 'close', lock: false };
     if (cur) { cur.t0 = Date.now(); cur.dx = 0; }
-    else if (!wide() && x0 >= EDGE && x0 <= vw - EDGE && !blocked(e.target)) cur = { x: t.clientX, y: t.clientY, mode: 'open', lock: false };
-    else cur = null;
+    else cur = null; /* Öffnen per Wischen ist abgeschaltet (störte); das offene Menü lässt sich weiter per Wischen nach links schließen */
   }, { passive: true });
   document.addEventListener('touchmove', function (e) {
     if (window.__rsSel) { cur = null; return; }
@@ -65,6 +64,29 @@
     setOpen(flick ? c.dx > 0 : (c.mode === 'open' ? c.p > 0.25 : c.p >= 0.75));
   }, { passive: true });
   document.addEventListener('touchcancel', function () { if (window.__rsSel) { cur = null; return; } if (cur && cur.lock) { drawer.classList.remove('rs-dragging'); back.style.visibility = ''; setOpen(isOpen()); } cur = null; }, { passive: true });
+})();
+
+/* Beta-Seite: Klasse rs-beta, damit feste Elemente unter der BETA-Leiste beginnen (css/polish.css). Erste Pfadstück prüfen, kein Pfad-Muster (Beta-Umschreibung). */
+try { if (location.pathname.split('/')[1] === 'beta') document.documentElement.classList.add('rs-beta'); } catch (e) {}
+
+/* Tastatur offen: iOS schiebt feste Leisten am unteren Rand mit hoch. Solange ein sichtbares Eingabefeld Fokus hat, ist die untere Leiste ausgeblendet (Klasse rs-kb, css/polish.css).
+   Nicht allein auf focusout verlassen: Wird das Feld entfernt oder versteckt, kommt das Ereignis nicht immer (Safari), und die Leiste bliebe weg. */
+(function () {
+  var root = document.documentElement, tm = 0, watch = 0;
+  function typing(el) {
+    if (!el || !el.tagName || el.readOnly || el.disabled) return false;
+    if (!(el.isContentEditable || el.tagName === 'TEXTAREA' || (el.tagName === 'INPUT' && !/^(checkbox|radio|button|submit|reset|range|color|file|image|hidden)$/i.test(el.type || 'text')))) return false;
+    return el.getClientRects().length > 0 && getComputedStyle(el).visibility !== 'hidden';
+  }
+  function sync() {
+    var on = typing(document.activeElement);
+    root.classList.toggle('rs-kb', on);
+    if (on && !watch) watch = setInterval(sync, 400);
+    else if (!on && watch) { clearInterval(watch); watch = 0; }
+  }
+  document.addEventListener('focusin', function () { clearTimeout(tm); sync(); }, true);
+  document.addEventListener('focusout', function () { clearTimeout(tm); tm = setTimeout(sync, 120); }, true);
+  window.addEventListener('pageshow', sync);
 })();
 
 /* Höhe der festen Kopfzeile als CSS-Variable (--rs-hdr): Platzhalter im Seitenfluss und Position der Kontoleiste */

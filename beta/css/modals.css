@@ -1,6 +1,6 @@
 /* ======================================================================
    Fenster und Druckansicht
-   Dialoge, Überdruck-Hilfe und die Seiten, die beim Drucken sichtbar sind.
+   Dialoge, Lösungs-Hinweis und die Seiten, die beim Drucken sichtbar sind.
    ====================================================================== */
 
 /* Modals */
@@ -65,7 +65,7 @@
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  justify-content: space-between;
+  justify-content: center;
   gap: var(--space-sm);
 }
 
@@ -95,11 +95,6 @@
   border: 1px solid var(--outline);
   overflow: hidden;
   position: relative;
-}
-.a4-sheet-box.transparent-sheet {
-  background-color: transparent;
-  border: 2px dashed var(--primary);
-  box-shadow: none;
 }
 .a4-sheet-box svg {
   display: block;
@@ -172,8 +167,8 @@
   line-height: 1.35;
 }
 
-/* Overprint Guide Box (Requirement 4) */
-.overprint-guide {
+/* Hinweis zur Lösungsfunktion im Druckfenster */
+.loesen-guide {
   background-color: var(--surface-container);
   border: 1px solid var(--outline);
   border-radius: var(--rounded);
@@ -182,7 +177,7 @@
   flex-direction: column;
   gap: var(--space-xs);
 }
-.overprint-guide-title {
+.loesen-guide-title {
   font-family: var(--font-label);
   font-size: 0.85rem;
   font-weight: 600;
@@ -192,7 +187,7 @@
   gap: var(--space-xs);
   margin: 0;
 }
-.overprint-guide-list {
+.loesen-guide-list {
   margin: 0;
   padding-left: 1.15rem;
   font-size: 0.8rem;
@@ -202,10 +197,6 @@
   line-height: 1.4;
 }
 
-.overprint-action-row {
-  display: flex;
-  gap: var(--space-xs);
-}
 
 .hidden { display: none !important; }
 
@@ -214,7 +205,7 @@
   display: none;
 }
 
-@media (max-width: 920px) {
+@media all {
   .page-grid {
     grid-template-columns: 1fr;
   }
@@ -226,7 +217,7 @@
   }
 }
 
-@media (max-width: 640px) {
+@media all {
   .app-shell {
     padding: var(--space-sm) var(--space-sm) var(--space-xl);
   }
@@ -293,11 +284,11 @@
 }
 
 /* Anmeldeseite (/beta/login/): nur das Anmeldefenster zeigen */
-body.rs-login > *:not(#acct-modal):not(#rs-toasts):not(script):not(style) { display: none !important; }
+body.rs-login > *:not(#acct-modal):not(#rs-qrcam):not(#rs-copy):not(#rs-toasts):not(.rs-toast):not(.rs-float):not(#rs-snow):not(#rs-snowbtn):not(script):not(style) { display: none !important; }
 body.rs-login #acct-modal { background-color: var(--background); }
 
 /* Konto-Seite (/beta/einstellungen/): Menü + Kopfzeile bleiben, das Konto-Fenster steht als Seiteninhalt darunter */
-body.rs-konto > *:not(#rs-confirm):not(.rs-confirm):not(#rs-backdrop):not(#rs-drawer):not(.rs-appnav):not(.rs-appmore):not(.app-shell):not(#acct-modal):not(#rs-toasts):not(script):not(style) { display: none !important; }
+body.rs-konto > *:not(#rs-copy):not(#rs-snow):not(#rs-snowbtn):not([style*="2147483646"]):not(#rs-confirm):not(.rs-confirm):not(#rs-backdrop):not(#rs-drawer):not(.rs-appnav):not(.rs-appmore):not(.app-shell):not(#acct-modal):not(#rs-toasts):not(.rs-toast):not(.rs-float):not(script):not(style) { display: none !important; }
 body.rs-konto .app-shell { padding-bottom: 0; }
 body.rs-konto .app-shell > *:not(.site-header) { display: none !important; }
 body.rs-konto .site-header .header-controls { display: none; }
@@ -329,3 +320,92 @@ body.rs-konto .rs-drawer .rs-account { background: var(--primary-container); col
 
 /* Knöpfe in Hinweisen und Rückfragen: Beschriftung nie umbrechen (z. B. „OK“) */
 .rs-confirm-actions .btn, .feedback-banner .btn { white-space: nowrap; flex: none; width: auto; min-width: 72px; }
+
+/* Copyright-Zeile auf der Anmeldeseite: unten fest, über dem Anmeldefenster */
+body.rs-login { display: flex; flex-direction: column; min-height: 100vh; min-height: 100dvh; }
+body.rs-login #acct-modal { flex: none; padding-bottom: 0 !important; }
+body.rs-login #rs-copy { position: static; margin-top: auto; flex: none; padding-top: 12px !important; padding-bottom: calc(12px + env(safe-area-inset-bottom, 0px)) !important; }
+
+/* Seite /loesen (Lösungen per QR-Code) */
+.ls-row { display: flex; gap: var(--space-xs); align-items: center; flex-wrap: wrap; }
+.ls-row .input-control { flex: 1 1 12rem; min-width: 0; }
+.ls-cam { position: relative; width: 100%; max-width: 560px; aspect-ratio: 4 / 3; margin: var(--space-sm) auto; border-radius: var(--rounded); overflow: hidden; background: var(--surface-container); border: 1px solid var(--outline); display: flex; align-items: center; justify-content: center; }
+.ls-cam[hidden] { display: none; }
+.ls-cam video { width: 100%; height: 100%; object-fit: cover; display: block; }
+.ls-cam-idle { color: var(--on-surface-variant); font-size: 0.9rem; padding: var(--space-md); text-align: center; }
+/* Taschenlampe: runder Knopf wie im Kontrollzentrum; bei eingeschaltetem Licht sind die Farben umgekehrt */
+.ls-row .ls-torch { width: 48px; height: 48px; min-width: 48px; padding: 0; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; background: #fff !important; color: #000 !important; border: 1px solid var(--outline); }
+.ls-row .ls-torch { position: relative; touch-action: manipulation; -webkit-tap-highlight-color: transparent; transition: none; }
+.ls-row .ls-torch:active { transform: none; }
+.ls-torch svg { height: 32px; width: auto; }
+.ls-knob { position: absolute; left: 50%; top: 50%; width: 3.2px; height: 3.2px; margin: 1.3px 0 0 -1.6px; border-radius: 50%; background: currentColor; transform: translateZ(0); transition: transform .25s ease-in-out; will-change: transform; }
+.ls-torch[aria-pressed="true"] .ls-knob { transform: translate3d(0, -4px, 0); }
+@media (prefers-reduced-motion: reduce) { .ls-knob { transition: none; } }
+.ls-row .ls-torch[aria-pressed="true"], html[data-theme="dark"] .ls-row .ls-torch { background: #000 !important; color: #fff !important; }
+html[data-theme="dark"] .ls-row .ls-torch[aria-pressed="true"] { background: #fff !important; color: #000 !important; }
+/* Kamera-Knopf: gleiche Optik wie die Taschenlampe */
+.ls-row .ls-cambtn { width: 48px; height: 48px; min-width: 48px; padding: 0; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; background: #fff !important; color: #000 !important; border: 1px solid var(--outline); transform: none; transition: none; touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+.ls-cambtn svg { width: 28px; height: auto; }
+.ls-row .ls-cambtn[aria-pressed="true"], html[data-theme="dark"] .ls-row .ls-cambtn { background: #000 !important; color: #fff !important; }
+html[data-theme="dark"] .ls-row .ls-cambtn[aria-pressed="true"] { background: #fff !important; color: #000 !important; }
+/* Aus = durchgestrichen (Strich mit schmaler Lücke in Knopffarbe, liegt auch über dem Schalter) */
+.ls-row .ls-cambtn { position: relative; }
+.ls-row .ls-torch[aria-pressed="false"]::after, .ls-row .ls-cambtn[aria-pressed="false"]::after { content: ""; position: absolute; z-index: 1; left: 50%; top: 50%; width: 2.5px; height: 36px; margin: -18px 0 0 -1.25px; border-radius: 2px; background: currentColor; box-shadow: 0 0 0 2px #fff; transform: rotate(-45deg); pointer-events: none; }
+html[data-theme="dark"] .ls-row .ls-torch[aria-pressed="false"]::after, html[data-theme="dark"] .ls-row .ls-cambtn[aria-pressed="false"]::after { box-shadow: 0 0 0 2px #000; }
+/* Runde Symbol-Knöpfe (statt Text) */
+.btn.rs-ib { flex: none !important; width: 52px !important; height: 52px !important; min-width: 52px !important; min-height: 52px !important; padding: 0 !important; border-radius: 50% !important; display: inline-flex; flex-direction: column; align-items: center; justify-content: center; background: #fff !important; color: #000 !important; border: 1px solid var(--outline) !important; }
+.btn.rs-ib svg { width: 24px; height: 24px; flex: none; margin: 0; }
+.btn.rs-ib span { font-size: 11px; line-height: 1.1; }
+.btn.rs-ib:has(span) svg { width: 20px; height: 20px; }
+html[data-theme="dark"] .btn.rs-ib { background: #000 !important; color: #fff !important; }
+/* Symbole ohne Kreis; Schließen-Kreuz immer oben rechts */
+.btn.rs-ib, html[data-theme="dark"] .btn.rs-ib { background: transparent !important; border: 0 !important; box-shadow: none !important; color: var(--on-surface) !important; }
+.bk-x, .bk-mclose { background: transparent !important; border: 0 !important; box-shadow: none !important; }
+.btn.sh-btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; }
+.btn.sh-btn svg { width: 20px; height: 20px; flex: none; }
+#qr-modal .qr-card, #rs-hidden-pop .modal-card { position: relative; }
+#qr-modal .qr-card h2, #rs-hidden-pop .modal-card h2 { padding-right: 48px; }
+#qr-modal .btn.rs-ib[aria-label="Schließen"], #rs-hidden-pop .btn.rs-ib[aria-label="Schließen"] { position: absolute; top: 6px; right: 6px; }
+.ls-sheet { display: block; width: 100%; max-width: 620px; height: auto; margin: 0 auto var(--space-md); background: #fff; border: 1px solid var(--outline); border-radius: 6px; }
+html.rs-no-loesen #tab-loesen, html.rs-no-loesen .st-tile[data-key="loesen"], html.rs-no-loesen .rs-am-item[data-page="loesen"], html.rs-no-loesen #rs-appnav button[data-tab="loesen"], html.rs-no-loesen #loesen-guide-box, html.rs-no-loesen #print-with-solution-wrap { display: none !important; }
+html.rs-anon-loesen #rs-appnav, html.rs-anon-loesen #rs-appmore, html.rs-anon-loesen #rs-menu-btn, html.rs-anon-loesen .rs-drawer, html.rs-anon-loesen .rs-backdrop { display: none !important; }
+
+/* Dunkelmodus: gefüllte Knöpfe im Schieferblau des Hellmodus statt Hellblau */
+html[data-theme="dark"]:not(.rs-vivid) .btn-primary, html[data-theme="dark"]:not(.rs-vivid) .chip-btn[aria-pressed="true"], html[data-theme="dark"]:not(.rs-vivid) .rs-movebtn.active, html[data-theme="dark"]:not(.rs-vivid) .bk-tabs button[aria-selected="true"], html[data-theme="dark"]:not(.rs-vivid) .sc-sendbtn, html[data-theme="dark"]:not(.rs-vivid) .esc-b, html[data-theme="dark"]:not(.rs-vivid) .esc-seg.on { background: #3c5a6e !important; color: #fff !important; }
+
+/* Knöpfe unter den Rätseln: oben Bearbeiten, unten Tipp · Prüfen · Lösung */
+.rs-act2.rs-act2 { display: flex; flex-direction: column; gap: 8px; }
+.rs-actrow { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
+.rs-actrow > .btn { flex: 1 1 0; min-width: 96px; max-width: 220px; }
+/* Alle Knöpfe unter den Rätseln sehen gleich aus */
+.rs-act2.rs-act2 .rs-actrow > .btn.btn { background: var(--surface-container) !important; color: var(--on-surface) !important; border: 1px solid var(--outline) !important; box-shadow: none !important; }
+/* Runde Ecken: Rahmen und die Felder innen (Binoxxo, Hitori, Magisches Quadrat) */
+html body .bx-grid.bx-grid, html body .nx-grid.nx-grid { border-radius: 16px; overflow: hidden; clip-path: inset(0 round 16px); padding: 4px; }
+html body .bx-grid > .bx-cell, html body .nx-grid > .nx-cell { border-radius: 8px; }
+html body .bx-grid > .bx-cell:first-child, html body .nx-grid > .nx-cell:first-child { border-top-left-radius: 12px; }
+html body .bx-grid > .bx-cell:last-child, html body .nx-grid > .nx-cell:last-child { border-bottom-right-radius: 12px; }
+/* Druckvorschau: drei ovale Knöpfe nebeneinander */
+.export-grid.export-grid { display: flex; flex-direction: row; flex-wrap: nowrap; gap: 8px; }
+.export-grid.export-grid > .btn.btn.rs-ib { flex: 1 1 0 !important; width: auto !important; min-width: 0 !important; height: 60px !important; border-radius: 999px !important; border: 1px solid var(--outline) !important; flex-direction: column; }
+.export-grid.export-grid > .btn.btn.rs-ib[aria-label="PDF drucken oder speichern"] { flex-direction: row; gap: 6px; }
+.export-grid .btn.rs-ib i { display: flex; flex-direction: column; align-items: center; font-style: normal; }
+.export-grid .btn.rs-ib i svg { width: 20px; height: 20px; }
+.export-grid .btn.rs-ib b { font-weight: 400; font-size: 22px; }
+/* Rätselheft: Drucken und PDF als zwei umrandete Ovale */
+.bk-actions.bk-actions { display: flex; flex-direction: row; flex-wrap: nowrap; gap: 8px; }
+.bk-actions.bk-actions > .btn.btn.rs-ib { flex: 1 1 0 !important; width: auto !important; min-width: 0 !important; height: 60px !important; border-radius: 999px !important; border: 1px solid var(--outline) !important; }
+.bk-actions > .btn.rs-ib[aria-label="Heft drucken"] { flex-direction: row; gap: 8px; }
+.bk-actions .btn.rs-ib em { font-style: normal; font-size: 16px; }
+/* Tipp-Knopf: Glühbirne neben dem Wort; im Dunkelmodus leuchten Birne und Strahlen gelb */
+.btn .rs-bulb { width: 22px; height: 22px; flex: none; margin-right: 6px; vertical-align: middle; }
+html[data-theme="dark"] .rs-bulb .rs-light { color: #ffd60a; }
+/* Symbole vor der Beschriftung bei den Rätsel-Knöpfen */
+.btn .rs-ic { width: 22px; height: 22px; flex: none; margin-right: 6px; vertical-align: middle; }
+.btn .rs-ic.rs-ic-book { width: 26px; height: 30px; }
+/* Symbol und Text gemeinsam mittig, nichts ragt aus dem Knopf */
+.rs-act2.rs-act2 .rs-actrow { display: flex; width: 100%; }
+.rs-act2.rs-act2 .rs-actrow > .btn.btn { display: flex !important; flex-direction: row; align-items: center; justify-content: center !important; gap: 6px; flex: 1 1 auto !important; min-width: 0 !important; max-width: none; margin: 0; padding: 8px 10px !important; line-height: 1.2; text-align: center; white-space: normal; }
+.rs-act2.rs-act2 .rs-actrow > .btn.btn.hidden { display: none !important; }
+.rs-act2.rs-act2 .rs-actrow > .btn > svg { position: static; margin: 0 !important; flex: 0 0 auto; }
+.rs-act2.rs-act2 .rs-actrow > .btn > span { position: static; flex: 0 1 auto !important; width: auto; margin: 0; padding: 0; min-width: 0; text-align: center; }
+@media (max-width: 440px) { .rs-act2.rs-act2 .rs-actrow > .btn.btn { font-size: 14px; gap: 5px; padding: 8px 6px !important; } .rs-act2.rs-act2 .rs-actrow > .btn > svg { width: 20px; height: 20px; } }

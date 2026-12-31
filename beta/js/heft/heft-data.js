@@ -5,7 +5,7 @@
 'use strict';
 
 var BK_KEY = 'raetsel_heft_v1', BK_IDX = 'raetsel_hefte_v2', BK_PRE = 'raetsel_heft_v2_';
-function defaultOpts() { return { title: 'Mein Rätselheft', subtitle: 'Rätselspaß für zwischendurch', owner: '', sort: 'type', coverEl: {}, coverUseImage: false, coverImgMode: 'card', coverSudoku: true, format: 'a4', coverStyle: 'magazin', cover: true, coverArt: true, intro: true, introText: '', rules: true, rulesOff: {}, rulesText: {}, toc: true, pageNumbers: true, pageNumPos: 'center', runHeader: true, showMeta: true, notes: 0, pad: true, solutions: true, solPer: 4, accent: '#2f6fed' }; }
+function defaultOpts() { return { title: 'Mein Rätselheft', subtitle: 'Rätselspaß für zwischendurch', owner: '', sort: 'manual', coverEl: {}, coverUseImage: false, coverImgMode: 'card', coverSudoku: true, format: 'a4', coverStyle: 'magazin', cover: true, coverArt: true, rules: true, rulesOff: {}, rulesText: {}, toc: true, pageNumbers: true, pageNumPos: 'center', runHeader: true, showMeta: true, notes: 0, pad: false, padV27: true, solutions: true, solMode: 'qr', solPer: 4, accent: '#2f6fed' }; }
 function freshBk(name) { return { id: newId(), name: name || 'Mein Heft', items: [], opts: defaultOpts(), counters: {}, cover: null, coverImage: null, extras: [] }; }
 var bk = freshBk('Mein Heft'), bkIdx = { current: null, list: [] };
 function idxSave() { try { localStorage.setItem(BK_IDX, JSON.stringify(bkIdx)); } catch (e) {} }
@@ -19,9 +19,9 @@ function bkSave() {
 }
 function setBk(d) {
   var f = freshBk(d.name); Object.keys(f).forEach(function (k) { bk[k] = d[k] !== undefined ? d[k] : f[k]; });
-  var so = d.opts || {}; if ('instructions' in so) { so.intro = so.rules = so.instructions; delete so.instructions; }
-  bk.opts = Object.assign(defaultOpts(), so); bk.opts.rulesOff = bk.opts.rulesOff || {}; bk.opts.rulesText = bk.opts.rulesText || {}; bk.opts.coverEl = bk.opts.coverEl || {};
-  bk.items = d.items || []; bk.counters = d.counters || {}; bk.extras = d.extras || []; bk.id = d.id || f.id;
+  var so = d.opts || {}; if ('instructions' in so) { so.rules = so.instructions; delete so.instructions; }
+  bk.opts = Object.assign(defaultOpts(), so); bk.opts.rulesOff = bk.opts.rulesOff || {}; bk.opts.rulesText = bk.opts.rulesText || {}; bk.opts.coverEl = bk.opts.coverEl || {}; if (!so || !so.padV27) { bk.opts.pad = false; bk.opts.padV27 = true; } bk.opts.coverStyle = 'magazin'; bk.opts.runHeader = true; bk.opts.showMeta = true;
+  bk.items = d.items || []; if (so.sort === 'type' || so.sort === 'diff') { bk.items = legacySort(bk.items, so.sort); bk.opts.sort = 'manual'; } bk.counters = d.counters || {}; bk.extras = d.extras || []; bk.id = d.id || f.id;
 }
 function bkLoad() {
   var loaded = false;
@@ -50,6 +50,10 @@ function sizeLabel(it) {
   if (it.type === 'mauer') return d.n + ' Zeilen · ' + OP_LABEL[d.op || (d.cells && d.op) || 'plus'];
   return it.type === 'ws' ? d.size + '×' + d.size : it.type === 'sudoku' ? d.n + '×' + d.n : d.n + '×' + d.n;
 }
+/* Infozeile unter dem Rätselnamen im Druck, z. B. „Sudoku • 9×9 • Mittel“ bzw. „Zahlenmauer • 5 Zeilen • Plus • Mittel“ */
+function infoLine(it) { try { return TYPE_LABEL[it.type] + ' • ' + sizeLabel(it).replace(/ · /g, ' • ') + (hasDiff(it.type) ? ' • ' + DIFFS[it.diff] : ''); } catch (e) { return TYPE_LABEL[it.type] || ''; } }
+/* Standardname eines Rätsels: nur die Art („Sudoku“, „Binoxxo“), bei der Zahlenmauer mit Rechenart („Zahlenmauer • Plus“) */
+function defaultName(it) { var n = TYPE_LABEL[it.type] || 'Rätsel'; if (it.type === 'mauer') { var d = it.data || {}; n += ' • ' + (OP_LABEL[d.op || 'plus'] || OP_LABEL.plus); } return n; }
 function autoPer(it) { var p = autoPer0(it); return bk.opts.format === 'a5' && p > 1 ? p / 2 : p; }
 function autoPer0(it) {
   var d = it.data;
@@ -62,17 +66,24 @@ function autoPer0(it) {
   return d.n <= 12 ? 4 : d.n <= 25 ? 2 : 1;
 }
 function perOf(it) { return it.perPage === 'auto' || !it.perPage ? autoPer(it) : +it.perPage; }
-function displayItems() {
-  if (bk.opts.sort === 'manual') return bk.items.slice();
-  var idx = {}; bk.items.forEach(function (it, i) { idx[it.id] = i; });
+/* Reihenfolge = Reihenfolge der Liste (mit den Pfeilen änderbar, neue Rätsel kommen unten dazu) */
+function displayItems() { return bk.items.slice(); }
+/* Nur für ältere Hefte, die nach Art oder Stufe sortiert waren: einmal in diese Reihenfolge bringen */
+function legacySort(items, mode) {
+  var idx = {}; items.forEach(function (it, i) { idx[it.id] = i; });
   var t = function (it) { return TYPE_ORDER.indexOf(it.type); };
-  return bk.items.slice().sort(function (a, b) {
-    var k = bk.opts.sort === 'diff' ? (a.diff - b.diff || t(a) - t(b)) : (t(a) - t(b) || a.diff - b.diff);
+  return items.slice().sort(function (a, b) {
+    var k = mode === 'diff' ? (a.diff - b.diff || t(a) - t(b)) : (t(a) - t(b) || a.diff - b.diff);
     return k || idx[a.id] - idx[b.id];
   });
 }
+var BK_MAX = 30; /* höchstens 30 Rätsel pro Heft (Speicher) */
+function bkFree() { return Math.max(0, BK_MAX - bk.items.length); }
 function addItem(type, data, diff, name) {
-  bk.items.push({ id: newId(), type: type, name: name || nextName(type), diff: diff, perPage: 'auto', data: data });
+  if (bk.items.length >= BK_MAX) return false;
+  var it = { id: newId(), type: type, name: name, diff: diff, perPage: 'auto', data: data };
+  if (!it.name) it.name = defaultName(it); /* z. B. „Sudoku“, „Zahlenmauer • Plus“; Größe und Stufe stehen im Druck als Infozeile darunter */
+  bk.items.push(it);
 }
 function wsGenerate(size) {
   var A = window.appState, ws = A.ws, keep = { size: ws.size, wordsRaw: ws.wordsRaw, dirs: ws.dirs, umlautDirect: ws.umlautDirect, grid: ws.grid, placements: ws.placements, unplaced: ws.unplaced, foundIds: ws.foundIds, revealed: ws.revealed };

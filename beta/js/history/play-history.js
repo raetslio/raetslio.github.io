@@ -6,11 +6,11 @@
 
 var GV_KEY = 'raetsel_heft_spiele', GV_MAX = 60, gvSuppress = {};
 function gvLoad() {
-  try { var d = JSON.parse(localStorage.getItem(GV_KEY) || 'null'); if (d && Array.isArray(d.items)) { if (!d.del || Array.isArray(d.del)) d.del = {}; return d; } } catch (e) {}
+  try { var d = JSON.parse(localStorage.getItem(GV_KEY) || 'null'); if (d && Array.isArray(d.items)) { if (!d.del || Array.isArray(d.del)) d.del = {}; d.items = d.items.filter(histFresh); return d; } } catch (e) {}
   return { items: [], del: {} };
 }
 function gvSave(d) {
-  d.items.sort(function (a, b) { return b.t - a.t; }); d.items = d.items.slice(0, GV_MAX);
+  d.items = d.items.filter(histFresh); d.items.sort(function (a, b) { return b.t - a.t; }); d.items = d.items.slice(0, GV_MAX);
   var ids = Object.keys(d.del).sort(function (a, b) { return d.del[b] - d.del[a]; }).slice(0, 200), nd = {}; ids.forEach(function (i) { nd[i] = d.del[i]; }); d.del = nd;
   for (var i = 0; i < 40; i++) {
     try { localStorage.setItem(GV_KEY, JSON.stringify(d)); return true; } catch (e) { if (d.items.length <= 1) return false; d.items.pop(); }
@@ -44,6 +44,8 @@ function gvSnap(type) {
     for (var br = 0; br < bx.n; br++) for (var bc = 0; bc < bx.n; bc++) { if (bx.data.givens[br][bc] < 0) { be++; if (bx.entries[br][bc] >= 0) bf++; } if (bx.entries[br][bc] !== bx.data.solution[br][bc]) ok = false; }
     e = { id: 'binoxxo_' + djb(JSON.stringify(bx.data.givens)), type: 'binoxxo', size: bx.n, diff: bx.diff, started: bf > 0, done: (ok || bxValidFull(bx.entries, bx.n)) && bf > 0, pct: be ? Math.round(bf / be * 100) : 0,
       sig: djb(JSON.stringify(bx.entries)), data: { n: bx.n, diff: bx.diff, data: bx.data }, state: { entries: bx.entries } };
+  } else if (type === 'escape') {
+    e = window.RSESC ? window.RSESC.gvSnap() : null;
   } else if (NXT[type]) {
     e = NXT[type].gvSnap();
   } else {
@@ -84,11 +86,12 @@ function gvRender() {
   var items = d.items.filter(function (i) { return (ft === 'all' || i.type === ft) && (fs === 'all' || (fs === 'done') === !!i.done); });
   box.innerHTML = items.length ? items.map(function (it) {
     var dt = new Date(it.t).toLocaleString('de-DE', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' });
-    var info = it.type === 'maze' ? (it.done ? 'Ziel erreicht in ' + it.state.steps + ' Schritten' : 'Schritte bisher: ' + (it.state.steps || 0)) : it.pct + ' % ' + (it.type === 'ws' ? 'gefunden' : 'ausgefüllt');
+    var info = it.type === 'maze' ? (it.done ? 'Ziel erreicht in ' + it.state.steps + ' Schritten' : 'Schritte bisher: ' + (it.state.steps || 0)) : it.pct + ' % ' + (it.type === 'ws' ? 'gefunden' : it.type === 'escape' ? 'geschafft' : 'ausgefüllt');
+    if (it.type === 'escape' && it.state.el) info += ' · Zeit ' + gvFmtTime(Math.floor(it.state.el / 1000));
     if (it.type === 'sudoku' && it.state.elapsedSec) info += ' · Zeit ' + gvFmtTime(it.state.elapsedSec);
     var bar = it.type === 'maze' ? (it.done ? 100 : 0) : it.pct;
-    var b = function (a, l, cls) { return '<button type="button" class="btn btn-sm' + (cls ? ' ' + cls : '') + '" data-id="' + esc(it.id) + '" data-a="' + a + '">' + l + '</button>'; };
-    return '<div class="hv-item"><div style="flex:1;min-width:210px"><strong>' + TYPE_LABEL[it.type] + ' ' + sizeTxt(it.type, it.size) + '</strong> · ' + DIFFS[it.diff] +
+    var b = function (a, l, cls) { var ib = a === 'share'; return '<button type="button" class="btn ' + (ib ? 'rs-ib' : 'btn-sm') + (cls ? ' ' + cls : '') + '" data-id="' + esc(it.id) + '" data-a="' + a + '"' + (ib ? ' aria-label="Teilen" title="Teilen"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8.5 9H7.5A2.5 2.5 0 0 0 5 11.5v7A2.5 2.5 0 0 0 7.5 21h9a2.5 2.5 0 0 0 2.5-2.5v-7A2.5 2.5 0 0 0 16.5 9h-1M12 14V3M8.5 6.5L12 3l3.5 3.5"/></svg>' : '>' + l) + '</button>'; };
+    return '<div class="hv-item"><div style="flex:1;min-width:210px"><strong>' + TYPE_LABEL[it.type] + ' ' + sizeTxt(it.type, it.size) + '</strong>' + (hasDiff(it.type) ? ' · ' + DIFFS[it.diff] : '') +
       (cur.indexOf(it.id) >= 0 ? ' <span class="tag">Geöffnet</span>' : '') + (it.done ? ' <span class="tag">Gelöst</span>' : '') +
       '<br><span class="label">Zuletzt gespielt ' + dt + ' Uhr · ' + info + '</span><div class="gv-bar" role="img" aria-label="Fortschritt ' + bar + ' Prozent"><span style="width:' + bar + '%"></span></div></div>' +
       '<div class="hv-act">' + b('open', it.done ? 'Erneut öffnen' : 'Weiterspielen', it.done ? '' : 'btn-primary') + b('share', 'Teilen') + b('del', 'Entfernen') + '</div></div>';
@@ -122,6 +125,8 @@ function gvOpen(it) {
     bx.n = d.n; bx.diff = d.diff; bx.data = d.data; bx.entries = st.entries; bx.revealed = false; bx.wrong = {}; bx.extras = [];
     banner($('bx-feedback'), ''); BX.render();
     window.switchMode('binoxxo');
+  } else if (it.type === 'escape') {
+    window.RSESC.gvOpen(d, st); window.switchMode('escape');
   } else if (NXT[it.type]) {
     NXT[it.type].gvOpen(d, st); window.switchMode(it.type);
   } else {

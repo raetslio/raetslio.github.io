@@ -4,19 +4,19 @@
    ====================================================================== */
 'use strict';
 
-var NEW_MODES = { start: 'view-start', raetslio: 'view-raetslio', binoxxo: 'view-binoxxo', labyrinth: 'view-labyrinth', hitori: 'view-hitori', mauer: 'view-mauer', magic: 'view-magic', heft: 'view-heft', verlauf: 'view-verlauf', geschichten: 'view-geschichten', spiele: 'view-spiele', support: 'view-support' };
+var NEW_MODES = { start: 'view-start', raetslio: 'view-raetslio', binoxxo: 'view-binoxxo', labyrinth: 'view-labyrinth', hitori: 'view-hitori', mauer: 'view-mauer', magic: 'view-magic', heft: 'view-heft', verlauf: 'view-verlauf', spiele: 'view-spiele', escape: 'view-escape', loesen: 'view-loesen', support: 'view-support' };
 var origSwitch = window.switchMode;
 window.switchMode = function (m) {
   var isNew = !!NEW_MODES[m];
   Object.keys(NEW_MODES).forEach(function (k) { $(NEW_MODES[k]).classList.toggle('hidden', k !== m); $('tab-' + k).setAttribute('aria-selected', k === m ? 'true' : 'false'); });
-  var pb = $('btn-open-print'); if (pb) pb.classList.toggle('hidden', m === 'raetslio' || m === 'heft' || m === 'verlauf' || m === 'geschichten' || m === 'spiele' || m === 'support' || m === 'start');
+  var pb = $('btn-open-print'); if (pb) pb.classList.toggle('hidden', m === 'raetslio' || m === 'escape' || m === 'heft' || m === 'verlauf' || m === 'spiele' || m === 'support' || m === 'loesen' || m === 'start');
   if (!isNew) { origSwitch(m); return; }
-  window.appState.mode = (m === 'support' ? 'start' : m); /* Support wird nie als „zuletzt geöffnet“ gemerkt */
+  window.appState.mode = (m === 'support' || m === 'loesen' ? 'start' : m); /* Support wird nie als „zuletzt geöffnet“ gemerkt */
   ['sudoku', 'wortsuche'].forEach(function (k) { $('view-' + k).classList.add('hidden'); $('tab-' + k).setAttribute('aria-selected', 'false'); });
   if (m === 'heft') refreshUI();
   if (m === 'verlauf') hvRender();
-  if (m === 'geschichten' && window.RSGESCH) window.RSGESCH.show();
   if (m === 'spiele') gvRender();
+  if (m === 'escape' && window.RSESC) window.RSESC.show();
   if (m === 'start' && window.RSSTART) window.RSSTART.render();
 };
 BX.init(); BX.bind(); MZ.init(); HT.init(); RL.init(); NXMG.init(); MW.init(); BK.init(); hvInit(); gvInit();
@@ -35,7 +35,8 @@ window.extGetState = function () {
     bx: bx.data ? { n: bx.n, diff: bx.diff, data: bx.data, entries: bx.entries, revealed: bx.revealed, wrong: bx.wrong || {}, extras: bx.extras || [] } : null,
     mz: mz.data ? { n: mz.n, hard: mz.hard || 0, data: mz.data, pos: mz.pos, trail: mz.trail, steps: mz.steps, won: mz.won, sol: mz.sol, extras: mz.extras || [] } : null,
     mzAuto: MZ.auto,
-    nx: nxState()
+    nx: nxState(),
+    esc: window.RSESC ? window.RSESC.get() : null
   };
 };
 window.extRestore = function (saved) {
@@ -60,6 +61,7 @@ window.extRestore = function (saved) {
       }
       if (typeof e.mzAuto === 'boolean') { MZ.auto = e.mzAuto; var ma = $('mz-auto'); if (ma) ma.checked = e.mzAuto; }
       if (e.nx) nxLoad(e.nx);
+      if (e.esc) { if (window.RSESC) window.RSESC.load(e.esc); else window.__rsEscPending = e.esc; }
     }
   } catch (err) {}
   try { window.renderSudokuGrid(); } catch (err) {}
@@ -72,22 +74,23 @@ else if (window.appState.mode && NEW_MODES[window.appState.mode]) window.switchM
    Eigene Adresse für jede Unterseite (/beta/sudoku/, /suchsel/, …)
    ====================================================================== */
 (function () {
-  var ROUTES = { start: 'start', raetslio: 'raetslio', sudoku: 'sudoku', wortsuche: 'suchsel', binoxxo: 'binoxxo', labyrinth: 'labyrinth', hitori: 'hitori', mauer: 'zahlenmauer', magic: 'magisches-quadrat', heft: 'heft', spiele: 'spiele', verlauf: 'verlauf', geschichten: 'geschichten', support: 'support' };
+  var ROUTES = { start: 'start', raetslio: 'raetslio', sudoku: 'sudoku', wortsuche: 'suchsel', binoxxo: 'binoxxo', labyrinth: 'labyrinth', hitori: 'hitori', mauer: 'zahlenmauer', magic: 'magisches-quadrat', heft: 'heft', spiele: 'spiele', escape: 'escape', verlauf: 'verlauf', loesen: 'loesen', support: 'support' };
   var SLUGS = {}; Object.keys(ROUTES).forEach(function (m) { SLUGS[ROUTES[m]] = m; });
   var META = {
     start: ["Startseite", "Alle Rätselarten, Spielverlauf, Druckverlauf und Rätselhefte von Rätslio? auf einen Blick."],
     raetslio: ["Rätslio", "Rätslio online spielen und drucken: Zeichne einen Weg, dein Zwilling läuft auf der gespiegelten Hälfte mit vertauschten Richtungen mit – nur eine Lösung."],
-    sudoku: ["Sudoku", "Sudoku online spielen oder drucken: in vielen Größen und vier Schwierigkeitsstufen, mit Notizen und Prüfen."],
+    sudoku: ["Sudoku", "Sudoku online spielen oder drucken: in vielen Größen und vier Schwierigkeitsstufen, mit Prüfen."],
     wortsuche: ["Suchsel", "Suchsel (Wortsuche) online lösen oder als Arbeitsblatt drucken – mit eigenen Wörtern, wählbarer Größe und Richtungen."],
     binoxxo: ["Binoxxo", "Binoxxo (Takuzu) online spielen und drucken: Fülle das Gitter mit X und O nach den Binoxxo-Regeln."],
-    labyrinth: ["Labyrinth", "Labyrinthe online durchlaufen oder drucken – in verschiedenen Größen und Schwierigkeitsgraden."],
+    labyrinth: ["Labyrinth", "Labyrinthe online durchlaufen oder drucken – in verschiedenen Größen und Typen."],
     hitori: ["Hitori", "Hitori online spielen und drucken: Schwärze Zahlen so, dass keine doppelt in Zeile oder Spalte steht."],
     mauer: ["Zahlenmauer", "Zahlenmauern online rechnen oder als Arbeitsblatt drucken – mit Plus, Minus, Mal und Geteilt."],
     magic: ["Magisches Quadrat", "Magische Quadrate online lösen und drucken: Alle Zeilen, Spalten und Diagonalen ergeben dieselbe Summe."],
     heft: ["Rätselheft", "Stelle dein eigenes Rätselheft aus Sudoku, Suchsel, Binoxxo und mehr zusammen – mit Lösungen und PDF-Export."],
     spiele: ["Spielverlauf", "Dein Spielverlauf bei Rätslio?: angefangene Rätsel öffnen und weiterspielen."],
+    escape: ["Escape", "Escape online spielen: Löse 5 bis 30 zufällige Rätsel in drei Schwierigkeitsstufen und öffne alle Schlösser."],
     verlauf: ["Druckverlauf", "Dein Druckverlauf bei Rätslio?: zuletzt gedruckte Rätsel noch einmal öffnen oder drucken."],
-    geschichten: ["Rätsel und ihre Geschichten", "Woher kommen Sudoku, Binoxxo, Hitori und andere Rätsel? Lies ihre Geschichte und sieh ihren Herkunftsort auf dem Globus."],
+    loesen: ["Lösen", "Lösungen zu deinem Rätselblatt ansehen: QR-Code scannen oder Kurzcode eingeben."],
     support: ["Hilfe", "Hilfe bei Rätslio?: Frage, Fehler oder Idee? Schreib uns direkt."]
   };
   function setMeta(sel, attr, val) { var el = document.querySelector(sel); if (el) el.setAttribute(attr, val); }
@@ -127,7 +130,7 @@ else if (window.appState.mode && NEW_MODES[window.appState.mode]) window.switchM
     RSAUTH.show('login');
     var m = document.getElementById('acct-modal'); if (m) m.setAttribute('data-open', 'true');
     document.title = KONTO_TITLE; kontoMeta();
-    if (!fromPop && web && !/^\/beta\/einstellungen\/?/.test(location.pathname)) { try { history.pushState({ m: 'konto' }, '', '/beta/einstellungen/' + location.search); } catch (e) {} }
+    if (!fromPop && web && !/^\/beta\/einstellungen\/?/.test(location.pathname)) { try { history.pushState({ m: 'konto' }, '', '/beta/einstellungen/' + location.search + '#'); } catch (e) {} }
     window.scrollTo(0, 0);
     if (window.RSSTART && RSSTART.render) RSSTART.render();
     return true;
@@ -149,8 +152,11 @@ else if (window.appState.mode && NEW_MODES[window.appState.mode]) window.switchM
   window.switchMode = function (m) {
     if (started && bodyKonto() && ROUTES[m]) hideKonto(); /* Konto verlassen: Seite bleibt, nur die Ansicht wechselt */
     if (!window.__rsInit && routeMode) m = routeMode;
+    var changed = started && window.__rsLastMode !== m; window.__rsLastMode = m;
     inner(m);
     updateMeta(m);
+    /* Neue Seite öffnen: immer oben beginnen, nicht beim Scrollstand der vorherigen Seite */
+    if (changed) { try { window.scrollTo({ top: 0, left: 0, behavior: 'instant' }); } catch (e) { window.scrollTo(0, 0); } }
     if (bodyKonto()) { document.title = KONTO_TITLE; kontoMeta(); return; }
     if (!web || !ROUTES[m] || fromPop) return;
     var url = (location.pathname.indexOf('/beta/') === 0 ? '/beta' : '') + '/' + ROUTES[m] + '/'; /* Beta: Präfix /beta behalten */

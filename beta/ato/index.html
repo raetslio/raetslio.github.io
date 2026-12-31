@@ -1,12 +1,12 @@
 <!DOCTYPE html>
 <html lang="de">
-<head><meta name="robots" content="noindex, nofollow"><style id="beta-hide">html{visibility:hidden!important}</style><script src="/beta/beta-guard.js?v=1798741119"></script>
+<head><meta name="robots" content="noindex, nofollow"><style id="beta-hide">html{visibility:hidden!important}</style><script src="/beta/beta-guard.js?v=1798741211"></script>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="robots" content="noindex, nofollow">
   <meta name="referrer" content="no-referrer">
   <title>Notfall – Konto gesichert? – Rätslio?</title>
-<meta property="og:type" content="website"><meta property="og:site_name" content="Rätslio?"><meta property="og:title" content="Notfall – Konto gesichert? – Rätslio?"><meta property="og:image" content="https://raetslio.github.io/icons/maskottchen-vorschau.png?v=7"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="https://raetslio.github.io/icons/maskottchen-vorschau.png?v=7"><link rel="apple-touch-icon" sizes="180x180" href="https://raetslio.github.io/icons/rl-180.png?v=3">
+<meta property="og:type" content="website"><meta property="og:site_name" content="Rätslio?"><meta property="og:title" content="Notfall – Konto gesichert? – Rätslio?"><meta property="og:image" content="https://raetslio.github.io/icons/maskottchen-vorschau.png?v=7"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="https://raetslio.github.io/icons/maskottchen-vorschau.png?v=7"><link rel="apple-touch-icon" sizes="180x180" href="https://raetslio.github.io/beta/startbildschirm/icons/heim-180.png?v=beta1">
   <link rel="icon" href="/beta/favicon.ico">
   <link rel="stylesheet" href="/beta/css/fonts.css">
   <link rel="stylesheet" href="/beta/css/tokens.css">
@@ -40,6 +40,8 @@
     .num { flex:none; width:1.7em; height:1.7em; line-height:1.7em; text-align:center; border-radius:50%; background:var(--primary); color:var(--on-primary); font-size:.8rem; font-family:var(--font-label); }
   </style>
 <link rel="stylesheet" href="/beta/css/polish.css">
+<script src="/beta/js/footer.js" defer></script><script src="/beta/js/schnee.js" defer></script><style>.btn.rs-ib{width:52px;height:52px;padding:0;display:inline-flex;align-items:center;justify-content:center;background:transparent;border:0;box-shadow:none;color:inherit}</style>
+<style>html[data-theme="dark"]:not(.rs-vivid) .btn-primary{background:#3c5a6e!important;color:#fff!important}</style>
 </head>
 <body>
 <main>
@@ -103,7 +105,7 @@
         '<p class="note">Der Support erfährt automatisch, dass du den gültigen Sicherheitscode deines Kontos eingegeben hast und die Anfrage damit sehr wahrscheinlich vom echten Kontoinhaber kommt (der Code selbst wird nicht mitgesendet). Das kann helfen, wenn noch etwas gerettet werden muss.</p>' +
         '<label class="field-label" for="sm">Was ist passiert?</label><textarea class="input-control" id="sm" rows="6" maxlength="4000"></textarea>' +
         '<label class="field-label" for="sc">E-Mail-Adresse für die Antwort</label><input class="input-control" id="sc" type="email" autocomplete="email" value="' + esc(S.contact) + '"><p class="note">Wenn das Konto übernommen wurde, nimm besser eine andere Adresse als die des Kontos.</p>' +
-        '<button class="btn btn-primary" id="b-sup-go">Nachricht senden</button><button class="btn" id="b-back">Zurück</button>' + msg() + '</div>';
+        '<button class="btn btn-primary" style="display:inline-flex;align-items:center;justify-content:center;gap:8px" id="b-sup-go"><span>Senden</span><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none"><path d="M4 4l17 8-17 8 3-8zM7 12h14"/></svg></button><button class="btn" id="b-back">Zurück</button>' + msg() + '</div>';
     } else if (S.step === 'restore') {
       h = '<div class="card"><h2>Neues Konto erstellen</h2><p class="note">Wähle eine E-Mail-Adresse und ein Passwort für das <b>neue</b> Konto. Die Daten des alten Kontos werden kopiert, das alte Konto bleibt unverändert bestehen.</p>' +
         '<label class="field-label" for="em">Neue E-Mail-Adresse</label><input class="input-control" id="em" type="email" autocomplete="email">' +

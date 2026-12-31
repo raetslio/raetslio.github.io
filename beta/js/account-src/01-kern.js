@@ -89,22 +89,38 @@
   var otpGate = false, otpEmail = '', otpStage = 'send';
   var configured = SUPABASE_URL.indexOf('DEIN-PROJEKT') < 0 && SUPABASE_ANON_KEY.indexOf('DEIN-ANON') < 0;
 
+  /* GitHub-Anmeldung: standardmäßig ausgeblendet, Schalter auf /answer (Tabelle login_flags). Alles mit Klasse rs-gh. */
+  (function () {
+    var st = document.createElement('style'); st.textContent = 'html:not(.rs-gh-on) .rs-gh{display:none!important}'; document.head.appendChild(st);
+    function set(on) { document.documentElement.classList.toggle('rs-gh-on', on); }
+    try { set(localStorage.getItem('rs_gh') === '1'); } catch (e) {}
+    fetch(SUPABASE_URL + '/rest/v1/login_flags?name=eq.github&select=aktiv', { headers: { apikey: SUPABASE_ANON_KEY }, cache: 'no-store' })
+      .then(function (r) { return r.ok ? r.json() : null; }).then(function (d) {
+        if (!d) return;
+        var on = !!(d[0] && d[0].aktiv); set(on);
+        try { localStorage.setItem('rs_gh', on ? '1' : '0'); } catch (e) {}
+      }).catch(function () {});
+  })();
+
   /* ---------- Anmeldepflicht ---------- */
   var ON_LOGIN = /^\/beta\/login\/?(index\.html)?$/.test(location.pathname);
   var ON_KONTO = /^\/beta\/einstellungen\/?(index\.html)?$/.test(location.pathname); /* eigene Konto-Seite */
   var ON_SUPPORT = /^\/beta\/support\/?(index\.html)?$/.test(location.pathname); /* Support auch ohne Anmeldung */
+  var ON_LOESEN = /^\/beta\/loesen\/?(index\.html)?$/.test(location.pathname) && /[?&]id=/.test(location.search); /* QR-Link: Lösungen auch ohne Anmeldung */
   function anonSupport(on) { try { document.documentElement.classList.toggle('rs-anon-support', !!on); } catch (e) {} }
   var GATE = true; /* true = ohne Anmeldung kein Zugriff auf die Rätselseiten */
   function nextUrl() {
     var n = '/beta/sudoku/', q = null;
     try { q = new URLSearchParams(location.search).get('next'); if (q) sessionStorage.setItem('rs_next', q); else q = sessionStorage.getItem('rs_next'); } catch (e) {}
     if (q && q.charAt(0) === '/' && q.charAt(1) !== '/' && q.indexOf('/beta/login') !== 0) n = q;
-    return n;
+    /* ?k= (Konto-Nummer) aus dem alten Ziel entfernen: Es gilt das Konto, das sich gerade angemeldet hat */
+    return n.replace(/([?&])k=\d+(&|(?=#)|$)/, '$1$2').replace(/[?&](?=#|$)/, '');
   }
   function toLogin() {
     if (!GATE || ON_LOGIN) return;
+    if (ON_LOESEN) { anonSupport(true); try { document.documentElement.classList.add('rs-anon-loesen'); } catch (e) {} reveal(); return; }
     if (ON_SUPPORT) { anonSupport(true); reveal(); return; } /* Support bleibt ohne Anmeldung offen */
-    location.replace('/beta/login/?next=' + encodeURIComponent(location.pathname + location.search) + location.hash);
+    location.replace('/beta/login/?next=' + encodeURIComponent(location.pathname + location.search + (/^#([a-z#\/-]|%23)+$/.test(location.hash) ? location.hash : '')) + location.hash);
   }
   function toApp() { if (ON_LOGIN) { var n = nextUrl(); try { sessionStorage.removeItem('rs_next'); } catch (e) {} location.replace(n); } }
   function reveal() { if (typeof window.__rsReveal === 'function') window.__rsReveal(); }
@@ -124,6 +140,67 @@
   var freshSync = false;
   /* Nach der Rückkehr von Google/GitHub: War es ein bereits bestehendes Konto (Identität deutlich jünger als das Konto), wurde es verknüpft */
   /* Mitteilung überlebt ein Neuladen (Sync/Kontowechsel): erst nach dem Anzeigen (10 s) verwerfen, spätestens nach 2 Min. */
+  /* ---- Anmeldung mit Claude (Test, nur auf Geräten mit Marker) ----
+     Marker setzen: /?claude=<Code> (Code als SHA-256 im Quelltext, nicht im Klartext), ausschalten: /?claude=aus.
+     Der echte Schutz ist die Testnutzer-Liste der OAuth-App in der Claude Console: andere Konten lehnt Anthropic ab. */
+  var CLAUDE_HASH = 'aa1674b8819d54ad1016338f9d6fad63b28ba4df660ea0ae6e3d1230db15d55a', claudeErrText = '';
+  function claudeOn() { try { return localStorage.getItem('rs_claude_dev') === '1'; } catch (e) { return false; } }
+  /* Diagnose nur auf Geräten mit Claude-Marker: letzte Schritte der Anmeldung, bleibt beim Neuladen erhalten und steht unten auf der Anmeldeseite */
+  function dbgShow() {
+    if (!claudeOn() || typeof ON_LOGIN === 'undefined' || !ON_LOGIN || !document.body) return;
+    var a = []; try { a = JSON.parse(sessionStorage.getItem('rs_dbg') || '[]'); } catch (e) {} if (!a.length) return;
+    var p = document.getElementById('rs-dbg');
+    if (!p) { p = document.createElement('pre'); p.id = 'rs-dbg'; p.style.cssText = 'font:11px/1.4 monospace;white-space:pre-wrap;word-break:break-all;margin:16px auto;padding:8px;border:1px dashed #999;max-width:560px;opacity:.9'; document.body.appendChild(p); }
+    p.textContent = 'Diagnose (nur mit Claude-Marker)\n' + a.join('\n');
+  }
+  function dbg(t) {
+    if (!claudeOn()) return;
+    try { var a = JSON.parse(sessionStorage.getItem('rs_dbg') || '[]'); a.push(new Date().toTimeString().slice(0, 8) + ' ' + String(t).slice(0, 140)); sessionStorage.setItem('rs_dbg', JSON.stringify(a.slice(-16))); } catch (e) {}
+    try { dbgShow(); } catch (e) {}
+  }
+  function normProv(p) { return String(p || '').replace(/^custom:/, ''); }
+  function claudeBoot() {
+    try {
+      var q = location.search || '', i = q.indexOf('claude='), toast = '';
+      if (i >= 1 && (i === 1 || q.charAt(i - 1) === '&')) {
+        var code = q.slice(i + 7); try { code = decodeURIComponent(code); } catch (e) {}
+        /* Zusätzlich sauber zerlegt (z. B. wenn ein Browser weitere Parameter an die Adresse hängt); der Code darf als %26 geschrieben sein */
+        var codes = [code]; try { var pq = new URLSearchParams(q).get('claude'); if (pq != null && codes.indexOf(pq) < 0) codes.push(pq); } catch (e) {}
+        var okCode = codes.filter(function (c) { return U.sha256(c) === CLAUDE_HASH; })[0]; if (okCode != null) code = okCode;
+        if (code === 'aus') { try { localStorage.removeItem('rs_claude_dev'); } catch (e) {} toast = 'Anmeldung mit Claude ist auf diesem Gerät ausgeschaltet.'; }
+        else if (okCode != null) { try { localStorage.setItem('rs_claude_dev', '1'); } catch (e) {} toast = 'Anmeldung mit Claude ist auf diesem Gerät eingeschaltet.'; }
+        history.replaceState(null, '', location.pathname + (i > 1 ? q.slice(0, i - 1) : '') + location.hash); /* Code nie in der Adresszeile lassen */
+        if (!toast) toast = 'Marker: Code geprüft, passt nicht (Länge ' + code.length + ', Hash ' + U.sha256(code).slice(0, 6) + ').';
+        else if (code !== 'aus') { var back = ''; try { back = localStorage.getItem('rs_claude_dev'); } catch (e) { back = 'Fehler'; } if (back !== '1') toast = 'Marker: Code passt, aber der Browser speichert ihn nicht.'; }
+        setTimeout(function () {
+          if (!document.body) return; /* Anmeldeseite hat keine Meldungsfunktion: eigene kleine Anzeige (vorübergehend, zur Fehlersuche) */
+          var bx = document.createElement('div'); bx.textContent = toast; bx.style.cssText = 'position:fixed;top:12px;left:50%;transform:translateX(-50%);z-index:2147483647;max-width:90vw;padding:10px 14px;border-radius:12px;background:#23272a;color:#fff;font:14px/1.3 system-ui,sans-serif;text-align:center';
+          document.documentElement.appendChild(bx); /* nicht in body: dort blendet css/modals.css auf der Anmeldeseite alles aus */
+          /* Die Beta hält die Seite bis zur Prüfung unsichtbar: Meldung erst ab Sichtbarkeit 8 Sekunden zeigen (spätestens nach 40 s weg) */
+          var seen = 0, tries = 0, iv2 = setInterval(function () {
+            var vis = true; try { vis = getComputedStyle(document.documentElement).visibility !== 'hidden'; } catch (e) {}
+            if (vis) seen++; if (seen >= 16 || ++tries > 80) { clearInterval(iv2); bx.remove(); }
+          }, 500);
+        }, 900);
+      }
+      /* Rückkehr von Claude mit Fehler (z. B. Konto nicht als Testnutzer eingetragen) */
+      var prov = null; try { prov = sessionStorage.getItem('rs_oauth_prov'); } catch (e) {}
+      if (prov === 'custom:claude') {
+        var pr = new URLSearchParams((location.search || '').replace(/^\?/, '') + '&' + (location.hash || '').replace(/^#/, '')), er = pr.get('error') || pr.get('error_code');
+        if (er) {
+          try { sessionStorage.removeItem('rs_oauth_prov'); sessionStorage.removeItem('rs_fresh_login'); } catch (e) {}
+          var d = (pr.get('error_description') || '').replace(/\+/g, ' ').slice(0, 160);
+          claudeErrText = 'Die Anmeldung mit Claude hat nicht geklappt. Sie ist noch in der Testphase und nur für eingeladene Claude-Konten möglich.' + (d ? ' (' + d + ')' : '');
+          var sp = new URLSearchParams((location.search || '').replace(/^\?/, '')), hp = new URLSearchParams((location.hash || '').replace(/^#/, ''));
+          ['error', 'error_code', 'error_description'].forEach(function (k) { sp.delete(k); hp.delete(k); });
+          var qs = sp.toString(), hs = hp.toString();
+          history.replaceState(null, '', location.pathname + (qs ? '?' + qs : '') + (hs ? '#' + hs : ''));
+        }
+      }
+    } catch (e) {}
+  }
+  claudeBoot();
+  try { dbg('Seite ' + location.pathname + (location.search ? ' ?' + location.search.replace(/(code|claude)=[^&]*/g, '$1=…').slice(1, 60) : '') + ' prov=' + (sessionStorage.getItem('rs_oauth_prov') || '-')); setTimeout(dbgShow, 800); setTimeout(dbgShow, 2500); } catch (e) {}
   function noteSet(text, kind) { try { sessionStorage.setItem('rs_note', JSON.stringify({ t: text, k: kind, at: Date.now() })); } catch (e) {} }
   function noteShow() {
     var n = null; try { n = JSON.parse(sessionStorage.getItem('rs_note') || 'null'); } catch (e) {}
@@ -141,7 +218,7 @@
     var lp = null; try { lp = sessionStorage.getItem('rs_link_prov'); } catch (e) {}
     if (lp && user) {
       try { sessionStorage.removeItem('rs_link_prov'); } catch (e) {}
-      var li = (user.identities || []).filter(function (i) { return i.provider === lp; })[0];
+      var li = (user.identities || []).filter(function (i) { return normProv(i.provider) === normProv(lp); })[0];
       if (li) {
         var le = li.identity_data && li.identity_data.email, mail = user.email || '';
         var other = le && mail && le.toLowerCase() !== mail.toLowerCase();
@@ -153,7 +230,7 @@
     var prov = null; try { prov = sessionStorage.getItem('rs_oauth_prov'); } catch (e) {}
     if (!prov || !user) return;
     try { sessionStorage.removeItem('rs_oauth_prov'); } catch (e) {}
-    var idn = (user.identities || []).filter(function (i) { return i.provider === prov; })[0];
+    var idn = (user.identities || []).filter(function (i) { return normProv(i.provider) === normProv(prov); })[0];
     if (!idn || !idn.created_at || !user.created_at) return;
     if (new Date(idn.created_at) - new Date(user.created_at) > 120000) {
       noteSet('Es gab bereits ein Konto mit dieser E-Mail-Adresse. Es wurde mit ' + provName(prov) + ' verknüpft – du bist in deinem bestehenden Konto angemeldet.', 'success');
