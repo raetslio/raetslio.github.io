@@ -145,8 +145,14 @@
     return '<div class="panel-subblock"><span class="label">Bedienung</span>' +
       row('zoom', 'Zoomen erlauben', 'Mit zwei Fingern oder Doppeltippen vergrößern. Aus: die Seite lässt sich nicht versehentlich vergrößern.') +
       row('vivid', 'Kräftigere Farben', 'Schrift wird richtig schwarz (im dunklen Modus weiß), Farben leuchten stärker. Ohne zusätzliche Rahmen.') +
-      row('calm', 'Bewegung reduzieren', 'Schaltet Animationen und Übergänge weitgehend ab. Hilft bei Schwindel oder wenn es ruhiger sein soll.') +
+      calmSelect() +
       '<p class="muted-note">Gilt nur auf diesem Gerät.</p></div>';
+  }
+  function calmSelect() {
+    if (!window.rsCalm) return '';
+    var v = rsCalm.get();
+    function o(k, x) { return '<option value="' + k + '"' + (v === k ? ' selected' : '') + '>' + x + '</option>'; }
+    return '<div style="margin:10px 0 6px">Bewegung reduzieren<select class="select-control" aria-label="Bewegung reduzieren" style="margin-top:6px" onchange="RSAUTH.setCalm(this.value)">' + o('device', 'Wie Gerät (Standard)') + o('on', 'An') + o('off', 'Aus') + '</select><span class="muted-note" style="display:block">An schaltet Animationen und Übergänge weitgehend ab. Hilft bei Schwindel oder wenn es ruhiger sein soll.</span></div>';
   }
   function wakeBlock() { return window.rsAwake ? rsAwake.html() : ''; }
   function numBlock() {
