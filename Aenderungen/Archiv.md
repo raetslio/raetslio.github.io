@@ -3,6 +3,7 @@
 Neueste Änderung oben. Format je Eintrag: Datum, Titel, Erklärung.
 
 | Datum | Titel | Erklärung |
+| 2027-01-01 | Lange Namen gekürzt, Schneeflocke unter dem Seitenmenü | Version 27.0.0 (Cache v714). Namen und E-Mail-Adressen in Kontenkarten enden mit „…“; die feste Schneeflocke liegt bei offenem Menü darunter. Dateien: `css/extensions.css`, `js/konten.js`, `js/account-src/02-profil.js`, `js/account.js`, `js/schnee.js`, `sw.js` |
 | 2027-01-01 | Seitenmenü unten abgeschnitten | Version 27.0.0 (Cache v713). Die Wischauswahl verhinderte das Scrollen; passen nicht alle Einträge hinein, scrollt das Menü jetzt und die Wischauswahl ist aus. Dateien: `js/sidebar.js`, `css/sidebar.css`, `sw.js` |
 | 2027-01-01 | Druck/PDF-Knopf bei übersetzter Seite verrutscht | Version 27.0.0 (Cache v712). Die CSS-Regel hing am `aria-label`, das die Browser-Übersetzung mit übersetzt; jetzt Klasse `rs-ib-print`. Dateien: `app-body.html`, `css/modals.css`, `sw.js` |
 | 2027-01-01 | getbeta lud bei mehreren Konten endlos neu | Version 27.0.0 (Cache v711). `/getbeta` band `js/konten.js` nicht ein und fand deshalb die Sitzung weiterer Konten nicht (Schleife mit `/login`). Dateien: `getbeta/index.html`, `sw.js` |

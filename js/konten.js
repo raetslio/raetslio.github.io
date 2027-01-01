@@ -393,7 +393,8 @@
     no.onclick = end; m.onclick = function (e) { if (e.target === m) end(); };
     document.addEventListener('keydown', key, true);
     /* „Abbrechen“ sitzt oben; beim Scrollen wird daraus eine Leiste mit dem Titel */
-    var h = el('h2', 'section-title', title), bar = el('div', 'rs-card-bar'), name = el('span', 'rs-card-name');
+    var h = el('h2', 'section-title', title); h.style.cssText = 'min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap';
+    var bar = el('div', 'rs-card-bar'), name = el('span', 'rs-card-name');
     name.setAttribute('aria-hidden', 'true'); bar.appendChild(name); bar.appendChild(no); c.classList.add('rs-has-bar');
     c.addEventListener('scroll', function () { name.textContent = h.textContent; bar.classList.toggle('stuck', c.scrollTop > 4); }, { passive: true });
     c.appendChild(bar); c.appendChild(h); c.appendChild(body); c.appendChild(actions); m.appendChild(c);

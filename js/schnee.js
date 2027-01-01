@@ -18,6 +18,7 @@
     st.textContent = '#rs-snow{position:fixed;left:0;top:0;pointer-events:none;z-index:2147483000}'
       + '#rs-snowbtn{width:40px;height:40px;flex:none;padding:8px;border:0;background:none;color:inherit;cursor:pointer}'
       + '#rs-snowbtn.rs-snow-fix{position:fixed;top:calc(env(safe-area-inset-top,0px) + 10px);right:10px;z-index:2147483001}'
+      + 'body.rs-menu-open #rs-snowbtn.rs-snow-fix{z-index:80}' /* unter dem Menü links */
       + 'html.rs-beta #rs-snowbtn.rs-snow-fix{top:calc(env(safe-area-inset-top,0px) + 44px)}'
       + '#rs-snowcap{position:absolute;pointer-events:none;z-index:5;margin:0}'
       + '.rs-appnav.rs-snowy{overflow:visible!important}'
