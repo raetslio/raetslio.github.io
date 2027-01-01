@@ -291,7 +291,7 @@
   function saveAvatar(dataUrl) { return saveProfile(dataUrl, nameCustom); }
   function profileBlock() {
     return '<div style="display:flex;align-items:center;gap:14px">' + avatarHtml(64) +
-      '<div style="display:flex;flex-direction:column;gap:6px;min-width:0"><div style="overflow-wrap:anywhere"><b>' + esc(displayName()) + '</b><div class="muted-note">' + esc(user.email) + '</div></div>' +
+      '<div style="display:flex;flex-direction:column;gap:6px;min-width:0"><div style="min-width:0;max-width:100%"><b style="display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">' + esc(displayName()) + '</b><div class="muted-note" style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">' + esc(user.email) + '</div></div>' +
       '<div style="display:flex;flex-wrap:wrap;gap:6px"><button type="button" class="btn btn-sm" onclick="RSAUTH.pickAvatar()">' + (avatarUrl() ? 'Bild ändern' : 'Profilbild festlegen') + '</button>' +
       (avatarUrl() ? '<button type="button" class="btn btn-sm" onclick="RSAUTH.removeAvatar()">Entfernen</button>' : '') + '</div></div>' +
       '<input id="acct-avatar-file" type="file" accept="image/*" style="display:none" onchange="RSAUTH.setAvatar(this)"></div>' +

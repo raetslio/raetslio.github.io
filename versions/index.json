@@ -4,8 +4,8 @@
  "versions": [
   {
    "v": "27.0.0",
-   "note": "Seitenmenü unten abgeschnitten",
-   "added": "2027-01-01T10:11:24Z"
+   "note": "Lange Namen gekürzt, Schneeflocke unter dem Seitenmenü",
+   "added": "2027-01-01T10:22:42Z"
   },
   {
    "v": "4.21.0",
