@@ -199,7 +199,12 @@ try { if (location.pathname.split('/')[1] === 'beta') document.documentElement.c
   /* Seitenmenü links: Eintrag halten und ziehen */
   var drawer = document.getElementById('rs-drawer'), nav = drawer && drawer.querySelector('.nav-tabs');
   if (drawer && nav) {
+    var sc = drawer.querySelector('.rs-drawer-scroll');
+    /* Passt nicht alles hinein: normal scrollen, dann keine Wischauswahl */
+    var fit = function () { drawer.classList.toggle('rs-scroll', sc.scrollHeight > sc.clientHeight + 1); };
+    if (window.ResizeObserver) { var ro = new ResizeObserver(fit); ro.observe(sc); ro.observe(nav); }
     window.rsSwipeSelect({
+      enabled: function () { fit(); return !drawer.classList.contains('rs-scroll'); },
       host: nav, area: drawer, abort: function (dx, dy) { return dx < 0 && Math.abs(dx) > Math.abs(dy); }, scroller: drawer.querySelector('.rs-drawer-scroll'), hold: 0,
       items: function () { return Array.prototype.slice.call(nav.querySelectorAll('.nav-tab')); }
     });

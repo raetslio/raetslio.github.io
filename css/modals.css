@@ -387,7 +387,7 @@ html body .bx-grid > .bx-cell:last-child, html body .nx-grid > .nx-cell:last-chi
 /* Druckvorschau: drei ovale Knöpfe nebeneinander */
 .export-grid.export-grid { display: flex; flex-direction: row; flex-wrap: nowrap; gap: 8px; }
 .export-grid.export-grid > .btn.btn.rs-ib { flex: 1 1 0 !important; width: auto !important; min-width: 0 !important; height: 60px !important; border-radius: 999px !important; border: 1px solid var(--outline) !important; flex-direction: column; }
-.export-grid.export-grid > .btn.btn.rs-ib[aria-label="PDF drucken oder speichern"] { flex-direction: row; gap: 6px; }
+.export-grid.export-grid > .btn.btn.rs-ib.rs-ib-print { flex-direction: row; gap: 6px; }
 .export-grid .btn.rs-ib i { display: flex; flex-direction: column; align-items: center; font-style: normal; }
 .export-grid .btn.rs-ib i svg { width: 20px; height: 20px; }
 .export-grid .btn.rs-ib b { font-weight: 400; font-size: 22px; }

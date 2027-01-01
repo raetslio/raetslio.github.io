@@ -74,7 +74,7 @@ body.rs-menu-open { overflow: hidden; }
 }
 .rs-drawer .nav-tabs {
   display: flex; flex-direction: column; align-items: stretch;
-  flex: 1 1 auto; min-height: 0;
+  flex: 0 0 auto; flex-wrap: nowrap;
   gap: 0; margin: 0; padding: 0; border: 0;
 }
 .rs-drawer .nav-tab {
@@ -359,6 +359,8 @@ html[data-theme="dark"] .rs-sw-hi { background: rgba(255, 255, 255, .15); box-sh
 
 /* Seitenmenü: Wischen zum Wählen sofort (kein Halten nötig); die Liste scrollt am oberen/unteren Rand automatisch mit */
 .rs-drawer .nav-tabs { touch-action: none; }
+.rs-drawer.rs-scroll .nav-tabs { touch-action: pan-y; }
+.rs-drawer.rs-scroll .rs-drawer-scroll { overscroll-behavior: contain; }
 
 /* Kopfzeile + Kontoleiste (Pfeil, Titel) auf dem Handy: EINE gemeinsame Glasfläche, damit sich die Unschärfe gleichmäßig verteilt */
 @media all {
