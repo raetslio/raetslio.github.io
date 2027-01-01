@@ -150,7 +150,6 @@ window.NXMG = {
   },
   check: function () {
     if (mg.revealed) return; var a = mgAnalyze(mg.entries, mg.n);
-    for (var r = 0; r < mg.n; r++) for (var c = 0; c < mg.n; c++) mg.els[r][c].classList.toggle('conflict', !!a.conf[r + ',' + c]);
     rsCheck('mg-feedback', a.nConf || a.badLines, a.empty, a.solved, null, a.nConf ? 'Doppelte Zahlen oder Zahlen außerhalb von 1 bis ' + (mg.n * mg.n) + '.' : 'Eine Zeile, Spalte oder Diagonale hat nicht die Summe ' + a.M + '.');
   },
   hint: function () {
@@ -219,7 +218,6 @@ window.MW = {
   },
   check: function () {
     if (mw.revealed) return; var a = mwAnalyze(mw.op, mw.entries);
-    for (var i = 0; i < mw.n; i++) for (var j = 0; j <= i; j++) mw.els[i][j].classList.toggle('conflict', !!a.conf[i + ',' + j]);
     rsCheck('mw-feedback', a.nConf, a.empty, a.solved, null, 'Ein Stein passt nicht zu den beiden darunter.');
   },
   hint: function () {
