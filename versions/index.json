@@ -1,7 +1,12 @@
 {
  "live": "27.0.0",
- "beta": "27.0.0",
+ "beta": "27.1.0",
  "versions": [
+  {
+   "v": "27.1.0",
+   "note": "Sprache der Anleitungen wählbar",
+   "added": "2027-01-01T19:03:39Z"
+  },
   {
    "v": "27.0.0",
    "note": "„Bewegung reduzieren“: Wie Gerät, An oder Aus",

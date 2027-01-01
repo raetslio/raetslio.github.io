@@ -6,6 +6,8 @@
 /* forPrint: auf dem Arbeitsblatt ohne die Bedienung am Bildschirm */
 function getSudokuRules(size, subR, subC, forPrint) {
   var hasBoxes = subR > 1 && subC > 1;
+  var tr = rsAnl();
+  if (tr) return tr.sudoku(size, subR, subC, hasBoxes, forPrint);
   var rules = [
     `Ziel: Fülle jedes leere Feld mit einer Zahl von 1 bis ${size}. Die vorgegebenen Zahlen bleiben stehen.`,
     `Regel 1: In jeder Zeile (waagerecht) und jeder Spalte (senkrecht) kommt jede Zahl von 1 bis ${size} genau einmal vor.`
@@ -20,6 +22,8 @@ function getSudokuRules(size, subR, subC, forPrint) {
 }
 
 function getWsRules(size, umlautDirect, dirs, forPrint) {
+  var tr = rsAnl();
+  if (tr) return tr.ws(size, umlautDirect, dirs, forPrint);
   var dirNames = [];
   if (dirs.h) dirNames.push('waagerecht');
   if (dirs.v) dirNames.push('senkrecht');

@@ -27,7 +27,7 @@ function buildNewSheet(sheetType, ghost) {
     y += 3.5; o.push('<line x1="' + m + '" y1="' + y + '" x2="' + (W - m) + '" y2="' + y + '" stroke="' + hs + '" stroke-width="0.35"/></g>');
   } else y += 10 + (String(p.subtitle || '').trim() ? 5 : 0);
   y += 5;
-  var instr = RULES[type], im = p.instrPt * 0.3528, ls = im * 1.38, cpl = Math.floor(cw / (im * 0.48)), lines = [];
+  var instr = rsRules(type), im = p.instrPt * 0.3528, ls = im * 1.38, cpl = Math.floor(cw / (im * 0.48)), lines = [];
   instr.forEach(function (t, i) { window.wrapTextLines((i + 1) + '. ' + t, cpl).forEach(function (l) { lines.push(l); }); });
   if (base || gh) {
     o.push('<g' + (gh ? ' opacity="0.65"' : '') + ' font-family="Hanken Grotesk, sans-serif" font-size="' + im.toFixed(2) + '" fill="' + (gh ? PP.ghostGrid : PP.muted) + '">' + lines.map(function (l, i) { return '<text x="' + m + '" y="' + (y + i * ls).toFixed(2) + '">' + esc(l) + '</text>'; }).join('') + '</g>');

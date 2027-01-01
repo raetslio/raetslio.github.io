@@ -352,6 +352,7 @@
     setAb: function (key, val) {
       if (typeof appState === 'undefined' || !appState.print) return;
       appState.print[key] = val;
+      if (key === 'lang') rsApplyLang();
       if (typeof rsApplyAbDefaults === 'function') rsApplyAbDefaults(true);
       if (typeof schedulePersist === 'function') schedulePersist();
       render();

@@ -4,7 +4,9 @@
    ====================================================================== */
 
 function normalizeWordForWs(raw, umlautDirect) {
-  var up = raw.trim().toUpperCase();
+  var up = raw.trim().normalize('NFC').toUpperCase();
+  /* Fremde Akzente auf den Grundbuchstaben (é → E, ç → C), Ä Ö Ü bleiben */
+  up = up.replace(/Œ/g, 'OE').replace(/Æ/g, 'AE').replace(/[^A-ZÄÖÜ]/g, function (c) { return c.normalize('NFD').replace(/[\u0300-\u036f]/g, ''); });
   up = up.replace(/ß/g, 'SS');
   if (!umlautDirect) {
     up = up.replace(/Ä/g, 'AE').replace(/Ö/g, 'OE').replace(/Ü/g, 'UE');

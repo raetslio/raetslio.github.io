@@ -98,6 +98,7 @@ var appState = {
     subtitle: '',       /* Untertitel / Kopfzeile unter dem Titel */
     withSolution: false, /* Lösungsblatt mitdrucken: nur auf Wunsch, wird bei jedem Öffnen des Druckfensters zurückgesetzt */
     showLoesen: true,   /* QR-Code und Kurzcode (Lösen) auf dem Blatt; aus = Lösen überall ausgeblendet */
+    lang: 'de',         /* Sprache der Anleitungen: de, en, pt, fr */
     showInstr: true,    /* Anleitung auf dem Blatt anzeigen */
     marginMm: 15,
     instrPt: 9.5,

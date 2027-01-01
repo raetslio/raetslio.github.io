@@ -5,7 +5,7 @@
 'use strict';
 
 function paras(s) { return String(s).split('\n').map(function (x) { return x.trim(); }).filter(Boolean); }
-function rulesFor(t) { var c = (bk.opts.rulesText || {})[t]; return c && c.trim() ? paras(c) : RULES[t]; }
+function rulesFor(t) { var c = (bk.opts.rulesText || {})[t]; return c && c.trim() ? paras(c) : rsRules(t); }
 function recPer() { return (bk.opts.solutions && bk.opts.solMode !== 'print') ? 18 : 22; } /* 18 Zeilen, damit unten Platz für QR-Code und Kurzcode bleibt */
 function buildPages(single) {
   var o = bk.opts, items = single || displayItems();
@@ -26,7 +26,7 @@ function buildPages(single) {
     types.filter(function (t) { return !o.rulesOff[t]; }).forEach(function (t) {
       var lines = 0; rulesFor(t).forEach(function (p) { lines += wrap(p, 180, 3.6).length; });
       var need = 14 + lines * 5.4 + rulesFor(t).length * 2 + 8;
-      if (!cur || usedY + need > 255) { cur = { kind: 'rules', types: [], running: 'Spielregeln' }; pages.push(cur); usedY = 0; }
+      if (!cur || usedY + need > 255) { cur = { kind: 'rules', types: [], running: rsHead('rules', 'Spielregeln') }; pages.push(cur); usedY = 0; }
       cur.types.push(t); usedY += need;
     });
   }
@@ -236,7 +236,7 @@ function renderPage(pg, pages) {
       y += 7.2;
     });
   } else if (pg.kind === 'rules') {
-    var yy = 30; o += T(15, yy, 'Spielregeln', 8, H); yy += 14;
+    var yy = 30; o += T(15, yy, rsHead('rules', 'Spielregeln'), 8, H); yy += 14;
     pg.types.forEach(function (t) {
       o += T(15, yy, TYPE_LABEL[t], 5.6, { w: 700 }); yy += 6;
       var b = textBlock(rulesFor(t), 15, yy, 180, 3.6, 1.6); o += b.svg; yy = b.y + 6;
@@ -283,7 +283,7 @@ function renderPage(pg, pages) {
     o += T(105, 24, 'Name:', 3.8) + '<line x1="118" y1="24.5" x2="195" y2="24.5" stroke="' + INK + '" stroke-width="0.25"/>';
     o += T(105, 32, 'Datum:', 3.8) + '<line x1="118" y1="32.5" x2="195" y2="32.5" stroke="' + INK + '" stroke-width="0.25"/>';
     it2.big = true;
-    o += drawPuzzle(it2, 15, 42, 180, 190, false, true) + T(15, 242, 'So geht’s', 4.6, { w: 700 }) + textBlock(RULES[it2.type], 15, 249, 180, 3.2, 1).svg;
+    o += drawPuzzle(it2, 15, 42, 180, 190, false, true) + T(15, 242, rsHead('howto', 'So geht’s'), 4.6, { w: 700 }) + textBlock(rsRules(it2.type), 15, 249, 180, 3.2, 1).svg;
   }
   if (pg.qr && window.rsHeftQrBlock) o += window.rsHeftQrBlock(pg.qr, bkReal);
   return pageWrap(o);
