@@ -957,8 +957,7 @@
     var L = window.RS_LANGS; if (!L || !window.appState || !appState.print) return '';
     var cur = appState.print.lang || 'de';
     var o = L.map(function (l) { return '<option value="' + l[0] + '"' + (cur === l[0] ? ' selected' : '') + '>' + l[1] + '</option>'; }).join('');
-    return '<div class="panel-subblock"><span class="label">Sprache der Anleitungen <button type="button" class="btn btn-sm" aria-label="Info zur Sprache" aria-expanded="false" style="min-width:32px;border-radius:50%;font-style:italic;text-transform:none" onclick="var c=document.getElementById(\'acct-lang-info\'),z=c.style.display===\'none\';c.style.display=z?\'block\':\'none\';this.setAttribute(\'aria-expanded\',z)">i</button></span>' +
-      '<div id="acct-lang-info" class="panel" style="display:none;margin:6px 0;padding:12px"><p class="muted-note" style="margin:0">Nur die Anleitungen der Rätsel (Spielregeln und Bedienungshinweise) werden übersetzt – im Spiel, auf Arbeitsblättern und im Rätselheft. Alles andere bleibt Deutsch.</p></div>' +
+    return '<div class="panel-subblock"><span class="label">Sprache der Anleitungen <button type="button" class="sc-info" data-lang-info aria-label="Hinweise zur Sprache" title="Hinweise" aria-haspopup="dialog">i</button></span>' +
       '<select class="select-control" aria-label="Sprache der Anleitungen" onchange="RSAUTH.setAb(\'lang\',this.value)">' + o + '</select></div>';
   }
   function designSection() { return details('des', IC_DS, 'Design', themeBlock() + favBlock() + barPickBlock() + accentBlock() + fontBlock() + wakeBlock() + numBlock() + motionBlock() + viewBlock()); }

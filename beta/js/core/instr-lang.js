@@ -254,6 +254,22 @@
     }
   };
 
+  /* „i“ in den Einstellungen: dieselbe Hinweiskarte wie bei „Display beim Rätseln“ (keep-awake.js) */
+  function info(from) {
+    var m = document.createElement('div');
+    m.id = 'sc-info-card'; m.className = 'modal-backdrop rs-confirm'; m.setAttribute('data-open', 'true');
+    m.setAttribute('role', 'dialog'); m.setAttribute('aria-modal', 'true'); m.setAttribute('aria-labelledby', 'lang-info-t');
+    m.innerHTML = '<div class="modal-card"><button type="button" class="sc-info-x" aria-label="Schließen">×</button><h2 id="lang-info-t" class="section-title">Hinweise</h2>'
+      + '<p>Nur die Anleitungen der Rätsel (Spielregeln und Bedienungshinweise) werden übersetzt: im Spiel, auf Arbeitsblättern und im Rätselheft. Alles andere bleibt Deutsch.</p></div>';
+    var x = m.querySelector('.sc-info-x');
+    function end() { document.removeEventListener('keydown', key, true); m.remove(); from.focus(); }
+    function key(e) { if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); end(); } else if (e.key === 'Tab') { e.preventDefault(); x.focus(); } }
+    x.onclick = end; m.onclick = function (e) { if (e.target === m) end(); };
+    document.addEventListener('keydown', key, true);
+    document.body.appendChild(m); x.focus();
+  }
+  if (document.addEventListener) document.addEventListener('click', function (e) { var b = e.target.closest && e.target.closest('[data-lang-info]'); if (b) { e.preventDefault(); info(b); } });
+
   var de = {};
   function lang() { var p = window.appState && window.appState.print; return p && T.hasOwnProperty(p.lang) ? p.lang : 'de'; }
   function tr() { return T[lang()] || null; }
