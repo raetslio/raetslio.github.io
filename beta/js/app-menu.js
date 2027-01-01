@@ -59,6 +59,8 @@
     document.addEventListener('scroll', function (e) { if (isOpen() && Date.now() - openedAt > 250 && !(e.target && e.target.nodeType === 1 && more.contains(e.target))) setOpen(false); }, { capture: true, passive: true });
     document.addEventListener('click', function (e) { if (isOpen() && !more.contains(e.target)) setOpen(false); });
     document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && isOpen()) { setOpen(false); try { btn.focus(); } catch (x) {} } });
+    var lb = $('rs-am-loesen'); /* nur Standard-Menü; angepasste Menüs baut nav-config.js neu */
+    if (lb) lb.addEventListener('click', function () { setOpen(false); window.switchMode('loesen'); });
     $('rs-am-support').addEventListener('click', function () { setOpen(false); window.switchMode('support'); });
     $('rs-am-logout').addEventListener('click', function () { setOpen(false); if (window.RSAUTH && RSAUTH.logout) RSAUTH.logout(); });
     Array.prototype.forEach.call(more.querySelectorAll('[data-theme-set]'), function (b) {
