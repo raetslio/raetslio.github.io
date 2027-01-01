@@ -1,7 +1,12 @@
 {
  "live": "27.0.0",
- "beta": "27.1.0",
+ "beta": "27.1.1",
  "versions": [
+  {
+   "v": "27.1.1",
+   "note": "Sprachauswahl war nicht sichtbar",
+   "added": "2027-01-01T19:42:07Z"
+  },
   {
    "v": "27.1.0",
    "note": "Sprache der Anleitungen wählbar",

@@ -145,14 +145,8 @@
     return '<div class="panel-subblock"><span class="label">Bedienung</span>' +
       row('zoom', 'Zoomen erlauben', 'Mit zwei Fingern oder Doppeltippen vergrößern. Aus: die Seite lässt sich nicht versehentlich vergrößern.') +
       row('vivid', 'Kräftigere Farben', 'Schrift wird richtig schwarz (im dunklen Modus weiß), Farben leuchten stärker. Ohne zusätzliche Rahmen.') +
-      calmSelect() +
+      row('calm', 'Bewegung reduzieren', 'Schaltet Animationen und Übergänge weitgehend ab. Hilft bei Schwindel oder wenn es ruhiger sein soll.') +
       '<p class="muted-note">Gilt nur auf diesem Gerät.</p></div>';
-  }
-  function calmSelect() {
-    if (!window.rsCalm) return '';
-    var v = rsCalm.get();
-    function o(k, x) { return '<option value="' + k + '"' + (v === k ? ' selected' : '') + '>' + x + '</option>'; }
-    return '<div style="margin:10px 0 6px">Bewegung reduzieren<select class="select-control" aria-label="Bewegung reduzieren" style="margin-top:6px" onchange="RSAUTH.setCalm(this.value)">' + o('device', 'Wie Gerät (Standard)') + o('on', 'An') + o('off', 'Aus') + '</select><span class="muted-note" style="display:block">An schaltet Animationen und Übergänge weitgehend ab. Hilft bei Schwindel oder wenn es ruhiger sein soll.</span></div>';
   }
   function wakeBlock() { return window.rsAwake ? rsAwake.html() : ''; }
   function numBlock() {
@@ -171,16 +165,15 @@
     return '<div class="panel-subblock"><span class="label">Lieblingsrätsel</span><select class="select-control" aria-label="Lieblingsrätsel" onchange="RSAUTH.setFav(this.value)">' + o + '</select><p class="muted-note">Deine Lieblingsrätselart steht am Handy unten in der Leiste statt „Rätslio“ und ist im Menü und auf der Startseite die erste. Gilt nur auf diesem Gerät.</p></div>';
   }
   function barPickBlock() { try { return window.rsNav && rsNav.pickHtml ? rsNav.pickHtml() : ''; } catch (e) { return ''; } }
-  /* Sprache der Anleitungen mit Info-Knopf */
   function langBlock() {
-    if (!window.appState || !window.RS_ANL_NAMES) return '';
-    var v = rsLang();
-    var o = Object.keys(RS_ANL_NAMES).map(function (k) { return '<option value="' + k + '"' + (v === k ? ' selected' : '') + '>' + RS_ANL_NAMES[k] + '</option>'; }).join('');
-    return '<div class="panel-subblock"><div style="display:flex;align-items:center;gap:8px"><span class="label">Sprache der Anleitungen</span><button type="button" class="btn btn-sm" aria-label="Info zur Sprache" aria-expanded="false" style="border-radius:50%;width:28px;height:28px;min-height:0;padding:0;font-style:italic" onclick="var c=this.parentNode.parentNode.querySelector(\'[data-langinfo]\');c.hidden=!c.hidden;this.setAttribute(\'aria-expanded\',String(!c.hidden))">i</button></div>' +
-      '<div data-langinfo style="margin:6px 0;padding:10px 12px;border:1px solid currentColor;border-radius:12px" hidden>Übersetzt werden nur die Anleitungen und Spielregeln der Rätsel (beim Spielen, auf Arbeitsblättern und im Rätselheft). Alles andere bleibt Deutsch.</div>' +
+    var L = window.RS_LANGS; if (!L || !window.appState || !appState.print) return '';
+    var cur = appState.print.lang || 'de';
+    var o = L.map(function (l) { return '<option value="' + l[0] + '"' + (cur === l[0] ? ' selected' : '') + '>' + l[1] + '</option>'; }).join('');
+    return '<div class="panel-subblock"><span class="label">Sprache der Anleitungen <button type="button" class="btn btn-sm" aria-label="Info zur Sprache" aria-expanded="false" style="min-width:32px;border-radius:50%;font-style:italic;text-transform:none" onclick="var c=document.getElementById(\'acct-lang-info\'),z=c.style.display===\'none\';c.style.display=z?\'block\':\'none\';this.setAttribute(\'aria-expanded\',z)">i</button></span>' +
+      '<div id="acct-lang-info" class="panel" style="display:none;margin:6px 0;padding:12px"><p class="muted-note" style="margin:0">Nur die Anleitungen der Rätsel (Spielregeln und Bedienungshinweise) werden übersetzt – im Spiel, auf Arbeitsblättern und im Rätselheft. Alles andere bleibt Deutsch.</p></div>' +
       '<select class="select-control" aria-label="Sprache der Anleitungen" onchange="RSAUTH.setAb(\'lang\',this.value)">' + o + '</select></div>';
   }
-  function designSection() { return details('des', IC_DS, 'Design', langBlock() + themeBlock() + favBlock() + barPickBlock() + accentBlock() + fontBlock() + wakeBlock() + numBlock() + motionBlock() + viewBlock()); }
+  function designSection() { return details('des', IC_DS, 'Design', themeBlock() + favBlock() + barPickBlock() + accentBlock() + fontBlock() + wakeBlock() + numBlock() + motionBlock() + viewBlock()); }
   function abBlock() {
     var p = (window.appState && appState.print) || {}, nm = p.nameMode === 'account' ? 'account' : 'line', dm = p.dateMode === 'line' ? 'line' : 'today', sl = p.showLink !== false;
     function row(key, label, cur, opts) {

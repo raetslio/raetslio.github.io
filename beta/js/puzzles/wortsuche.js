@@ -4,10 +4,10 @@
    ====================================================================== */
 
 function normalizeWordForWs(raw, umlautDirect) {
-  var up = raw.trim().normalize('NFC').toUpperCase();
-  /* Fremde Akzente auf den Grundbuchstaben (é → E, ç → C), Ä Ö Ü bleiben */
-  up = up.replace(/Œ/g, 'OE').replace(/Æ/g, 'AE').replace(/[^A-ZÄÖÜ]/g, function (c) { return c.normalize('NFD').replace(/[\u0300-\u036f]/g, ''); });
-  up = up.replace(/ß/g, 'SS');
+  var up = raw.trim().toUpperCase();
+  up = up.replace(/ß/g, 'SS').replace(/Œ/g, 'OE').replace(/Æ/g, 'AE');
+  /* Akzente anderer Sprachen auf den Grundbuchstaben (É → E, Ç → C); Ä, Ö, Ü bleiben */
+  up = up.normalize('NFC').replace(/[^ÄÖÜ]/g, function (ch) { return ch.normalize('NFD').replace(/[\u0300-\u036f]/g, ''); });
   if (!umlautDirect) {
     up = up.replace(/Ä/g, 'AE').replace(/Ö/g, 'OE').replace(/Ü/g, 'UE');
     up = up.replace(/[^A-Z]/g, '');

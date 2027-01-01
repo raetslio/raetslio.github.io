@@ -94,7 +94,6 @@ if (window.matchMedia) {
 }
 
 function switchMode(newMode) {
-  try { rsApplyLang(); } catch (e) {}
   appState.mode = newMode === 'wortsuche' ? 'wortsuche' : 'sudoku';
   var tabSu = document.getElementById('tab-sudoku');
   var tabWs = document.getElementById('tab-wortsuche');

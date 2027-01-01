@@ -277,7 +277,7 @@
         m_extra: '<div id="acct-mfabox"></div><div class="panel-subblock" id="acct-atobox"></div>' + (window.rsKonten ? rsKonten.settingsHtml() : ''),
         m_dev: sessBlock,
         m_del: delBlock,
-        d_look: '<div class="acct-flat">' + themeBlock() + accentBlock() + fontBlock() + '</div>',
+        d_look: '<div class="acct-flat">' + themeBlock() + langBlock() + accentBlock() + fontBlock() + '</div>',
         d_use: dUse ? '<div class="acct-flat">' + dUse + '</div>' : '',
         d_pers: '<div class="acct-flat">' + dPers + '</div>',
         einl: inviteBlock,

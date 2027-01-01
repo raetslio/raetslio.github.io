@@ -41,7 +41,7 @@
     </div>
   </aside>
   <div class="app-shell">
-    <header class="site-header"><meta name="robots" content="noindex, nofollow"><style id="beta-hide">html{visibility:hidden!important}</style><script src="/beta/beta-guard.js?v=1798830219"></script>
+    <header class="site-header"><meta name="robots" content="noindex, nofollow"><style id="beta-hide">html{visibility:hidden!important}</style><script src="/beta/beta-guard.js?v=1798832527"></script>
       <button type="button" id="rs-menu-btn" class="rs-icon-btn" aria-label="Menü öffnen" aria-expanded="false" aria-controls="rs-drawer"><svg class="icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h10"/></svg></button>
       <div class="brand-block">
         <h1 class="headline" aria-label="Rätslio?">Rätslio<svg class="brand-mark" viewBox="0 0 512 512" aria-hidden="true" focusable="false"><rect width="512" height="512" rx="112" fill="#3c5a6e"/><g fill="none" stroke="#e2e9ee" stroke-opacity="0.28" stroke-width="6" stroke-linecap="round"><rect x="86" y="86" width="340" height="340" rx="26"/><path d="M199.3 86v340M312.7 86v340M86 199.3h340M86 312.7h340"/></g><path d="M190 204C190 150 226 120 262 120C300 120 330 146 330 184C330 226 288 240 270 264C262 276 262 290 262 308" fill="none" stroke="#ffffff" stroke-width="42" stroke-linecap="round" stroke-linejoin="round"/><circle cx="262" cy="376" r="30" fill="#d9946e"/></svg><span class="rs-tm" aria-hidden="true">™</span></h1>
@@ -383,7 +383,7 @@
             <h2 class="section-title">Spielregeln &amp; <strong>Bedienung</strong></h2>
             <span id="bx-badge" class="tag">8×8</span>
           </div>
-          <ol class="rules-list">
+          <ol class="rules-list" data-rsl="bx">
             <li><b>Ziel:</b> Fülle alle leeren Felder mit <b>X</b> oder <b>O</b>.</li>
             <li><b>Regel 1:</b> Es dürfen nie <b>drei gleiche</b> Zeichen direkt hintereinander stehen – weder in einer Zeile noch in einer Spalte.</li>
             <li><b>Regel 2:</b> In jeder Zeile und jeder Spalte stehen <b>gleich viele X und O</b> (bei 6×6 also je 3).</li>
@@ -451,7 +451,7 @@
             <h2 class="section-title">Spielregeln &amp; <strong>Bedienung</strong></h2>
             <span id="rl-badge" class="tag"></span>
           </div>
-          <ol class="rules-list">
+          <ol class="rules-list" data-rsl="rl">
             <li><b>Ziel:</b> Male einen Weg von <b>S</b> (Start) nach <b>Z</b> (Ziel) auf der <b>linken</b> Hälfte. Zieh dazu mit dem Finger oder der Maus von Feld zu Feld oder nutze die Pfeiltasten. Zieh zurück (oder drücke die Rücktaste), um den Weg wieder zu kürzen.</li>
             <li><b>Dein Zwilling:</b> Auf der <b>rechten</b> Hälfte läuft gleichzeitig ein Zwilling deinen Weg – aber spiegelverkehrt. Gehst du nach <b>rechts</b>, geht er nach <b>links</b>. Hoch und runter sind für beide gleich. Er startet bei S′ und muss bei Z′ ankommen.</li>
             <li><b>Hindernisse:</b> Keiner von euch darf auf ein Feld mit Kreuz treten. Links und rechts sind die Kreuze an <b>verschiedenen</b> Stellen: Ein Feld, das für dich frei ist, kann für den Zwilling gesperrt sein.</li>
@@ -514,7 +514,7 @@
             <h2 class="section-title">Spielregeln &amp; <strong>Bedienung</strong></h2>
             <span id="ht-badge" class="tag"></span>
           </div>
-          <ol class="rules-list">
+          <ol class="rules-list" data-rsl="ht">
             <li><b>Ziel:</b> Schwärze einzelne Felder, bis alle drei Regeln gleichzeitig stimmen.</li>
             <li><b>Regel 1:</b> In jeder Zeile und jeder Spalte darf jede Zahl nur <b>einmal sichtbar</b> sein. Kommt eine Zahl doppelt vor, musst du eines der Felder schwärzen.</li>
             <li><b>Regel 2:</b> Geschwärzte Felder dürfen sich <b>nicht an einer Seite berühren</b>. Nur Ecke an Ecke (diagonal) ist erlaubt.</li>
@@ -578,7 +578,7 @@
             <h2 class="section-title">Spielregeln &amp; <strong>Bedienung</strong></h2>
             <span id="mg-badge" class="tag"></span>
           </div>
-          <ol class="rules-list">
+          <ol class="rules-list" data-rsl="mg">
             <li><b>Ziel:</b> Trage in jedes leere Feld eine Zahl ein. Jede Zahl von <b>1 bis zur Feldanzahl</b> kommt genau einmal vor (3×3: 1–9, 4×4: 1–16 …). Vorgegebene Zahlen bleiben.</li>
             <li><b>Regel:</b> Alle <b>Zeilen, Spalten und beide Diagonalen</b> ergeben dieselbe Summe, die <b>magische Zahl</b>.</li>
             <li><b>Kontrolle:</b> Rechts und unten steht die Summe deiner bisherigen Eingaben: <b>grün</b> = stimmt, <b>rot</b> = stimmt nicht.</li>
@@ -646,7 +646,7 @@
             <h2 class="section-title">Spielregeln &amp; <strong>Bedienung</strong></h2>
             <span id="mw-badge" class="tag"></span>
           </div>
-          <ol class="rules-list">
+          <ol class="rules-list" data-rsl="mw">
             <li><b>Ziel:</b> Fülle alle leeren Steine der Mauer mit Zahlen.</li>
             <li><b>Grundidee:</b> Jeder Stein hängt mit den <b>zwei Steinen direkt darunter</b> zusammen. Welche Rechnung gilt, steht in den Einstellungen.</li>
             <li><b>Plus:</b> Der obere Stein ist die Summe der beiden unteren. <b>Minus:</b> der Unterschied (große minus kleine Zahl). <b>Mal:</b> das Produkt. <b>Geteilt:</b> große durch kleine Zahl, ohne Rest.</li>
@@ -712,7 +712,7 @@
             <h2 class="section-title">Spielregeln &amp; <strong>Bedienung</strong></h2>
             <span id="mz-badge" class="tag">15×15</span>
           </div>
-          <ol class="rules-list">
+          <ol class="rules-list" data-rsl="mz">
             <li><b>Ziel:</b> Finde den Weg vom <b>Start</b> (Öffnung oben links) zum <b>Ziel</b> (Öffnung unten rechts).</li>
             <li><b>Steuern:</b> Wische mit dem Finger (oder ziehe mit der Maus) irgendwo auf dem Labyrinth in die Richtung, in die du laufen willst. Der Finger muss nicht auf der Spielfigur liegen. Alternativ nutzt du die Pfeilknöpfe oder die Tasten Pfeil/WASD. Mit Umschalt+Pfeil läufst du bis zur nächsten Kreuzung.</li>
             <li><b>Wände:</b> Du kannst nur durch die Gänge laufen, nicht durch Wände.</li>
@@ -871,7 +871,7 @@
           <div class="rules-header">
             <h2 class="section-title">Spielregeln &amp; <strong>Bedienung</strong></h2>
           </div>
-          <ol class="rules-list">
+          <ol class="rules-list" data-rsl="esc">
             <li><b>Ziel:</b> Du bist eingesperrt. Löse alle Rätsel nacheinander, dann öffnen sich alle Schlösser und du entkommst.</li>
             <li><b>Rätsel lösen:</b> Lies die Geschichte, löse die Aufgabe und tippe die Lösung ein. Mit „Prüfen“ oder der Eingabetaste öffnest du das Schloss. Rätsel mit Feldern (Sudoku, Lichter) löst du direkt im Feld.</li>
             <li><b>Hinweise:</b> Zu jedem Rätsel gibt es bis zu drei Hinweise. Danach kannst du das Rätsel überspringen, es zählt dann aber als übersprungen.</li>
@@ -1134,8 +1134,8 @@
   <script src="js/core/constants.js"></script>
   <script src="js/core/persistence.js"></script>
   <script src="js/core/theme-mode.js"></script>
+  <script src="js/core/instr-lang.js"></script>
   <script src="js/core/instructions.js"></script>
-  <script src="js/core/anleitungen.js"></script>
   <script src="js/puzzles/sudoku.js"></script>
   <script src="js/puzzles/wortsuche.js"></script>
   <script src="js/print/print-modal.js"></script>

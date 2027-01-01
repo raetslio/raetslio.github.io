@@ -93,6 +93,7 @@ async function initApp() {
   }
 
   rsApplyAbDefaults(true);
+  rsLangApply();
   startSudokuTimer();
   window.__rsInit = true;
 

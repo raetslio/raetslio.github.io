@@ -255,7 +255,6 @@
     setNum: function (v) { if (window.rsNumSet) rsNumSet(v); },
     motionReady: function () { try { render(); } catch (e) {} },
     setMotion: function (el) { if (!window.rsMotion) return; var want = !!el.checked; rsMotion.set(want, function (ok) { el.checked = want ? !!ok : false; try { window.RSAUTH.motionReady(); } catch (e) {} }); },
-    setCalm: function (v) { if (window.rsCalm) rsCalm.set(v); },
     setView: function (k, on) { if (window.rsViewPrefs) window.rsViewPrefs.set(k, !!on); },
     setAccentCustom: function (hex, done) {
       if (typeof applyAccent !== 'function' || !/^#[0-9a-fA-F]{6}$/.test(hex)) return;
@@ -352,8 +351,8 @@
     setAb: function (key, val) {
       if (typeof appState === 'undefined' || !appState.print) return;
       appState.print[key] = val;
-      if (key === 'lang') rsApplyLang();
       if (typeof rsApplyAbDefaults === 'function') rsApplyAbDefaults(true);
+      if (key === 'lang' && typeof rsLangApply === 'function') rsLangApply();
       if (typeof schedulePersist === 'function') schedulePersist();
       render();
     },
