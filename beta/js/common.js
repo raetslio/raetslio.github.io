@@ -255,3 +255,24 @@ function rsTopToast(msg, kind, link) {
   function end() { if (!drag) return; drag = false; if (Math.abs(dx) > 70 || dy < -35) { d.style.transition = 'transform .2s, opacity .2s'; d.style.transform = 'translate(' + (dx > 0 ? 400 : dx < 0 ? -400 : 0) + 'px,' + (dy < -35 && Math.abs(dx) <= 70 ? -120 : dy) + 'px)'; close(); } else { d.style.transition = 'transform .2s, opacity .2s'; d.style.transform = 'none'; d.style.opacity = '1'; if (Math.abs(dx) < 4 && dy > -4) close(); } }
   d.addEventListener('pointerup', end); d.addEventListener('pointercancel', end);
 }
+
+/* Test: Vibration am iPhone. Safari vibriert nur, wenn der Finger selbst einen Schalter (<input switch>) trifft; deshalb liegt
+   ein fast unsichtbarer Schalter über jedem Knopf mit data-haptic und gibt den Tipp an den Knopf weiter. */
+(function () {
+  var ua = navigator.userAgent;
+  if (!(/iPhone|iPod/.test(ua))) return;
+  Array.prototype.forEach.call(document.querySelectorAll('[data-haptic]'), function (btn) {
+    var wrap = document.createElement('div'), sw = document.createElement('input');
+    wrap.style.cssText = 'position:relative;overflow:hidden;border-radius:14px';
+    sw.type = 'checkbox'; sw.setAttribute('switch', ''); sw.setAttribute('aria-hidden', 'true'); sw.tabIndex = -1;
+    sw.style.cssText = '-webkit-appearance:auto;appearance:auto;position:absolute;left:50%;top:50%;margin:0;z-index:2;opacity:.011;touch-action:manipulation';
+    btn.parentNode.insertBefore(wrap, btn); wrap.appendChild(btn); wrap.appendChild(sw);
+    function fit() {
+      if (!btn.offsetWidth || !sw.offsetWidth) return;
+      sw.style.transform = 'translate(-50%,-50%) scale(' + btn.offsetWidth / sw.offsetWidth + ',' + btn.offsetHeight / sw.offsetHeight + ')';
+    }
+    if (window.ResizeObserver) new ResizeObserver(fit).observe(btn);
+    fit();
+    sw.addEventListener('click', function (e) { e.stopPropagation(); btn.click(); });
+  });
+})();
