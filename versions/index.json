@@ -4,8 +4,8 @@
  "versions": [
   {
    "v": "27.1.0",
-   "note": "Schalterkugel eiert nicht mehr",
-   "added": "2027-01-02T08:28:59Z"
+   "note": "Schneeflocke und QR-Code auch in den Einstellungen",
+   "added": "2027-01-02T09:27:29Z"
   },
   {
    "v": "27.0.0",

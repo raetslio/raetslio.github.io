@@ -334,20 +334,21 @@
 }
 .toggle-thumb {
   position: absolute;
-  top: 3px;
+  top: 0;
+  bottom: 0;
+  margin: auto 0;
   left: 3px;
   width: 20px;
   height: 20px;
   border-radius: var(--rounded-full);
   background-color: var(--surface-container-low);
-  transition: transform var(--dur-short) var(--ease-in-out);
-  will-change: transform;
+  transition: left var(--dur-short) var(--ease-in-out);
 }
 .toggle-switch input:checked + .toggle-track {
   background-color: var(--primary);
 }
 .toggle-switch input:checked + .toggle-track .toggle-thumb {
-  transform: translate3d(20px, 0, 0);
+  left: 23px;
 }
 
 /* Checkboxes */

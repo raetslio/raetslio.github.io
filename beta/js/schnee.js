@@ -180,7 +180,7 @@
     /* Knopf in die Kopfzeile (links neben den Drucker), ohne sichtbare Kopfzeile fest oben rechts */
     function place() {
       var h = document.querySelector('header.site-header .header-controls');
-      var inHead = !!(h && h.parentNode.getClientRects().length && !document.body.classList.contains('rs-login') && !document.body.classList.contains('rs-konto'));
+      var inHead = !!(h && h.parentNode.getClientRects().length && !document.body.classList.contains('rs-login'));
       var host = inHead ? h : document.body;
       if (b.parentNode !== host) host.insertBefore(b, inHead ? h.firstChild : null);
       b.classList.toggle('rs-snow-fix', !inHead);
