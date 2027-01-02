@@ -127,7 +127,7 @@ try { if (location.pathname.split('/')[1] === 'beta') document.documentElement.c
 (function () {
   'use strict';
   var reduce = function () { return !!(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) || document.documentElement.classList.contains('rs-calm'); };
-  var buzz = function (ms) { try { if (!reduce() && navigator.vibrate) navigator.vibrate(ms); } catch (e) {} };
+  var buzz = function (ms) { try { if (!reduce() && navigator.vibrate && !(window.rsHaptic && !rsHaptic.get())) navigator.vibrate(ms); } catch (e) {} };
   window.rsSwipeSelect = function (o) {
     var host = o.host, area = o.area || host, hi = document.createElement('span');
     hi.className = 'rs-sw-hi'; hi.setAttribute('aria-hidden', 'true'); host.classList.add('rs-sw-host'); host.appendChild(hi);

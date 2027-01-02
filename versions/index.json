@@ -4,8 +4,8 @@
  "versions": [
   {
    "v": "27.1.0",
-   "note": "Wieder Vibration bei allen wichtigen Knöpfen",
-   "added": "2027-01-02T08:13:34Z"
+   "note": "Eigene Schalter zurück, Vibration „Aus“ gilt überall",
+   "added": "2027-01-02T08:18:30Z"
   },
   {
    "v": "27.0.0",

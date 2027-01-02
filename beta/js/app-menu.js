@@ -79,7 +79,7 @@
      mit leichter Verzögerung und dehnt sich in Bewegungsrichtung; am Rand gibt er gummiartig nach. Beim Loslassen federt er zum nächsten Eintrag. */
   var mqReduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)');
   var reduce = function () { return !!(mqReduce && mqReduce.matches) || document.documentElement.classList.contains('rs-calm'); };
-  var buzz = function (ms) { try { if (!reduce() && navigator.vibrate) navigator.vibrate(ms); } catch (e) {} };
+  var buzz = function (ms) { try { if (!reduce() && navigator.vibrate && !(window.rsHaptic && !rsHaptic.get())) navigator.vibrate(ms); } catch (e) {} };
   function liquid(box, o) {
     var pill = document.createElement('span'); pill.className = 'rs-am-pill ' + (o.cls || ''); pill.setAttribute('aria-hidden', 'true'); box.insertBefore(pill, box.firstChild);
     var btns = o.buttons(), S = null, quietUntil = 0, raf = 0, first = true;
@@ -135,7 +135,7 @@
       btns.forEach(function (b) { if (b.classList.contains('rs-am-hover')) b.classList.remove('rs-am-hover'); });
       var cur = o.active();
       if (d.dir === 'v' && Math.abs(d.dy) > 24 && o.vertical) { quietUntil = Date.now() + 600; o.vertical(d.dy); }
-      else if (d.moved && d.cur) { quietUntil = Date.now() + 600; buzz(12); if (d.cur !== cur) { var g = geo(d.cur); paint(g.l, g.w, g.h, g.t, 1, 1, 0, false); d.cur.click(); } }
+      else if (d.moved && d.cur) { quietUntil = Date.now() + 600; if (d.cur !== cur) { buzz(12); var g = geo(d.cur); paint(g.l, g.w, g.h, g.t, 1, 1, 0, false); d.cur.click(); } }
       if (pill.classList.contains('rs-lift')) pill.classList.remove('rs-lift'); setTimeout(function () { rest(false); }, 0);
     };
     box.addEventListener('pointerdown', function (e) { if (e.pointerType === 'mouse' && e.button !== 0) return; down(e.clientX, e.clientY); S && (S.pid = e.pointerId); });

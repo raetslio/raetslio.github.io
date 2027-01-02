@@ -60,7 +60,7 @@
   list.addEventListener('touchstart', function (e) {
     var no = e.target.closest && e.target.closest('.no'); if (!no) return;
     var row = rowAt(no); if (!row) return; t = { id: row.dataset.id, row: row, over: null, top: false };
-    row.classList.add('bk-dragging'); if (navigator.vibrate) navigator.vibrate(8);
+    row.classList.add('bk-dragging'); if (navigator.vibrate && !(window.rsHaptic && !rsHaptic.get())) navigator.vibrate(8);
   }, { passive: true });
   list.addEventListener('touchmove', function (e) {
     if (!t) return; e.preventDefault();
