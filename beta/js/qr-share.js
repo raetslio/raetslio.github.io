@@ -29,7 +29,7 @@
   /* ---------- Teilen ---------- */
   function info() {
     var c = card('QR-Code teilen').body;
-    ['Zeige den QR-Code der anderen Person. Sie tippt in Rätslio oben auf das QR-Symbol neben der Schneeflocke und hält die Kamera darauf.',
+    ['Zeige den QR-Code der anderen Person. Sie tippt in Rätslio oben auf das QR-Symbol und hält die Kamera darauf.',
       'Das geht auch ohne Internet: Das ganze Rätsel steckt im Code. Rätslio muss auf beiden Geräten schon einmal geladen und angemeldet sein.',
       'Geteilt wird nur das Rätsel, ohne Lösung und ohne deinen Fortschritt.'].forEach(function (t) { c.appendChild(el('p', '', t)); });
   }

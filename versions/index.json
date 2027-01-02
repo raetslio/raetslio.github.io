@@ -4,8 +4,8 @@
  "versions": [
   {
    "v": "27.1.0",
-   "note": "Eigene Schalter zurück, Vibration „Aus“ gilt überall",
-   "added": "2027-01-02T08:18:30Z"
+   "note": "Schalterkugel eiert nicht mehr",
+   "added": "2027-01-02T08:28:59Z"
   },
   {
    "v": "27.0.0",

@@ -341,12 +341,13 @@
   border-radius: var(--rounded-full);
   background-color: var(--surface-container-low);
   transition: transform var(--dur-short) var(--ease-in-out);
+  will-change: transform;
 }
 .toggle-switch input:checked + .toggle-track {
   background-color: var(--primary);
 }
 .toggle-switch input:checked + .toggle-track .toggle-thumb {
-  transform: translateX(20px);
+  transform: translate3d(20px, 0, 0);
 }
 
 /* Checkboxes */

@@ -1,13 +1,18 @@
 /* ======================================================================
    Vibration beim Antippen (Einstellung „Vibration“, je Gerät, Standard an)
    iPhone: Safari vibriert nur, wenn ein echter Finger einen iOS-Schalter (<input switch>) betätigt. Deshalb bekommt jedes
-   antippbare Element eine unsichtbare Fläche (label mit verstecktem Schalter). Wischen und Scrollen bleiben möglich.
+   ausgewählte Element eine unsichtbare Fläche (label mit verstecktem Schalter). Wischen und Scrollen bleiben möglich.
    Android: navigator.vibrate beim Antippen, an denselben Elementen.
    ====================================================================== */
 'use strict';
 (function () {
-  /* Alle Knöpfe, Reiter, Menülinks und Spielfelder … */
-  var SEL = 'button, [role="button"], [role="tab"], nav a, a.btn, #rs-drawer a, #rs-appmore a, .sudoku-cell, .bx-cell, .nx-cell, .nw-cell';
+  /* Nur diese Stellen (dazu die beschrifteten Schalter): Leiste unten samt Mehr-Menü, Seitenmenü, Knöpfe unter den Rätseln,
+     Leiste oben, Auswahlleisten und Knöpfe in den Rätsel-Einstellungen. Spielfelder nicht. */
+  var SEL = '#rs-appnav button, #rs-appnav a, .rs-appmore button, .rs-appmore a, #rs-menu-btn, #rs-backdrop, #rs-drawer button, #rs-drawer a, '
+    + '.board-actions button, .rs-act2 button, .rs-actionbar button, .keypad-wrap button, .dpad button, #esc-root button.btn, '
+    + '.header-controls button, .header-controls a, '
+    + '.segmented button, .hilfe-tabs [role="tab"], [data-theme-set], [data-theme-opt], .btn-sm[aria-pressed], '
+    + '.rs-settings button, .rs-settings a.btn';
   /* … außer wenn ein Tipp nichts Wichtiges bewirkt: vorgegebene Felder, gesperrte oder schon gewählte Elemente, Info, Schließen, Abbrechen.
      Das Suchsel-Gitter bleibt ohne Fläche (dort ging sonst das Markieren nicht). */
   function idle(el) {
