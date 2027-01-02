@@ -411,7 +411,7 @@
     b = el('button'); b.type = 'button'; b.id = 'rs-avatar'; b.title = 'Konten'; b.setAttribute('aria-label', 'Konten, angemeldet als ' + me.e);
     b.style.cssText = 'border:0;background:none;padding:0;width:40px;height:40px;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;flex:none;order:99';
     b.appendChild(pic(me, 26)); b.onclick = menu;
-    if (konto) { document.documentElement.classList.add('rs-av-fix');
+    if (konto && !head) { document.documentElement.classList.add('rs-av-fix'); /* ohne Kopfzeile fest oben rechts */
       if (!document.getElementById('rs-av-css')) { var av = el('style'); av.id = 'rs-av-css'; av.textContent = 'html.rs-av-fix #rs-snowbtn.rs-snow-fix{right:60px!important}'; document.head.appendChild(av); }
       b.style.cssText += ';position:fixed;right:10px;top:calc(env(safe-area-inset-top,0px) + ' + (document.documentElement.classList.contains('rs-beta') ? 44 : 10) + 'px);z-index:2147483001'; modal.appendChild(b); }
     else head.appendChild(b);
@@ -487,4 +487,50 @@
     }
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', ready); else ready();
+})();
+
+/* „Bewegung reduzieren“ pro Gerät (localStorage 'rs_calm'): '1' = an, 'off' = aus, sonst wie Gerät (Standard).
+   „Aus“ überstimmt die Geräteeinstellung: matchMedia und die CSS-Regeln zu prefers-reduced-motion verhalten sich wie ohne sie. */
+(function () {
+  var root = document.documentElement, Q = /\(\s*prefers-reduced-motion\s*(?::\s*(reduce|no-preference)\s*)?\)/g;
+  function get() { try { var v = localStorage.getItem('rs_calm'); return v === '1' ? 'on' : v === 'off' ? 'off' : 'device'; } catch (e) { return 'device'; } }
+  function neutral(q) { return q.replace(Q, function (m, v) { return v === 'no-preference' ? '(min-width: 0px)' : '(max-width: 0px)'; }); }
+  var mm = window.matchMedia && window.matchMedia.bind(window);
+  if (mm) window.matchMedia = function (q) {
+    var real = mm(q);
+    if (String(q).indexOf('prefers-reduced-motion') < 0) return real;
+    var none = mm(neutral(String(q)));
+    return {
+      media: real.media,
+      get matches() { return get() === 'off' ? none.matches : real.matches; },
+      addEventListener: function (t, f) { real.addEventListener(t, f); }, removeEventListener: function (t, f) { real.removeEventListener(t, f); },
+      addListener: function (f) { real.addListener(f); }, removeListener: function (f) { real.removeListener(f); }
+    };
+  };
+  function walk(rules, off) {
+    for (var i = 0; i < rules.length; i++) {
+      var r = rules[i];
+      if (r.media && r.cssRules) {
+        var orig = r.rsMedia || r.media.mediaText;
+        if (orig.indexOf('prefers-reduced-motion') >= 0) { r.rsMedia = orig; r.media.mediaText = off ? neutral(orig) : orig; }
+      }
+      if (r.styleSheet) { try { walk(r.styleSheet.cssRules, off); } catch (e) {} }
+      if (r.cssRules) walk(r.cssRules, off);
+    }
+  }
+  function apply() {
+    var off = get() === 'off';
+    root.classList.toggle('rs-nocalm', off); /* Klassenwechsel: js/schnee.js prüft daraufhin neu */
+    for (var i = 0; i < document.styleSheets.length; i++) { try { walk(document.styleSheets[i].cssRules, off); } catch (e) {} } /* fremde Stylesheets sind nicht lesbar */
+  }
+  window.rsCalm = { get: get, set: function (v) { try { localStorage.setItem('rs_calm', v === 'on' ? '1' : v === 'off' ? 'off' : '0'); } catch (e) {} apply(); if (window.rsViewPrefs) window.rsViewPrefs.apply(); } };
+  /* später geladene oder eingefügte Stylesheets ebenfalls anpassen */
+  function later() { if (get() === 'off') apply(); }
+  document.addEventListener('load', function (e) { if (e.target && e.target.tagName === 'LINK') later(); }, true);
+  if (window.MutationObserver) new MutationObserver(function (list) {
+    if (list.some(function (m) { return m.target.tagName === 'STYLE' || Array.prototype.some.call(m.addedNodes, function (n) { return n.tagName === 'STYLE'; }); })) later();
+  }).observe(root, { childList: true, subtree: true });
+  document.addEventListener('DOMContentLoaded', later);
+  window.addEventListener('load', later);
+  later();
 })();

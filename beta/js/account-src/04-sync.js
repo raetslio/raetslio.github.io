@@ -145,11 +145,17 @@
     return '<div class="panel-subblock"><span class="label">Bedienung</span>' +
       row('zoom', 'Zoomen erlauben', 'Mit zwei Fingern oder Doppeltippen vergrößern. Aus: die Seite lässt sich nicht versehentlich vergrößern.') +
       row('vivid', 'Kräftigere Farben', 'Schrift wird richtig schwarz (im dunklen Modus weiß), Farben leuchten stärker. Ohne zusätzliche Rahmen.') +
-      row('calm', 'Bewegung reduzieren', 'Schaltet Animationen und Übergänge weitgehend ab. Hilft bei Schwindel oder wenn es ruhiger sein soll.') +
+      calmSelect() +
       (window.rsHaptic && rsHaptic.supported() ? '<label style="display:flex;gap:8px;align-items:flex-start;margin:6px 0"><input type="checkbox" style="margin-top:3px"' + (rsHaptic.get() ? ' checked' : '') + ' onchange="rsHaptic.set(this.checked)"><span>Vibration<span class="muted-note" style="display:block">Kurzes Vibrieren beim Antippen von Knöpfen und Feldern.</span></span></label>' : '') +
       '<p class="muted-note">Gilt nur auf diesem Gerät.</p></div>';
   }
   function wakeBlock() { return window.rsAwake ? rsAwake.html() : ''; }
+  function calmSelect() {
+    if (!window.rsCalm) return '';
+    var v = rsCalm.get();
+    function o(k, x) { return '<option value="' + k + '"' + (v === k ? ' selected' : '') + '>' + x + '</option>'; }
+    return '<div style="margin:10px 0 6px">Bewegung reduzieren<select class="select-control" aria-label="Bewegung reduzieren" style="margin-top:6px" onchange="RSAUTH.setCalm(this.value)">' + o('device', 'Wie Gerät (Standard)') + o('on', 'An') + o('off', 'Aus') + '</select><span class="muted-note" style="display:block">An schaltet Animationen und Übergänge weitgehend ab. Hilft bei Schwindel oder wenn es ruhiger sein soll.</span></div>';
+  }
   function numBlock() {
     var v = window.rsNumInput ? rsNumInput() : 'device';
     function o(k, x) { return '<option value="' + k + '"' + (v === k ? ' selected' : '') + '>' + x + '</option>'; }
