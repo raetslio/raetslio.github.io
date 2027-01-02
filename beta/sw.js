@@ -1,7 +1,7 @@
 /* Rätslio? – Service Worker (Offline-Nutzung)
    Diese Datei muss im Hauptordner neben index.html liegen und "sw.js" heißen.
    Bei Änderungen an der App die Versionsnummer erhöhen, dann wird der Zwischenspeicher erneuert. */
-const VERSION = 'beta-raetslio-v722';
+const VERSION = 'beta-raetslio-v724';
 
 /* Alle Dateien der App: werden bei der Installation geladen, damit sie offline bereitstehen. */
 const APP_FILES = [
@@ -12,7 +12,7 @@ const APP_FILES = [
   'favicon.ico', 'icons/rl.ico', 'icons/rl-32.png', 'icons/rl-180.png', 'icons/puenktchen-support-hell.svg', 'icons/version-27.svg', 'startbildschirm/icons/heim-180.png', 'startbildschirm/icons/heim-any-192.png', 'startbildschirm/icons/heim-any-512.png', 'icons/puenktchen-support-dunkel.svg', 'icons/rl-192.png', 'icons/rl-512.png', 'icons/icon.svg', 'icons/apple-touch-icon.png',
   'css/tokens.css', 'css/base.css', 'css/components.css', 'css/board.css', 'css/modals.css', 'css/extensions.css', 'css/fonts.css', 'css/sidebar.css', 'css/maskottchen.css', 'css/start.css', 'css/escape.css', 'css/heft-polish.css', 'css/redesign.css', 'css/polish.css',
   'js/host-fallback.js', 'js/footer.js', 'js/schnee.js',
-  'js/core/constants.js', 'js/core/persistence.js', 'js/core/theme-mode.js', 'js/core/instr-lang.js', 'js/core/instructions.js',
+  'js/core/constants.js', 'js/core/persistence.js', 'js/core/theme-mode.js', 'js/haptic.js', 'js/core/instr-lang.js', 'js/core/instructions.js',
   'js/puzzles/sudoku.js', 'js/puzzles/wortsuche.js', 'js/print/print-modal.js', 'js/core/init.js', 'js/sidebar.js',
   'js/common.js',
   'js/puzzles/binoxxo-logic.js', 'js/puzzles/labyrinth-logic.js', 'js/puzzles/binoxxo-online.js', 'js/puzzles/labyrinth-online.js',

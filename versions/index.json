@@ -4,8 +4,8 @@
  "versions": [
   {
    "v": "27.1.0",
-   "note": "Test: Vibration beim Knopf „Neues Rätsel“ (Sudoku)",
-   "added": "2027-01-02T07:42:49Z"
+   "note": "iOS-Schalter ohne alte Optik, Vibration auch bei übrigen Schaltern",
+   "added": "2027-01-02T07:54:34Z"
   },
   {
    "v": "27.0.0",

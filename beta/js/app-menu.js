@@ -143,7 +143,7 @@
     box.addEventListener('pointerup', up);
     box.addEventListener('pointercancel', function () { S = null; if (raf) { cancelAnimationFrame(raf); raf = 0; } btns.forEach(function (b) { if (b.classList.contains('rs-am-hover')) b.classList.remove('rs-am-hover'); }); if (pill.classList.contains('rs-lift')) pill.classList.remove('rs-lift'); rest(false); });
     /* Klick nach dem Ziehen verwerfen (sonst doppelt) */
-    box.addEventListener('click', function (e) { if (e.isTrusted && Date.now() < quietUntil) { e.stopPropagation(); e.preventDefault(); } }, true);
+    box.addEventListener('click', function (e) { if ((e.isTrusted || window.__rsHz) && Date.now() < quietUntil) { e.stopPropagation(); e.preventDefault(); } }, true);
     var sync = function (instant) { rest(instant); };
     var refresh = function () { sync(first); first = false; if (o.onChange) o.onChange(); };
     if (window.MutationObserver) new MutationObserver(refresh).observe(box, { attributes: true, attributeFilter: ['aria-current', 'aria-pressed', 'class'], subtree: true });
