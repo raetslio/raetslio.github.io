@@ -554,7 +554,7 @@ header.site-header { animation: rs-fade .5s var(--rs-ease) both; }
 @media (hover: hover) { .acct-swatch:hover { transform: scale(1.15); } }
 .acct-swatch:active { transform: scale(.9); }
 .acct-swatch[aria-pressed="true"] { animation: rs-check .4s cubic-bezier(.34, 1.56, .64, 1); }
-input[type="checkbox"]:checked, input[type="radio"]:checked { animation: rs-check .3s cubic-bezier(.34, 1.56, .64, 1); }
+input[type="checkbox"]:not([switch]):checked, input[type="radio"]:checked { animation: rs-check .3s cubic-bezier(.34, 1.56, .64, 1); }
 
 /* Listen und Verlauf: Einträge blenden gestaffelt ein */
 .rules-list li { animation: rs-rise .45s var(--rs-ease) both; }

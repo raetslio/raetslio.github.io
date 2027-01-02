@@ -220,16 +220,16 @@ a, button, summary, label, [role="button"], .nav-tab, .acct-nav-btn, .st-tile, .
 }
 
 /* Kontrollkästchen und Optionsfelder: ruhig, rund, mit Markenfarbe */
-input[type="checkbox"], input[type="radio"] { -webkit-appearance: none; appearance: none; width: 22px; height: 22px; flex: none; margin: 0; border: 1.5px solid color-mix(in srgb, var(--on-surface) 35%, transparent); background: var(--surface-container-low); display: inline-grid; place-content: center; vertical-align: middle; cursor: pointer; transition: background-color .2s var(--rd-ease), border-color .2s var(--rd-ease), box-shadow .2s var(--rd-ease); }
-input[type="checkbox"] { border-radius: 7px; }
+input[type="checkbox"]:not([switch]), input[type="radio"] { -webkit-appearance: none; appearance: none; width: 22px; height: 22px; flex: none; margin: 0; border: 1.5px solid color-mix(in srgb, var(--on-surface) 35%, transparent); background: var(--surface-container-low); display: inline-grid; place-content: center; vertical-align: middle; cursor: pointer; transition: background-color .2s var(--rd-ease), border-color .2s var(--rd-ease), box-shadow .2s var(--rd-ease); }
+input[type="checkbox"]:not([switch]) { border-radius: 7px; }
 input[type="radio"] { border-radius: 50%; }
-input[type="checkbox"]::after { content: ""; width: 6px; height: 11px; border: solid var(--on-primary); border-width: 0 2.2px 2.2px 0; transform: rotate(45deg) scale(0); margin-top: -2px; transition: transform .2s var(--rd-ease); }
+input[type="checkbox"]:not([switch])::after { content: ""; width: 6px; height: 11px; border: solid var(--on-primary); border-width: 0 2.2px 2.2px 0; transform: rotate(45deg) scale(0); margin-top: -2px; transition: transform .2s var(--rd-ease); }
 input[type="radio"]::after { content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--on-primary); transform: scale(0); transition: transform .2s var(--rd-ease); }
-input[type="checkbox"]:checked, input[type="radio"]:checked { background: var(--primary); border-color: var(--primary); }
-input[type="checkbox"]:checked::after { transform: rotate(45deg) scale(1); }
+input[type="checkbox"]:not([switch]):checked, input[type="radio"]:checked { background: var(--primary); border-color: var(--primary); }
+input[type="checkbox"]:not([switch]):checked::after { transform: rotate(45deg) scale(1); }
 input[type="radio"]:checked::after { transform: scale(1); }
-input[type="checkbox"]:focus-visible, input[type="radio"]:focus-visible { outline: 0; box-shadow: 0 0 0 4px color-mix(in srgb, var(--primary) 25%, transparent); }
-input[type="checkbox"]:disabled, input[type="radio"]:disabled { opacity: .45; cursor: not-allowed; }
+input[type="checkbox"]:not([switch]):focus-visible, input[type="radio"]:focus-visible { outline: 0; box-shadow: 0 0 0 4px color-mix(in srgb, var(--primary) 25%, transparent); }
+input[type="checkbox"]:not([switch]):disabled, input[type="radio"]:disabled { opacity: .45; cursor: not-allowed; }
 .acct-pane-title { letter-spacing: -0.035em; }
 body.rs-login #acct-modal .modal-card { box-shadow: none; background: transparent; }
 

@@ -6,10 +6,16 @@
    ====================================================================== */
 'use strict';
 (function () {
-  var SEL = 'button, summary, [role="button"], [role="tab"], nav a, a.btn, .sudoku-cell, .ws-cell, .nx-cell, .nw-cell';
+  /* Nur Aktionen, die etwas bewirken: Knöpfe, Auswahl, Zahlenfeld, Spielfelder, untere Leiste */
+  var SEL = '.btn, .chip-btn, .seg-btn, .key-btn, .nx-pad-btn, .sudoku-cell, .bx-cell, .nx-cell, .nw-cell, #rs-appnav a, #rs-appnav button, #rs-appmore a, #rs-appmore button, #rs-drawer a';
+  /* … außer wenn ein Tipp gerade nichts bewirkt: vorgegebene Felder, gesperrte oder schon gewählte Knöpfe, Schließen und Abbrechen */
+  function idle(el) {
+    return el.matches('.given, :disabled, [aria-disabled="true"], .chip-btn[aria-pressed="true"], .seg-btn[aria-pressed="true"], [aria-label="Schließen"]') || /^\s*(×|Abbrechen|Schließen)\s*$/.test(el.textContent);
+  }
   var ios = /iPhone|iPod/.test(navigator.userAgent), vib = !ios && /Android/.test(navigator.userAgent) && !!navigator.vibrate;
   function get() { try { return localStorage.getItem('rs_haptic') !== '0'; } catch (e) { return true; } }
   function add(el) {
+    if (idle(el)) { var was = el.querySelector(':scope > .rs-hz'); if (was) was.remove(); return; }
     if (el.__hz && el.__hz.parentNode === el) return;
     /* Beschriftete Schalter außerhalb der Einstellungen: Fläche über das label, ein Tipp schaltet wie bisher um */
     var sw = el.tagName === 'LABEL' && !el.closest('#acct-body') && el.querySelector('input[type="checkbox"],input[type="radio"]');
@@ -23,18 +29,17 @@
     if (getComputedStyle(el).position === 'static') el.style.position = 'relative';
     el.appendChild(l); el.__hz = l;
   }
-  /* Schalter in den Einstellungen als echte iOS-Schalter */
-  function native(cb) {
-    if (cb.hasAttribute('switch') || cb.closest('.rs-hz')) return;
-    cb.setAttribute('switch', '');
-    cb.style.cssText += ';-webkit-appearance:auto;appearance:auto;width:auto;height:auto;flex:none;accent-color:var(--primary)';
+  /* Schalter in den Einstellungen als echte iOS-Schalter (die Gestaltung der Seite gilt nicht für input[switch]).
+     Ein iOS-Schalter vibriert immer selbst, deshalb bei „Vibration aus“ wieder die normalen Schalter. */
+  function native(cb, on) {
+    if (cb.closest('.rs-hz')) return;
+    if (on) cb.setAttribute('switch', ''); else cb.removeAttribute('switch');
   }
-  /* Der nachgebaute Schalter der Seite (Hintergrund und Knopf aus dem CSS) darf nicht hinter dem iOS-Schalter liegen */
-  if (ios) { var css = document.createElement('style'); css.textContent = 'html #acct-body input[type="checkbox"][switch]{background:none!important;border:0!important}html #acct-body input[type="checkbox"][switch]::after{content:none!important}'; document.head.appendChild(css); }
   function scan() {
     if (!ios) return;
-    Array.prototype.forEach.call(document.querySelectorAll('#acct-body input[type="checkbox"]'), native);
-    if (!get()) { Array.prototype.forEach.call(document.querySelectorAll('.rs-hz'), function (l) { l.remove(); }); return; }
+    var on = get();
+    Array.prototype.forEach.call(document.querySelectorAll('#acct-body input[type="checkbox"]'), function (cb) { native(cb, on); });
+    if (!on) { Array.prototype.forEach.call(document.querySelectorAll('.rs-hz'), function (l) { l.remove(); }); return; }
     Array.prototype.forEach.call(document.querySelectorAll(SEL), add);
     Array.prototype.forEach.call(document.querySelectorAll('label:not(.rs-hz)'), function (l) { if (l.querySelector('input[type="checkbox"],input[type="radio"]')) add(l); });
   }
@@ -54,12 +59,13 @@
       }, true);
     });
     var due = false;
-    new MutationObserver(function () { if (due) return; due = true; requestAnimationFrame(function () { due = false; scan(); }); }).observe(document.body, { childList: true, subtree: true });
+    new MutationObserver(function () { if (due) return; due = true; requestAnimationFrame(function () { due = false; scan(); }); }).observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ['class', 'disabled', 'aria-pressed'] });
     scan();
   } else if (vib) {
     document.addEventListener('click', function (e) {
       if (!e.isTrusted || !get() || !e.target.closest) return;
-      if (e.target.closest(SEL + ', input[type="checkbox"], input[type="radio"]')) navigator.vibrate(10);
+      var el = e.target.closest(SEL + ', input[type="checkbox"], input[type="radio"]');
+      if (el && (el.tagName === 'INPUT' || !idle(el))) navigator.vibrate(10);
     }, true);
   }
 })();
