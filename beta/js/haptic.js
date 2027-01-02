@@ -6,11 +6,12 @@
    ====================================================================== */
 'use strict';
 (function () {
-  /* Nur Aktionen, die etwas bewirken: Knöpfe, Auswahl, Zahlenfeld, Spielfelder, untere Leiste */
-  var SEL = '.btn, .chip-btn, .seg-btn, .key-btn, .nx-pad-btn, .sudoku-cell, .bx-cell, .nx-cell, .nw-cell, #rs-appnav a, #rs-appnav button, #rs-appmore a, #rs-appmore button, #rs-drawer a';
-  /* … außer wenn ein Tipp gerade nichts bewirkt: vorgegebene Felder, gesperrte oder schon gewählte Knöpfe, Schließen und Abbrechen */
+  /* Alle Knöpfe, Reiter, Menülinks und Spielfelder … */
+  var SEL = 'button, [role="button"], [role="tab"], nav a, a.btn, #rs-drawer a, #rs-appmore a, .sudoku-cell, .bx-cell, .nx-cell, .nw-cell';
+  /* … außer wenn ein Tipp nichts Wichtiges bewirkt: vorgegebene Felder, gesperrte oder schon gewählte Knöpfe, Info, Schließen, Abbrechen.
+     Das Suchsel-Gitter bleibt ohne Fläche (dort ging sonst das Markieren nicht). */
   function idle(el) {
-    return el.matches('.given, :disabled, [aria-disabled="true"], .chip-btn[aria-pressed="true"], .seg-btn[aria-pressed="true"], [aria-label="Schließen"]') || /^\s*(×|Abbrechen|Schließen)\s*$/.test(el.textContent);
+    return el.matches('.given, .ws-cell, .sc-info, .sc-info-x, :disabled, [aria-disabled="true"], .chip-btn[aria-pressed="true"], .seg-btn[aria-pressed="true"], [aria-label="Schließen"]') || /^\s*(×|Abbrechen|Schließen)\s*$/.test(el.textContent);
   }
   var ios = /iPhone|iPod/.test(navigator.userAgent), vib = !ios && /Android/.test(navigator.userAgent) && !!navigator.vibrate;
   function get() { try { return localStorage.getItem('rs_haptic') !== '0'; } catch (e) { return true; } }
