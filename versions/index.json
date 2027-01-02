@@ -1,7 +1,12 @@
 {
  "live": "27.0.0",
- "beta": "27.1.2",
+ "beta": "27.3.0",
  "versions": [
+  {
+   "v": "27.3.0",
+   "note": "Mit zwei Fingern verschieben ohne „Bewegen“",
+   "added": "2027-01-02T07:25:45Z"
+  },
   {
    "v": "27.1.2",
    "note": "Info-„i“ der Sprachauswahl wie die anderen",

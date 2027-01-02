@@ -75,3 +75,65 @@
     fit();
   });
 })();
+
+/* Zoomen mit zwei Fingern im Rätselkasten: bedient den vorhandenen Regler „Raster-Zoom“ (gleiche Grenzen und Speicherung),
+   die übrige Seite bleibt unverändert. Zwei Finger verschieben dabei auch den Ausschnitt. */
+(function () {
+  /* Labyrinth und Rätslio zeichnen schon mit dem ersten Finger: Stand merken, damit ihn die Zwei-Finger-Geste zurücksetzen kann */
+  var SNAP = {
+    labyrinth: function () {
+      if (typeof mz === 'undefined' || !mz.data) return null;
+      var t = mz.trail.slice(), p = mz.pos, s = mz.steps, w = mz.won;
+      return function () { if (mz.pos === p && mz.steps === s) return; mz.trail = t; mz.pos = p; mz.steps = s; mz.won = w; if (!w) banner($('mz-feedback'), ''); MZ.draw(); };
+    },
+    raetslio: function () {
+      if (typeof rl === 'undefined' || !rl.data) return null;
+      var p = rl.path.slice();
+      return function () { if (rl.path.join() === p.join()) return; rl.path = p; banner($('rl-feedback'), ''); RL.render(); };
+    }
+  };
+  function setup(box, sl, snap) {
+    if (!box || !sl) return;
+    var start = null, locked = false, undo = null, t0 = 0;
+    box.addEventListener('pointerdown', function (e) { if (snap && !locked && e.pointerType === 'touch' && e.isPrimary) { undo = snap(); t0 = Date.now(); } }, true);
+    box.style.touchAction = 'pan-x pan-y';
+    function fingers(e) { return Array.prototype.filter.call(e.touches, function (t) { return box.contains(t.target); }); }
+    function geo(f) {
+      var r = box.getBoundingClientRect();
+      return { d: Math.hypot(f[0].clientX - f[1].clientX, f[0].clientY - f[1].clientY), x: (f[0].clientX + f[1].clientX) / 2 - r.left, y: (f[0].clientY + f[1].clientY) / 2 - r.top };
+    }
+    box.addEventListener('touchstart', function (e) {
+      var f = fingers(e); if (f.length !== 2) return;
+      e.preventDefault(); locked = true;
+      if (undo && Date.now() - t0 < 400) undo();
+      undo = null;
+      var g = geo(f);
+      start = { d: g.d || 1, v: +sl.value, fx: (box.scrollLeft + g.x) / (box.scrollWidth || 1), fy: (box.scrollTop + g.y) / (box.scrollHeight || 1) };
+    }, { passive: false });
+    box.addEventListener('touchmove', function (e) {
+      if (!locked) return;
+      e.preventDefault();
+      var f = fingers(e); if (!start || f.length < 2) return;
+      var g = geo(f), v = Math.max(+sl.min, Math.min(+sl.max, Math.round(start.v * g.d / start.d / 10) * 10));
+      if (v !== +sl.value) { sl.value = String(v); sl.dispatchEvent(new Event('input', { bubbles: true })); }
+      var left = start.fx * box.scrollWidth - g.x, top = start.fy * box.scrollHeight - g.y;
+      box.scrollLeft = left; box.scrollTop = top;
+      /* Wie bei „Bewegen“: Was der Kasten nicht mehr verschieben kann, verschiebt die Seite */
+      var restY = top - box.scrollTop;
+      if (Math.abs(restY) > 1) window.scrollBy(0, restY);
+    }, { passive: false });
+    function end(e) { var n = fingers(e).length; if (n < 2) start = null; if (!n) setTimeout(function () { if (!start) locked = false; }, 50); }
+    box.addEventListener('touchend', end); box.addEventListener('touchcancel', end);
+    /* Während der Geste nichts markieren oder zeichnen (zweiter Finger, Wischen im Labyrinth und bei Rätslio) */
+    ['pointerdown', 'pointermove', 'click'].forEach(function (n) {
+      box.addEventListener(n, function (e) { if (locked || (n === 'pointerdown' && e.pointerType === 'touch' && !e.isPrimary)) { e.stopPropagation(); if (n === 'click') e.preventDefault(); } }, true);
+    });
+    ['gesturestart', 'gesturechange'].forEach(function (n) { box.addEventListener(n, function (e) { e.preventDefault(); e.stopPropagation(); }, { passive: false }); });
+  }
+  setup(document.getElementById('sudoku-viewport'), document.getElementById('sudoku-zoom-slider'));
+  setup(document.getElementById('ws-viewport'), document.getElementById('ws-zoom-slider'));
+  ['binoxxo', 'labyrinth', 'hitori', 'magic', 'mauer', 'raetslio'].forEach(function (k) {
+    var view = document.getElementById('view-' + k);
+    if (view) setup(view.querySelector('.rs-zoomscroll'), document.getElementById('zoom-' + k), SNAP[k]);
+  });
+})();
